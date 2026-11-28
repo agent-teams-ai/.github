@@ -45,9 +45,9 @@
     "scripts/runtime-admission-source-successor-v2.test.ts",
     "scripts/runtime-admission-source-successor-v4.ts",
     "scripts/runtime-admission-source-successor-v4.test.ts",
-    "scripts/runtime-admission-source-successor-v11.ts",
-    "scripts/runtime-admission-source-successor-v11.test.ts",
-    "scripts/runtime-admission-source-successor-v11-target.ts",
+    "scripts/runtime-admission-source-successor-v12.ts",
+    "scripts/runtime-admission-source-successor-v12.test.ts",
+    "scripts/runtime-admission-source-successor-v12-target.ts",
     "scripts/docs-quality-source-successor-v2.ts",
     "scripts/docs-quality-source-successor-v3.ts",
     "scripts/docs-quality-source-successor-v3-target.ts"

@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.tooling.json",
+  "include": [
+    "scripts/runtime-admission-source-successor-v12.ts",
+    "scripts/runtime-admission-source-successor-v12.test.ts",
+    "scripts/runtime-admission-source-successor-v12-target.ts"
+  ]
+}

@@ -12,7 +12,7 @@ import {
   type BoundFiniteTarget,
   FINITE_TARGET_PATHS,
   requireBoundFiniteTarget,
-} from "./runtime-admission-source-successor-v11-target.ts";
+} from "./runtime-admission-source-successor-v12-target.ts";
 
 // Fails closed at module evaluation if no actual independently reviewed target is bound.
 const finiteBinding = requireBoundFiniteTarget();
@@ -21,14 +21,14 @@ export const TARGET_TUPLE = finiteBinding.tuple;
 export const TARGET_COMMITS = finiteBinding.commits;
 export { FINITE_ADDED_TARGET_PATHS, FINITE_TARGET_PATHS };
 
-export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v11";
-export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v11.yml";
-export const SOURCE_CONTEXT = "runtime-admission-source-successor-v11";
+export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v12";
+export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v12.yml";
+export const SOURCE_CONTEXT = "runtime-admission-source-successor-v12";
 export const CALLER_WORKFLOW =
-  ".github/workflows/runtime-admission-source-successor-v11-caller.yml";
-export const ADR_PATH = "docs/decisions/runtime-admission-source-successor-v11.md";
+  ".github/workflows/runtime-admission-source-successor-v12-caller.yml";
+export const ADR_PATH = "docs/decisions/runtime-admission-source-successor-v12.md";
 export const EVIDENCE_PATH =
-  "governance/evidence/docs-source-successor/runtime-admission-source-successor-v11-installation.md";
+  "governance/evidence/docs-source-successor/runtime-admission-source-successor-v12-installation.md";
 export const PREVIOUS_INSTALL_PATHS = Object.freeze([
   ".github/workflows/runtime-admission-source-successor-v4-caller.yml",
   "docs/decisions/0018-bounded-runtime-admission-source-successor-v4.md",
@@ -64,11 +64,11 @@ export const PREVIOUS_SOURCE_INPUTS = Object.freeze([
   ".github/workflows/docs-quality-source-successor-v2.yml",
   "tsconfig.docs-quality-source-successor-v2.json",
 ]);
-export const CANARY_WORKFLOW = ".github/workflows/runtime-admission-source-v11-canary.yml";
+export const CANARY_WORKFLOW = ".github/workflows/runtime-admission-source-v12-canary.yml";
 export const CANARY_REFS = Object.freeze([
-  "refs/heads/qualification/runtime-admission-positive-v11",
-  "refs/heads/qualification/runtime-admission-wrong-blob-v11",
-  "refs/heads/qualification/runtime-admission-extra-file-v11",
+  "refs/heads/qualification/runtime-admission-positive-v12",
+  "refs/heads/qualification/runtime-admission-wrong-blob-v12",
+  "refs/heads/qualification/runtime-admission-extra-file-v12",
 ]);
 export const INSTALL_PATHS = Object.freeze([CALLER_WORKFLOW, ADR_PATH, EVIDENCE_PATH]);
 export const LEGACY_INPUTS = Object.freeze([
@@ -151,11 +151,11 @@ export const FROZEN_SOURCE_IMAGES = Object.freeze([
   ],
 ] as const);
 export const SOURCE_INPUTS = Object.freeze([
-  "scripts/runtime-admission-source-successor-v11.ts",
-  "scripts/runtime-admission-source-successor-v11.test.ts",
-  "scripts/runtime-admission-source-successor-v11-target.ts",
+  "scripts/runtime-admission-source-successor-v12.ts",
+  "scripts/runtime-admission-source-successor-v12.test.ts",
+  "scripts/runtime-admission-source-successor-v12-target.ts",
   SOURCE_WORKFLOW,
-  "tsconfig.runtime-admission-source-successor-v11.json",
+  "tsconfig.runtime-admission-source-successor-v12.json",
 ]);
 export const HISTORICAL_DATA_INPUTS = Object.freeze([
   "governance/organization-repository-inventory.json",
@@ -1305,7 +1305,7 @@ export function callerWorkflowDefinition(sourceSHA: string): object {
     statuses: "write",
   };
   return {
-    name: "Trusted Runtime and Admission Source Successor V11",
+    name: "Trusted Runtime and Admission Source Successor V12",
     on: { pull_request_target: { types: ["opened", "synchronize", "reopened", "edited"] } },
     permissions,
     jobs: {
@@ -1322,7 +1322,7 @@ export function canaryWorkflowDefinition(sourceSHA: string): object {
     statuses: "write",
   };
   return {
-    name: "Runtime and Admission Source Canary V11",
+    name: "Runtime and Admission Source Canary V12",
     on: { push: { branches: CANARY_REFS.map((ref) => ref.slice("refs/heads/".length)) } },
     permissions,
     jobs: {
@@ -2101,7 +2101,7 @@ export async function publishSourceSuccessor(
       context: SOURCE_CONTEXT,
       state,
       target_url: `https://github.com/${TARGET.repository}/actions/runs/${input.runId}/attempts/${input.runAttempt}`,
-      description: `Protected runtime/admission successor v11: ${state}`,
+      description: `Protected runtime/admission successor v12: ${state}`,
     });
   try {
     await status("pending");

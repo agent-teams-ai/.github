@@ -47,11 +47,11 @@ export const OBSERVED_FINITE_TARGET_BINDING: FiniteTargetBinding = Object.freeze
     pullRequest: 447,
     pullId: 5518207736,
     headRef: "fix/current-stack-admission-20261126",
-    baseSHA: "283c9b8d79580b48be5b1b8d6a94a09b9543185b",
-    headSHA: "404939142f6e4bbd03fe53a1f710feed310971a3",
-    baseTreeSHA: "b835f11c1433c562d3575e7d351697d4cc44f572",
-    headTreeSHA: "8d9711fa54aa196ceb7ef2a1fe7879fd4a278b5d",
-    commits: 5,
+    baseSHA: "8d8f541470be450ec850f31599749b30197bcf37",
+    headSHA: "96085260d29a83cdc91dfe9018a913ed3c2e2704",
+    baseTreeSHA: "0060e2cc0b790a604f6341dc43f3b863572057df",
+    headTreeSHA: "144ad122b6a1035240a7ffd1c55f9c3859d49d0d",
+    commits: 7,
   },
   tuple: [
     [
@@ -88,6 +88,8 @@ export const OBSERVED_FINITE_TARGET_BINDING: FiniteTargetBinding = Object.freeze
   commits: [
     "050d47ec66717f0f177b586c36520eb09f3ab4e0",
     "404939142f6e4bbd03fe53a1f710feed310971a3",
+    "689d60ae941365f5ff9f03615cdf863688aaf119",
+    "96085260d29a83cdc91dfe9018a913ed3c2e2704",
     "ac7a46473518dcc0829906f0d8f89dd7044332c6",
     "dc6c27fd514eb05e3860c68de394c1a43c383fd2",
     "dc6fa5ee69b78351949c805bbbbc497a200c472b",
@@ -201,7 +203,7 @@ export function requireBoundFiniteTarget(
     binding.state === "unbound"
   ) {
     throw new Error(
-      "Unbound v11 target: real reviewed PR447 and complete native qualification are required.",
+      "Unbound v12 target: real reviewed PR447 and complete native qualification are required.",
     );
   }
   assertFiniteTargetBinding(binding);

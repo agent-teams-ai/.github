@@ -57,8 +57,8 @@ import {
   TARGET,
   TARGET_TUPLE,
   targetPullSnapshot,
-} from "./runtime-admission-source-successor-v11.ts";
-import type { GitHubReadApi, GitHubStatusApi } from "./runtime-admission-source-successor-v11.ts";
+} from "./runtime-admission-source-successor-v12.ts";
+import type { GitHubReadApi, GitHubStatusApi } from "./runtime-admission-source-successor-v12.ts";
 
 const git = (...args: string[]): Buffer =>
   execFileSync("git", args, {
@@ -948,7 +948,7 @@ void test("post-integration root dependency admission does not admit nested Reno
   }
 });
 
-void test("temporary V11 cannot introduce a permanent three-file caller installation", async () => {
+void test("temporary V12 cannot introduce a permanent three-file caller installation", async () => {
   const f = installationFixture(),
     envelope = { ...f.envelope, installationData: f.installationData };
   assert.equal(checkDocsSourceSuccessor(envelope, f.baseManifest, f.baseLock), "noop");
@@ -1906,10 +1906,10 @@ void test("the defining workflow runs only source-owned code, frozen installs an
       );
       const setupIndex = steps.indexOf(setup);
       const preflightIndex = steps.findIndex(
-        (step) => step.run === "node scripts/runtime-admission-source-successor-v11.ts preflight",
+        (step) => step.run === "node scripts/runtime-admission-source-successor-v12.ts preflight",
       );
       const metadataIndex = steps.findIndex(
-        (step) => step.run === "node scripts/runtime-admission-source-successor-v11.ts bootstrap",
+        (step) => step.run === "node scripts/runtime-admission-source-successor-v12.ts bootstrap",
       );
       const nodeIndex = steps.findIndex(
         (step) => typeof step.uses === "string" && step.uses.startsWith("actions/setup-node@"),
@@ -1952,11 +1952,11 @@ void test("the defining workflow runs only source-owned code, frozen installs an
     qualifySteps.some(
       (step) =>
         step.run ===
-        "node scripts/compiler-floor.ts\npnpm exec stack-toolchain compile --project tsconfig.runtime-admission-source-successor-v11.json\n",
+        "node scripts/compiler-floor.ts\npnpm exec stack-toolchain compile --project tsconfig.runtime-admission-source-successor-v12.json\n",
     ),
   );
   const bootstrap = qualifySteps.findIndex(
-    (step) => step.run === "node scripts/runtime-admission-source-successor-v11.ts bootstrap",
+    (step) => step.run === "node scripts/runtime-admission-source-successor-v12.ts bootstrap",
   );
   const rootInstall = qualifySteps.findIndex(
     (step) => step.run === "pnpm install --frozen-lockfile",
@@ -1984,7 +1984,7 @@ void test("the defining workflow runs only source-owned code, frozen installs an
   );
   const full = qualifySteps.findIndex((step) => step.run === "pnpm check");
   const binding = qualifySteps.findIndex(
-    (step) => step.run === "node scripts/runtime-admission-source-successor-v11.ts qualify",
+    (step) => step.run === "node scripts/runtime-admission-source-successor-v12.ts qualify",
   );
   assert.ok(
     full > childBuild && binding > full,
@@ -2018,14 +2018,14 @@ void test("a valid-metadata Bot PR revokes a previously shared success through p
 void test("the full central test route reaches the actual dedicated strict successor compiler and exact census", async () => {
   const project = JSON.parse(
     await readFile(
-      new URL("../tsconfig.runtime-admission-source-successor-v11.json", import.meta.url),
+      new URL("../tsconfig.runtime-admission-source-successor-v12.json", import.meta.url),
       "utf8",
     ),
   ) as unknown;
   const files = [
-    "scripts/runtime-admission-source-successor-v11.ts",
-    "scripts/runtime-admission-source-successor-v11.test.ts",
-    "scripts/runtime-admission-source-successor-v11-target.ts",
+    "scripts/runtime-admission-source-successor-v12.ts",
+    "scripts/runtime-admission-source-successor-v12.test.ts",
+    "scripts/runtime-admission-source-successor-v12-target.ts",
   ];
   assert.deepEqual(project, { extends: "./tsconfig.tooling.json", include: files });
   const owner = createRequire(
@@ -2036,7 +2036,7 @@ void test("the full central test route reaches the actual dedicated strict succe
   const args = [
     join(dirname(owner.resolve("typescript/package.json")), "bin/tsc"),
     "--project",
-    "tsconfig.runtime-admission-source-successor-v11.json",
+    "tsconfig.runtime-admission-source-successor-v12.json",
   ];
   const options = {
     cwd: new URL("../", import.meta.url),
@@ -2069,8 +2069,8 @@ void test("the full central test route reaches the actual dedicated strict succe
     compiled
       .filter(
         (path) =>
-          path.includes("/scripts/runtime-admission-source-successor-v11.") ||
-          path.includes("/scripts/runtime-admission-source-successor-v11-target."),
+          path.includes("/scripts/runtime-admission-source-successor-v12.") ||
+          path.includes("/scripts/runtime-admission-source-successor-v12-target."),
       )
       .map((path) => path.slice(path.indexOf("/scripts/") + 1))
       .toSorted(),
@@ -2355,7 +2355,7 @@ void test("unchanged symlinked admission inputs cannot hide in an ordinary basel
   }
 });
 
-void test("restoration reinstates runtime v4 before retiring temporary v11 requirement", () => {
+void test("restoration reinstates runtime v4 before retiring temporary v12 requirement", () => {
   const baseline = protection();
   let state = { main: mapping(baseline.main), identity: mapping(baseline.identity) };
   for (const phase of ["add", "retire", "restore", "install", "add", "retire"] as const) {
@@ -2564,7 +2564,7 @@ void test("owner PR profile never applies to new or predecessor immutable source
   }
 });
 
-void test("v11 target binding rejects unfinished or broadened current-toolchain admission coordinates", () => {
+void test("v12 target binding rejects unfinished or broadened current-toolchain admission coordinates", () => {
   // These synthetic values exercise the pure structural guard only. Hosted
   // entry points always use source-owned TARGET and never accept this fixture.
   const tuple: [string, string | null, string][] = FINITE_TARGET_PATHS.map((path) => [
@@ -2631,14 +2631,14 @@ void test("v11 target binding rejects unfinished or broadened current-toolchain 
   }
 });
 
-void test("v11 unbound typed binding fails during module loading before hosted effects", async () => {
+void test("v12 unbound typed binding fails during module loading before hosted effects", async () => {
   assertTargetBinding();
   const source = await readFile(
-    new URL("./runtime-admission-source-successor-v11.ts", import.meta.url),
+    new URL("./runtime-admission-source-successor-v12.ts", import.meta.url),
     "utf8",
   );
   const binding = await readFile(
-    new URL("./runtime-admission-source-successor-v11-target.ts", import.meta.url),
+    new URL("./runtime-admission-source-successor-v12-target.ts", import.meta.url),
     "utf8",
   );
   const unboundBinding = binding.replace(
@@ -2651,16 +2651,16 @@ export const OBSERVED_FINITE_TARGET_BINDING: FiniteTargetBinding = Object.freeze
 // END OBSERVED FINITE TARGET BINDING`,
   );
   assert.notEqual(unboundBinding, binding, "The actual typed binding must be present");
-  const directory = await mkdtemp(join(tmpdir(), "unbound-source-v11-"));
+  const directory = await mkdtemp(join(tmpdir(), "unbound-source-v12-"));
   try {
-    const path = join(directory, "runtime-admission-source-successor-v11.ts");
+    const path = join(directory, "runtime-admission-source-successor-v12.ts");
     await writeFile(path, source);
     await writeFile(
-      join(directory, "runtime-admission-source-successor-v11-target.ts"),
+      join(directory, "runtime-admission-source-successor-v12-target.ts"),
       unboundBinding,
     );
     await writeFile(join(directory, "package.json"), '{"type":"module"}\n');
-    await assert.rejects(import(pathToFileURL(path).href), /Unbound v11 target/u);
+    await assert.rejects(import(pathToFileURL(path).href), /Unbound v12 target/u);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -2754,7 +2754,7 @@ void test("the finite current-toolchain tuple preserves the existing admission V
   }
 });
 
-void test("the independent V10 transition cannot be retired or qualified by V11 preparation", () => {
+void test("the independent V10 transition cannot be retired or qualified by V12 preparation", () => {
   const current = ownerProtection();
   const main = mapping(current.main);
   const status = records(main["rules"]).find((rule) => rule["type"] === "required_status_checks");
@@ -2848,7 +2848,7 @@ void test("ordinary and dependency decisions agree with actual installed runtime
   }
 });
 
-void test("temporary RuntimeV11 delegation preserves the frozen V4 three-file installation", async () => {
+void test("temporary RuntimeV12 delegation preserves the frozen V4 three-file installation", async () => {
   const previous = await import("./runtime-admission-source-successor-v4.ts");
   const f = legacyFixture(previous.TARGET.headSHA, previous.TARGET.headSHA);
   for (const path of previous.INSTALL_PATHS) {
@@ -2878,11 +2878,11 @@ void test("temporary RuntimeV11 delegation preserves the frozen V4 three-file in
   );
 });
 
-void test("temporary V11 source files cannot be added to ordinary main", async () => {
+void test("temporary V12 source files cannot be added to ordinary main", async () => {
   const previous = await import("./runtime-admission-source-successor-v4.ts");
   for (const path of SOURCE_INPUTS) {
     const f = ordinaryFixture();
-    change(f, path, Buffer.from("// Unreviewed V11 authority installation fixture\n"));
+    change(f, path, Buffer.from("// Unreviewed V12 authority installation fixture\n"));
     assert.equal(
       await previous.checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
       "noop",

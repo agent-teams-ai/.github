@@ -1,16 +1,16 @@
 # Preparation checks only; this workflow grants no source admission or required status.
-name: Runtime Admission V11 Preparation
+name: Runtime Admission V12 Preparation
 
 on:
   push:
     branches:
-      - prep/runtime-admission-source-successor-v11-20261127
+      - prep/runtime-admission-source-successor-v12-20261128
 
 permissions:
   contents: read
 
 concurrency:
-  group: runtime-admission-v11-preparation-${{ github.ref }}
+  group: runtime-admission-v12-preparation-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,7 +44,7 @@ jobs:
         run: pnpm --dir tools/renovate-validation install --frozen-lockfile --ignore-scripts
       - name: Build the allowed native validator dependency with managed Node 24
         run: pnpm --dir tools/renovate-validation run build:native
-      # The complete route runs strict compilation, lint, the V11 tests and their
+      # The complete route runs strict compilation, lint, the V12 tests and their
       # dedicated compiler assertion, plus the current and frozen native suites.
       - name: Run the complete preparation quality and native suite
         run: pnpm check
