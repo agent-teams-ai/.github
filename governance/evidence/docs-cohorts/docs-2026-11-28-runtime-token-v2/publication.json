@@ -1,0 +1,37 @@
+{
+  "evidenceClass": "preparatory-published-cohort-candidate",
+  "qualified": false,
+  "assembledAt": "2026-11-28T20:53:04Z",
+  "source": {
+    "repository": "agent-teams-ai/.github",
+    "revision": "f18bc15cc5fc649e4a1ca32780de82ab907f7d70",
+    "tree": "85eb2c22a6e40c6c635ca52672d15611f79a7053",
+    "registryBlob": "7b974a6cbf7e2204890466379303d4c322e3de3d"
+  },
+  "cohortId": "docs-2026-11-28-runtime-token-v2",
+  "state": "PUBLISHED_UNQUALIFIED",
+  "candidateInputPath": "governance/evidence/docs-cohorts/docs-2026-11-28-runtime-token-v2/candidate-input.json",
+  "candidateInputDigest": "sha256:68bda8dd02cae78ea544ec927bade0e605930c60f2ae04e00976e060d37ec579",
+  "recordDigest": "sha256:6ce12ee5058e262d5bba30e38d4c334f42152d8bcd14419002272fc1ffe7db33",
+  "initialEventDigest": "sha256:e9ebb1aa9fd6afb2102b86972780efd4e81589efbea7e84b328587687c076016",
+  "latestActualPublication": "2026-11-27T07:56:28.697Z",
+  "runtimeClosure": {
+    "schema_version": 2,
+    "domain": "agent-teams.docs-runtime-closure/v2",
+    "package_manager": "pnpm@11.20.0",
+    "lockfile_version": "9.0",
+    "package_count": 88,
+    "projection_path": "governance/docs-runtime-closures/sha256-7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475.json",
+    "digest": "sha256:7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475",
+    "resolutionPerformedDuringAssembly": false
+  },
+  "verificationScope": {
+    "freshSignatureAuditExecuted": false,
+    "freshSourceProvenanceVerificationExecuted": false,
+    "freshPublishedArchiveInspectionExecuted": false,
+    "freshRuntimeClosureResolved": false,
+    "hostedTrustedQualificationCompleted": false,
+    "consumerCanaryExecuted": false
+  },
+  "scope": "Generation2 Runtime+Token data proposal with new published roots. Retains the explicit stable31 generation2 schemas/runtime and accepted stable36 M package tuple, repaired workflow, assets and closure. Full unchanged base-owned A1 must freshly validate this combination. No successful historical generation3 qualification is copied as this record's qualification. Only actual completed successful A1 evidence can support later VERIFIED and QUALIFIED events; ordinary protected delivery, each consumer upgrade/native gate, enrollment, observation and CANARY remain separate."
+}
