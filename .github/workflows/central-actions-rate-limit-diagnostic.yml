@@ -1,0 +1,110 @@
+name: Central Actions rate limit observation
+
+on:
+  push:
+    branches:
+      - diagnostics/central-actions-rate-limit-20261128
+    paths:
+      - .github/workflows/central-actions-rate-limit-diagnostic.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: central-actions-rate-limit-observation
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Read installation rate budget without changing repository state
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import hashlib
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          assert os.environ["GITHUB_REPOSITORY"] == "agent-teams-ai/.github"
+          assert os.environ["GITHUB_REF"] == "refs/heads/diagnostics/central-actions-rate-limit-20261128"
+          assert os.environ["GITHUB_EVENT_NAME"] == "push"
+          token = os.environ.pop("GH_TOKEN")
+          assert token
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, response, code, message, headers, new_url):
+                  return None
+
+          request = urllib.request.Request(
+              "https://api.github.com/rate_limit",
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": "Bearer " + token,
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "central-actions-rate-limit-observation",
+              },
+              method="GET",
+          )
+          opener = urllib.request.build_opener(NoRedirect())
+          try:
+              response = opener.open(request, timeout=20)
+          except urllib.error.HTTPError as error:
+              response = error
+
+          with response:
+              status = response.status
+              headers = {
+                  name: response.headers.get(name)
+                  for name in (
+                      "date", "x-ratelimit-limit", "x-ratelimit-remaining",
+                      "x-ratelimit-used", "x-ratelimit-reset",
+                      "x-ratelimit-resource", "retry-after", "x-github-request-id",
+                  )
+                  if response.headers.get(name) is not None
+              }
+              raw = response.read(16385)
+
+          assert len(raw) <= 16384, "Rate-limit response exceeds the observation bound"
+          body = json.loads(raw)
+          assert isinstance(body, dict), "Unexpected rate-limit response shape"
+          core = body.get("resources", {}).get("core", {})
+          assert isinstance(core, dict), "Unexpected core budget shape"
+          budget = {
+              key: value for key in ("limit", "used", "remaining", "reset")
+              if isinstance((value := core.get(key)), int) and not isinstance(value, bool)
+          }
+          payload = {
+              "purpose": "read-only rate budget observation; not qualification evidence",
+              "observed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "ref": os.environ["GITHUB_REF"],
+              "head": os.environ["GITHUB_SHA"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "request": "GET /rate_limit",
+              "http_status": status,
+              "headers": headers,
+              "core": budget,
+              "response_bytes": len(raw),
+              "response_sha256": hashlib.sha256(raw).hexdigest(),
+          }
+          if isinstance(body.get("message"), str):
+              payload["message"] = body["message"][:1024]
+          if "reset" in budget:
+              payload["core_reset_utc"] = datetime.datetime.fromtimestamp(
+                  budget["reset"], datetime.timezone.utc
+              ).isoformat()
+          encoded = json.dumps(payload, sort_keys=True)
+          assert token not in encoded, "Refusing to print a sensitive response"
+          print(encoded, flush=True)
+          if status != 200:
+              raise SystemExit(1)
+          assert set(budget) == {"limit", "used", "remaining", "reset"}, "Incomplete core budget"
+          PY
