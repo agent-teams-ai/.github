@@ -17,6 +17,13 @@ For cross-repository planning, read the [Foundation-first ecosystem vision](docs
 first. Preserve its library-first direction, owner boundaries, and separate
 qualification and adoption gates.
 
+For first public/durable contracts or long-term evolution work, use the
+[first-contract acceptance route](docs/architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change)
+and its dated research. Check existing coverage before claiming an omission;
+put the applicable acceptance case in the owning plan, with executed evidence
+separate from planned validation. Do not create another shared manager or gate
+without a demonstrated missing mechanism and its existing owner review.
+
 For runtime, native/AOT, Wasm or cross-language architecture choices, read
 [Native and AOT readiness](docs/engineering-quality-standard.md#native-and-aot-readiness)
 and the [scoped delivery plan](docs/architecture/native-readiness-plan.md).

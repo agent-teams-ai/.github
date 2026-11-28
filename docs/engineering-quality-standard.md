@@ -157,6 +157,12 @@ by default, stronger live-update and other capability profiles only when
 qualified. Reuse its owner and evidence routes. This is common authoring
 practice, not a silent FMS/CMS migration, runtime dependency or blanket gate.
 
+Before exposing a costly-to-change public or durable contract, use the guide's
+[first-contract acceptance route](architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change).
+Keep archive/import/execution, observed/applied configuration and human-readable
+explanation/machine outcome distinct where relevant. Record the first falsifying
+case at the existing owner; avoid new policy copies or empty per-function records.
+
 ## Language selection and runtime boundaries
 
 Owner direction recorded on 2026-10-22: TypeScript remains the main application
