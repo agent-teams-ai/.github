@@ -14124,6 +14124,40 @@
       "canary_evidence": [],
       "previous_event_digest": "sha256:5c294164f8fa69c52ce3cc3a3d6749b86dfa053cc497cb4341549f07843a7c48",
       "event_digest": "sha256:e5780be190a90a08066805d47b93a26f73f41099c40468b020905f2b4c74150d"
+    },
+    {
+      "sequence": 212,
+      "cohort_id": "docs-2026-11-29-orchestrator-v6",
+      "state": "VERIFIED",
+      "effective_at": "2026-11-29T22:43:16Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/46319249200/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/46319249200/job/141523282247",
+        "https://github.com/agent-teams-ai/.github/blob/943cb26b85c6a170952b8beb635c6d4aa393272c/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:e5780be190a90a08066805d47b93a26f73f41099c40468b020905f2b4c74150d",
+      "event_digest": "sha256:0ad7c1f15a833088188e1470867d9ffe34564ade6499e7e60939548de2bf9051"
+    },
+    {
+      "sequence": 213,
+      "cohort_id": "docs-2026-11-29-orchestrator-v6",
+      "state": "QUALIFIED",
+      "effective_at": "2026-11-29T22:43:16Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/46319249200/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/46319249200/job/141523282247",
+        "https://github.com/agent-teams-ai/.github/blob/943cb26b85c6a170952b8beb635c6d4aa393272c/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:0ad7c1f15a833088188e1470867d9ffe34564ade6499e7e60939548de2bf9051",
+      "event_digest": "sha256:809e2e874afe183455a444337b3012592c74c38c22f6f9946a5e28f3700e0663"
     }
   ]
 }
