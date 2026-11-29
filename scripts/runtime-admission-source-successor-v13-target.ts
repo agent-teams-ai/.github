@@ -33,7 +33,7 @@ export const FINITE_PULL = Object.freeze({
 } as const);
 export const INERT_B304_AUTHORITY = Object.freeze({
   path: "governance/docs-b304-policy-transition.json",
-  blob: "dfa5462ef91502e22a9e232daef01f171cdbe27c",
+  blob: "4549f390eaaae82984223dfc2dd26852fddbf149",
 });
 export const REQUIRED_ATOMIC_PATHS = Object.freeze([
   ".github/workflows/docs-admission-evidence.yml",
@@ -62,21 +62,21 @@ export const TARGET: BoundFiniteTarget | null = {
     pullId: 5545541520,
     headRef: "fix/docs-b304-policy-transition",
     baseSHA: "14a30449f4dc9736fd680b62aa3ea86567cc10e5",
-    headSHA: "e2a5370f5fee78c591f48376e2b1c3123264865c",
+    headSHA: "9fe56c877016fa797c1979173d89c21ff4895fad",
     baseTreeSHA: "a07e51c4568f0c3fce7801cce9cc2801c2d1225e",
-    headTreeSHA: "6fd696174f9d9a660dbdfa8d9a6a8d79a0b4edc7",
-    commits: 7,
+    headTreeSHA: "97a9cc33f7701e4ac98c3dd0b321a6eb0572b699",
+    commits: 8,
   },
   tuple: [
     [
       ".github/workflows/docs-admission-evidence.yml",
       "aa6570aa02f19c34085f2e05dc2934514fe9ebd5",
-      "24fbf5a71b467a2353385171111c70bb0b5727d3",
+      "b86459dddde58b4a55d55e329811b09fb8234ee0",
     ],
     [
       "docs/development/docs-b304-policy-transition-wip.md",
       null,
-      "93688e78f32f0051ddbb9c8e5ccc2bb795dc52de",
+      "340b1445c9a1b2da822d8800454b165208e6e9d1",
     ],
     [
       "docs/engineering-quality-profile.json",
@@ -86,12 +86,12 @@ export const TARGET: BoundFiniteTarget | null = {
     [
       "docs/engineering-quality.md",
       "b99083fb1a1ff660879a97d3dc788c33935272c8",
-      "f43381acfcf7d2b70ec2558392fa521b165eddef",
+      "466d0b3cb16b7f8d4a4680601a6bb2c8411f88d2",
     ],
     [
       "governance/docs-b304-policy-transition.json",
       null,
-      "dfa5462ef91502e22a9e232daef01f171cdbe27c",
+      "4549f390eaaae82984223dfc2dd26852fddbf149",
     ],
     [
       "scripts/check-quality-scope.mjs",
@@ -106,16 +106,16 @@ export const TARGET: BoundFiniteTarget | null = {
     [
       "scripts/docs-admission-workflow.test.mjs",
       "fb272c2f9ebd5d0c99c20fa2579b06c9029759c7",
-      "f2419615d5d7ec81d0359dca1b61b8b08cb9368e",
+      "8d47f778ee5a3eeb195beec220dee8ca3ab34f19",
     ],
-    ["scripts/docs-b304-policy-fixtures.ts", null, "c1165a141cb9875e5d74705467cada2974a7fe8c"],
+    ["scripts/docs-b304-policy-fixtures.ts", null, "584858ebe326a346453ab9d5a6421c704f6e11fa"],
     [
       "scripts/docs-b304-policy-transition.test.ts",
       null,
-      "bd2e28561a8eedcc3af1cdbedda232f50194f2da",
+      "b9edc32fdcb736d378c0aac7797393808c02ff89",
     ],
-    ["scripts/docs-b304-policy-transition.ts", null, "748ee488beded03e65c8237889673969313a690b"],
-    ["scripts/docs-b304-policy-types.ts", null, "639c47e982d1698d889709cf3f2007520a985a0f"],
+    ["scripts/docs-b304-policy-transition.ts", null, "73366e13830b623f2e2cdf2440c3f257bd077dd9"],
+    ["scripts/docs-b304-policy-types.ts", null, "1dceda29359bc3a4a1f054910f7dfd4c703b0769"],
     [
       "scripts/fixtures/docs-b304-policy-transition/README.md",
       null,
@@ -236,6 +236,7 @@ export const TARGET: BoundFiniteTarget | null = {
     "7793baa10212850a4df5dbbdc641ab0701824057",
     "863fb0650f1ff97d510d47d024b2b4745bbd3c9a",
     "9cc3d5167da0c52fceb67e5c46572d86e031155a",
+    "9fe56c877016fa797c1979173d89c21ff4895fad",
     "a279690c05c9b47053ac6aace66d97aa438342e9",
     "b6222fe7edd972354d97d2d4be291ef0dd007112",
     "c717dc1b94a9bf1914a0b00e921511fc629f982c",

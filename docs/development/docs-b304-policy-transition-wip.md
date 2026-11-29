@@ -1,18 +1,20 @@
 # Finite b304 policy transition: design and delivery checkpoint
 
-Status: **integrated candidate, qualified source targets bound, source delivery pending**.
+Status: **integrated candidate with bounded ORCH pending retarget, source delivery pending**.
 
-This checkpoint combines the Runtime/Token binding from `a279690c` with the
-[EF amendment](#ef-candidate-amendment-2026-11-29) from `c717dc1b`. The finite
-authority now has three null slots. The earlier two-slot design and its
-validation below remain the basis; the amended source requires its own gates.
+This checkpoint preserves the Runtime/Token and EF integration published as
+`e2a5370f5fee78c591f48376e2b1c3123264865c` and adds the
+[ORCH pending-retarget amendment](#orch-pending-retarget-amendment-2026-11-29).
+The finite authority now has four null slots. The earlier two-slot design and
+three-slot integration below remain historical evidence; this amended source
+requires its own native gates and finite protected-source binding.
 
 The unbound implementation at `b6222fe7edd972354d97d2d4be291ef0dd007112`
 passed its hosted native and Node 24 suites. This integration preserves that
 owner, staging, IO and controller/workflow implementation and binds the
 complete qualified targets described below. The final binding and integration
 still require their own native gates, independent review and finite source
-delivery. All three candidate authority slots remain null; this source change does
+delivery. All four candidate authority slots remain null; this source change does
 not activate a grant, select a cohort or establish consumer success.
 
 Original implementation base: `57e3f5b91a9a0699b50d3553009b13112e0b1823`;
@@ -370,7 +372,7 @@ guards. Neither approval substitutes for implementation review.
 ## Work remaining at this checkpoint
 
 Run the ordinary native and Node 24 gates and independent review on the final
-bound integration. The complete targets are now source-defined; all three candidate
+bound integration. The complete targets are now source-defined; all four candidate
 authority slots remain null. There are no active grants or archived operational
 proof files in this source change.
 
@@ -431,8 +433,9 @@ the inert candidate bytes; workflow routing is not source or grant admission.
 The retained Runtime/Token captures and the two-execution limit above remain
 historical evidence with their existing freshness requirements. No old capture
 is relabeled as EF evidence or as proof of the later complete before policy.
-The authority file in this source candidate contains three null slots and no
-operational proof is published by the amendment.
+At the EF integration checkpoint the authority contained three null slots.
+No operational proof was published by that amendment; the later ORCH section
+below adds one further inert slot.
 
 The same four TypeScript owner/contract/fixture/test paths remain selected:
 32 strict entries and 54 maintained lint files. The workflow host and its
@@ -447,3 +450,70 @@ cancellations. Those results do not qualify this later combined binding.
 Its own focused and full native results remain pending at this source checkpoint. The protected composite source transition,
 immutable controls, canaries, ordinary merge and predecessor restoration remain
 the separate delivery route above.
+
+## ORCH pending-retarget amendment (2026-11-29)
+
+The fourth and final literal slot is `orch`, repository
+`agent-teams-ai/agent-teams-orchestrator` (`1310245598`). The existing Runtime,
+Token and EF four-field stable31 selection grammar is unchanged. ORCH has one
+separate grammar: its admitted, active consumer row must already be
+`rollout_pending`, with desired `docs-2026-11-27-orchestrator-v3`, desired
+generation 3, the exact profile4/cohort3/state3/receipt1/envelope1 coordinates,
+and observed stable31 generation 2 served by the immutable b304 controller.
+The sole permitted policy change is `desired_cohort_id` to
+`docs-2026-11-29-orchestrator-v5`. The complete observed record, packages,
+caller, evidence, status, generations, coordinates, other rows, header and
+inventory remain unchanged. This is not observation closure or cancellation.
+
+The same finite owner embeds the complete original v5 record and QUALIFIED
+event from PR #490 candidate B `17445989afc7f4a9908916a9a2416802311bc8f1`:
+
+- Record: `sha256:c60691e6290f3c381625f6e21e0ad7b6e7250c381f57817067b6c3057381f7fe`.
+- QUALIFIED event: `sha256:df84273d4017f164fca329a480564ee5744a05d6d2c2963a3965e4bcc434ab04`.
+- Managed closure: `sha256:9f6614c8e0402b400053af5cb46c422ff237962994b6bcadc58021367d2a806a`.
+
+This static binding is inert while the exact record and event are absent from
+the live operation base. The unchanged complete-registry predicate is required
+for archive, activation and selection. A qualified candidate or head-supplied
+registry cannot substitute for that base. The factory accepts no ORCH target,
+repository list, callback, environment or CLI override.
+
+The route addresses an observed cycle. ORCH's current default-branch b304 job
+rejects the generation3 pending row before consumer code. Changing only its
+caller pin fails the stable31 workflow-authority contract. The earlier v3
+controller `997f24396598f93cf1b03bb26436a5ec7686ddef` also computes a different
+runtime-closure digest for the actual generated M7957 source because its
+receipt verifier uses locale ordering; the qualified v5 controller
+`8d8f541470be450ec850f31599749b30197bcf37` uses the accepted ordinal repair.
+The ordinary admission route requires current consumer evidence and the
+selected cohort's explicit upgrade edge, so it does not grant this pending
+retarget automatically. These source diagnostics are not hosted consumer
+success or a new policy grant.
+
+Only `governance/evidence/docs-b304-policy-transition/orch.json` is routed as a
+new regular ORCH archive. Its dedicated push must retain the exact source
+head/tree, unchanged admitted managed preimages, full check census, original
+run/attempt/jobs and complete parser-rejection logs. ORCH has no Runtime Nightly
+proof slot. Archive creation, one-time activation, exact operation PR/base and
+source bindings, a verified current owner/admin decision, seven-day maximum,
+final live rereads, failure retention and restrictive revocation use the
+existing kernel unchanged. At most one of the four slots may be active.
+
+Runtime must still complete observation before Token. ORCH remains one pending
+wave until its real v5 adoption, ordinary default-branch Docs/native success and
+ordinary observed closure. EF retains the same ordinary pending-wave gate;
+adding ORCH does not waive it. Code installation contains all four null slots
+and no operational archive. Real source delivery, registry acceptance, proof,
+authorization, consumer adoption and observed closure are separate steps.
+
+The ORCH unit fixture is explicitly a synthetic transformation of the retained
+Token capture, paired with the genuine source-bound v5 record/event and exact
+pending ORCH policy row. It is not ORCH provider evidence; retained capture
+bytes remain immutable. Tests cover the one-field positive, all-four-null
+installation, rejected old three-slot shape, wrong before state and observed
+identity, extra-field and unrelated changes, wrong/unqualified/base-absent
+targets, exact archive/source bindings, serial and single-active limits,
+expiration, one-time use and current-head drift. The same four TypeScript
+entries and localized existing workflow fixture remain within the existing
+strict, stock lint, format and owning test routes. Prior e2a native successes
+(5,996 current plus 9 frozen tests per Node lane) do not qualify these new bytes.

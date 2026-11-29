@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isDeepStrictEqual } from "node:util";
 import {
   B304_POLICY_AUTHORITY_PATH as AUTHORITY,
   B304_POLICY_BOUND_TARGET,
   B304_POLICY_EF_BOUND_TARGET,
+  B304_POLICY_ORCH_BOUND_TARGET,
   B304_POLICY_PROOF_PATHS,
   createB304PolicyTransitionOwner,
   isB304PolicyTransitionSource,
@@ -21,6 +23,7 @@ import {
   EXCEPTIONS,
   LEGACY,
   RUNNER,
+  ORCH_REGISTRY_SOURCE,
   blob,
   digest,
   encode,
@@ -106,7 +109,7 @@ void test("absent and exactly inert installed authority mint no recovery closure
   f.overrides.set(BASE + ":" + AUTHORITY, null);
   assert.equal(await f.owner.prepare(f.input), undefined);
   f.overrides.delete(BASE + ":" + AUTHORITY);
-  f.setAuthority({ schema_version: 1, runtime: null, token: null, ef: null });
+  f.setAuthority({ schema_version: 1, runtime: null, token: null, ef: null, orch: null });
   assert.equal(await f.owner.prepare(f.input), undefined);
   assert.equal(await prepareB304PolicyTransition(f.input), undefined);
   assert.equal(
@@ -898,7 +901,7 @@ void test("complete check reader has no foreign repository or ambiguous revision
     return { total_count: 1, check_runs: [{ id: 1 }] };
   };
   for (const [repo, revision] of [
-    ["agent-teams-ai/agent-teams-orchestrator", HEAD],
+    ["agent-teams-ai/foreign", HEAD],
     ["agent-teams-ai/agent-runtime", "main"],
     ["agent-teams-ai/agent-runtime", "0".repeat(40)],
   ] as const) {
@@ -1228,7 +1231,7 @@ void test("the EF authority is closed, single-active and cannot occupy another r
       document["ef"] = null;
     },
     (document: PolicyMapping) => {
-      object(object(document["ef"])["operation"])["repository_id"] = 1310245598;
+      object(object(document["ef"])["operation"])["repository_id"] = 1310245599;
     },
   ]) {
     const f = fixture("ef");
@@ -1282,6 +1285,7 @@ void test("synthetic EF archive has one exact proof path, no Nightly slot and no
     runtime: null,
     token: null,
     ef: null,
+    orch: null,
   });
   await assert.rejects(
     f.owner.stage(
@@ -1410,4 +1414,330 @@ void test("the EF slot cannot be cleared, reused, reactivated or renewed", async
     value.state.stagedHead.set(AUTHORITY, value.state.candidate);
     await assert.rejects(value.run(), /slot|revok|single-use/u);
   }
+});
+
+void test("ORCH binds the complete genuine v5 qualification without selecting it in the current base", () => {
+  const registry = parse(git(REGISTRY, ORCH_REGISTRY_SOURCE));
+  const cohort = rows(registry["cohorts"])
+    .map(object)
+    .find((row) => row["cohort_id"] === "docs-2026-11-29-orchestrator-v5");
+  const event = rows(registry["events"])
+    .map(object)
+    .find(
+      (row) =>
+        row["cohort_id"] === "docs-2026-11-29-orchestrator-v5" && row["state"] === "QUALIFIED",
+    );
+  assert.deepEqual(B304_POLICY_ORCH_BOUND_TARGET, { cohort, qualified_event: event });
+  assert.equal(
+    B304_POLICY_ORCH_BOUND_TARGET.cohort["record_digest"],
+    "sha256:c60691e6290f3c381625f6e21e0ad7b6e7250c381f57817067b6c3057381f7fe",
+  );
+  assert.equal(
+    B304_POLICY_ORCH_BOUND_TARGET.qualified_event["event_digest"],
+    "sha256:df84273d4017f164fca329a480564ee5744a05d6d2c2963a3965e4bcc434ab04",
+  );
+  assert.deepEqual(B304_POLICY_ORCH_BOUND_TARGET.cohort["canary_repositories"], [
+    { repository: "agent-teams-ai/agent-teams-orchestrator", repository_id: 1310245598 },
+  ]);
+  const current = parse(git(REGISTRY, "14a30449f4dc9736fd680b62aa3ea86567cc10e5"));
+  assert.equal(
+    rows(current["cohorts"])
+      .map(object)
+      .some((row) => row["cohort_id"] === cohort?.["cohort_id"]),
+    false,
+  );
+  assert.throws(() => createB304PolicyTransitionOwner(B304_POLICY_ORCH_BOUND_TARGET), /canary/u);
+});
+
+void test("the four-slot inert authority is closed and the prior three-slot shape cannot activate anything", async () => {
+  const f = fixture("orch");
+  f.setAuthority({ schema_version: 1, runtime: null, token: null, ef: null, orch: null });
+  assert.equal(await prepareB304PolicyTransition(f.input), undefined);
+  assert.equal(
+    f.state.calls.some((name) => name === "checks" || name === "decision"),
+    false,
+  );
+  for (const value of [
+    { schema_version: 1, runtime: null, token: null, ef: null },
+    { schema_version: 1, runtime: null, token: null, ef: null, orch: null, arbitrary: null },
+  ]) {
+    f.setAuthority(value);
+    await assert.rejects(prepareB304PolicyTransition(f.input), /closed/u);
+  }
+});
+
+void test("synthetic ORCH recovery retargets only the real pending-v3 desired field and preserves all observations", async () => {
+  const f = fixture("orch");
+  assert.equal(f.providerEvidence, "synthetic-token-to-orch-unit-fixture");
+  const before = rowFor(parse(f.input.basePolicyBytes), f.id);
+  assert.deepEqual(
+    before,
+    rowFor(parse(git(POLICY, "14a30449f4dc9736fd680b62aa3ea86567cc10e5")), f.id),
+  );
+  assert.equal(before["desired_cohort_id"], "docs-2026-11-27-orchestrator-v3");
+  assert.equal(before["desired_cohort_generation"], 3);
+  assert.equal(before["cohort_binding_status"], "rollout_pending");
+  assert.deepEqual(f.entry, { ...before, desired_cohort_id: "docs-2026-11-29-orchestrator-v5" });
+  assert.deepEqual(
+    Object.entries(before)
+      .filter(([key]) => !isDeepStrictEqual(before[key], f.entry[key]))
+      .map(([key]) => key),
+    ["desired_cohort_id"],
+  );
+  for (const slot of ["runtime", "token", "ef"] as const) {
+    assert.equal(f.authority[slot], null);
+  }
+  const checks = structuredClone(f.native.checks);
+  const capability = await prepareB304PolicyTransition(f.input);
+  assert.ok(capability);
+  const pending = await capability.verify(f.entry, f.head, f.adapters);
+  assert.equal(pending.repository_id, 1310245598);
+  assert.equal(await capability.verify(f.entry, f.head, f.adapters), pending);
+  assert.equal(pending.semantics, "unverified");
+  assert.equal(pending.qualification, "unverified");
+  const unrelated = { repository_id: 1310245598, reason: "synthetic independent native failure" };
+  const report = { recovery_pending: [pending], failures: [unrelated] };
+  const result = await capability.finalize(report, f.execution);
+  assert.equal(rows(result.legacyView["failures"])[0], unrelated);
+  assert.deepEqual(f.native.checks, checks);
+  assert.deepEqual(rows(f.proof["checks"]), checks);
+  await assert.rejects(capability.finalize(report, f.execution), /consumed/u);
+});
+
+void test("ORCH refuses the wrong pending source, observed generation, caller or coordinates", async () => {
+  for (const [field, value, pattern] of [
+    ["desired_cohort_id", "docs-2026-11-27-orchestrator-v4", /desired v3/u],
+    ["desired_cohort_id", "docs-2026-10-03-stable31", /desired v3/u],
+    ["desired_cohort_generation", 2, /generation3/u],
+    ["cohort_binding_status", "bound", /remains pending/u],
+    ["observed_cohort_id", "docs-2026-11-27-orchestrator-v3", /source generation\/runner/u],
+    ["observed_cohort_generation", 3, /source generation\/runner/u],
+    [
+      "reusable_workflow_revision",
+      "8d8f541470be450ec850f31599749b30197bcf37",
+      /source generation\/runner/u,
+    ],
+    ["v3_qualification_coordinates", { profile_schema_version: 3 }, /before coordinates/u],
+  ] as const) {
+    const f = fixture("orch"),
+      before = parse(f.input.basePolicyBytes);
+    rowFor(before, f.id)[field] = value;
+    replaceBefore(f, encode(before));
+    await assert.rejects(f.owner.prepare(f.input), pattern);
+  }
+});
+
+void test("ORCH rejects every second field, unrelated row, policy header and inventory change", async () => {
+  for (const change of [
+    (document: PolicyMapping) => {
+      rowFor(document, 1310245598)["observed_cohort_id"] = "docs-2026-11-29-orchestrator-v5";
+    },
+    (document: PolicyMapping) => {
+      rowFor(document, 1310245598)["observed_cohort_record_digest"] = "sha256:" + "1".repeat(64);
+    },
+    (document: PolicyMapping) => {
+      rowFor(document, 1310245598)["observed_default_branch_evidence"] = {};
+    },
+    (document: PolicyMapping) => {
+      rowFor(document, 1310245598)["desired_cohort_generation"] = 2;
+    },
+    (document: PolicyMapping) => {
+      rowFor(document, 1310245598)["cohort_binding_status"] = "bound";
+    },
+    (document: PolicyMapping) => {
+      rowFor(document, 1310245598)["v3_qualification_coordinates"] = {};
+    },
+    (document: PolicyMapping) => {
+      rowFor(document, 1333298097)["protocol_required"] = false;
+    },
+    (document: PolicyMapping) => {
+      document["schema_version"] = 99;
+    },
+    (document: PolicyMapping) => {
+      rows(document["repositories"]).pop();
+    },
+  ]) {
+    const f = fixture("orch");
+    await assert.rejects(f.owner.prepare(changedAfter(f, change)), /one-field ORCH|unchanged/u);
+  }
+});
+
+void test("ORCH target is source-bound and cannot be replaced by v4, another canary or head data", async () => {
+  for (const kind of ["v4", "digest", "extra-canary"] as const) {
+    const f = fixture("orch");
+    editAuthority(f, (document) => {
+      const binding = object(object(object(document["orch"])["operation"])["target"]);
+      const cohort = object(binding["cohort"]);
+      if (kind === "v4") {
+        cohort["cohort_id"] = "docs-2026-11-27-orchestrator-v4";
+        object(binding["qualified_event"])["cohort_id"] = cohort["cohort_id"];
+      } else if (kind === "digest") {
+        cohort["record_digest"] = "sha256:" + "1".repeat(64);
+      } else {
+        rows(cohort["canary_repositories"]).push({
+          repository: "agent-teams-ai/extension-foundation",
+          repository_id: 1333298097,
+        });
+      }
+    });
+    await assert.rejects(f.owner.prepare(f.input), /source-defined target|canary/u);
+  }
+});
+
+function registryInput(f: Fixture, registryBytes: Buffer): void {
+  f.base.set(REGISTRY, registryBytes);
+  f.input = { ...f.input, registryBytes };
+  object(f.record["operation"])["registry_blob"] = blob(registryBytes);
+  f.sync();
+}
+
+void test("ORCH selection requires the genuine qualified target in the exact base registry", async () => {
+  for (const kind of ["absent", "unqualified", "changed-event", "changed-record"] as const) {
+    const f = fixture("orch");
+    const registry =
+      kind === "absent"
+        ? parse(git(REGISTRY, "14a30449f4dc9736fd680b62aa3ea86567cc10e5"))
+        : structuredClone(f.registry);
+    const event = rows(registry["events"])
+      .map(object)
+      .find((value) => value["event_digest"] === f.binding.qualified_event["event_digest"]);
+    if (kind === "unqualified") {
+      registry["events"] = rows(registry["events"]).filter((value) => value !== event);
+    } else if (kind === "changed-event") {
+      assert.ok(event);
+      event["effective_at"] = "2026-11-29T03:00:00Z";
+    } else if (kind === "changed-record") {
+      const cohort = rows(registry["cohorts"])
+        .map(object)
+        .find((value) => value["cohort_id"] === "docs-2026-11-29-orchestrator-v5");
+      assert.ok(cohort);
+      cohort["channel"] = "head-supplied";
+    }
+    registryInput(f, encode(registry));
+    await assert.rejects(
+      f.owner.prepare(f.input),
+      /complete target record|complete qualification event/u,
+    );
+  }
+  const headOnly = fixture("orch");
+  headOnly.base.set(REGISTRY, git(REGISTRY, "14a30449f4dc9736fd680b62aa3ea86567cc10e5"));
+  await assert.rejects(headOnly.owner.prepare(headOnly.input), /exact complete base/u);
+  const absent = fixture("orch");
+  registryInput(absent, git(REGISTRY, "14a30449f4dc9736fd680b62aa3ea86567cc10e5"));
+  await assert.rejects(staging(absent, "archive").run(), /complete target record/u);
+  await assert.rejects(staging(absent).run(), /staged rollout lacks an explicit migration edge/u);
+});
+
+void test("synthetic ORCH archive and activation preserve one pending wave without completing observation", async () => {
+  const f = fixture("orch");
+  const archive = staging(f, "archive");
+  assert.deepEqual(archive.execution.changed_files, [B304_POLICY_PROOF_PATHS.orch]);
+  const archived = await archive.run();
+  assert.equal(archived["capability_created"], false);
+  assert.equal(archived["qualification"], "unverified");
+  const activation = staging(f);
+  const staged = await activation.run();
+  assert.equal(object(staged["verification"])["classification"], "authorization_staged");
+  assert.equal(staged["capability_created"], false);
+  assert.equal(f.entry["observed_cohort_id"], "docs-2026-10-03-stable31");
+  assert.equal(f.entry["observed_cohort_generation"], 2);
+  assert.equal(f.entry["cohort_binding_status"], "rollout_pending");
+  assert.deepEqual(parse(activation.state.originalBase.get(AUTHORITY) ?? Buffer.alloc(0)), {
+    schema_version: 1,
+    runtime: null,
+    token: null,
+    ef: null,
+    orch: null,
+  });
+});
+
+void test("ORCH cannot share active authority or borrow another slot or proof path", async () => {
+  for (const slot of ["runtime", "token", "ef"] as const) {
+    const f = fixture("orch");
+    editAuthority(f, (document) => {
+      document[slot] = fixture(slot).record;
+    });
+    await assert.rejects(f.owner.prepare(f.input), /one active slot/u);
+  }
+  const wrongSlot = fixture("orch");
+  editAuthority(wrongSlot, (document) => {
+    document["ef"] = document["orch"];
+    document["orch"] = null;
+  });
+  await assert.rejects(wrongSlot.owner.prepare(wrongSlot.input), /fixed authority slot/u);
+  const wrongPath = fixture("orch");
+  object(wrongPath.record["proof"])["path"] = B304_POLICY_PROOF_PATHS.ef;
+  assert.throws(wrongPath.sync, /fixed proof\/verifier path/u);
+  const nightly = fixture("orch");
+  object(nightly.proof["executions"])["runtime_nightly"] = executionProof(
+    fixture(),
+    "runtime_nightly",
+  );
+  nightly.sync();
+  await assert.rejects(staging(nightly, "archive").run(), /Nightly proof belongs only to Runtime/u);
+});
+
+void test("ORCH retains seven-day expiry, revoked-state refusal and the single-use slot", async () => {
+  const f = fixture("orch");
+  assert.ok(await f.owner.prepare({ ...f.input, asOf: string(f.record["valid_from"]) }));
+  await assert.rejects(
+    f.owner.prepare({ ...f.input, asOf: string(f.record["expires_at"]) }),
+    /inactive\/expired/u,
+  );
+  editAuthority(f, (document) => {
+    object(document["orch"])["expires_at"] = "2026-12-07T04:00:00Z";
+  });
+  await assert.rejects(f.owner.prepare(f.input), /seven-day/u);
+  for (const kind of ["clear", "reactivate", "renew"] as const) {
+    const value = staging(fixture("orch"));
+    const after = parse(value.state.candidate),
+      before = structuredClone(after);
+    if (kind !== "renew") {
+      object(before["orch"])["state"] = "revoked";
+    }
+    if (kind === "clear") {
+      after["orch"] = null;
+    }
+    if (kind === "renew") {
+      object(after["orch"])["expires_at"] = "2026-12-01T04:00:00Z";
+    }
+    value.state.originalBase.set(AUTHORITY, encode(before));
+    value.state.candidate = encode(after);
+    value.state.stagedHead.set(AUTHORITY, value.state.candidate);
+    await assert.rejects(value.run(), /slot|revok|single-use/u);
+  }
+});
+
+void test("ORCH refuses source, archive and current-head changes through finalization", async () => {
+  const corrupt = fixture("orch");
+  corrupt.overrides.set(
+    string(object(corrupt.record["proof"])["revision"]) + ":" + B304_POLICY_PROOF_PATHS.orch,
+    Buffer.from("{}\n"),
+  );
+  await assert.rejects(verified(corrupt), /blob|coordinate/u);
+  const source = fixture("orch");
+  source.overrides.set(
+    source.repository + ":" + source.head + ":.github/workflows/docs-protocol.yml",
+    Buffer.from("changed\n"),
+  );
+  await assert.rejects(verified(source), /source managed blob/u);
+  const changed = fixture("orch");
+  const { capability, pending } = await verified(changed);
+  await capability.verify(changed.entry, changed.head, changed.adapters);
+  changed.state.sourceHead = HEAD;
+  await assert.rejects(
+    capability.finalize({ recovery_pending: [pending], failures: [] }, changed.execution),
+    /current source head/u,
+  );
+});
+
+void test("ORCH read-only adapters admit its exact managed paths but no Nightly or foreign repository", async () => {
+  const f = sourceReaderFixture("agent-teams-ai/agent-teams-orchestrator");
+  assert.deepEqual(await readB304SourceFile(f.repository, f.path, HEAD, f.read), f.bytes);
+  const prior = f.calls.length;
+  await assert.rejects(
+    readB304SourceFile(f.repository, ".github/workflows/ci-nightly.yml", HEAD, f.read),
+  );
+  await assert.rejects(readB304SourceCommit("agent-teams-ai/foreign", HEAD, f.read));
+  assert.equal(f.calls.length, prior);
 });

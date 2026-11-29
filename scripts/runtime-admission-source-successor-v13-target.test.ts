@@ -51,14 +51,14 @@ function authorityFixture(bytes: Buffer) {
   };
 }
 
-void test("V13 source accepts only the independently observed three-null-slot authority bytes", async () => {
+void test("V13 source accepts only the independently observed four-null-slot authority bytes", async () => {
   const bytes = await readFile(
     new URL("../governance/docs-b304-policy-transition.json", import.meta.url),
   );
   const actual: unknown = JSON.parse(bytes.toString("utf8"));
-  assert.deepEqual(actual, { schema_version: 1, runtime: null, token: null, ef: null });
+  assert.deepEqual(actual, { schema_version: 1, runtime: null, token: null, ef: null, orch: null });
   const fixture = authorityFixture(bytes);
-  assert.equal(fixture.blob, "dfa5462ef91502e22a9e232daef01f171cdbe27c");
+  assert.equal(fixture.blob, "4549f390eaaae82984223dfc2dd26852fddbf149");
   assert.equal(INERT_B304_AUTHORITY.blob, fixture.blob);
   assert.doesNotThrow(() => assertFiniteTargetBinding(fixture.binding));
 });
@@ -75,21 +75,41 @@ void test("V13 EF amendment refuses the exact previously admitted two-slot autho
   );
 });
 
-void test("V13 source cannot install active EF authority while the other slots remain null", () => {
+void test("V13 ORCH amendment refuses the exact previously admitted three-slot authority", () => {
   const bytes = Buffer.from(
-    JSON.stringify(
-      { schema_version: 1, runtime: null, token: null, ef: { status: "active" } },
-      null,
-      2,
-    ) + "\n",
+    JSON.stringify({ schema_version: 1, runtime: null, token: null, ef: null }, null, 2) + "\n",
   );
   const fixture = authorityFixture(bytes);
-  assert.notEqual(fixture.blob, "dfa5462ef91502e22a9e232daef01f171cdbe27c");
+  assert.equal(fixture.blob, "dfa5462ef91502e22a9e232daef01f171cdbe27c");
   assert.throws(
     () => assertFiniteTargetBinding(fixture.binding),
     /exact inert-null policy authority/u,
   );
 });
+
+for (const slot of ["ef", "orch"] as const) {
+  void test(`V13 source cannot install active ${slot.toUpperCase()} authority while the other slots remain null`, () => {
+    const bytes = Buffer.from(
+      JSON.stringify(
+        {
+          schema_version: 1,
+          runtime: null,
+          token: null,
+          ef: slot === "ef" ? { status: "active" } : null,
+          orch: slot === "orch" ? { status: "active" } : null,
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+    const fixture = authorityFixture(bytes);
+    assert.notEqual(fixture.blob, "4549f390eaaae82984223dfc2dd26852fddbf149");
+    assert.throws(
+      () => assertFiniteTargetBinding(fixture.binding),
+      /exact inert-null policy authority/u,
+    );
+  });
+}
 
 void test("V13 finite parser accepts a complete schema and refuses an unbound source", () => {
   const fixture = parserFixture();

@@ -1,31 +1,45 @@
 # Bounded Runtime and Admission Source V13 preparation
 
-Status: bound amendment of the existing preparation source. Its complete native
-preparation is pending. No canonical source ref, source lock, required context,
-caller, protected-source qualification or consumer grant is installed.
+Status: bound candidate amendment of the existing preparation source. Its
+complete native preparation is pending. This preparation makes no canonical
+source, source-lock, required-context or consumer-grant claim. Publication must
+first reconcile the existing d40/e2a source operation; a frozen source may not
+be overwritten or silently retargeted.
 
 ## Exact functional target
 
 The finite source leg is Central PR486, pull identity 5545541520, repository
 agent-teams-ai/.github ID 1316243981, head ref
 fix/docs-b304-policy-transition. This amendment binds the independently reviewed
-combined head `e2a5370f5fee78c591f48376e2b1c3123264865c`, tree
-`6fd696174f9d9a660dbdfa8d9a6a8d79a0b4edc7`, against actual protected main
+candidate commit `9fe56c877016fa797c1979173d89c21ff4895fad`, tree
+`97a9cc33f7701e4ac98c3dd0b321a6eb0572b699`, against protected base
 `14a30449f4dc9736fd680b62aa3ea86567cc10e5`, tree
 `a07e51c4568f0c3fce7801cce9cc2801c2d1225e`. The binding contains all 35 changed
-file-image tuples and the complete seven-commit census in canonical order.
+file-image tuples and the complete eight-commit census in canonical order.
+The candidate is a genuine provider Git object with sole parent e2a5370; object
+creation alone does not advance the PR or satisfy source qualification. The
+protected route must observe the exact live PR/head/base before accepting it.
 
 The functional source retains the genuine Runtime/Token target
 docs-2026-11-29-runtime-token-v3 and the separately bound EF target
 docs-2026-11-28-stable36. Their complete published records and QUALIFIED events
-remain exact. These source bindings activate neither consumer family.
+remain exact. It adds the sole-ORCH docs-2026-11-29-orchestrator-v5 record and
+QUALIFIED event from independently verified candidate B17445989. The binding
+does not accept that candidate: archive, activation and selection still require
+the complete qualified target in the exact live operation base.
 
-The only newly installed policy authority is the exact inert three-slot image:
-schema1/runtime:null/token:null/ef:null, blob
-dfa5462ef91502e22a9e232daef01f171cdbe27c. The prior two-slot image and an active
-EF image have separate rejecting controls. Later consumer data grants belong
-to separate bounded activation. This source leg grants no recovery, changes no
-ordinary cohort policy and does not alter the existing Orchestrator rollout.
+The only newly installed policy authority is the exact inert four-slot image:
+schema1/runtime:null/token:null/ef:null/orch:null, blob
+4549f390eaaae82984223dfc2dd26852fddbf149. The prior two- and three-slot images
+and active EF and ORCH images have separate rejecting controls. Later consumer
+data grants belong to separate bounded activation. This source leg grants no
+recovery and changes no ordinary cohort policy or observed rollout state.
+
+The new ORCH grammar can change only desired_cohort_id from its existing
+pending v3 to v5. Desired generation 3, exact coordinates, stable31 observation
+at generation 2, b304 runner, every other row field, other rows and policy
+header remain fixed. Existing Runtime/Token/EF selection, source/proof/admin
+checks, seven-day limit, final rereads and single-use finalization are retained.
 
 ## Retained source and origins
 
@@ -47,8 +61,9 @@ frozen owners against the same complete provider snapshot and retains both
 independent refusals. Its literal V1 oracle and historical fixture remain
 unchanged.
 
-The amended source must retain owner preparation e0fea855 and actual functional
-head e2a5370 as ancestors. The retained preparation already carries accepted
+The amended source must retain owner preparation d40bf65d and actual functional
+candidate 9fe56c87 as ancestors. D40 preserves e0fea855 and e2a5370. The retained
+preparation already carries accepted
 V7 and V4 history. These two parents preserve the frozen owner origins and the
 actual target ancestry without an additional historical source parent. The
 complete source tree, regular files, exact local HEAD, ambient hooks and
@@ -72,7 +87,10 @@ Original preparation run
 [46219972070/1](https://github.com/agent-teams-ai/.github/actions/runs/46219972070)
 passed the complete pinned preparation route on physical Node 26.11.1 and
 24.21.0 for e0fea855. That result belongs to the earlier two-slot target and is
-not qualification of this amended source.
+not qualification of this amended source. The later d40 preparation
+[46221491232/1](https://github.com/agent-teams-ai/.github/actions/runs/46221491232)
+passed both complete pinned Node lanes with 6240 current and 9 frozen cases
+per lane; that result belongs to the earlier three-slot target.
 
 The combined functional head e2a5370 passed its original
 [Node 26 CI](https://github.com/agent-teams-ai/.github/actions/runs/46220070937)
@@ -80,7 +98,11 @@ and [Node 24 CI](https://github.com/agent-teams-ai/.github/actions/runs/46220071
 Those functional gates do not replace complete preparation of the additional
 source machinery. An earlier local focused run was interrupted by executor
 unavailability; its terminal result remains unconfirmed and is not counted as
-a pass.
+a pass. The new nine-file functional amendment passed all owning local gates
+and complete 346-case focused coverage on its exact frozen tree: 157 owner and
+workflow cases, then 189 historical admission cases after authentic Git inputs
+were restored. The initial mixed invocation remains a failed command; neither
+local coverage nor earlier e2a native runs qualify the new candidate natively.
 
 The existing preparation workflow runs `pnpm check` on both exact Node lanes,
 including the bound-source suite, dedicated strict compilation and the current

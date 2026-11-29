@@ -123,7 +123,8 @@ async function fixture(mutate = () => {}) {
       [EXCEPTIONS_PATH]: `synthetic:${EXCEPTIONS_PATH}`,
       [INVENTORY_PATH]: `synthetic:${INVENTORY_PATH}`,
       [B304_AUTHORITY_PATH]: '{"schema_version":1,"authorization":null}',
-      [B304_POLICY_AUTHORITY_PATH]: '{"schema_version":1,"runtime":null,"token":null,"ef":null}',
+      [B304_POLICY_AUTHORITY_PATH]:
+        '{"schema_version":1,"runtime":null,"token":null,"ef":null,"orch":null}',
       "README.md": "unchanged",
     },
     mutateTree: () => {},
@@ -177,6 +178,7 @@ async function fixture(mutate = () => {}) {
               "governance/evidence/docs-b304-policy-transition/runtime.json",
               "governance/evidence/docs-b304-policy-transition/token.json",
               "governance/evidence/docs-b304-policy-transition/ef.json",
+              "governance/evidence/docs-b304-policy-transition/orch.json",
             ].includes(filePath),
           );
           state.contentCalls++;
@@ -399,6 +401,35 @@ const mutations = {
         status: "renamed",
       },
     ];
+  },
+  "ORCH finite proof modification": (s) => {
+    s.files = [
+      { filename: "governance/evidence/docs-b304-policy-transition/orch.json", status: "modified" },
+    ];
+  },
+  "ORCH finite proof rename": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/orch.json",
+        previous_filename: "docs/old-proof.json",
+        status: "renamed",
+      },
+    ];
+  },
+  "unrecognized ORCH finite proof path": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/orchestrator.json",
+        status: "added",
+      },
+    ];
+  },
+  "ORCH finite proof mixed with policy selection": (s) => {
+    s.files.push({
+      filename: "governance/evidence/docs-b304-policy-transition/orch.json",
+      status: "added",
+    });
+    s.context.payload.pull_request.changed_files++;
   },
   "EF finite proof modification": (s) => {
     s.files = [
@@ -628,10 +659,17 @@ for (const [mode, filePath, status, content, verifier] of [
     "docs-b304-policy-transition.ts",
   ],
   [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/orch.json",
+    "added",
+    '{"inert":"orch-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
     "b304-policy-stage",
     B304_POLICY_AUTHORITY_PATH,
     "modified",
-    '{"schema_version":1,"runtime":{"state":"active"},"token":null,"ef":null}',
+    '{"schema_version":1,"runtime":{"state":"active"},"token":null,"ef":null,"orch":null}',
     "docs-b304-policy-transition.ts",
   ],
 ]) {

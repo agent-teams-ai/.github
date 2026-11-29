@@ -8,6 +8,7 @@ import type { Schema } from "ajv/dist/2020.js";
 import {
   B304_POLICY_AUTHORITY_PATH as AUTHORITY,
   B304_POLICY_EF_BOUND_TARGET,
+  B304_POLICY_ORCH_BOUND_TARGET,
   B304_POLICY_PROOF_PATHS,
   B304_POLICY_VERIFIER_PATH as VERIFIER,
   b304PolicyDecisionText,
@@ -24,6 +25,7 @@ import type {
 
 export const CENTRAL = "agent-teams-ai/.github";
 export const SOURCE = "57e3f5b91a9a0699b50d3553009b13112e0b1823";
+export const ORCH_REGISTRY_SOURCE = "17445989afc7f4a9908916a9a2416802311bc8f1";
 export const CONTROLLER = "a9d0b5edc5a98337276a1f213dc8663fdb295beb";
 export const RUNNER = "b30455e32cf5d54ade6d8301637701347e4ce57c";
 export const POLICY = "governance/docs-protocol-policy-v2.json";
@@ -210,12 +212,17 @@ export function rowFor(policy: PolicyMapping, id: number): PolicyMapping {
 }
 function selected(before: Buffer, id: number, binding: PolicyTargetBinding): Buffer {
   const after = parse(before);
-  Object.assign(rowFor(after, id), {
-    desired_cohort_id: binding.cohort["cohort_id"],
-    desired_cohort_generation: 3,
-    cohort_binding_status: "rollout_pending",
-    v3_qualification_coordinates: AFTER_COORDINATES,
-  });
+  Object.assign(
+    rowFor(after, id),
+    id === 1310245598
+      ? { desired_cohort_id: binding.cohort["cohort_id"] }
+      : {
+          desired_cohort_id: binding.cohort["cohort_id"],
+          desired_cohort_generation: 3,
+          cohort_binding_status: "rollout_pending",
+          v3_qualification_coordinates: AFTER_COORDINATES,
+        },
+  );
   return encode(after);
 }
 export function leaves(files: Map<string, Buffer>): Buffer {
@@ -238,32 +245,45 @@ export function leaves(files: Map<string, Buffer>): Buffer {
   );
 }
 
-// These EF-only unit inputs are deliberately synthetic transformations of the
-// retained Token capture. They are not EF provider evidence or an operational
-// incident proof. No original capture or log bytes are overwritten.
-function syntheticEfValue(value: unknown, originalHead: string): unknown {
+// These EF/ORCH unit inputs are deliberately synthetic transformations of the
+// retained Token capture. They are not consumer provider evidence or an
+// operational incident proof. Original capture and log bytes remain immutable.
+function syntheticConsumerValue(
+  value: unknown,
+  originalHead: string,
+  slot: "ef" | "orch",
+): unknown {
+  const repository =
+    slot === "ef"
+      ? "agent-teams-ai/extension-foundation"
+      : "agent-teams-ai/agent-teams-orchestrator";
+  const id = slot === "ef" ? 1333298097 : 1310245598;
+  const head = (slot === "ef" ? "6" : "8").repeat(40);
   if (typeof value === "string") {
     return value
-      .replaceAll("agent-teams-ai/agent-teams-token", "agent-teams-ai/extension-foundation")
-      .replaceAll("1348461381", "1333298097")
-      .replaceAll(originalHead, "6".repeat(40));
+      .replaceAll("agent-teams-ai/agent-teams-token", repository)
+      .replaceAll("1348461381", String(id))
+      .replaceAll(originalHead, head);
   }
   if (typeof value === "number") {
-    return value === 1348461381 ? 1333298097 : value;
+    return value === 1348461381 ? id : value;
   }
   if (Array.isArray(value)) {
-    return value.map((entry: unknown) => syntheticEfValue(entry, originalHead));
+    return value.map((entry: unknown) => syntheticConsumerValue(entry, originalHead, slot));
   }
   if (isMapping(value)) {
     return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [key, syntheticEfValue(entry, originalHead)]),
+      Object.entries(value).map(([key, entry]) => [
+        key,
+        syntheticConsumerValue(entry, originalHead, slot),
+      ]),
     );
   }
   return value;
 }
 
 export function fixture(slot: PolicySlot = "runtime") {
-  const captureSlot = slot === "ef" ? "token" : slot;
+  const captureSlot = slot === "runtime" ? "runtime" : "token";
   const retainedCapture = {
     source: parse(retained(captureSlot + "-source-files.json.gz")),
     provider: parse(retained(captureSlot + "-provider.json.gz")),
@@ -271,11 +291,13 @@ export function fixture(slot: PolicySlot = "runtime") {
   };
   const originalHead = string(retainedCapture.source["head"]);
   const inputs =
-    slot === "ef" ? object(syntheticEfValue(retainedCapture, originalHead)) : retainedCapture;
+    slot === "ef" || slot === "orch"
+      ? object(syntheticConsumerValue(retainedCapture, originalHead, slot))
+      : retainedCapture;
   const source = object(inputs["source"]),
     provider = object(inputs["provider"]);
-  if (slot === "ef") {
-    source["tree"] = "7".repeat(40);
+  if (slot === "ef" || slot === "orch") {
+    source["tree"] = (slot === "ef" ? "7" : "9").repeat(40);
     for (const kind of ["files", "extra_files"]) {
       for (const file of rows(source[kind]).map(object)) {
         file["blob"] = blob(Buffer.from(string(file["content"])));
@@ -313,15 +335,26 @@ export function fixture(slot: PolicySlot = "runtime") {
   }
   const repository = string(source["repository"]),
     head = string(source["head"]);
-  const id = slot === "runtime" ? 1314129620 : slot === "token" ? 1348461381 : 1333298097;
-  const registry = parse(git(REGISTRY)),
+  const id =
+    slot === "runtime"
+      ? 1314129620
+      : slot === "token"
+        ? 1348461381
+        : slot === "ef"
+          ? 1333298097
+          : 1310245598;
+  const registry = parse(git(REGISTRY, slot === "orch" ? ORCH_REGISTRY_SOURCE : SOURCE)),
     binding =
-      slot === "ef" ? structuredClone(B304_POLICY_EF_BOUND_TARGET) : syntheticTarget(registry);
+      slot === "ef"
+        ? structuredClone(B304_POLICY_EF_BOUND_TARGET)
+        : slot === "orch"
+          ? structuredClone(B304_POLICY_ORCH_BOUND_TARGET)
+          : syntheticTarget(registry);
   const before = git(POLICY),
     exceptions = git(EXCEPTIONS);
   const verifierBytes = readFileSync(new URL("./docs-b304-policy-transition.ts", import.meta.url));
   const state = {
-    now: "2026-11-28T22:00:00Z",
+    now: slot === "orch" ? "2026-11-29T05:00:00Z" : "2026-11-28T22:00:00Z",
     sourceHead: head,
     centralHead: BASE,
     ancestor: true,
@@ -354,8 +387,10 @@ export function fixture(slot: PolicySlot = "runtime") {
       }
       const capturedBytes = retained(prefix + "-" + suffix + ".log.gz");
       const bytes =
-        slot === "ef"
-          ? Buffer.from(string(syntheticEfValue(capturedBytes.toString("utf8"), originalHead)))
+        slot === "ef" || slot === "orch"
+          ? Buffer.from(
+              string(syntheticConsumerValue(capturedBytes.toString("utf8"), originalHead, slot)),
+            )
           : capturedBytes;
       const jobId = integer(job["id"]);
       logs.set(jobId, bytes);
@@ -417,8 +452,8 @@ export function fixture(slot: PolicySlot = "runtime") {
   const record: PolicyMapping = {
     id: "synthetic-b304-policy-" + slot,
     state: "active",
-    valid_from: "2026-11-28T21:00:00Z",
-    expires_at: "2026-11-29T21:00:00Z",
+    valid_from: slot === "orch" ? "2026-11-29T04:00:00Z" : "2026-11-28T21:00:00Z",
+    expires_at: slot === "orch" ? "2026-11-30T04:00:00Z" : "2026-11-29T21:00:00Z",
     controller: execution.controller,
     pull_number: execution.pull_number,
     pull_id: execution.pull_id,
@@ -446,7 +481,13 @@ export function fixture(slot: PolicySlot = "runtime") {
       body_digest: digest(Buffer.from("not yet synchronized")),
     },
   };
-  const authority: PolicyMapping = { schema_version: 1, runtime: null, token: null, ef: null };
+  const authority: PolicyMapping = {
+    schema_version: 1,
+    runtime: null,
+    token: null,
+    ef: null,
+    orch: null,
+  };
   authority[slot] = record;
   const comment: PolicyMapping = {};
   const overrides = new Map<string, Buffer | null>();
@@ -602,11 +643,15 @@ export function fixture(slot: PolicySlot = "runtime") {
     base.set(AUTHORITY, encode(authority));
   };
   sync();
-  const owner = createB304PolicyTransitionOwner(slot === "ef" ? null : binding);
+  const owner = createB304PolicyTransitionOwner(slot === "ef" || slot === "orch" ? null : binding);
   return {
     slot,
     providerEvidence:
-      slot === "ef" ? "synthetic-token-to-ef-unit-fixture" : "retained-provider-capture",
+      slot === "ef"
+        ? "synthetic-token-to-ef-unit-fixture"
+        : slot === "orch"
+          ? "synthetic-token-to-orch-unit-fixture"
+          : "retained-provider-capture",
     source,
     sourceFiles,
     allSourceFiles,
@@ -753,7 +798,10 @@ export function staging(f: Fixture, mode: "archive" | "stage" = "stage") {
   const candidate = mode === "archive" ? encode(f.proof) : encode(f.authority);
   const originalBase = new Map(f.base),
     stagedHead = new Map(f.base);
-  originalBase.set(AUTHORITY, encode({ schema_version: 1, runtime: null, token: null, ef: null }));
+  originalBase.set(
+    AUTHORITY,
+    encode({ schema_version: 1, runtime: null, token: null, ef: null, orch: null }),
+  );
   stagedHead.set(AUTHORITY, originalBase.get(AUTHORITY) ?? Buffer.alloc(0));
   stagedHead.set(file, candidate);
   const operationFiles = new Map(originalBase);
