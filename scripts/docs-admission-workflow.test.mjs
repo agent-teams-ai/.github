@@ -123,7 +123,7 @@ async function fixture(mutate = () => {}) {
       [EXCEPTIONS_PATH]: `synthetic:${EXCEPTIONS_PATH}`,
       [INVENTORY_PATH]: `synthetic:${INVENTORY_PATH}`,
       [B304_AUTHORITY_PATH]: '{"schema_version":1,"authorization":null}',
-      [B304_POLICY_AUTHORITY_PATH]: '{"schema_version":1,"runtime":null,"token":null}',
+      [B304_POLICY_AUTHORITY_PATH]: '{"schema_version":1,"runtime":null,"token":null,"ef":null}',
       "README.md": "unchanged",
     },
     mutateTree: () => {},
@@ -176,6 +176,7 @@ async function fixture(mutate = () => {}) {
               B304_POLICY_AUTHORITY_PATH,
               "governance/evidence/docs-b304-policy-transition/runtime.json",
               "governance/evidence/docs-b304-policy-transition/token.json",
+              "governance/evidence/docs-b304-policy-transition/ef.json",
             ].includes(filePath),
           );
           state.contentCalls++;
@@ -399,6 +400,35 @@ const mutations = {
       },
     ];
   },
+  "EF finite proof modification": (s) => {
+    s.files = [
+      { filename: "governance/evidence/docs-b304-policy-transition/ef.json", status: "modified" },
+    ];
+  },
+  "EF finite proof rename": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/ef.json",
+        previous_filename: "docs/old-proof.json",
+        status: "renamed",
+      },
+    ];
+  },
+  "unrecognized EF finite proof path": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/extension-foundation.json",
+        status: "added",
+      },
+    ];
+  },
+  "EF finite proof mixed with policy selection": (s) => {
+    s.files.push({
+      filename: "governance/evidence/docs-b304-policy-transition/ef.json",
+      status: "added",
+    });
+    s.context.payload.pull_request.changed_files++;
+  },
   fork: (s) => {
     s.context.payload.pull_request.head.repo = { id: 99, full_name: "fork/central" };
   },
@@ -591,10 +621,17 @@ for (const [mode, filePath, status, content, verifier] of [
     "docs-b304-policy-transition.ts",
   ],
   [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/ef.json",
+    "added",
+    '{"inert":"ef-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
     "b304-policy-stage",
     B304_POLICY_AUTHORITY_PATH,
     "modified",
-    '{"schema_version":1,"runtime":{"state":"active"},"token":null}',
+    '{"schema_version":1,"runtime":{"state":"active"},"token":null,"ef":null}',
     "docs-b304-policy-transition.ts",
   ],
 ]) {

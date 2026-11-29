@@ -1,13 +1,18 @@
 # Finite b304 policy transition: design and delivery checkpoint
 
-Status: **implemented candidate, published target bound, source delivery pending**.
+Status: **integrated candidate, qualified source targets bound, source delivery pending**.
+
+This checkpoint combines the Runtime/Token binding from `a279690c` with the
+[EF amendment](#ef-candidate-amendment-2026-11-29) from `c717dc1b`. The finite
+authority now has three null slots. The earlier two-slot design and its
+validation below remain the basis; the amended source requires its own gates.
 
 The unbound implementation at `b6222fe7edd972354d97d2d4be291ef0dd007112`
 passed its hosted native and Node 24 suites. This integration preserves that
-owner, staging, IO and controller/workflow implementation and binds only the
-complete qualified target described below. The final binding and integration
+owner, staging, IO and controller/workflow implementation and binds the
+complete qualified targets described below. The final binding and integration
 still require their own native gates, independent review and finite source
-delivery. Both installed authority slots remain null; this source change does
+delivery. All three candidate authority slots remain null; this source change does
 not activate a grant, select a cohort or establish consumer success.
 
 Original implementation base: `57e3f5b91a9a0699b50d3553009b13112e0b1823`;
@@ -365,7 +370,7 @@ guards. Neither approval substitutes for implementation review.
 ## Work remaining at this checkpoint
 
 Run the ordinary native and Node 24 gates and independent review on the final
-bound integration. The complete target is now source-defined; both installed
+bound integration. The complete targets are now source-defined; all three candidate
 authority slots remain null. There are no active grants or archived operational
 proof files in this source change.
 
@@ -381,3 +386,64 @@ Source delivery, actual Runtime and Token upgrade/rollback/repeat, ordinary
 consumer CI, and observed policy advancement remain separate obligations.
 Neither cohort qualification nor this source binding establishes end-to-end
 consumer completion.
+
+## EF candidate amendment (2026-11-29)
+
+This amendment adds only the literal `ef` slot for
+`agent-teams-ai/extension-foundation` (`1333298097`) to the same finite owner.
+The closed authority becomes exactly `schema_version`, `runtime`, `token`
+and `ef`; all three slots are initially null. The existing single-use
+null-to-active-to-revoked lifecycle and at-most-one-active rule cover all three.
+Any fourth repository or slot remains outside this contract.
+
+`B304_POLICY_BOUND_TARGET` retains the complete Runtime/Token target qualified
+and delivered by #489 and bound in `a279690c`; its record/event and package
+identities are unchanged by this amendment.
+`B304_POLICY_EF_BOUND_TARGET` separately embeds the complete immutable
+`docs-2026-11-28-stable36` record and its actual QUALIFIED event:
+
+- Record: `sha256:d9bdd022e9f4b6c79aeb013d268c9e1f94fabfcd479f4dea8bd2d0d2b2f0829b`.
+- QUALIFIED event: `sha256:8af7562e928b0ea7d08a1fdcc996d5bedd94f9d56bb092db3ce88b5e7559d92e`.
+
+The EF target is an inline source constant in the existing strict owner.
+The production factory retains its existing Runtime/Token target argument and
+takes no EF target, repository map, callback, environment or CLI override.
+A source binding does not install authority, admit EF, prove consumer semantics
+or qualify an adoption. Existing source records and actual provider evidence
+remain separately verified.
+
+The Runtime-to-Token serial guard is unchanged. EF does not wait for that
+separate sequence, but the shared authority rejects another active slot and
+ordinary governance still enforces the current rollout wave. In particular,
+this amendment does not close or waive the pending Orchestrator rollout,
+replace its selected target, or authorize a second incompatible pending wave.
+
+EF supports exactly the dedicated `push` Docs execution; its
+`runtime_nightly` slot must be null. The complete current source head/tree,
+check census, original run/attempt, jobs, caller and managed preimages, parser
+replay and full failed-role logs remain mandatory. The one EF archive path is
+`governance/evidence/docs-b304-policy-transition/ef.json`; only a new regular
+proof file may use that mode. Modification, rename, an alternative filename or
+mixing the proof with policy selection is rejected by the existing materializer
+before candidate bytes are read. The unchanged trusted-base controller verifies
+the inert candidate bytes; workflow routing is not source or grant admission.
+
+The retained Runtime/Token captures and the two-execution limit above remain
+historical evidence with their existing freshness requirements. No old capture
+is relabeled as EF evidence or as proof of the later complete before policy.
+The authority file in this source candidate contains three null slots and no
+operational proof is published by the amendment.
+
+The same four TypeScript owner/contract/fixture/test paths remain selected:
+32 strict entries and 54 maintained lint files. The workflow host and its
+localized existing JavaScript fixture are described in the
+[quality route](../engineering-quality.md#finite-b304-policy-selection-candidate).
+Focused checks, independent review and full native qualification must bind the
+combined amended source. Earlier successful runs on `b6222fe7` remain results
+for those earlier bytes. The earlier EF-only candidate `c717dc1b` passed the complete native
+preparation on Node 24.21.0 and 26.11.1 in original run `46215883280/1`: each
+lane passed 5,996 current and 9 frozen tests without failures, skips or
+cancellations. Those results do not qualify this later combined binding.
+Its own focused and full native results remain pending at this source checkpoint. The protected composite source transition,
+immutable controls, canaries, ordinary merge and predecessor restoration remain
+the separate delivery route above.
