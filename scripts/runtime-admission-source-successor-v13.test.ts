@@ -22,6 +22,8 @@ import {
   preflightBootstrap,
   qualifyBootstrap,
   assertCanaryWorkflow,
+  assertFiniteSourceGrant,
+  canaryWorkflowBytes,
   assertCommitIdentity,
   assertCallerWorkflow,
   assertCurrentSuccessfulJobs,
@@ -57,10 +59,16 @@ import {
   TARGET_TUPLE,
   targetPullSnapshot,
 } from "./runtime-admission-source-successor-v13.ts";
-import type { GitHubReadApi, GitHubStatusApi } from "./runtime-admission-source-successor-v13.ts";
+import type {
+  GitHubReadApi,
+  GitHubStatusApi,
+  ProtectedExecutor,
+  SourceVerificationContext,
+} from "./runtime-admission-source-successor-v13.ts";
 import { REQUIRED_ATOMIC_PATHS } from "./runtime-admission-source-successor-v13-target.ts";
 import {
   OrdinarySourceOwnersRefused,
+  checkOrdinarySourceOwners,
   type AdmissionV1Snapshot,
 } from "./runtime-admission-source-successor-v7-owners.ts";
 const FINITE_ADDED_EVIDENCE_PATH = "docs/decisions/0020-bounded-docs-policy32-pnpm.md";
@@ -133,18 +141,62 @@ const arrayValues = (value: unknown): unknown[] => {
 const records = (value: unknown): Record<string, unknown>[] => arrayValues(value).map(mapping);
 /** Controlled provider fixture only. Production receives the collector's raw snapshot. */
 function ownerSnapshot(raw: unknown): AdmissionV1Snapshot {
-  const evidence = mapping(raw);
+  const evidence = mapping(raw),
+    canary = isMapping(evidence.installationData) && CANARY_WORKFLOW in evidence.installationData;
   return {
     pull: {
+      ...pull(),
       number: evidence.pullRequest,
+      id: evidence.pullRequest === TARGET.pullRequest ? TARGET.pullId : 77,
       changed_files: evidence.changedFiles,
-      head: { sha: evidence.headSHA, repo: { full_name: evidence.headRepository } },
-      base: { sha: evidence.baseSHA, ref: evidence.baseRef },
+      commits: canary ? 2 : evidence.pullRequest === TARGET.pullRequest ? TARGET.commits : 1,
+      head: {
+        sha: evidence.headSHA,
+        ref: canary ? CANARY_REFS[0]!.slice("refs/heads/".length) : TARGET.headRef,
+        repo: { ...repository, full_name: evidence.headRepository },
+      },
+      base: { sha: evidence.baseSHA, ref: evidence.baseRef, repo: repository },
     },
     files: evidence.files,
-    repository: { full_name: evidence.repository, default_branch: evidence.defaultBranch },
-    defaultBranch: { commit: { sha: evidence.baseSHA } },
+    repository: { ...repository, default_branch: evidence.defaultBranch },
+    defaultBranch: { name: "main", protected: true, commit: { sha: evidence.baseSHA } },
   };
+}
+
+/** Synthetic execution coordinates only; production receives the genuine collector executor. */
+function verificationContext(
+  raw: unknown,
+  definingSource = sourceSHA,
+  admissionSnapshot = ownerSnapshot(raw),
+): SourceVerificationContext {
+  const evidence = mapping(raw),
+    canary = isMapping(evidence.installationData) && CANARY_WORKFLOW in evidence.installationData,
+    finite = evidence.pullRequest === TARGET.pullRequest;
+  const executor: ProtectedExecutor = {
+    repository: TARGET.repository,
+    sourceRef: SOURCE_REF,
+    sourceSHA: definingSource,
+    sourceTreeSHA: "d".repeat(40),
+    workflowPath: SOURCE_WORKFLOW,
+    runId: 100,
+    runAttempt: 2,
+    mode: canary ? "canary" : finite ? "push" : "reusable",
+    event: canary || finite ? "push" : "pull_request_target",
+    pullRequest: Number(evidence.pullRequest),
+    targetBaseSHA: String(evidence.baseSHA),
+    targetHeadSHA: String(evidence.headSHA),
+    callerWorkflowSHA: canary
+      ? String(evidence.headSHA)
+      : finite
+        ? definingSource
+        : String(evidence.baseSHA),
+    callerWorkflowRef: canary
+      ? `${TARGET.repository}/${CANARY_WORKFLOW}@${CANARY_REFS[0]}`
+      : finite
+        ? `${TARGET.repository}/${SOURCE_WORKFLOW}@${SOURCE_REF}`
+        : `${TARGET.repository}/${CALLER_WORKFLOW}@refs/heads/main`,
+  };
+  return { executor, admissionSnapshot };
 }
 function checkSourceSuccessor(
   evidence: unknown,
@@ -152,7 +204,13 @@ function checkSourceSuccessor(
   lock: Buffer,
   definingSource: string,
 ): Promise<string> {
-  return checkCompositeSource(evidence, manifest, lock, definingSource, ownerSnapshot(evidence));
+  return checkCompositeSource(
+    evidence,
+    manifest,
+    lock,
+    definingSource,
+    verificationContext(evidence, definingSource),
+  );
 }
 function runtimeOwnerRefusal(expected: RegExp): (error: unknown) => true {
   return (error) => {
@@ -450,6 +508,18 @@ function installationFixture(): LegacyFixture & { installationData: Record<strin
   return { ...f, installationData };
 }
 
+function positiveCanaryReadme(): Buffer {
+  return Buffer.concat([
+    git("show", `${TARGET.baseSHA}:README.md`),
+    Buffer.from(
+      "\n## Runtime and admission V13 accepting canary\n\n" +
+        "Disposable source qualification for Central PR491 at `e810f9123708e3687ad85d5d579c49eac3725099`.\n" +
+        "Both retained owners must admit the ordinary documentation and canonical wrapper changes.\n" +
+        "This branch is evidence only and will not be merged.\n",
+    ),
+  ]);
+}
+
 function collectorFixture(
   reusable = false,
   changedProtectedPath?: string,
@@ -497,7 +567,11 @@ function collectorFixture(
     f.envelope.baseTree = baseTree;
     f.envelope.baseInputs = inputEvidence(baseTree);
     f.envelope.files = [];
-    change(f, "README.md", Buffer.from("Real reusable ordinary source TEST\n"));
+    change(
+      f,
+      "README.md",
+      canary ? positiveCanaryReadme() : Buffer.from("Real reusable ordinary source TEST\n"),
+    );
     if (changedProtectedPath) {
       change(
         f,
@@ -506,7 +580,7 @@ function collectorFixture(
       );
     }
     if (canary) {
-      const bytes = Buffer.from(stringify(canaryWorkflowDefinition(sourceSHA)));
+      const bytes = canonicalCanaryFixture();
       change(f, CANARY_WORKFLOW, bytes);
       extraBlobs.set(hash("blob", bytes), bytes);
     }
@@ -516,14 +590,20 @@ function collectorFixture(
       number: 77,
       id: 77,
       changed_files: files.length,
-      commits: 1,
-      base: { ...live.base, sha: "c".repeat(40) },
+      commits: canary ? 2 : 1,
+      base: { ...live.base, sha: canary ? TARGET.baseSHA : "c".repeat(40) },
       head: { ...live.head, sha: "b".repeat(40) },
     });
     const caller = Buffer.from(f.installationData[CALLER_WORKFLOW]!.content, "base64");
     extraBlobs.set(hash("blob", caller), caller);
     if (canary) {
-      live.head.ref = CANARY_REFS[0]!.slice("refs/heads/".length);
+      const ref =
+        changedProtectedPath === "governance/commit-author-identity.json"
+          ? CANARY_REFS[1]
+          : changedProtectedPath === "scripts/verify-docs-admission-change.mjs"
+            ? CANARY_REFS[2]
+            : CANARY_REFS[0];
+      live.head.ref = ref!.slice("refs/heads/".length);
     }
   }
   const state = {
@@ -538,7 +618,7 @@ function collectorFixture(
     files,
     commits: [] as unknown[],
     openPulls: undefined as unknown[] | undefined,
-    canaryBytes: Buffer.from(stringify(canaryWorkflowDefinition(sourceSHA))),
+    canaryBytes: canonicalCanaryFixture(),
     previousSource: PREVIOUS_SOURCE_SHA as string,
     previousProtected: true,
     previousLock: {
@@ -585,14 +665,21 @@ function collectorFixture(
         },
       };
     });
-  state.commits = reusable ? [{ ...commits[0]!, sha: live.head.sha }] : commits;
+  state.commits = canary
+    ? [
+        { ...commits[0]!, sha: "e".repeat(40) },
+        { ...commits[0]!, sha: live.head.sha },
+      ]
+    : reusable
+      ? [{ ...commits[0]!, sha: live.head.sha }]
+      : commits;
   if (canary) {
     Object.assign(env, {
       GITHUB_EVENT_NAME: "push",
-      GITHUB_REF: CANARY_REFS[0],
+      GITHUB_REF: `refs/heads/${live.head.ref}`,
       GITHUB_SHA: live.head.sha,
       GITHUB_WORKFLOW_SHA: live.head.sha,
-      GITHUB_WORKFLOW_REF: `${TARGET.repository}/${CANARY_WORKFLOW}@${CANARY_REFS[0]}`,
+      GITHUB_WORKFLOW_REF: `${TARGET.repository}/${CANARY_WORKFLOW}@refs/heads/${live.head.ref}`,
     });
   }
   const api: GitHubReadApi = {
@@ -775,12 +862,12 @@ void test("finite transition rejects extra, missing, duplicate, renamed and wron
   }
 });
 
-void test("retained ordinary route uses actual target-base install bytes, independently of staging CWD", async () => {
+void test("finite-only source refuses ordinary success while retaining authentic target-base checks", async () => {
   const f = ordinaryFixture();
   assert.equal(checkDocsSourceSuccessor(f.envelope, f.baseManifest, f.baseLock), "noop");
-  assert.equal(
-    await checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
-    "noop",
+  await assert.rejects(
+    checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
+    /Finite-only successor refuses/u,
   );
   await assert.rejects(
     checkSourceSuccessor(
@@ -793,12 +880,12 @@ void test("retained ordinary route uses actual target-base install bytes, indepe
   );
 });
 
-void test("retained registry dependency update matches the unchanged frozen checker", async () => {
+void test("finite-only source refuses a dependency update that the unchanged frozen checker admits", async () => {
   const f = dependencyFixture();
   assert.equal(checkDocsSourceSuccessor(f.envelope, f.baseManifest, f.baseLock), "ordinary");
-  assert.equal(
-    await checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
-    "ordinary",
+  await assert.rejects(
+    checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
+    /Finite-only successor refuses/u,
   );
   const next = mapping(
     JSON.parse(Buffer.from(f.envelope.headData["package.json"]!.content, "base64").toString()),
@@ -809,7 +896,7 @@ void test("retained registry dependency update matches the unchanged frozen chec
   await assert.rejects(checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA));
 });
 
-void test("finite historical Cohort forward, rollback, Cohort-data and Node26 routes retain frozen results", async () => {
+void test("historical frozen results do not authorize the new finite-only source", async () => {
   for (const [base, head, expected] of [
     [
       "fff9d72e5b6f7022348d3a51ff54b1237ae68e1c",
@@ -835,14 +922,14 @@ void test("finite historical Cohort forward, rollback, Cohort-data and Node26 ro
     assert.ok(base && head && expected);
     const f = legacyFixture(base, head);
     assert.equal(checkDocsSourceSuccessor(f.envelope, f.baseManifest, f.baseLock), expected);
-    assert.equal(
-      await checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
-      expected,
+    await assert.rejects(
+      checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
+      /Finite-only successor refuses/u,
     );
   }
 });
 
-void test("the retained seven-file source content route still belongs to the unchanged frozen checker", async () => {
+void test("the historical seven-file route remains frozen but gains no new finite-only grant", async () => {
   const f = legacyFixture(
     "5abed741aff64506d0e9f87f76541a4e93af7e4a",
     "5abed741aff64506d0e9f87f76541a4e93af7e4a",
@@ -860,9 +947,9 @@ void test("the retained seven-file source content route still belongs to the unc
     change(f, path, git("show", `3a203362c25c5ebbe6e44b745ba3f8a5eecbaad0:${path}`));
   }
   assert.equal(checkDocsSourceSuccessor(f.envelope, f.baseManifest, f.baseLock), "special");
-  assert.equal(
-    await checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
-    "special",
+  await assert.rejects(
+    checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
+    /Finite-only successor refuses/u,
   );
   change(
     f,
@@ -873,7 +960,7 @@ void test("the retained seven-file source content route still belongs to the unc
   await assert.rejects(checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA));
 });
 
-void test("Cohort-only 33 and 3000 retain admission while ordinary 33 retains rejection", async () => {
+void test("frozen Cohort-only 33 and 3000 results cannot bypass finite-only grants", async () => {
   for (const [count, cohort] of [
     [33, true],
     [3000, true],
@@ -905,9 +992,9 @@ void test("Cohort-only 33 and 3000 retain admission while ordinary 33 retains re
     rehashTree(f.envelope.headTree);
     if (cohort) {
       assert.equal(checkDocsSourceSuccessor(f.envelope, f.baseManifest, f.baseLock), "noop");
-      assert.equal(
-        await checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
-        "noop",
+      await assert.rejects(
+        checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
+        /Finite-only successor refuses/u,
       );
     } else {
       assert.throws(
@@ -1169,9 +1256,11 @@ void test("finite policy compatibility admits only the exact integration, never 
     changed.envelope.sourceSHA = TARGET.headSHA;
     changed.envelope.live.headSHA = TARGET.headSHA;
     changed.envelope.live.sourceSHA = TARGET.headSHA;
+    const modifiesBoundPath = TARGET_TUPLE.some(([boundPath]) => boundPath === path);
+    assert.equal(changed.envelope.changedFiles, TARGET_TUPLE.length + (modifiesBoundPath ? 0 : 1));
     await assert.rejects(
       checkSourceSuccessor(changed.envelope, changed.baseManifest, changed.baseLock, sourceSHA),
-      /tree drift/u,
+      modifiesBoundPath ? /tree drift/u : /Live exact runtime\/admission tuple drift/u,
     );
   }
 });
@@ -1267,29 +1356,34 @@ void test("collector rejects incomplete file evidence and forged blob bytes rath
   );
 });
 
-void test("actual reusable collection binds installed main caller, target-base bytes and referenced source workflow", async () => {
+void test("collector refuses an authenticated reusable event before provider IO", async () => {
   const f = collectorFixture(true),
     executor = executorFromEnvironment(f.env, f.event);
-  const bound = await collectSourceEvidence(f.api, executor);
-  assert.equal(bound.executor.sourceSHA, sourceSHA);
-  assert.equal(bound.executor.callerWorkflowSHA, f.state.pull.base.sha);
-  assert.deepEqual(bound.baseManifest, git("show", `${TARGET.headSHA}:package.json`));
-  assert.deepEqual(bound.baseLock, git("show", `${TARGET.headSHA}:pnpm-lock.yaml`));
-  assert.equal(
-    await checkSourceSuccessor(bound.evidence, bound.baseManifest, bound.baseLock, sourceSHA),
-    "noop",
+  assert.equal(executor.mode, "reusable");
+  assert.equal(executor.sourceSHA, sourceSHA);
+  assert.equal(executor.callerWorkflowSHA, f.state.pull.base.sha);
+  let reads = 0;
+  await assert.rejects(
+    collectSourceEvidence(
+      {
+        get: async () => {
+          reads++;
+          throw new Error("Reusable execution must not reach a provider read");
+        },
+      },
+      executor,
+    ),
+    /Finite-only successor refuses reusable/u,
   );
-  f.state.referencedSHA = "e".repeat(40);
-  await assert.rejects(bound.recheck(), /reference|source/iu);
+  assert.equal(reads, 0);
   for (const path of [CALLER_WORKFLOW, ADR_PATH, EVIDENCE_PATH, ...qualityHelpers]) {
     const changed = collectorFixture(true, path);
     await assert.rejects(
       collectSourceEvidence(changed.api, executorFromEnvironment(changed.env, changed.event)),
-      /protected|input/iu,
+      /Finite-only successor refuses reusable/u,
     );
   }
 });
-
 void test("push execution binds actual called-workflow provenance and a genuine staging attempt", () => {
   assert.equal(executorFromEnvironment(pushEnvironment()).runAttempt, 2);
   for (const [key, value] of [
@@ -1304,7 +1398,7 @@ void test("push execution binds actual called-workflow provenance and a genuine 
   }
 });
 
-void test("reusable execution keeps called-source identity separate from its protected main caller", () => {
+void test("reusable envelope parsing retains genuine refusal coordinates without granting execution", () => {
   const value = pull();
   const env = {
     ...pushEnvironment(),
@@ -1384,7 +1478,7 @@ void test("hosted public-read protection never certifies private bypass actors",
   assert.throws(() => assertStagingProtection([{ ...hidden, bypass_actors: null }], "public_read"));
 });
 
-void test("main cutover exchanges both source owners and preserves every remaining context", () => {
+void test("main cutover exchanges exactly three predecessors and preserves every remaining context", () => {
   const value = protection();
   const required = value.main.rules.find((rule) => rule.type === "required_status_checks")!;
   for (const names of [
@@ -1402,7 +1496,7 @@ void test("main cutover exchanges both source owners and preserves every remaini
     );
     assert.throws(() => assertMainProtection(value.main, value.identity), /transition/u);
   }
-  for (const missing of ["check", "trusted-admission-evidence", "trusted-validation"]) {
+  for (const missing of ["check", "trusted-validation"]) {
     Object.assign(
       required,
       statusRule([
@@ -1738,16 +1832,18 @@ void test("same-head Bot PRs block the shared status even when a genuine owner P
   await assert.rejects(bound.recheck(), /head/iu);
 });
 
-void test("identity associations are reread before status success on every target route", async () => {
-  const f = collectorFixture(true),
-    bound = await collectSourceEvidence(f.api, executorFromEnvironment(f.env, f.event));
-  const changed = identityFixture().commit;
-  changed.sha = f.state.pull.head.sha;
-  changed.committer = null;
-  f.state.commits = [changed];
-  await assert.rejects(bound.recheck());
+void test("identity associations are reread on the finite target and the exact canary", async () => {
+  for (const canary of [false, true]) {
+    const f = collectorFixture(canary, undefined, canary),
+      input = executorFromEnvironment(f.env, canary ? canaryEvent(f) : f.event),
+      bound = await collectSourceEvidence(f.api, input);
+    const changed = identityFixture().commit;
+    changed.sha = f.state.pull.head.sha;
+    changed.committer = { id: 42, type: "User", login: "777genius" };
+    f.state.commits = [...f.state.commits.slice(0, -1), changed];
+    await assert.rejects(bound.recheck(), /associat|owner|author|identity/iu);
+  }
 });
-
 const canaryEvent = (f: ReturnType<typeof collectorFixture>): object => ({
   repository,
   ref: f.env.GITHUB_REF,
@@ -2091,11 +2187,10 @@ void test("the defining workflow runs only source-owned code, frozen installs an
   );
 });
 
-void test("a valid-metadata Bot PR revokes a previously shared success through pending then failure", async () => {
-  const f = collectorFixture(true),
+void test("a Bot cannot replace the finite owner or retain a shared success", async () => {
+  const f = collectorFixture(),
     bot = { type: "Bot", login: "renovate[bot]", id: 42 };
   f.state.pull.user = bot;
-  const event = { pull_request: structuredClone(f.state.pull) };
   const posted: { head: string; context: string; state: string }[] = [];
   const api: GitHubStatusApi = {
     ...f.api,
@@ -2105,8 +2200,8 @@ void test("a valid-metadata Bot PR revokes a previously shared success through p
     },
   };
   await assert.rejects(
-    publishSourceSuccessor(api, executorFromEnvironment(f.env, event)),
-    /Bot|forbidden/iu,
+    publishSourceSuccessor(api, executorFromEnvironment(f.env)),
+    /Live exact runtime\/admission tuple drift/u,
   );
   assert.deepEqual(posted, [
     { head: f.state.pull.head.sha, context: SOURCE_CONTEXT, state: "pending" },
@@ -2408,22 +2503,23 @@ void test("successor retains both owners' exact complete frozen source closure",
   }
 });
 
-void test("ordinary and dependency decisions agree with actual installed runtime v4", async () => {
+void test("retained runtime v4 ordinary results do not widen the finite-only source", async () => {
   const { checkSourceSuccessor: previous } =
     await import("./runtime-admission-source-successor-v4.ts");
-  for (const fixture of [ordinaryFixture(), dependencyFixture()]) {
+  for (const [fixture, expected] of [
+    [ordinaryFixture(), "noop"],
+    [dependencyFixture(), "ordinary"],
+  ] as const) {
     assert.equal(
-      await checkSourceSuccessor(
-        fixture.envelope,
-        fixture.baseManifest,
-        fixture.baseLock,
-        sourceSHA,
-      ),
       await previous(fixture.envelope, fixture.baseManifest, fixture.baseLock, sourceSHA),
+      expected,
+    );
+    await assert.rejects(
+      checkSourceSuccessor(fixture.envelope, fixture.baseManifest, fixture.baseLock, sourceSHA),
+      /Finite-only successor refuses/u,
     );
   }
 });
-
 void test("current runtime v4 predecessor lock and context reject the historical runtime v2 basis", () => {
   const current = protection();
   const status = current.main.rules.find((rule) => rule.type === "required_status_checks");
@@ -2475,7 +2571,7 @@ void test("unchanged symlinked admission inputs cannot hide in an ordinary basel
   }
 });
 
-void test("restoration reinstates both owners before removing temporary v13 requirement", () => {
+void test("restoration reinstates all three predecessors before removing temporary v13 requirement", () => {
   const baseline = protection();
   let state = { main: mapping(baseline.main), identity: mapping(baseline.identity) };
   for (const phase of ["add", "retire", "restore", "remove", "add", "retire"] as const) {
@@ -2889,7 +2985,7 @@ void test("the finite atomic tuple preserves the existing admission V1 workflow 
   }
 });
 
-void test("temporary composite exchange requires both-owner readback and preserves owner grants", () => {
+void test("temporary finite exchange requires complete three-predecessor readback and preserves owner grants", () => {
   const original = ownerProtection();
   let current = { main: mapping(original.main), identity: mapping(original.identity) };
   for (const phase of ["add", "retire", "restore", "remove"] as const) {
@@ -2900,7 +2996,7 @@ void test("temporary composite exchange requires both-owner readback and preserv
     assert.ok(status);
     const checks = records(mapping(status.parameters).required_status_checks);
     const retained = checks.filter((check) => PREDECESSOR_CONTEXTS.includes(String(check.context)));
-    assert.equal(retained.length, phase === "retire" ? 0 : 2);
+    assert.equal(retained.length, phase === "retire" ? 0 : 3);
     for (const only of PREDECESSOR_CONTEXTS) {
       const half = structuredClone(next);
       const altered = records(half.main.rules).find(
@@ -2934,13 +3030,10 @@ void test("collected admission-negative reaches both literal retained source own
   assert.equal(mapping(bound.admissionSnapshot.repository).id, TARGET.repositoryId);
   assert.equal(mapping(mapping(bound.admissionSnapshot.defaultBranch).commit).sha, f.state.branch);
   await assert.rejects(
-    checkCompositeSource(
-      bound.evidence,
-      bound.baseManifest,
-      bound.baseLock,
-      sourceSHA,
-      bound.admissionSnapshot,
-    ),
+    checkCompositeSource(bound.evidence, bound.baseManifest, bound.baseLock, sourceSHA, {
+      executor: bound.executor,
+      admissionSnapshot: bound.admissionSnapshot,
+    }),
     (error: unknown) => {
       assert.ok(error instanceof OrdinarySourceOwnersRefused);
       assert.deepEqual(error.owners, ["runtime-v4", "admission-v1"]);
@@ -2955,13 +3048,10 @@ void test("collected runtime-negative preserves its independent V1 noop and refu
   const f = collectorFixture(true, "governance/commit-author-identity.json", true);
   const bound = await collectSourceEvidence(f.api, executorFromEnvironment(f.env, canaryEvent(f)));
   await assert.rejects(
-    checkCompositeSource(
-      bound.evidence,
-      bound.baseManifest,
-      bound.baseLock,
-      sourceSHA,
-      bound.admissionSnapshot,
-    ),
+    checkCompositeSource(bound.evidence, bound.baseManifest, bound.baseLock, sourceSHA, {
+      executor: bound.executor,
+      admissionSnapshot: bound.admissionSnapshot,
+    }),
     (error: unknown) => {
       assert.ok(error instanceof OrdinarySourceOwnersRefused);
       assert.deepEqual(error.owners, ["runtime-v4"]);
@@ -2978,17 +3068,29 @@ void test("ordinary conjunction cannot borrow a benign admission snapshot", asyn
   const mismatch = structuredClone(raw);
   mapping(mismatch.pull).number = Number(mapping(mismatch.pull).number) + 1;
   await assert.rejects(
-    checkCompositeSource(f.envelope, f.baseManifest, f.baseLock, sourceSHA, mismatch),
+    checkCompositeSource(
+      f.envelope,
+      f.baseManifest,
+      f.baseLock,
+      sourceSHA,
+      verificationContext(f.envelope, sourceSHA, mismatch),
+    ),
     /different PR identities/u,
   );
   const files = { ...structuredClone(raw), files: [] };
   await assert.rejects(
-    checkCompositeSource(f.envelope, f.baseManifest, f.baseLock, sourceSHA, files),
+    checkCompositeSource(
+      f.envelope,
+      f.baseManifest,
+      f.baseLock,
+      sourceSHA,
+      verificationContext(f.envelope, sourceSHA, files),
+    ),
     /different files/u,
   );
 });
 
-void test("temporary composite delegation preserves the frozen V4 three-file installation", async () => {
+void test("frozen V4 installation stays unchanged but cannot receive a new finite-only grant", async () => {
   const previous = await import("./runtime-admission-source-successor-v4.ts");
   const f = legacyFixture(previous.TARGET.headSHA, previous.TARGET.headSHA);
   for (const path of previous.INSTALL_PATHS) {
@@ -3012,9 +3114,9 @@ void test("temporary composite delegation preserves the frozen V4 three-file ins
     sourceSHA,
   );
   assert.equal(retained, "noop");
-  assert.equal(
-    await checkSourceSuccessor(envelope, f.baseManifest, f.baseLock, sourceSHA),
-    retained,
+  await assert.rejects(
+    checkSourceSuccessor(envelope, f.baseManifest, f.baseLock, sourceSHA),
+    /Finite-only successor refuses/u,
   );
 });
 
@@ -3041,7 +3143,7 @@ void test("new B304 helper closure is refused even when both frozen owners see o
         f.baseManifest,
         f.baseLock,
         sourceSHA,
-        ownerSnapshot(f.envelope),
+        verificationContext(f.envelope),
       ),
       (error: unknown) => {
         assert.ok(error instanceof Error);
@@ -3135,4 +3237,456 @@ void test("policy 3.2 source preparation preserves registry bytes and omits the 
       );
     }
   }
+});
+
+/** Independent literal from provider blob a0ce73f0; only its immutable source pin varies. */
+function canonicalCanaryFixture(definingSource = sourceSHA): Buffer {
+  return Buffer.from(
+    `name: Runtime and Admission Source Canary V13
+on:
+  push:
+    branches:
+      - qualification/runtime-admission-positive-v13
+      - qualification/runtime-admission-runtime-negative-v13
+      - qualification/runtime-admission-admission-negative-v13
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+  statuses: write
+jobs:
+  source:
+    uses: agent-teams-ai/.github/.github/workflows/runtime-admission-source-successor-v13.yml@${definingSource}
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      statuses: write
+`,
+  );
+}
+
+/** Independent fixture: the historical README seed is fixed.
+ * Only the wrapper uses the actual sourceSHA. */
+function exactPositiveFixture() {
+  const fixture = legacyFixture(TARGET.baseSHA, TARGET.baseSHA);
+  change(fixture, "README.md", positiveCanaryReadme());
+  const wrapper = canonicalCanaryFixture();
+  change(fixture, CANARY_WORKFLOW, wrapper);
+  return {
+    ...fixture,
+    envelope: {
+      ...fixture.envelope,
+      installationData: { [CANARY_WORKFLOW]: encoded(wrapper) },
+    },
+  };
+}
+type PositiveFixture = ReturnType<typeof exactPositiveFixture>;
+
+function fixtureGrant(
+  fixture: LegacyFixture,
+  context = verificationContext(fixture.envelope),
+): "finite" | "positive-canary" {
+  const { baseTree, headTree } = fixture.envelope;
+  return assertFiniteSourceGrant(
+    fixture.envelope,
+    parseCompleteTree(baseTree, baseTree.sha),
+    parseCompleteTree(headTree, headTree.sha),
+    sourceSHA,
+    context,
+  );
+}
+
+void test("closed grant admits only the exact finite tuple and independently bound inert carrier", async () => {
+  assert.deepEqual(PREDECESSOR_CONTEXTS, [
+    "runtime-admission-source-successor-v4",
+    "trusted-admission-authority-evolution-v1",
+    "trusted-admission-evidence",
+  ]);
+  assert.equal(FROZEN_SOURCE_IMAGES.length, 22);
+  const finite = legacyFixture(TARGET.baseSHA, TARGET.headSHA, TARGET.pullRequest);
+  assert.equal(fixtureGrant(finite), "finite");
+  const positive = exactPositiveFixture();
+  assert.equal(positiveCanaryReadme().length, 9178);
+  assert.equal(hash("blob", positiveCanaryReadme()), "8fab0ed05920ea95432379c3055236f40c51f252");
+  const historical = canaryWorkflowBytes("e810f9123708e3687ad85d5d579c49eac3725099");
+  assert.equal(historical.length, 592);
+  assert.equal(hash("blob", historical), "a0ce73f0ac4be320c2b24ed6f92f8c986238f3ce");
+  assert.deepEqual(historical, canonicalCanaryFixture("e810f9123708e3687ad85d5d579c49eac3725099"));
+  assert.deepEqual(canaryWorkflowBytes(sourceSHA), canonicalCanaryFixture());
+  assert.equal(fixtureGrant(positive), "positive-canary");
+  assert.equal(
+    await checkSourceSuccessor(
+      positive.envelope,
+      positive.baseManifest,
+      positive.baseLock,
+      sourceSHA,
+    ),
+    "noop",
+  );
+});
+
+void test("even exact finite and carrier bytes cannot grant a reusable or mismatched event", async () => {
+  for (const fixture of [
+    legacyFixture(TARGET.baseSHA, TARGET.headSHA, TARGET.pullRequest),
+    exactPositiveFixture(),
+  ]) {
+    const context = verificationContext(fixture.envelope);
+    for (const executor of [
+      { ...context.executor, mode: "reusable", event: "pull_request_target" } as const,
+      { ...context.executor, event: "pull_request_target" } as const,
+    ]) {
+      const refused = { ...context, executor };
+      assert.throws(() => fixtureGrant(fixture, refused), /Finite-only successor refuses/u);
+      await assert.rejects(
+        checkCompositeSource(
+          fixture.envelope,
+          fixture.baseManifest,
+          fixture.baseLock,
+          sourceSHA,
+          refused,
+        ),
+        /Finite-only successor refuses/u,
+      );
+    }
+  }
+});
+
+void test("positive grant rejects partial, substituted, executable and noncanonical carrier images", () => {
+  const cases: readonly [string, (fixture: PositiveFixture) => void, RegExp][] = [
+    [
+      "README bytes",
+      (fixture) => change(fixture, "README.md", Buffer.from("Unreviewed README\n")),
+      /exact inert image drift/u,
+    ],
+    [
+      "comment-only wrapper",
+      (fixture) => {
+        const bytes = Buffer.concat([canaryWorkflowBytes(sourceSHA), Buffer.from("# extra\n")]);
+        change(fixture, CANARY_WORKFLOW, bytes);
+        fixture.envelope.installationData[CANARY_WORKFLOW] = encoded(bytes);
+      },
+      /exact inert image drift/u,
+    ],
+    [
+      "semantically equal aliased wrapper",
+      (fixture) => {
+        const bytes = Buffer.from(stringify(canaryWorkflowDefinition(sourceSHA)));
+        assert.equal(bytes.length, 511);
+        assert.deepEqual(parse(bytes.toString()), parse(canonicalCanaryFixture().toString()));
+        assert.notDeepEqual(bytes, canonicalCanaryFixture());
+        change(fixture, CANARY_WORKFLOW, bytes);
+        fixture.envelope.installationData[CANARY_WORKFLOW] = encoded(bytes);
+      },
+      /exact inert image drift/u,
+    ],
+    [
+      "another source pin",
+      (fixture) => {
+        const bytes = canaryWorkflowBytes("f".repeat(40));
+        change(fixture, CANARY_WORKFLOW, bytes);
+        fixture.envelope.installationData[CANARY_WORKFLOW] = encoded(bytes);
+      },
+      /exact inert image drift/u,
+    ],
+    [
+      "extra file",
+      (fixture) => change(fixture, "docs/unreviewed-carrier.md", Buffer.from("extra\n")),
+      /Only the exact positive canary/u,
+    ],
+    [
+      "missing README change",
+      (fixture) => {
+        const before = fixture.envelope.baseTree.tree.find((entry) => entry.path === "README.md")!;
+        Object.assign(
+          fixture.envelope.headTree.tree.find((entry) => entry.path === "README.md")!,
+          before,
+        );
+        fixture.envelope.files = fixture.envelope.files.filter(
+          (file) => file.filename !== "README.md",
+        );
+        fixture.envelope.changedFiles = 1;
+        fixture.envelope.live.changedFiles = 1;
+        rehashTree(fixture.envelope.headTree);
+      },
+      /Only the exact positive canary/u,
+    ],
+    [
+      "README mode",
+      (fixture) => {
+        fixture.envelope.headTree.tree.find((entry) => entry.path === "README.md")!.mode = "100755";
+        rehashTree(fixture.envelope.headTree);
+      },
+      /mode|regular|exact inert image/iu,
+    ],
+    [
+      "README size",
+      (fixture) => {
+        fixture.envelope.headTree.tree.find((entry) => entry.path === "README.md")!.size = 9179;
+      },
+      /exact inert image drift/u,
+    ],
+    [
+      "wrapper retained bytes",
+      (fixture) => {
+        const data = fixture.envelope.installationData[CANARY_WORKFLOW];
+        assert.ok(data);
+        data.content = Buffer.from("different\n").toString("base64");
+      },
+      /exact executing-source image/u,
+    ],
+    [
+      "wrapper metadata",
+      (fixture) => {
+        const data = fixture.envelope.installationData[CANARY_WORKFLOW];
+        assert.ok(data);
+        data.size++;
+      },
+      /exact executing-source image/u,
+    ],
+  ];
+  for (const [name, mutate, expected] of cases) {
+    const fixture = exactPositiveFixture();
+    mutate(fixture);
+    assert.throws(() => fixtureGrant(fixture), expected, name);
+  }
+});
+
+void test("positive carrier cannot transfer to another base, source, ref, actor or incomplete history", () => {
+  const changes: readonly [string, (context: SourceVerificationContext) => void, RegExp][] = [
+    [
+      "future base",
+      (context) => {
+        Object.assign(context.executor, { targetBaseSHA: "c".repeat(40) });
+      },
+      /same source and target/u,
+    ],
+    [
+      "different executing source",
+      (context) => {
+        Object.assign(context.executor, { sourceSHA: "f".repeat(40) });
+      },
+      /same source and target/u,
+    ],
+    [
+      "negative ref",
+      (context) => {
+        Object.assign(context.executor, {
+          callerWorkflowRef: TARGET.repository + "/" + CANARY_WORKFLOW + "@" + CANARY_REFS[1],
+        });
+      },
+      /Only the exact positive canary/u,
+    ],
+    [
+      "negative PR ref",
+      (context) => {
+        mapping(mapping(context.admissionSnapshot.pull).head).ref = CANARY_REFS[2]!.slice(
+          "refs/heads/".length,
+        );
+      },
+      /Only the exact positive canary/u,
+    ],
+    [
+      "Draft PR",
+      (context) => {
+        mapping(context.admissionSnapshot.pull).draft = true;
+      },
+      /same Ready owner PR/u,
+    ],
+    [
+      "other owner",
+      (context) => {
+        mapping(mapping(context.admissionSnapshot.pull).user).id = 42;
+      },
+      /same Ready owner PR/u,
+    ],
+    [
+      "one-commit carrier",
+      (context) => {
+        mapping(context.admissionSnapshot.pull).commits = 1;
+      },
+      /Only the exact positive canary/u,
+    ],
+    [
+      "different snapshot files",
+      (context) => {
+        Object.assign(context.admissionSnapshot, { files: [] });
+      },
+      /files drift/u,
+    ],
+  ];
+  for (const [name, mutate, expected] of changes) {
+    const fixture = exactPositiveFixture(),
+      context = verificationContext(fixture.envelope);
+    mutate(context);
+    assert.throws(() => fixtureGrant(fixture, context), expected, name);
+  }
+  const future = exactPositiveFixture();
+  future.envelope.baseSHA = "c".repeat(40);
+  future.envelope.live.baseSHA = future.envelope.baseSHA;
+  assert.throws(() => fixtureGrant(future), /exact target base/u);
+  const alteredBase = exactPositiveFixture();
+  alteredBase.envelope.baseTree.tree.find((entry) => entry.path === "README.md")!.mode = "100755";
+  rehashTree(alteredBase.envelope.baseTree);
+  assert.throws(() => fixtureGrant(alteredBase), /base tree drift/u);
+});
+
+void test("a two-file hybrid cannot replace the inert README with admission data", async () => {
+  const fixture = exactPositiveFixture();
+  const before = fixture.envelope.baseTree.tree.find((entry) => entry.path === "README.md")!;
+  Object.assign(
+    fixture.envelope.headTree.tree.find((entry) => entry.path === "README.md")!,
+    before,
+  );
+  fixture.envelope.files = fixture.envelope.files.filter((file) => file.filename !== "README.md");
+  change(fixture, "governance/evidence/docs-cohorts/unreviewed-carrier.json", Buffer.from("{}\n"));
+  assert.equal(fixture.envelope.files.length, 2);
+  const retained = await checkOrdinarySourceOwners(
+    fixture.envelope,
+    fixture.baseManifest,
+    fixture.baseLock,
+    sourceSHA,
+    ownerSnapshot(fixture.envelope),
+  );
+  assert.deepEqual(retained, { runtime: "noop", admission: "noop" });
+  assert.throws(() => fixtureGrant(fixture), /exact inert image drift/u);
+  await assert.rejects(
+    checkSourceSuccessor(fixture.envelope, fixture.baseManifest, fixture.baseLock, sourceSHA),
+    /exact inert image drift/u,
+  );
+});
+
+void test("the third owner's protected executable cannot hide behind both frozen owners' noop", async () => {
+  const fixture = exactPositiveFixture();
+  change(
+    fixture,
+    "scripts/docs-managed-runtime-policy.ts",
+    Buffer.from("// Unreviewed protected policy source\n"),
+  );
+  const retained = await checkOrdinarySourceOwners(
+    fixture.envelope,
+    fixture.baseManifest,
+    fixture.baseLock,
+    sourceSHA,
+    ownerSnapshot(fixture.envelope),
+  );
+  assert.deepEqual(retained, { runtime: "noop", admission: "noop" });
+  assert.throws(() => fixtureGrant(fixture), /Only the exact positive canary/u);
+  await assert.rejects(
+    checkSourceSuccessor(fixture.envelope, fixture.baseManifest, fixture.baseLock, sourceSHA),
+    /Only the exact positive canary/u,
+  );
+});
+
+function successfulJobPage(head: string): object {
+  return {
+    total_count: 2,
+    jobs: ["qualify", "source"].map((name, index) => ({
+      id: index + 1000,
+      run_id: 100,
+      run_attempt: 2,
+      head_sha: head,
+      name,
+      status: "completed",
+      conclusion: "success",
+      steps: [
+        {
+          name:
+            name === "qualify"
+              ? "Exercise accepting and rejecting source successor cases"
+              : "Verify actual protected source semantics",
+          status: "completed",
+          conclusion: "success",
+        },
+      ],
+    })),
+  };
+}
+
+void test("publisher refuses an ordinary data carrier in every protection phase before reading green jobs", async () => {
+  const baseline = protection();
+  let current = { main: mapping(baseline.main), identity: mapping(baseline.identity) };
+  for (const phase of ["baseline", "add", "retire", "restore", "remove"] as const) {
+    if (phase !== "baseline") {
+      current = planProtectionTransition(current.main, current.identity, phase);
+    }
+    const fixture = collectorFixture(
+      true,
+      "governance/evidence/docs-cohorts/unreviewed-carrier.json",
+      true,
+    );
+    Object.assign(fixture.state.main, structuredClone(current.main));
+    const input = executorFromEnvironment(fixture.env, canaryEvent(fixture));
+    let jobReads = 0;
+    const posted = ["preexisting-success"];
+    const api: GitHubStatusApi = {
+      get: async (request) => {
+        if (request.includes("/jobs?")) {
+          jobReads++;
+          return successfulJobPage(fixture.state.pull.head.sha);
+        }
+        return fixture.api.get(request);
+      },
+      postStatus: async (_head, value) => {
+        assert.equal(value.context, SOURCE_CONTEXT);
+        posted.push(value.state);
+        return {};
+      },
+    };
+    await assert.rejects(
+      publishSourceSuccessor(api, input),
+      /Only the exact positive canary/u,
+      phase,
+    );
+    assert.equal(jobReads, 0, phase);
+    assert.deepEqual(posted, ["preexisting-success", "pending", "failure"], phase);
+  }
+});
+
+void test("publisher revokes authenticated reusable success before collector refusal", async () => {
+  const fixture = collectorFixture(true),
+    input = executorFromEnvironment(fixture.env, fixture.event);
+  assert.equal(input.mode, "reusable");
+  let jobReads = 0;
+  const posted = ["preexisting-success"];
+  const api: GitHubStatusApi = {
+    get: async (request) => {
+      if (request.includes("/jobs?")) {
+        jobReads++;
+        return successfulJobPage(fixture.state.pull.head.sha);
+      }
+      return fixture.api.get(request);
+    },
+    postStatus: async (head, value) => {
+      assert.equal(head, fixture.state.pull.head.sha);
+      assert.equal(value.context, SOURCE_CONTEXT);
+      posted.push(value.state);
+      return {};
+    },
+  };
+  await assert.rejects(
+    publishSourceSuccessor(api, input),
+    /Finite-only successor refuses reusable/u,
+  );
+  assert.equal(jobReads, 0);
+  assert.deepEqual(posted, ["preexisting-success", "pending", "failure"]);
+});
+
+void test("an admitted carrier remains tied to live target and source on final rereads", async () => {
+  const fixture = collectorFixture(true, undefined, true),
+    input = executorFromEnvironment(fixture.env, canaryEvent(fixture)),
+    bound = await collectSourceEvidence(fixture.api, input);
+  const grant = (): "finite" | "positive-canary" =>
+    assertFiniteSourceGrant(bound.evidence, bound.baseTree, bound.headTree, sourceSHA, {
+      executor: bound.executor,
+      admissionSnapshot: bound.admissionSnapshot,
+    });
+  assert.equal(grant(), "positive-canary");
+  await bound.recheck();
+  assert.equal(grant(), "positive-canary");
+  fixture.state.pull.head.ref = CANARY_REFS[1]!.slice("refs/heads/".length);
+  await assert.rejects(bound.recheck(), /exactly one|drift|selection|changed/iu);
+  fixture.state.pull.head.ref = CANARY_REFS[0]!.slice("refs/heads/".length);
+  fixture.state.source = "f".repeat(40);
+  await assert.rejects(bound.recheck(), /source|moved/iu);
 });

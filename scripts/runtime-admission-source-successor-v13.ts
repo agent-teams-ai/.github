@@ -66,6 +66,16 @@ export const PREVIOUS_SOURCE_INPUTS = Object.freeze([
   "tsconfig.docs-quality-source-successor-v2.json",
 ]);
 export const CANARY_WORKFLOW = ".github/workflows/runtime-admission-source-v13-canary.yml";
+// This third required owner is retained byte-exact; its full data verifier is not reimplemented.
+export const ADMISSION_EVIDENCE_WORKFLOW = ".github/workflows/docs-admission-evidence.yml";
+export const ADMISSION_EVIDENCE_WORKFLOW_BLOB = "aa6570aa02f19c34085f2e05dc2934514fe9ebd5";
+// Reviewed inert seed from e810 preparation. Its historical text is not current source authority.
+export const POSITIVE_CANARY_README = Object.freeze({
+  before: "167c92a0287c9b75465406773055061747124060",
+  beforeBytes: 8890,
+  after: "8fab0ed05920ea95432379c3055236f40c51f252",
+  afterBytes: 9178,
+});
 export const CANARY_REFS = Object.freeze([
   "refs/heads/qualification/runtime-admission-positive-v13",
   "refs/heads/qualification/runtime-admission-runtime-negative-v13",
@@ -651,6 +661,7 @@ export function assertPreviousSourceProtection(
 export const PREDECESSOR_CONTEXTS: readonly string[] = Object.freeze([
   "runtime-admission-source-successor-v4",
   "trusted-admission-authority-evolution-v1",
+  "trusted-admission-evidence",
 ]);
 const nativeContexts = [
   "check",
@@ -763,8 +774,8 @@ export function assertMainProtection(
   );
 }
 
-/** Pure proposals. Restore both retained owners before removing the temporary
- * successor. No route admits a half-exchanged pair or an unprotected interval. */
+/** Pure proposals. Restore all three predecessors before removing the temporary
+ * finite-only successor. No route admits a partial exchange or an unprotected interval. */
 export function planProtectionTransition(
   mainRaw: unknown,
   identityRaw: unknown,
@@ -779,23 +790,29 @@ export function planProtectionTransition(
     .find((rule) => rule.type === "required_status_checks")!;
   const parameters = object(status.parameters),
     checks = array(parameters.required_status_checks).map(object);
-  const hasPair = PREDECESSOR_CONTEXTS.every((context) =>
+  const hasPredecessors = PREDECESSOR_CONTEXTS.every((context) =>
     checks.some((check) => check.context === context),
   );
-  const noPair = PREDECESSOR_CONTEXTS.every((context) =>
+  const noPredecessors = PREDECESSOR_CONTEXTS.every((context) =>
     checks.every((check) => check.context !== context),
   );
   const hasSuccessor = checks.some((check) => check.context === SOURCE_CONTEXT);
   if (phase === "add") {
-    assert.ok(hasPair && !hasSuccessor, "Add requires both retained owners without the successor");
+    assert.ok(
+      hasPredecessors && !hasSuccessor,
+      "Add requires all three predecessors without the successor",
+    );
     checks.push({ context: SOURCE_CONTEXT, integration_id: 15368 });
   } else if (phase === "restore") {
-    assert.ok(hasSuccessor && noPair, "Restore requires the successor-only state");
+    assert.ok(hasSuccessor && noPredecessors, "Restore requires the successor-only state");
     for (const context of PREDECESSOR_CONTEXTS) {
       checks.push({ context, integration_id: 15368 });
     }
   } else {
-    assert.ok(hasPair && hasSuccessor, "Retirement requires both owners AND the successor");
+    assert.ok(
+      hasPredecessors && hasSuccessor,
+      "Retirement requires all three owners AND the successor",
+    );
   }
   parameters.required_status_checks = checks.filter((check) =>
     phase === "retire"
@@ -1302,6 +1319,8 @@ export function executorFromEnvironment(
       targetHeadSHA: TARGET.headSHA,
     };
   }
+  // Parsing binds a refusal status to the genuine event head; it grants no execution.
+  // Keep publication able to revoke stale success before the collector rejects this mode.
   assert.equal(
     environment.GITHUB_EVENT_NAME,
     "pull_request_target",
@@ -1367,6 +1386,32 @@ export function canaryWorkflowDefinition(sourceSHA: string): object {
     },
   };
 }
+/** Exact source-derived wrapper bytes, usable by the dependency-free publisher. */
+export function canaryWorkflowBytes(sourceSHA: string): Buffer {
+  const branches = CANARY_REFS.map((ref) => `      - ${ref.slice("refs/heads/".length)}`);
+  return Buffer.from(
+    `name: Runtime and Admission Source Canary V13
+on:
+  push:
+    branches:
+${branches.join("\n")}
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+  statuses: write
+jobs:
+  source:
+    uses: ${TARGET.repository}/${SOURCE_WORKFLOW}@${sha(sourceSHA)}
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      statuses: write
+`,
+  );
+}
+
 export async function assertCanaryWorkflow(bytes: Buffer, sourceSHA: string): Promise<void> {
   const { parse } = await import("yaml");
   assert.deepEqual(
@@ -1530,12 +1575,153 @@ function assertPreserved(
   }
 }
 
+export interface SourceVerificationContext {
+  readonly executor: ProtectedExecutor;
+  readonly admissionSnapshot: AdmissionV1Snapshot;
+}
+
+/** Closed success domain, independent of YAML, legacy execution and installed dependencies.
+ * Ordinary success is forbidden before retirement: a prior status survives a rule change. */
+export function assertFiniteSourceGrant(
+  raw: unknown,
+  base: CompleteTree,
+  head: CompleteTree,
+  sourceSHA: string,
+  context: SourceVerificationContext,
+): "finite" | "positive-canary" {
+  const evidence = object(raw),
+    executor = context.executor,
+    pull = object(context.admissionSnapshot.pull);
+  assert.ok(
+    (executor.mode === "push" || executor.mode === "canary") && executor.event === "push",
+    "Finite-only successor refuses reusable and ordinary execution",
+  );
+  assert.ok(
+    executor.repository === TARGET.repository &&
+      executor.sourceRef === SOURCE_REF &&
+      executor.workflowPath === SOURCE_WORKFLOW &&
+      executor.sourceSHA === sha(sourceSHA) &&
+      evidence.repository === TARGET.repository &&
+      executor.pullRequest === evidence.pullRequest &&
+      executor.targetBaseSHA === evidence.baseSHA &&
+      executor.targetHeadSHA === evidence.headSHA &&
+      evidence.sourceSHA === evidence.headSHA,
+    "Finite success execution is not bound to the same source and target",
+  );
+  assert.equal(
+    executor.targetBaseSHA,
+    TARGET.baseSHA,
+    "Finite success requires the exact target base",
+  );
+  assert.equal(base.sha, TARGET.baseTreeSHA, "Finite success base tree drift");
+  targetPullSnapshot(pull, executor.mode === "push");
+  const actor = object(pull.user),
+    actualBase = object(pull.base),
+    actualHead = object(pull.head);
+  assert.ok(
+    !pull.draft &&
+      actor.type === "User" &&
+      actor.id === ownerId &&
+      actor.login === "777genius" &&
+      pull.number === evidence.pullRequest &&
+      actualBase.sha === evidence.baseSHA &&
+      actualHead.sha === evidence.headSHA &&
+      pull.changed_files === evidence.changedFiles,
+    "Finite success requires the same Ready owner PR and live target",
+  );
+  assert.deepEqual(context.admissionSnapshot.files, evidence.files, "Finite success files drift");
+  const repository = repoIdentity(context.admissionSnapshot.repository),
+    branch = object(context.admissionSnapshot.defaultBranch);
+  assert.ok(
+    repository.default_branch === "main" &&
+      branch.name === "main" &&
+      branch.protected === true &&
+      object(branch.commit).sha === TARGET.baseSHA,
+    "Finite success requires the exact protected default branch",
+  );
+  for (const tree of [base, head]) {
+    const entry = tree.entries.get(ADMISSION_EVIDENCE_WORKFLOW);
+    assert.ok(
+      entry?.type === "blob" &&
+        entry.mode === "100644" &&
+        entry.sha === ADMISSION_EVIDENCE_WORKFLOW_BLOB,
+      "The retained admission-evidence workflow changed",
+    );
+  }
+  const files = array(evidence.files),
+    pages = Array.from({ length: Math.floor(files.length / 100) + 1 }, (_, index) =>
+      files.slice(index * 100, (index + 1) * 100),
+    );
+  assertFiles(base, head, pages, Number(evidence.changedFiles));
+  if (executor.mode === "push") {
+    assert.ok(
+      executor.pullRequest === TARGET.pullRequest &&
+        executor.targetHeadSHA === TARGET.headSHA &&
+        executor.callerWorkflowSHA === sourceSHA &&
+        executor.callerWorkflowRef === `${TARGET.repository}/${SOURCE_WORKFLOW}@${SOURCE_REF}`,
+      "Finite push cannot grant another target",
+    );
+    assertSourceTuple(base, head, pages);
+    return "finite";
+  }
+  assert.ok(
+    executor.callerWorkflowRef === `${TARGET.repository}/${CANARY_WORKFLOW}@${CANARY_REFS[0]}` &&
+      executor.callerWorkflowSHA === executor.targetHeadSHA &&
+      actualHead.ref === CANARY_REFS[0]!.slice("refs/heads/".length) &&
+      pull.commits === 2 &&
+      files.length === 2,
+    "Only the exact positive canary can receive a finite success",
+  );
+  const wrapper = canaryWorkflowBytes(sourceSHA);
+  for (const [path, before, beforeBytes, after, afterBytes] of [
+    [
+      "README.md",
+      POSITIVE_CANARY_README.before,
+      POSITIVE_CANARY_README.beforeBytes,
+      POSITIVE_CANARY_README.after,
+      POSITIVE_CANARY_README.afterBytes,
+    ],
+    [CANARY_WORKFLOW, null, 0, gitHash("blob", wrapper), wrapper.length],
+  ] as const) {
+    const oldEntry = base.entries.get(path),
+      newEntry = head.entries.get(path);
+    assert.ok(
+      (before === null
+        ? oldEntry === undefined
+        : oldEntry?.type === "blob" &&
+          oldEntry.mode === "100644" &&
+          oldEntry.sha === before &&
+          oldEntry.size === beforeBytes) &&
+        newEntry?.type === "blob" &&
+        newEntry.mode === "100644" &&
+        newEntry.sha === after &&
+        newEntry.size === afterBytes,
+      `Positive canary exact inert image drift: ${path}`,
+    );
+  }
+  const data = object(object(evidence.installationData)[CANARY_WORKFLOW]);
+  assert.ok(
+    data.encoding === "base64" && typeof data.content === "string",
+    "Missing authenticated finite canary bytes",
+  );
+  const bytes = Buffer.from(data.content, "base64");
+  assert.ok(
+    bytes.toString("base64") === data.content &&
+      bytes.equals(wrapper) &&
+      data.sha === gitHash("blob", wrapper) &&
+      data.size === wrapper.length &&
+      head.entries.get(CANARY_WORKFLOW)!.size === wrapper.length,
+    "Positive canary wrapper is not the exact executing-source image",
+  );
+  return "positive-canary";
+}
+
 export async function checkSourceSuccessor(
   raw: unknown,
   baseManifest: Buffer,
   baseLock: Buffer,
   sourceSHA: string,
-  admissionSnapshot: AdmissionV1Snapshot,
+  context: SourceVerificationContext,
 ): Promise<string> {
   assertTargetBinding();
   sha(sourceSHA);
@@ -1594,9 +1780,9 @@ export async function checkSourceSuccessor(
     assert.equal(evidence.repository, TARGET.repository);
     assert.equal(evidence.sourceSHA, TARGET.headSHA);
     assert.equal(evidence.paginationComplete, true);
-    assertSourceTuple(base, head, pages);
-    // The reviewed atomic tuple installs source behavior and an inert-null record.
-    // It installs only the exact reviewed policy owner and inert authority; no data grant.
+    assertFiniteSourceGrant(evidence, base, head, sourceSHA, context);
+    // The exact reviewed tuple installs policy 3.2 source support only.
+    // It changes no Cohort, policy-data selection or consumer activation authority.
     assertPreserved(base, head, [
       ...LEGACY_INPUTS,
       ...BOOTSTRAP_INPUTS,
@@ -1639,7 +1825,7 @@ export async function checkSourceSuccessor(
     baseManifest,
     baseLock,
     sourceSHA,
-    admissionSnapshot,
+    context.admissionSnapshot,
   );
   assertPreserved(
     base,
@@ -1655,6 +1841,7 @@ export async function checkSourceSuccessor(
     ],
     true,
   );
+  assertFiniteSourceGrant(evidence, base, head, sourceSHA, context);
   return result.runtime;
 }
 
@@ -1814,9 +2001,8 @@ export async function collectSourceEvidence(
       input.sourceRef === SOURCE_REF &&
       input.workflowPath === SOURCE_WORKFLOW &&
       ((input.mode === "push" && input.event === "push") ||
-        (input.mode === "canary" && input.event === "push") ||
-        (input.mode === "reusable" && input.event === "pull_request_target")),
-    "Wrong protected execution context",
+        (input.mode === "canary" && input.event === "push")),
+    "Finite-only successor refuses reusable or unprotected execution",
   );
   sha(input.sourceSHA);
   sha(input.targetBaseSHA);
@@ -1840,12 +2026,6 @@ export async function collectSourceEvidence(
           (ref) => input.callerWorkflowRef === `${TARGET.repository}/${CANARY_WORKFLOW}@${ref}`,
         ),
       "Unbound canary execution",
-    );
-  } else {
-    assert.ok(
-      input.callerWorkflowSHA === input.targetBaseSHA &&
-        input.callerWorkflowRef === `${TARGET.repository}/${CALLER_WORKFLOW}@refs/heads/main`,
-      "Unprotected main caller binding",
     );
   }
   const sourceTree = await readTree(api, input.sourceSHA),
@@ -1982,18 +2162,6 @@ export async function collectSourceEvidence(
     readVerifiedDocument(api, headTree, input.targetHeadSHA, "pnpm-lock.yaml"),
   ]);
   const installationData: Record<string, unknown> = {};
-  if (executor.mode === "reusable") {
-    assertPreserved(baseTree, headTree, [
-      ...INSTALL_PATHS,
-      ...QUALITY_INPUTS,
-      ...ADMISSION_INPUTS,
-      ...PREVIOUS_INSTALL_PATHS,
-    ]);
-    assertPreserved(baseTree, headTree, PREVIOUS_SOURCE_INPUTS, true);
-    const caller = await readVerifiedDocument(api, baseTree, input.targetBaseSHA, CALLER_WORKFLOW);
-    // Publisher remains dependency-free; canonical YAML semantics are evaluated in the actual source job.
-    installationData[CALLER_WORKFLOW] = blobData(caller);
-  }
   if (executor.mode === "canary") {
     installationData[CANARY_WORKFLOW] = blobData(
       await readVerifiedDocument(api, headTree, input.targetHeadSHA, CANARY_WORKFLOW),
@@ -2193,11 +2361,23 @@ export async function publishSourceSuccessor(
       "Unsafe status target drift",
     );
     const bound = await collectSourceEvidence(api, executor);
+    const assertGrant = (): void => {
+      assertFiniteSourceGrant(
+        bound.evidence,
+        bound.baseTree,
+        bound.headTree,
+        bound.executor.sourceSHA,
+        { executor: bound.executor, admissionSnapshot: bound.admissionSnapshot },
+      );
+    };
+    assertGrant();
     await assertLocalSource(bound.sourceTree);
     await assertCurrentSuccessfulJobs(api, bound.executor);
     await bound.recheck();
+    assertGrant();
     await status("success");
     await bound.recheck();
+    assertGrant();
   } catch (error) {
     let statusFailure: { error: unknown } | undefined;
     try {
@@ -2263,19 +2443,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const bound = await collectSourceEvidence(api, executor);
       await assertLocalSource(bound.sourceTree);
       if (mode === "source") {
-        if (executor.mode === "reusable") {
-          const caller = object(object(bound.evidence.installationData)[CALLER_WORKFLOW]);
-          await assertCallerWorkflow(
-            Buffer.from(String(caller.content), "base64"),
-            executor.sourceSHA,
-          );
-        }
         const result = await checkSourceSuccessor(
           bound.evidence,
           bound.baseManifest,
           bound.baseLock,
           executor.sourceSHA,
-          bound.admissionSnapshot,
+          { executor: bound.executor, admissionSnapshot: bound.admissionSnapshot },
         );
         await bound.recheck();
         console.log(
