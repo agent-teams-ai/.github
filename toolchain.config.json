@@ -2,7 +2,9 @@
   "schemaVersion": 1,
   "profile": "typescript-node",
   "typecheck": {
-    "projects": ["tsconfig.tooling.json"]
+    "projects": [
+      "tsconfig.tooling.json"
+    ]
   },
   "lint": {
     "config": "oxlint.json",
@@ -46,6 +48,17 @@
       "scripts/run-governance-tests.test.ts",
       "scripts/run-governance-tests.ts",
       "scripts/run-quality-lint.mjs",
+      "scripts/runtime-admission-source-successor-v13-target.test.ts",
+      "scripts/runtime-admission-source-successor-v13-target.ts",
+      "scripts/runtime-admission-source-successor-v13.test.ts",
+      "scripts/runtime-admission-source-successor-v13.ts",
+      "scripts/runtime-admission-source-successor-v2.test.ts",
+      "scripts/runtime-admission-source-successor-v2.ts",
+      "scripts/runtime-admission-source-successor-v4.test.ts",
+      "scripts/runtime-admission-source-successor-v4.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.test.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.ts",
+      "scripts/runtime-admission-source-successor-v7-target.ts",
       "scripts/validate-governance.mjs",
       "scripts/validate-renovate-abi.probe.ts",
       "scripts/validate-renovate.test.ts",
@@ -163,6 +176,17 @@
       "scripts/run-governance-tests.test.ts",
       "scripts/run-governance-tests.ts",
       "scripts/run-quality-lint.mjs",
+      "scripts/runtime-admission-source-successor-v13-target.test.ts",
+      "scripts/runtime-admission-source-successor-v13-target.ts",
+      "scripts/runtime-admission-source-successor-v13.test.ts",
+      "scripts/runtime-admission-source-successor-v13.ts",
+      "scripts/runtime-admission-source-successor-v2.test.ts",
+      "scripts/runtime-admission-source-successor-v2.ts",
+      "scripts/runtime-admission-source-successor-v4.test.ts",
+      "scripts/runtime-admission-source-successor-v4.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.test.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.ts",
+      "scripts/runtime-admission-source-successor-v7-target.ts",
       "scripts/validate-governance.mjs",
       "scripts/validate-renovate-abi.probe.ts",
       "scripts/validate-renovate.test.ts",
