@@ -1,0 +1,330 @@
+{
+  "evidenceClass": "preparatory-published-cohort-candidate",
+  "qualified": false,
+  "assembledAt": "2026-11-29T22:30:43.182Z",
+  "source": {
+    "repository": "agent-teams-ai/.github",
+    "revision": "b83d72c9bf53226700e40af6a167672602390c7c",
+    "tree": "31c6dcb1ecfe84df305fa0a69b67f679847411fc",
+    "registryBlob": "af70f887ad995d34178a7ddb46020d94fd430943"
+  },
+  "cohortId": "docs-2026-11-29-orchestrator-v6",
+  "state": "PUBLISHED_UNQUALIFIED",
+  "candidateInputPath": "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/candidate-input.json",
+  "candidateInputDigest": "sha256:81d1069a785df398c3c6b47b13b8ae739dddd741b74ac1480f4b519c4d091724",
+  "recordDigest": "sha256:ba7404460d532f93d3f4802da3be3269a0beb43d5947d12da610f27cd7c1c830",
+  "initialEventDigest": "sha256:e5780be190a90a08066805d47b93a26f73f41099c40468b020905f2b4c74150d",
+  "latestActualPublication": "2026-11-29T21:06:13.943Z",
+  "runtimeClosure": {
+    "schema_version": 2,
+    "domain": "agent-teams.docs-runtime-closure/v2",
+    "package_manager": "pnpm@11.20.0",
+    "lockfile_version": "9.0",
+    "package_count": 90,
+    "projection_path": "governance/docs-runtime-closures/sha256-938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325.json",
+    "digest": "sha256:938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325",
+    "exactSourceSha256": "sha256:938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325",
+    "resolutionPerformedDuringAssembly": false
+  },
+  "acquisition": {
+    "transport": "local-files",
+    "exitCode": 0,
+    "manifestBytes": 10850,
+    "manifestSha256": "sha256:bc24a96248b0d186a4b9964de15619aabc181b15c3267339ffddf3461f32554d",
+    "stdout": {
+      "bytes": 9002,
+      "sha256": "sha256:a6b1e5533bfe9e4386e644afe0aade4e6bbc2cbd69763fd878a7d02c21f09464"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "status": {
+      "bytes": 2,
+      "sha256": "sha256:9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "executionReceipt": {
+      "bytes": 1985,
+      "sha256": "sha256:a7e25e83c5dc83446c0ca67239dcbd212ed4bf7062d0952c73932bb37b19cc87"
+    },
+    "bindingBytes": 2866,
+    "bindingDigest": "sha256:ea7285417d0188c5e0079d5036c64fd1aa36fbc15d858d414790d974bac4912a",
+    "captured": {
+      "status": "acquired-not-qualified",
+      "actualReleaseCommit": "9d4707635b313dac9806b5fb195f048893c6ee5a",
+      "completedAt": "2026-11-29T22:25:03.538Z",
+      "foundationPublication": {
+        "version": "4.2.1",
+        "releasePullRequest": 505,
+        "sourceCommit": "9d4707635b313dac9806b5fb195f048893c6ee5a",
+        "runId": 46308963892,
+        "attempt": 1
+      },
+      "owner": {
+        "repository": "agent-teams-ai/.github",
+        "revision": "b83d72c9bf53226700e40af6a167672602390c7c",
+        "tree": "31c6dcb1ecfe84df305fa0a69b67f679847411fc",
+        "scriptsTree": "53436222f67832fb9a1acbfc7376c944f3651b6d",
+        "sources": [
+          {
+            "path": "scripts/verify-docs-cohort-evidence.mjs",
+            "blob": "f7e3d76923ad7c853f568c8a5f6dc4da6b8ce32c",
+            "bytes": 75954,
+            "sha256": "sha256:66094fbc09227fa65a1b26206b2605bc02a754f89eaa6dbc2a1f3569ca766108"
+          },
+          {
+            "path": "scripts/docs-cohort-policy.mjs",
+            "blob": "95a9b9b50e0d6a648e64e4253b5128b438f88d86",
+            "bytes": 55832,
+            "sha256": "sha256:7f56855e23cb6a1a2e956b6f770b9498dd210abe752e083aee46f31863497f5a"
+          },
+          {
+            "path": "scripts/docs-managed-runtime-policy.ts",
+            "blob": "ca4886e31035611ca7a32521c40c141ff6aab114",
+            "bytes": 4132,
+            "sha256": "sha256:6a97e05d2b5e2b3e319954aa8f4254c8bb10b7af7fbb0b4865fb79778e0ef6bf"
+          },
+          {
+            "path": "governance/docs-qualified-cohorts.schema.json",
+            "blob": "d28a003c629e493f0e361842da071dda77b8b7f6",
+            "bytes": 31354,
+            "sha256": "sha256:e7a71c01dba7966f87cafb4cc4f893d113d17cc754e702d20f17903196205939"
+          },
+          {
+            "path": "package.json",
+            "blob": "5ab4bcd5e495d684c9a235c90272b94689dca154",
+            "bytes": 2493,
+            "sha256": "sha256:aec03062f4fdc4fe7e9959249d29249ce614a50ed00e6585d1fa5ee690beb58d"
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "blob": "c624f55d7ef1820c3c176eb2c228f2be7342fb68",
+            "bytes": 52446,
+            "sha256": "sha256:73e67625b6f57f1cbec7d9fdce52768c54460206c415ba46f2fbf3e598c8b749"
+          },
+          {
+            "path": "pnpm-workspace.yaml",
+            "blob": "429c32263b08f411ed32384be6d2b4e3642638d8",
+            "bytes": 367,
+            "sha256": "sha256:dc7a298c15cb21751f0b08ed838bcacded567a01408582c84429b8eb2355fe3f"
+          },
+          {
+            "path": ".node-version",
+            "blob": "d8750199bbef3481a89eaf452088c384f4025508",
+            "bytes": 8,
+            "sha256": "sha256:45507e6d96329a845faa642c0f485313bcb2ca1e08b043589cde4ddd15969cd6"
+          },
+          {
+            "path": ".github/workflows/docs-protocol-check.yml",
+            "blob": "e28bc70124a83f279275d827d3a11e7bc14d2388",
+            "bytes": 18384,
+            "sha256": "sha256:72dff9553f3553b3248310b9ea26f3ec560fecbe5debe590221f38c8d353597c"
+          }
+        ]
+      },
+      "runtime": {
+        "node": "26.12.1",
+        "nodeBinary": "/workspace/scratch/1d71effb07ba/iam-e2e-recovered-20261129/owned-tools/node-v26.12.1-linux-x64/bin/node",
+        "pnpm": "11.20.0",
+        "pnpmBinary": "/workspace/scratch/1d71effb07ba/iam-e2e-recovered-20261129/owned-tools/pnpm-11.20.0/package/bin/pnpm.cjs",
+        "npm": "11.19.0",
+        "platform": "linux",
+        "architecture": "x64"
+      },
+      "signatureStartedAt": "2026-11-29T22:24:22.977Z",
+      "signatureCompletedAt": "2026-11-29T22:24:47.302Z",
+      "closureStartedAt": "2026-11-29T22:24:47.306Z",
+      "closureCompletedAt": "2026-11-29T22:24:59.715Z",
+      "source": {
+        "name": "acquire-orchestrator-successor.ts",
+        "bytes": 15502,
+        "sha256": "sha256:40632e5562b100a71083737626883214ec5d004acb1722858e22bc1b29e4cd05"
+      },
+      "verificationScope": {
+        "signaturesAndTarballIntegrity": true,
+        "freshRuntimeClosure": true,
+        "liveGitHubSourceProvenance": false,
+        "hostedQualification": false,
+        "consumerCanary": false
+      },
+      "files": [
+        {
+          "path": "repository-mutation-0.5.2.metadata.json",
+          "bytes": 3280,
+          "sha256": "sha256:dd7c130e42c88c14808e3d8faea456879227b3a155a29089516efaf0a38df0d7",
+          "url": "https://registry.npmjs.org/@agent-teams%2frepository-mutation/0.5.2"
+        },
+        {
+          "path": "repository-mutation-0.5.2.packument.json",
+          "bytes": 50822,
+          "sha256": "sha256:9f3867712a688bab1a1e51381091948352222faa42486b0bc2d332d2bd85d4ba",
+          "url": "https://registry.npmjs.org/@agent-teams%2frepository-mutation"
+        },
+        {
+          "path": "repository-mutation-0.5.2.attestations.json",
+          "bytes": 15125,
+          "sha256": "sha256:a254b3c5d160eb181f7e622cf7c7ac4241d8c2b0d12408d907064c5d2a99544a",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2"
+        },
+        {
+          "path": "repository-mutation-0.5.2.tgz",
+          "bytes": 159623,
+          "sha256": "sha256:7232f641ad670abccd1af40262c2a49aa699d3dca1eea0598523c7c316e41ceb",
+          "url": "https://registry.npmjs.org/@agent-teams/repository-mutation/-/repository-mutation-0.5.2.tgz"
+        },
+        {
+          "path": "repository-mutation-0.5.2.package.json",
+          "bytes": 1695,
+          "sha256": "sha256:7d4ff96ce6b4d87890a72c479d248ea31e68659a17700a9bb85644b57f45c5d0"
+        },
+        {
+          "path": "document-authoring-0.3.9.metadata.json",
+          "bytes": 3143,
+          "sha256": "sha256:af4cf9de8dfe6ae1dd93d8e28de3bc088656ab3d5592c968a5f9d560388eb0c1",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocument-authoring/0.3.9"
+        },
+        {
+          "path": "document-authoring-0.3.9.packument.json",
+          "bytes": 45093,
+          "sha256": "sha256:51dcfca6b595e0e24825cf06e6a053a050a4758f27a3c966c483ab438916037e",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocument-authoring"
+        },
+        {
+          "path": "document-authoring-0.3.9.attestations.json",
+          "bytes": 15065,
+          "sha256": "sha256:96aef93f6376501774d20e9192bf32665ef4669550bdbde07aa669fc7838b196",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.9"
+        },
+        {
+          "path": "document-authoring-0.3.9.tgz",
+          "bytes": 355612,
+          "sha256": "sha256:970859f5d0e36a1c849ad2452df9c9765d156848ae35ed8934f52a44d206212b",
+          "url": "https://registry.npmjs.org/@agent-teams/document-authoring/-/document-authoring-0.3.9.tgz"
+        },
+        {
+          "path": "document-authoring-0.3.9.package.json",
+          "bytes": 1491,
+          "sha256": "sha256:e74a57ced5e2596240b4fab7d494bdd49c9360d21726613e96d8f429e033099d"
+        },
+        {
+          "path": "docs-protocol-0.7.0.metadata.json",
+          "bytes": 3126,
+          "sha256": "sha256:d9d0f41d4e4136558231421cfd5792a08eb714f8b6d4fb63915412c1acab3bb5",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol/0.7.0"
+        },
+        {
+          "path": "docs-protocol-0.7.0.packument.json",
+          "bytes": 124069,
+          "sha256": "sha256:bf24c5fe704cc6629f5c34fe906302a8f4711820e30337a949791ec3e3624c48",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol"
+        },
+        {
+          "path": "docs-protocol-0.7.0.attestations.json",
+          "bytes": 15013,
+          "sha256": "sha256:ceba9fbeb63365e1ee08ed93b932de1aa05a756a424d5c5d0df00aafa8d24c8e",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.0"
+        },
+        {
+          "path": "docs-protocol-0.7.0.tgz",
+          "bytes": 163794,
+          "sha256": "sha256:42731068945f3d691f4b267f274546645c3e2b69da5b1bc7a4b4f768331d194c",
+          "url": "https://registry.npmjs.org/@agent-teams/docs-protocol/-/docs-protocol-0.7.0.tgz"
+        },
+        {
+          "path": "docs-protocol-0.7.0.package.json",
+          "bytes": 2073,
+          "sha256": "sha256:8fed92a081a057684e4c20923a019f7ea9829101be65476470f1a80a37e9c939"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.metadata.json",
+          "bytes": 3722,
+          "sha256": "sha256:91b9ab23c301c0827313f8e1bcc24df6554bf4b6b9c6c25301c8e1f5e5fd2317",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol-agent-teams/0.9.0"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.packument.json",
+          "bytes": 144554,
+          "sha256": "sha256:efc7ef3b8b41130a2bcac1f281808d3d2f930538262d470e93d00b12f53fbc14",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol-agent-teams"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.attestations.json",
+          "bytes": 15485,
+          "sha256": "sha256:c360986d9b19e390b61e195916d1ef73d03d04f3a7e81474ee726220b0bed155",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.9.0"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.tgz",
+          "bytes": 418558,
+          "sha256": "sha256:4ae3d8225d8f326f92c55f94b6d5c853b93f4d9783ef7be4ec7d8c23c68683ec",
+          "url": "https://registry.npmjs.org/@agent-teams/docs-protocol-agent-teams/-/docs-protocol-agent-teams-0.9.0.tgz"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.package.json",
+          "bytes": 2219,
+          "sha256": "sha256:e805c12851aa1a37e9a869d72e36c52095c61479c05d40baaa09082bb0e3daa9"
+        },
+        {
+          "path": "engineering-foundation-4.2.1.metadata.json",
+          "bytes": 4097,
+          "sha256": "sha256:11ec5efa2d1e2c0f1cda69a75f8d9ff0bcd42f0b80b56b93151703d7abeee164",
+          "url": "https://registry.npmjs.org/@agent-teams%2fengineering-foundation/4.2.1"
+        },
+        {
+          "path": "engineering-foundation-4.2.1.packument.json",
+          "bytes": 294977,
+          "sha256": "sha256:74a7e9618eaf5c4a1b385a718196430ea1bed4cc80fc99de83368708c85fca38",
+          "url": "https://registry.npmjs.org/@agent-teams%2fengineering-foundation"
+        },
+        {
+          "path": "engineering-foundation-4.2.1.attestations.json",
+          "bytes": 15133,
+          "sha256": "sha256:7cb2d778787e63d81d91532f990b5138800d5bcc9a77289f6959a3d84acb7983",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.2.1"
+        },
+        {
+          "path": "engineering-foundation-4.2.1.tgz",
+          "bytes": 1173139,
+          "sha256": "sha256:f882743a6cefa28a9ea11eefba8892a5f95c5f268a57e64e6276718cb6219365",
+          "url": "https://registry.npmjs.org/@agent-teams/engineering-foundation/-/engineering-foundation-4.2.1.tgz"
+        },
+        {
+          "path": "engineering-foundation-4.2.1.package.json",
+          "bytes": 5876,
+          "sha256": "sha256:d84f5e0b93afe4faded30884b502050ee3c1332d8111da8b32e685fa6cca4256"
+        },
+        {
+          "path": "verified-signatures.json",
+          "bytes": 228929,
+          "sha256": "sha256:65dc4eb6f5e97bc90fc2767a27882b85eeccfaae1bbec70e02417075bd110527"
+        },
+        {
+          "path": "runtime-closure.json",
+          "bytes": 29244,
+          "sha256": "sha256:938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325"
+        },
+        {
+          "path": "runtime-closure-authority.json",
+          "bytes": 387,
+          "sha256": "sha256:89fd63f285764bb304a35ef9127d07aa3d418e0a55c2c179e368a5c93a5721e0"
+        },
+        {
+          "path": "packages.json",
+          "bytes": 4600,
+          "sha256": "sha256:3168757da6dca6885d73e37c5432ab651b723db4085dbfc78ef3fe33fd3b9ef6"
+        }
+      ]
+    }
+  },
+  "verificationScope": {
+    "acquisitionSignatureAuditAndArchiveIntegrityPassed": true,
+    "acquisitionFullClosureResolved": true,
+    "retainedClosureReplayedThroughOwner": true,
+    "publishedAssetBytesMatched": true,
+    "ownerSchemaLifecycleDigestAppendOnlyChecksPassed": true,
+    "freshSourceProvenanceVerificationExecuted": false,
+    "hostedTrustedQualificationCompleted": false,
+    "consumerCanaryExecuted": false
+  },
+  "scope": "New Orchestrator-only data proposal from the actual local five-package acquisition. The base-owned A1 live verifier must qualify this new record; VERIFIED and QUALIFIED, B validation, protected-main delivery, consumer adoption and CANARY remain separate."
+}
