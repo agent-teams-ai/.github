@@ -204,19 +204,22 @@ void test("V13 finite tuple requires every policy owner input and only changed c
     assert.throws(() =>
       assertFiniteTargetBinding({
         ...fixture,
-        tuple: [...fixture.tuple, [path, null, "8".repeat(40)]],
+        tuple: [[path, null, "8".repeat(40)], ...fixture.tuple.slice(1)],
       }),
     );
   }
+  const finalPath = REQUIRED_ATOMIC_PATHS.at(-1);
+  const duplicate = fixture.tuple[0];
+  assert.ok(finalPath && duplicate);
   for (const entry of [
-    fixture.tuple[0],
-    ["docs/unchanged.md", "8".repeat(40), "8".repeat(40)],
-    ["docs/deleted.md", "8".repeat(40), null],
-    ["docs/missing-image.md", null],
-    ["docs/unknown-image.md", null, "0".repeat(40)],
+    duplicate,
+    [finalPath, "8".repeat(40), "8".repeat(40)],
+    [finalPath, "8".repeat(40), null],
+    [finalPath, null],
+    [finalPath, null, "0".repeat(40)],
   ]) {
     assert.throws(() =>
-      assertFiniteTargetBinding({ ...fixture, tuple: [...fixture.tuple, entry] }),
+      assertFiniteTargetBinding({ ...fixture, tuple: [...fixture.tuple.slice(0, -1), entry] }),
     );
   }
 });
@@ -241,12 +244,13 @@ void test("V13 finite target preserves old B304 authority and excludes source co
     ".github/workflows/runtime-admission-source-successor-v4-caller.yml",
     "scripts/docs-quality-source-successor-v3.ts",
   ]) {
-    assert.throws(() =>
-      assertFiniteTargetBinding({
-        ...fixture,
-        tuple: [...fixture.tuple, [path, "8".repeat(40), "9".repeat(40)]],
-      }),
-    );
+    const entry: [string, string, string] = [path, "8".repeat(40), "9".repeat(40)];
+    for (const tuple of [
+      [...fixture.tuple, entry],
+      [entry, ...fixture.tuple.slice(1)],
+    ]) {
+      assert.throws(() => assertFiniteTargetBinding({ ...fixture, tuple }));
+    }
   }
 });
 
