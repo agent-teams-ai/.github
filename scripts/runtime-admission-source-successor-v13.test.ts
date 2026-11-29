@@ -65,8 +65,7 @@ import {
   OrdinarySourceOwnersRefused,
   type AdmissionV1Snapshot,
 } from "./runtime-admission-source-successor-v7-owners.ts";
-const FINITE_ADDED_EVIDENCE_PATH =
-  "governance/docs-b304-policy-transition.json";
+const FINITE_ADDED_EVIDENCE_PATH = "governance/docs-b304-policy-transition.json";
 
 const git = (...args: string[]): Buffer =>
   execFileSync("git", args, {
@@ -3015,7 +3014,10 @@ void test("new B304 helper closure is refused even when both frozen owners see o
 void test("finite policy source keeps the actual retired B304 authority and helper bytes", async () => {
   const images = [
     ["governance/docs-b304-registry-recovery.json", "bd4d5714db9fd9919e9396ea1cc335569884d57c"],
-    ["governance/evidence/docs-b304-registry-recovery/runtime-20261126.json", "dba83124c585eb6f31a3da8020f9744606e8f493"],
+    [
+      "governance/evidence/docs-b304-registry-recovery/runtime-20261126.json",
+      "dba83124c585eb6f31a3da8020f9744606e8f493",
+    ],
     ["scripts/docs-b304-registry-incident.ts", "6fe65b2b66a479cd26be7008e19478aefcceee47"],
     ["scripts/docs-b304-recovery-staging.ts", "30610654d586a3574d5cddf01ecaa5d016573b80"],
     ["scripts/docs-legacy-admission-recovery.mjs", "e35fa1a316a447d10a8f5c2b8734eff474863f85"],

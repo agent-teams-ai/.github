@@ -25,7 +25,8 @@ export const FINITE_TARGET_PATHS: readonly string[] = Object.freeze(
 export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v13";
 export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v13.yml";
 export const SOURCE_CONTEXT = "runtime-admission-source-successor-v13";
-export const CALLER_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v13-caller.yml";
+export const CALLER_WORKFLOW =
+  ".github/workflows/runtime-admission-source-successor-v13-caller.yml";
 export const ADR_PATH = "docs/decisions/runtime-admission-source-successor-v13.md";
 export const EVIDENCE_PATH =
   "governance/evidence/docs-source-successor/runtime-admission-source-successor-v13-installation.md";
@@ -149,9 +150,18 @@ export const FROZEN_SOURCE_IMAGES = Object.freeze([
     "tsconfig.runtime-admission-source-successor-v4.json",
     "8e065e35afb67c3001a67c60b18c1fd055bbdf37",
   ],
-  ["scripts/runtime-admission-source-successor-v7-owners.ts", "7c65fffe8975b7578e54ed7043c3b9b3d6c02764"],
-  ["scripts/runtime-admission-source-successor-v7-owners.test.ts", "397bfe4a2a2d5921dec1d493bc740784d95b4028"],
-  ["scripts/runtime-admission-source-successor-v7-target.ts", "7407fedacc5187359947e630608259f75db91a00"],
+  [
+    "scripts/runtime-admission-source-successor-v7-owners.ts",
+    "7c65fffe8975b7578e54ed7043c3b9b3d6c02764",
+  ],
+  [
+    "scripts/runtime-admission-source-successor-v7-owners.test.ts",
+    "397bfe4a2a2d5921dec1d493bc740784d95b4028",
+  ],
+  [
+    "scripts/runtime-admission-source-successor-v7-target.ts",
+    "7407fedacc5187359947e630608259f75db91a00",
+  ],
 ] as const);
 export const SOURCE_INPUTS = Object.freeze([
   "scripts/runtime-admission-source-successor-v13.ts",

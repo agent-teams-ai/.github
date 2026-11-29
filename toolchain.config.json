@@ -2,9 +2,7 @@
   "schemaVersion": 1,
   "profile": "typescript-node",
   "typecheck": {
-    "projects": [
-      "tsconfig.tooling.json"
-    ]
+    "projects": ["tsconfig.tooling.json"]
   },
   "lint": {
     "config": "oxlint.json",
