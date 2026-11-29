@@ -440,3 +440,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     JSON.stringify(await verifyDocsAdmissionChange({ policy, exceptions, inventory, execution })),
   );
 }
+// Disposable V13 admission-negative canary for e810f9123708e3687ad85d5d579c49eac3725099.
