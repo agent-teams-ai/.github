@@ -264,13 +264,14 @@ function syntheticEfValue(value: unknown, originalHead: string): unknown {
 
 export function fixture(slot: PolicySlot = "runtime") {
   const captureSlot = slot === "ef" ? "token" : slot;
-  const captured = {
+  const retainedCapture = {
     source: parse(retained(captureSlot + "-source-files.json.gz")),
     provider: parse(retained(captureSlot + "-provider.json.gz")),
     jobs: parse(retained(captureSlot + "-jobs.json.gz")),
   };
-  const originalHead = string(captured.source["head"]);
-  const inputs = slot === "ef" ? object(syntheticEfValue(captured, originalHead)) : captured;
+  const originalHead = string(retainedCapture.source["head"]);
+  const inputs =
+    slot === "ef" ? object(syntheticEfValue(retainedCapture, originalHead)) : retainedCapture;
   const source = object(inputs["source"]),
     provider = object(inputs["provider"]);
   if (slot === "ef") {
@@ -314,7 +315,8 @@ export function fixture(slot: PolicySlot = "runtime") {
     head = string(source["head"]);
   const id = slot === "runtime" ? 1314129620 : slot === "token" ? 1348461381 : 1333298097;
   const registry = parse(git(REGISTRY)),
-    binding = slot === "ef" ? structuredClone(B304_POLICY_EF_BOUND_TARGET) : syntheticTarget(registry);
+    binding =
+      slot === "ef" ? structuredClone(B304_POLICY_EF_BOUND_TARGET) : syntheticTarget(registry);
   const before = git(POLICY),
     exceptions = git(EXCEPTIONS);
   const verifierBytes = readFileSync(new URL("./docs-b304-policy-transition.ts", import.meta.url));

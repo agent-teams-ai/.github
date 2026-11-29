@@ -78,7 +78,10 @@ void test("Runtime and Token retain source-null production targets despite the E
     const archive = staging(f, "archive");
     await assert.rejects(
       createB304PolicyTransitionOwner(null).stage(
-        "archive", archive.execution, archive.state.candidate, archive.ports,
+        "archive",
+        archive.execution,
+        archive.state.candidate,
+        archive.ports,
       ),
       /UNBOUND/u,
     );
@@ -1113,9 +1116,7 @@ void test("EF source binding is the complete genuine stable36 record and origina
     .find((row) => row["cohort_id"] === "docs-2026-11-28-stable36");
   const qualified = rows(registry["events"])
     .map(object)
-    .find(
-      (row) => row["cohort_id"] === "docs-2026-11-28-stable36" && row["state"] === "QUALIFIED",
-    );
+    .find((row) => row["cohort_id"] === "docs-2026-11-28-stable36" && row["state"] === "QUALIFIED");
   assert.deepEqual(B304_POLICY_EF_BOUND_TARGET, { cohort, qualified_event: qualified });
   assert.equal(
     B304_POLICY_EF_BOUND_TARGET.cohort["record_digest"],
@@ -1142,8 +1143,12 @@ void test("synthetic EF recovery uses its own source target while both other aut
   assert.equal(f.authority["token"], null);
   assert.equal(object(f.proof["executions"])["runtime_nightly"], null);
   const nativeBefore = structuredClone(f.native.checks);
-  assert.ok(nativeBefore.some((row) => row["conclusion"] === "failure" &&
-    !string(row["name"]).startsWith("docs-protocol / ")));
+  assert.ok(
+    nativeBefore.some(
+      (row) =>
+        row["conclusion"] === "failure" && !string(row["name"]).startsWith("docs-protocol / "),
+    ),
+  );
   const capability = await prepareB304PolicyTransition(f.input);
   assert.ok(capability);
   const pending = await capability.verify(f.entry, f.head, f.adapters);
@@ -1186,7 +1191,8 @@ void test("EF refuses extra canaries and head-supplied replacements for its sour
       const cohort = object(binding["cohort"]);
       if (kind === "extra-canary") {
         rows(cohort["canary_repositories"]).push({
-          repository: "agent-teams-ai/agent-runtime", repository_id: 1314129620,
+          repository: "agent-teams-ai/agent-runtime",
+          repository_id: 1314129620,
         });
       } else {
         cohort["record_digest"] = "sha256:" + "1".repeat(64);
@@ -1198,8 +1204,12 @@ void test("EF refuses extra canaries and head-supplied replacements for its sour
 
 void test("the EF authority is closed, single-active and cannot occupy another repository slot", async () => {
   for (const change of [
-    (document: PolicyMapping) => { delete document["ef"]; },
-    (document: PolicyMapping) => { document["fourth"] = null; },
+    (document: PolicyMapping) => {
+      delete document["ef"];
+    },
+    (document: PolicyMapping) => {
+      document["fourth"] = null;
+    },
     (document: PolicyMapping) => {
       document["runtime"] = document["ef"];
       document["ef"] = null;
@@ -1214,7 +1224,9 @@ void test("the EF authority is closed, single-active and cannot occupy another r
   }
   for (const slot of ["runtime", "token"] as const) {
     const f = fixture("ef");
-    editAuthority(f, (document) => { document[slot] = fixture(slot).record; });
+    editAuthority(f, (document) => {
+      document[slot] = fixture(slot).record;
+    });
     await assert.rejects(f.owner.prepare(f.input), /one active slot/u);
   }
 });
@@ -1253,16 +1265,28 @@ void test("synthetic EF archive has one exact proof path, no Nightly slot and no
   assert.equal(result["capability_created"], false);
   assert.equal(result["qualification"], "unverified");
   assert.deepEqual(parse(value.state.originalBase.get(AUTHORITY) ?? Buffer.alloc(0)), {
-    schema_version: 1, runtime: null, token: null, ef: null,
+    schema_version: 1,
+    runtime: null,
+    token: null,
+    ef: null,
   });
   await assert.rejects(
-    f.owner.stage("archive", {
-      ...value.execution, changed_files: [B304_POLICY_PROOF_PATHS.runtime],
-    }, value.state.candidate, value.ports),
+    f.owner.stage(
+      "archive",
+      {
+        ...value.execution,
+        changed_files: [B304_POLICY_PROOF_PATHS.runtime],
+      },
+      value.state.candidate,
+      value.ports,
+    ),
     /one-file/u,
   );
   const nightly = fixture("ef");
-  object(nightly.proof["executions"])["runtime_nightly"] = executionProof(fixture(), "runtime_nightly");
+  object(nightly.proof["executions"])["runtime_nightly"] = executionProof(
+    fixture(),
+    "runtime_nightly",
+  );
   nightly.sync();
   await assert.rejects(staging(nightly, "archive").run(), /Nightly proof belongs only to Runtime/u);
 });
@@ -1280,7 +1304,8 @@ void test("synthetic EF retains every check and refuses an uncovered second Docs
   additional.native.checks.push({
     ...structuredClone(original),
     id: 900000000003,
-    html_url: "https://github.com/agent-teams-ai/extension-foundation/actions/runs/900000003/job/900000000003",
+    html_url:
+      "https://github.com/agent-teams-ai/extension-foundation/actions/runs/900000003/job/900000000003",
   });
   additional.proof["checks"] = structuredClone(additional.native.checks);
   additional.sync();
@@ -1292,16 +1317,22 @@ void test("EF read-only adapters accept only its fixed repository and existing m
   assert.deepEqual(await readB304SourceFile(f.repository, f.path, HEAD, f.read), f.bytes);
   assert.deepEqual(f.calls, [...f.responses.keys()]);
   const calls: string[] = [];
-  assert.deepEqual(await readCompleteB304CheckRuns(f.repository, HEAD, async (path) => {
-    calls.push(path);
-    return { total_count: 1, check_runs: [{ id: 1 }] };
-  }), [{ id: 1 }]);
+  assert.deepEqual(
+    await readCompleteB304CheckRuns(f.repository, HEAD, async (path) => {
+      calls.push(path);
+      return { total_count: 1, check_runs: [{ id: 1 }] };
+    }),
+    [{ id: 1 }],
+  );
   assert.deepEqual(calls, [
-    "repos/agent-teams-ai/extension-foundation/commits/" + HEAD +
+    "repos/agent-teams-ai/extension-foundation/commits/" +
+      HEAD +
       "/check-runs?per_page=100&filter=all&page=1",
   ]);
   const prior = f.calls.length;
-  await assert.rejects(readB304SourceFile(f.repository, ".github/workflows/ci-nightly.yml", HEAD, f.read));
+  await assert.rejects(
+    readB304SourceFile(f.repository, ".github/workflows/ci-nightly.yml", HEAD, f.read),
+  );
   await assert.rejects(readB304SourceCommit("agent-teams-ai/foreign", HEAD, f.read));
   assert.equal(f.calls.length, prior);
 });
@@ -1333,7 +1364,10 @@ void test("synthetic EF revocation does not require a Runtime/Token target or fr
     throw new Error("Restrictive EF revoke must not replay evidence");
   };
   const result = await createB304PolicyTransitionOwner(null).stage(
-    "stage", value.execution, value.state.candidate, value.ports,
+    "stage",
+    value.execution,
+    value.state.candidate,
+    value.ports,
   );
   assert.equal(object(result["verification"])["classification"], "authorization_revoked");
   assert.equal(result["capability_created"], false);

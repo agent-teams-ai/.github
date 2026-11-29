@@ -43,14 +43,15 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
     policy_identity: {
       id: "agent-teams.docs-protocol-current-policy",
       version: "3.1.0",
-      digest: "sha256:18db0135d1d6191ef78c1feb243f5dc672aaed9985f52be1a72af4fdd7e9bb4e"
+      digest: "sha256:18db0135d1d6191ef78c1feb243f5dc672aaed9985f52be1a72af4fdd7e9bb4e",
     },
     packages: [
       {
         name: "@agent-teams/repository-mutation",
         version: "0.5.2",
         role: "transitive",
-        integrity: "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
+        integrity:
+          "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
         registry: "https://registry.npmjs.org/",
         published_at: "2026-11-26T12:19:37.492Z",
         provenance: {
@@ -60,16 +61,19 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
           source_commit: "da1868240b96113582b508b0c15341c477d6334b",
           workflow_run_id: 45816094753,
           workflow_run_attempt: 1,
-          registry_attestation_url: "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2",
-          workflow_run_url: "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
-          signature_verified: true
-        }
+          registry_attestation_url:
+            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2",
+          workflow_run_url:
+            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+          signature_verified: true,
+        },
       },
       {
         name: "@agent-teams/document-authoring",
         version: "0.3.9",
         role: "transitive",
-        integrity: "sha512-a6SOuytNOoKJVW+pp51AUMhrjzTvbYvro6nUuAFqmu0l0G63xkSAnhpwlaPJbHSbSBvoIawm8z+nL8OVMFIY3A==",
+        integrity:
+          "sha512-a6SOuytNOoKJVW+pp51AUMhrjzTvbYvro6nUuAFqmu0l0G63xkSAnhpwlaPJbHSbSBvoIawm8z+nL8OVMFIY3A==",
         registry: "https://registry.npmjs.org/",
         published_at: "2026-11-26T12:25:07.116Z",
         provenance: {
@@ -79,16 +83,19 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
           source_commit: "da1868240b96113582b508b0c15341c477d6334b",
           workflow_run_id: 45816094753,
           workflow_run_attempt: 1,
-          registry_attestation_url: "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.9",
-          workflow_run_url: "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
-          signature_verified: true
-        }
+          registry_attestation_url:
+            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.9",
+          workflow_run_url:
+            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+          signature_verified: true,
+        },
       },
       {
         name: "@agent-teams/docs-protocol",
         version: "0.6.9",
         role: "direct",
-        integrity: "sha512-rZ7Ie43dmN+m8LjCdXt5iqOP5h41M/TWNFg7bwvV05/XuSJrJF4udBLXIReqqVfeqdoYrFNxPbTknKJ30N6aTA==",
+        integrity:
+          "sha512-rZ7Ie43dmN+m8LjCdXt5iqOP5h41M/TWNFg7bwvV05/XuSJrJF4udBLXIReqqVfeqdoYrFNxPbTknKJ30N6aTA==",
         registry: "https://registry.npmjs.org/",
         published_at: "2026-11-26T12:26:37.182Z",
         provenance: {
@@ -98,16 +105,19 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
           source_commit: "da1868240b96113582b508b0c15341c477d6334b",
           workflow_run_id: 45816094753,
           workflow_run_attempt: 1,
-          registry_attestation_url: "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.6.9",
-          workflow_run_url: "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
-          signature_verified: true
-        }
+          registry_attestation_url:
+            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.6.9",
+          workflow_run_url:
+            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+          signature_verified: true,
+        },
       },
       {
         name: "@agent-teams/docs-protocol-agent-teams",
         version: "0.8.0",
         role: "direct",
-        integrity: "sha512-BixlYEalI0/j4auoSLBSBlKJGUXyZeuKS3WI+5nxdiAPg/yyAtKHjhmxuo059YZPn0+R931M0sdpNHRkpgDUDg==",
+        integrity:
+          "sha512-BixlYEalI0/j4auoSLBSBlKJGUXyZeuKS3WI+5nxdiAPg/yyAtKHjhmxuo059YZPn0+R931M0sdpNHRkpgDUDg==",
         registry: "https://registry.npmjs.org/",
         published_at: "2026-11-27T07:51:02.567Z",
         provenance: {
@@ -117,16 +127,19 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
           source_commit: "1b753d04847c1021dd5a485383c4df0714b27be7",
           workflow_run_id: 45959824462,
           workflow_run_attempt: 1,
-          registry_attestation_url: "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.8.0",
-          workflow_run_url: "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45959824462",
-          signature_verified: true
-        }
+          registry_attestation_url:
+            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.8.0",
+          workflow_run_url:
+            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45959824462",
+          signature_verified: true,
+        },
       },
       {
         name: "@agent-teams/engineering-foundation",
         version: "4.0.3",
         role: "direct",
-        integrity: "sha512-D/q979O6OOhsS3IpkwKwb1wNDcXcJESKbYATz7Gk8biiXYxC2tIGi5S9er/DQDbghOnzrilipKxvTMJZ1GGolg==",
+        integrity:
+          "sha512-D/q979O6OOhsS3IpkwKwb1wNDcXcJESKbYATz7Gk8biiXYxC2tIGi5S9er/DQDbghOnzrilipKxvTMJZ1GGolg==",
         registry: "https://registry.npmjs.org/",
         published_at: "2026-11-27T07:56:28.697Z",
         provenance: {
@@ -136,48 +149,50 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
           source_commit: "1b753d04847c1021dd5a485383c4df0714b27be7",
           workflow_run_id: 45959824462,
           workflow_run_attempt: 1,
-          registry_attestation_url: "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.0.3",
-          workflow_run_url: "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45959824462",
-          signature_verified: true
-        }
-      }
+          registry_attestation_url:
+            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.0.3",
+          workflow_run_url:
+            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45959824462",
+          signature_verified: true,
+        },
+      },
     ],
     dependency_edges: [
       {
         from: "@agent-teams/document-authoring",
-        to: "@agent-teams/repository-mutation"
+        to: "@agent-teams/repository-mutation",
       },
       {
         from: "@agent-teams/docs-protocol",
-        to: "@agent-teams/document-authoring"
+        to: "@agent-teams/document-authoring",
       },
       {
         from: "@agent-teams/docs-protocol",
-        to: "@agent-teams/repository-mutation"
+        to: "@agent-teams/repository-mutation",
       },
       {
         from: "@agent-teams/docs-protocol-agent-teams",
-        to: "@agent-teams/docs-protocol"
+        to: "@agent-teams/docs-protocol",
       },
       {
         from: "@agent-teams/docs-protocol-agent-teams",
-        to: "@agent-teams/repository-mutation"
+        to: "@agent-teams/repository-mutation",
       },
       {
         from: "@agent-teams/engineering-foundation",
-        to: "@agent-teams/document-authoring"
+        to: "@agent-teams/document-authoring",
       },
       {
         from: "@agent-teams/engineering-foundation",
-        to: "@agent-teams/repository-mutation"
-      }
+        to: "@agent-teams/repository-mutation",
+      },
     ],
     reusable_workflow: {
       repository: "agent-teams-ai/.github",
       repository_id: 1316243981,
       path: ".github/workflows/docs-protocol-check.yml",
       revision: "8d8f541470be450ec850f31599749b30197bcf37",
-      blob_sha: "714af12998ef140dd55a2ec3057f67775586cfd7"
+      blob_sha: "714af12998ef140dd55a2ec3057f67775586cfd7",
     },
     schemas: {
       consumer_integration: 4,
@@ -187,30 +202,30 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
       foundation_plan: 1,
       foundation_journal: 1,
       foundation_receipt: 1,
-      foundation_envelope: 5
+      foundation_envelope: 5,
     },
     assets: {
       skill: {
         package: "@agent-teams/docs-protocol-agent-teams",
         path: "skills/docs/SKILL.md",
-        digest: "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5"
+        digest: "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5",
       },
       caller_workflow: {
         package: "@agent-teams/docs-protocol-agent-teams",
         path: "assets/docs-protocol.yml",
         digest: "sha256:1d4424682157e101f3ae98538a19e59ceeb2fcf8b96687f2694fec77315276ac",
-        rendered_digest: "sha256:3caa5fb2a0e8e2e871d11d9ab1c25d3ab29cf7d676f12e7b2c2f25baf63378f1"
+        rendered_digest: "sha256:3caa5fb2a0e8e2e871d11d9ab1c25d3ab29cf7d676f12e7b2c2f25baf63378f1",
       },
       asset_catalog: {
         package: "@agent-teams/docs-protocol-agent-teams",
         path: "assets/catalog.json",
-        digest: "sha256:3ec380a1a6dd8534824ba82ff23affba993e19e9cb6b3c5e424ea9973ad686da"
+        digest: "sha256:3ec380a1a6dd8534824ba82ff23affba993e19e9cb6b3c5e424ea9973ad686da",
       },
       transition_catalog: {
         package: "@agent-teams/docs-protocol-agent-teams",
         path: "assets/transition-catalog.json",
-        digest: "sha256:605fad26bd2c836e0dcf7484910ee62ac3fba7963bc05c90f8a89f813b41cb4a"
-      }
+        digest: "sha256:605fad26bd2c836e0dcf7484910ee62ac3fba7963bc05c90f8a89f813b41cb4a",
+      },
     },
     runtime: {
       selected_lane: "node-26-managed-qualified",
@@ -220,8 +235,8 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
         node_version: "26.12.1",
         pnpm_version: "11.20.0",
         platform: "linux",
-        architecture: "x64"
-      }
+        architecture: "x64",
+      },
     },
     runtime_closure: {
       schema_version: 2,
@@ -229,30 +244,27 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
       package_manager: "pnpm@11.20.0",
       lockfile_version: "9.0",
       package_count: 88,
-      projection_path: "governance/docs-runtime-closures/sha256-7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475.json",
-      digest: "sha256:7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475"
+      projection_path:
+        "governance/docs-runtime-closures/sha256-7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475.json",
+      digest: "sha256:7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475",
     },
     eligible_after: "2026-11-27T07:56:29Z",
-    upgrade_from: [
-      "docs-2026-10-03-stable31"
-    ],
-    rollback_to: [
-      "docs-2026-10-03-stable31"
-    ],
+    upgrade_from: ["docs-2026-10-03-stable31"],
+    rollback_to: ["docs-2026-10-03-stable31"],
     canary_repositories: [
       {
         repository_id: 1333298097,
-        repository: "agent-teams-ai/extension-foundation"
-      }
+        repository: "agent-teams-ai/extension-foundation",
+      },
     ],
     evidence_references: [
       "governance/evidence/docs-cohorts/docs-2026-11-28-stable36/candidate-input.json",
       "governance/evidence/docs-cohorts/docs-2026-11-28-stable36/publication.json",
       "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1",
-      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45959824462/attempts/1"
+      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45959824462/attempts/1",
     ],
     candidate_digest: "sha256:ac9a2d9348c6c95fbf2ac17d5bc4d4b04e6ac6fd9f5c27d831a403a6e8b9913c",
-    record_digest: "sha256:d9bdd022e9f4b6c79aeb013d268c9e1f94fabfcd479f4dea8bd2d0d2b2f0829b"
+    record_digest: "sha256:d9bdd022e9f4b6c79aeb013d268c9e1f94fabfcd479f4dea8bd2d0d2b2f0829b",
   },
   qualified_event: {
     sequence: 204,
@@ -265,12 +277,13 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
       "governance/evidence/docs-cohorts/docs-2026-11-28-stable36/publication.json",
       "https://github.com/agent-teams-ai/.github/actions/runs/46183801194/attempts/1",
       "https://github.com/agent-teams-ai/.github/actions/runs/46183801194/job/141099083398",
-      "https://github.com/agent-teams-ai/.github/blob/152d4ea428699ffc3f429bf640f78bea39039d45/governance/docs-qualified-cohorts.json"
+      "https://github.com/agent-teams-ai/.github/blob/152d4ea428699ffc3f429bf640f78bea39039d45/governance/docs-qualified-cohorts.json",
     ],
     canary_evidence: [],
-    previous_event_digest: "sha256:300ef3f1680c36bb724120f358b3ede275de6cc367729582912cb4e23c51fd4e",
-    event_digest: "sha256:8af7562e928b0ea7d08a1fdcc996d5bedd94f9d56bb092db3ce88b5e7559d92e"
-  }
+    previous_event_digest:
+      "sha256:300ef3f1680c36bb724120f358b3ede275de6cc367729582912cb4e23c51fd4e",
+    event_digest: "sha256:8af7562e928b0ea7d08a1fdcc996d5bedd94f9d56bb092db3ce88b5e7559d92e",
+  },
 };
 
 const CENTRAL = "agent-teams-ai/.github";
