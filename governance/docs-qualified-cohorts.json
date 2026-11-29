@@ -9533,6 +9533,225 @@
       ],
       "candidate_digest": "sha256:f85fda7152f46f85b9a904ec0be8692f5d2e815a6bc6d5105c261097b62dd8ed",
       "record_digest": "sha256:fa6937ad34db0433252e7ba259fb80549b12dd6cdfbfa5f6828681dac1a0d430"
+    },
+    {
+      "cohort_generation": 3,
+      "cohort_id": "docs-2026-11-29-orchestrator-v6",
+      "channel": "stable",
+      "policy_identity": {
+        "id": "agent-teams.docs-protocol-current-policy",
+        "version": "3.1.0",
+        "digest": "sha256:18db0135d1d6191ef78c1feb243f5dc672aaed9985f52be1a72af4fdd7e9bb4e"
+      },
+      "packages": [
+        {
+          "name": "@agent-teams/repository-mutation",
+          "version": "0.5.2",
+          "role": "transitive",
+          "integrity": "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
+          "registry": "https://registry.npmjs.org/",
+          "published_at": "2026-11-26T12:19:37.492Z",
+          "provenance": {
+            "source_repository": "agent-teams-ai/engineering-foundation",
+            "source_repository_id": 1316243988,
+            "source_workflow": ".github/workflows/release.yml",
+            "source_commit": "da1868240b96113582b508b0c15341c477d6334b",
+            "workflow_run_id": 45816094753,
+            "workflow_run_attempt": 1,
+            "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2",
+            "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+            "signature_verified": true
+          }
+        },
+        {
+          "name": "@agent-teams/document-authoring",
+          "version": "0.3.9",
+          "role": "transitive",
+          "integrity": "sha512-a6SOuytNOoKJVW+pp51AUMhrjzTvbYvro6nUuAFqmu0l0G63xkSAnhpwlaPJbHSbSBvoIawm8z+nL8OVMFIY3A==",
+          "registry": "https://registry.npmjs.org/",
+          "published_at": "2026-11-26T12:25:07.116Z",
+          "provenance": {
+            "source_repository": "agent-teams-ai/engineering-foundation",
+            "source_repository_id": 1316243988,
+            "source_workflow": ".github/workflows/release.yml",
+            "source_commit": "da1868240b96113582b508b0c15341c477d6334b",
+            "workflow_run_id": 45816094753,
+            "workflow_run_attempt": 1,
+            "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.9",
+            "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+            "signature_verified": true
+          }
+        },
+        {
+          "name": "@agent-teams/docs-protocol",
+          "version": "0.7.0",
+          "role": "direct",
+          "integrity": "sha512-ckvYov3PeJpsmc00NzTJmi9ZYdr67jdDLhKQTryd5WqRtSnh3l3jsl3XQSgJ5bVTlU05vcRoPjiRdM0c4mSl2Q==",
+          "registry": "https://registry.npmjs.org/",
+          "published_at": "2026-11-29T01:14:12.781Z",
+          "provenance": {
+            "source_repository": "agent-teams-ai/engineering-foundation",
+            "source_repository_id": 1316243988,
+            "source_workflow": ".github/workflows/release.yml",
+            "source_commit": "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
+            "workflow_run_id": 46209177796,
+            "workflow_run_attempt": 1,
+            "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.0",
+            "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
+            "signature_verified": true
+          }
+        },
+        {
+          "name": "@agent-teams/docs-protocol-agent-teams",
+          "version": "0.9.0",
+          "role": "direct",
+          "integrity": "sha512-H13b1TqJhzPGysaRmkGxqw0VdajjYdJW+LLTVDi+1s8vmo2RmMiZkedOWkF4EGb8Ft+PVHPSnAlD7xFfVAtZ4Q==",
+          "registry": "https://registry.npmjs.org/",
+          "published_at": "2026-11-29T01:17:35.728Z",
+          "provenance": {
+            "source_repository": "agent-teams-ai/engineering-foundation",
+            "source_repository_id": 1316243988,
+            "source_workflow": ".github/workflows/release.yml",
+            "source_commit": "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
+            "workflow_run_id": 46209177796,
+            "workflow_run_attempt": 1,
+            "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.9.0",
+            "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
+            "signature_verified": true
+          }
+        },
+        {
+          "name": "@agent-teams/engineering-foundation",
+          "version": "4.2.1",
+          "role": "direct",
+          "integrity": "sha512-AJzvXKOQcV5OaMNY10/K5qd0/48EpW6HnhaDA3voDbJHKXfiIyN476DAOLnxOy7Wz/5U08g8kKaA0YIdgBjZAA==",
+          "registry": "https://registry.npmjs.org/",
+          "published_at": "2026-11-29T21:06:13.943Z",
+          "provenance": {
+            "source_repository": "agent-teams-ai/engineering-foundation",
+            "source_repository_id": 1316243988,
+            "source_workflow": ".github/workflows/release.yml",
+            "source_commit": "9d4707635b313dac9806b5fb195f048893c6ee5a",
+            "workflow_run_id": 46308963892,
+            "workflow_run_attempt": 1,
+            "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.2.1",
+            "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46308963892",
+            "signature_verified": true
+          }
+        }
+      ],
+      "dependency_edges": [
+        {
+          "from": "@agent-teams/document-authoring",
+          "to": "@agent-teams/repository-mutation"
+        },
+        {
+          "from": "@agent-teams/docs-protocol",
+          "to": "@agent-teams/document-authoring"
+        },
+        {
+          "from": "@agent-teams/docs-protocol",
+          "to": "@agent-teams/repository-mutation"
+        },
+        {
+          "from": "@agent-teams/docs-protocol-agent-teams",
+          "to": "@agent-teams/docs-protocol"
+        },
+        {
+          "from": "@agent-teams/docs-protocol-agent-teams",
+          "to": "@agent-teams/repository-mutation"
+        },
+        {
+          "from": "@agent-teams/engineering-foundation",
+          "to": "@agent-teams/document-authoring"
+        },
+        {
+          "from": "@agent-teams/engineering-foundation",
+          "to": "@agent-teams/repository-mutation"
+        }
+      ],
+      "reusable_workflow": {
+        "repository": "agent-teams-ai/.github",
+        "repository_id": 1316243981,
+        "path": ".github/workflows/docs-protocol-check.yml",
+        "revision": "b83d72c9bf53226700e40af6a167672602390c7c",
+        "blob_sha": "e28bc70124a83f279275d827d3a11e7bc14d2388"
+      },
+      "schemas": {
+        "consumer_integration": 4,
+        "managed_state": 3,
+        "qualification_receipt": 1,
+        "docs_protocol": 1,
+        "foundation_plan": 1,
+        "foundation_journal": 1,
+        "foundation_receipt": 1,
+        "foundation_envelope": 5
+      },
+      "assets": {
+        "skill": {
+          "package": "@agent-teams/docs-protocol-agent-teams",
+          "path": "skills/docs/SKILL.md",
+          "digest": "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5"
+        },
+        "caller_workflow": {
+          "package": "@agent-teams/docs-protocol-agent-teams",
+          "path": "assets/docs-protocol.yml",
+          "digest": "sha256:1d4424682157e101f3ae98538a19e59ceeb2fcf8b96687f2694fec77315276ac",
+          "rendered_digest": "sha256:b624cb1fa817aa81c81560a4bb6a8442de361e3e23fbffa5394a36b53f7be6e9"
+        },
+        "asset_catalog": {
+          "package": "@agent-teams/docs-protocol-agent-teams",
+          "path": "assets/catalog.json",
+          "digest": "sha256:3ec380a1a6dd8534824ba82ff23affba993e19e9cb6b3c5e424ea9973ad686da"
+        },
+        "transition_catalog": {
+          "package": "@agent-teams/docs-protocol-agent-teams",
+          "path": "assets/transition-catalog.json",
+          "digest": "sha256:605fad26bd2c836e0dcf7484910ee62ac3fba7963bc05c90f8a89f813b41cb4a"
+        }
+      },
+      "runtime": {
+        "selected_lane": "node-26-managed-qualified",
+        "node": ">=26.12.1 <27",
+        "pnpm": ">=11.17.0 <12",
+        "qualification_runtime": {
+          "node_version": "26.12.1",
+          "pnpm_version": "11.20.0",
+          "platform": "linux",
+          "architecture": "x64"
+        }
+      },
+      "runtime_closure": {
+        "schema_version": 2,
+        "domain": "agent-teams.docs-runtime-closure/v2",
+        "package_manager": "pnpm@11.20.0",
+        "lockfile_version": "9.0",
+        "package_count": 90,
+        "projection_path": "governance/docs-runtime-closures/sha256-938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325.json",
+        "digest": "sha256:938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325"
+      },
+      "eligible_after": "2026-11-29T21:06:14Z",
+      "upgrade_from": [
+        "docs-2026-10-03-stable31"
+      ],
+      "rollback_to": [
+        "docs-2026-10-03-stable31"
+      ],
+      "canary_repositories": [
+        {
+          "repository_id": 1310245598,
+          "repository": "agent-teams-ai/agent-teams-orchestrator"
+        }
+      ],
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/candidate-input.json",
+        "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/publication.json",
+        "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1",
+        "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796/attempts/1",
+        "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46308963892/attempts/1"
+      ],
+      "candidate_digest": "sha256:81d1069a785df398c3c6b47b13b8ae739dddd741b74ac1480f4b519c4d091724",
+      "record_digest": "sha256:ba7404460d532f93d3f4802da3be3269a0beb43d5947d12da610f27cd7c1c830"
     }
   ],
   "events": [
@@ -13888,6 +14107,23 @@
       "canary_evidence": [],
       "previous_event_digest": "sha256:f1868d5fbc2f9f7a8b96c5130925ef207238f4ef0031aef0857ef891f6fb7f8d",
       "event_digest": "sha256:5c294164f8fa69c52ce3cc3a3d6749b86dfa053cc497cb4341549f07843a7c48"
+    },
+    {
+      "sequence": 211,
+      "cohort_id": "docs-2026-11-29-orchestrator-v6",
+      "state": "PUBLISHED_UNQUALIFIED",
+      "effective_at": "2026-11-29T21:06:13.943Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/candidate-input.json",
+        "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/publication.json",
+        "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1",
+        "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796/attempts/1",
+        "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46308963892/attempts/1"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:5c294164f8fa69c52ce3cc3a3d6749b86dfa053cc497cb4341549f07843a7c48",
+      "event_digest": "sha256:e5780be190a90a08066805d47b93a26f73f41099c40468b020905f2b4c74150d"
     }
   ]
 }
