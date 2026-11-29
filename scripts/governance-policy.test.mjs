@@ -334,7 +334,7 @@ test("requires every bootstrap candidate evidence path", () => {
   }
 });
 
-test("keeps organization-owned rollout waves on one desired Cohort", () => {
+test("allows structurally valid independent desired Cohort rollouts", () => {
   const changed = clone(docsProtocol);
   for (const repository of changed.repositories) {
     if (
@@ -355,10 +355,7 @@ test("keeps organization-owned rollout waves on one desired Cohort", () => {
   }
   assert.doesNotThrow(() => validateDocsProtocolPolicy(changed, docsProtocolSchema));
   consumers[1].desired_cohort_id = "docs-other";
-  assert.throws(
-    () => validateDocsProtocolPolicy(changed, docsProtocolSchema),
-    /one desired-Cohort wave/u,
-  );
+  assert.doesNotThrow(() => validateDocsProtocolPolicy(changed, docsProtocolSchema));
 });
 
 test("accepts a new owned repository only as pending_classification", () => {

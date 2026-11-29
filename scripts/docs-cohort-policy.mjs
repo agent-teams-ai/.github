@@ -1324,19 +1324,17 @@ export function validateDocsGovernanceReferences(
       repository.docs_role === "consumer" &&
       repository.cohort_binding_status === "rollout_pending",
   );
-  const rolloutTargets = new Set(
-    activeOwnedRollouts.map(({ desired_cohort_id: cohortId }) => cohortId),
-  );
-  assert(
-    rolloutTargets.size <= 1,
-    "An organization-owned rollout wave must use one desired Cohort.",
-  );
-  if (activeOwnedRollouts.length > 1) {
-    const [targetId] = rolloutTargets;
-    assert(
-      stateById.get(targetId) === "RECOMMENDED",
-      "A parallel organization-owned rollout wave requires a RECOMMENDED Cohort.",
-    );
+  const rolloutCountsByTarget = new Map();
+  for (const { desired_cohort_id: targetId } of activeOwnedRollouts) {
+    rolloutCountsByTarget.set(targetId, (rolloutCountsByTarget.get(targetId) ?? 0) + 1);
+  }
+  for (const [targetId, count] of rolloutCountsByTarget) {
+    if (count > 1) {
+      assert(
+        stateById.get(targetId) === "RECOMMENDED",
+        "A parallel organization-owned rollout wave requires a RECOMMENDED Cohort.",
+      );
+    }
   }
   for (const repository of docsPolicy.repositories.filter(
     ({ protocol_required: required, repository_lifecycle: lifecycle }) =>

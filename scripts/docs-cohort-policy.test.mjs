@@ -3539,6 +3539,38 @@ test("permits desired/observed staging only across an explicit migration edge", 
     /parallel organization-owned rollout wave requires a RECOMMENDED Cohort/u,
   );
 
+  // A distinct qualified target has its own canary budget, not a fleet-wide lock.
+  const independentTarget = structuredClone(successor);
+  independentTarget.cohort_id = "docs-2026-08-19-rc3";
+  independentTarget.canary_repositories = [
+    { repository_id: secondConsumer.repository_id, repository: secondConsumer.repository },
+  ];
+  independentTarget.record_digest = cohortRecordDigest(independentTarget);
+  staged.cohorts.push(independentTarget);
+  appendEvent(independentTarget.cohort_id, "PUBLISHED_UNQUALIFIED", "2026-08-18T04:00:00Z");
+  appendEvent(independentTarget.cohort_id, "VERIFIED", "2026-08-18T05:00:00Z");
+  appendEvent(independentTarget.cohort_id, "COOLDOWN", "2026-08-18T06:00:00Z");
+  appendEvent(independentTarget.cohort_id, "QUALIFIED", "2026-08-19T04:00:00Z");
+  const independent = structuredClone(unauthorized);
+  independent.repositories.find(({ repository_id }) => repository_id === secondConsumer.repository_id)
+    .desired_cohort_id = independentTarget.cohort_id;
+  assert.doesNotThrow(() =>
+    validateDocsGovernanceReferences(staged, exceptions, independent, securityPolicy, {
+      asOf: "2026-08-19T04:00:00Z",
+    }),
+  );
+  const wrongCanary = structuredClone(independent);
+  wrongCanary.repositories.find(({ repository_id }) => repository_id === consumer.repository_id)
+    .desired_cohort_id = independentTarget.cohort_id;
+  wrongCanary.repositories.find(({ repository_id }) => repository_id === secondConsumer.repository_id)
+    .desired_cohort_id = successor.cohort_id;
+  assert.throws(
+    () => validateDocsGovernanceReferences(staged, exceptions, wrongCanary, securityPolicy, {
+      asOf: "2026-08-19T04:00:00Z",
+    }),
+    /rollout target is not currently selectable/u,
+  );
+
   const rollback = structuredClone(policy);
   const rollbackConsumer = rollback.repositories.find(
     ({ repository }) => repository === "agent-teams-ai/agent-runtime",
