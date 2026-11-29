@@ -1,0 +1,146 @@
+name: Central b304 EF candidate preparation
+
+on:
+  push:
+    branches:
+      - prep/docs-b304-ef-integration-20261129-757
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+
+concurrency:
+  group: central-b304-ef-preparation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-candidate:
+    name: Native candidate preparation (Node ${{ matrix.node }})
+    if: >-
+      github.repository == 'agent-teams-ai/.github' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/prep/docs-b304-ef-integration-20261129-757'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["26.11.1", "24.21.0"]
+    env:
+      CANDIDATE_SHA: 9cc3d5167da0c52fceb67e5c46572d86e031155a
+      CANDIDATE_TREE: 66612b80486a1f504bc3dae0a7e49dbb70de216f
+      EXPECTED_NODE: ${{ matrix.node }}
+      PREP_WORKFLOW_PATH: .github/workflows/docs-b304-ef-preparation.yml
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the immutable candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 9cc3d5167da0c52fceb67e5c46572d86e031155a
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Bind the preparation source and the checked candidate
+        id: source
+        run: |
+          set -euo pipefail
+          prep_evidence_root="$RUNNER_TEMP/central-b304-ef-preparation-$EXPECTED_NODE"
+          mkdir -p "$prep_evidence_root"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+          test "$(git rev-list --parents -n 1 HEAD)" = "$CANDIDATE_SHA b6222fe7edd972354d97d2d4be291ef0dd007112 f6562287041042bd347f8b6cd1356416d05726a7"
+          test "$(git ls-tree -r --name-only HEAD | wc -l | tr -d ' ')" = "480"
+          git diff --exit-code
+          git diff --cached --exit-code
+          test ! -e "$PREP_WORKFLOW_PATH"
+          test "$GITHUB_SHA" != "$CANDIDATE_SHA"
+          git cat-file -e "$GITHUB_SHA^{commit}"
+          test "$(git diff --name-status "$CANDIDATE_SHA" "$GITHUB_SHA")" = "$(printf 'A\t%s' "$PREP_WORKFLOW_PATH")"
+          {
+            printf '%s\n' "scope=preparation-only"
+            printf '%s\n' "repository=$GITHUB_REPOSITORY" "run_id=$GITHUB_RUN_ID" "run_attempt=$GITHUB_RUN_ATTEMPT"
+            printf '%s\n' "workflow_ref=$GITHUB_WORKFLOW_REF" "preparation_sha=$GITHUB_SHA"
+            printf '%s\n' "preparation_tree=$(git rev-parse "$GITHUB_SHA^{tree}")"
+            printf '%s\n' "candidate_sha=$CANDIDATE_SHA" "candidate_tree=$CANDIDATE_TREE" "candidate_leaves=480"
+            printf '%s\n' "candidate_parents=b6222fe7edd972354d97d2d4be291ef0dd007112 f6562287041042bd347f8b6cd1356416d05726a7"
+            printf '%s\n' "node=$EXPECTED_NODE" "pnpm=11.18.0"
+            printf '%s\n' "required_source_qualification=not-performed" "policy_authority=not-activated"
+          } | tee "$prep_evidence_root/source-binding.txt"
+          printf 'verified=true\n' >> "$GITHUB_OUTPUT"
+
+      - name: Set up the pinned package manager
+        uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
+        with:
+          version: 11.18.0
+          run_install: false
+
+      - name: Set up the exact matrix runtime
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - name: Verify the selected runtime and package manager
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = "v$EXPECTED_NODE"
+          test "$(pnpm --version)" = "11.18.0"
+          {
+            node --version
+            pnpm --version
+          } | tee "$RUNNER_TEMP/central-b304-ef-preparation-$EXPECTED_NODE/toolchain.txt"
+
+      - name: Install the frozen root dependencies with strict admission
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile --config.engine-strict=true --strict-peer-dependencies 2>&1 |
+            tee "$RUNNER_TEMP/central-b304-ef-preparation-$EXPECTED_NODE/root-install.log"
+
+      - name: Enforce the compiler floor before any Foundation invocation
+        run: |
+          set -euo pipefail
+          node scripts/compiler-floor.ts 2>&1 |
+            tee "$RUNNER_TEMP/central-b304-ef-preparation-$EXPECTED_NODE/compiler-floor.log"
+
+      - name: Install the isolated Node 24 Renovate tool without lifecycle scripts
+        run: |
+          set -euo pipefail
+          pnpm --dir tools/renovate-validation install --frozen-lockfile --ignore-scripts 2>&1 |
+            tee "$RUNNER_TEMP/central-b304-ef-preparation-$EXPECTED_NODE/renovate-install.log"
+
+      - name: Build the allowed native validator dependency with managed Node 24
+        run: |
+          set -euo pipefail
+          pnpm --dir tools/renovate-validation run build:native 2>&1 |
+            tee "$RUNNER_TEMP/central-b304-ef-preparation-$EXPECTED_NODE/renovate-native.log"
+
+      - name: Run the complete native candidate checks
+        run: |
+          set -euo pipefail
+          pnpm check 2>&1 |
+            tee "$RUNNER_TEMP/central-b304-ef-preparation-$EXPECTED_NODE/pnpm-check.log"
+
+      - name: Verify that the checked source remains unchanged
+        if: ${{ always() && steps.source.outputs.verified == 'true' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+          test "$(git ls-tree -r --name-only HEAD | wc -l | tr -d ' ')" = "480"
+          git diff --exit-code
+          git diff --cached --exit-code
+          test ! -e "$PREP_WORKFLOW_PATH"
+          printf '%s\n' "candidate_sha=$CANDIDATE_SHA" "candidate_tree=$CANDIDATE_TREE" "tracked_source_unchanged=true" |
+            tee "$RUNNER_TEMP/central-b304-ef-preparation-$EXPECTED_NODE/source-after.txt"
+
+      - name: Retain preparation logs and exact source bindings
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: central-b304-ef-preparation-node-${{ matrix.node }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/central-b304-ef-preparation-${{ matrix.node }}
+          if-no-files-found: warn
+          retention-days: 7
