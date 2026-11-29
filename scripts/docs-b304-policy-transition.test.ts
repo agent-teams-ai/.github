@@ -67,10 +67,23 @@ async function rejectAuthority(
   await assert.rejects(f.owner.prepare(f.input), pattern);
 }
 
-void test("source-null production binding cannot be supplied by active head authority", async () => {
+void test("production binding matches the qualified source and refuses supplied targets", async () => {
+  const binding = B304_POLICY_BOUND_TARGET;
+  assert.ok(binding);
+  const registry = parse(git(REGISTRY, "14a30449f4dc9736fd680b62aa3ea86567cc10e5"));
+  const cohort = rows(registry["cohorts"])
+    .map(object)
+    .filter((row) => row["cohort_id"] === "docs-2026-11-29-runtime-token-v3");
+  const qualification = rows(registry["events"])
+    .map(object)
+    .filter(
+      (row) =>
+        row["cohort_id"] === "docs-2026-11-29-runtime-token-v3" && row["state"] === "QUALIFIED",
+    );
+  assert.deepEqual(cohort, [binding.cohort]);
+  assert.deepEqual(qualification, [binding.qualified_event]);
   const f = fixture();
-  assert.equal(B304_POLICY_BOUND_TARGET, null);
-  await assert.rejects(prepareB304PolicyTransition(f.input), /UNBOUND/u);
+  await assert.rejects(prepareB304PolicyTransition(f.input), /exact source-defined target/u);
   await assert.rejects(createB304PolicyTransitionOwner(null).prepare(f.input), /UNBOUND/u);
 });
 

@@ -1,20 +1,25 @@
-# Finite b304 policy transition: WIP design and recovery checkpoint
+# Finite b304 policy transition: design and delivery checkpoint
 
-Status: **implemented candidate, target UNBOUND, delivery not authorized by this source**.
-The execution environment has been restored. The first two commits preserve the
-recovery checkpoint; the current candidate completes the owner, staging, IO and
-controller/workflow hooks. Required implementation validation and final review
-are recorded separately from source delivery. It does not activate a grant,
-select a cohort, qualify a consumer, change a required check or change protection.
+Status: **implemented candidate, published target bound, source delivery pending**.
 
-Base: `57e3f5b91a9a0699b50d3553009b13112e0b1823`;
+The unbound implementation at `b6222fe7edd972354d97d2d4be291ef0dd007112`
+passed its hosted native and Node 24 suites. This integration preserves that
+owner, staging, IO and controller/workflow implementation and binds only the
+complete qualified target described below. The final binding and integration
+still require their own native gates, independent review and finite source
+delivery. Both installed authority slots remain null; this source change does
+not activate a grant, select a cohort or establish consumer success.
+
+Original implementation base: `57e3f5b91a9a0699b50d3553009b13112e0b1823`;
 tree: `586d97334afc6bdd7854f14ce08089f6a71851c1`.
+Binding integration base: `14a30449f4dc9736fd680b62aa3ea86567cc10e5`;
+tree: `a07e51c4568f0c3fce7801cce9cc2801c2d1225e`.
 
-This document reconstructs the accepted design and current work status from the
-retained review record. It is not a byte-identical copy of the original local
-plan. The following source checkpoint is intended, unvalidated source recovered
-from tool-result readings; two Session interface opening lines were reconstructed
-from author intent where consecutive readings left a boundary gap.
+This document retains the accepted design and recovery history. It is not a
+byte-identical copy of the original local plan. The earlier unbound checkpoint
+was reconstructed after an execution-environment outage, including two Session
+interface opening lines from retained author intent. Its later validation does
+not substitute for the final bound-source checks.
 
 ## Purpose and scope
 
@@ -38,11 +43,24 @@ qualification, observation, native or semantic success is produced by the
 incident owner. Its only source result is `recovery_pending` with both semantics
 and qualification `unverified`.
 
-The production target constant remains `null`. No CLI argument, environment
-variable, candidate JSON, PR body or wildcard may supply the production target.
-A later reviewed source change must bind the complete immutable cohort record
-and its exact QUALIFIED event. Those fields are not yet known and are not invented
-in this checkpoint.
+The production target is the complete immutable record
+`docs-2026-11-29-runtime-token-v3` and its exact QUALIFIED event from
+[Central PR #489](https://github.com/agent-teams-ai/.github/pull/489), copied from
+registry blob `66601bb84c13ceedac731123ded4acd17e665924` at the protected
+integration base above. The record digest is
+`sha256:624908f348b5a8f543e748e9368407a2ef4958a5b74daf78b8a8b6b6899b9d9f`;
+the QUALIFIED event digest is
+`sha256:0953ffa4645af716eb8a5cecc0309c8115c73eb9518701ae4f9e3c1e94228059`.
+The actual full B validation was
+[run 46216110412, attempt 1](https://github.com/agent-teams-ai/.github/actions/runs/46216110412/attempts/1)
+at `7e97f6606e3db72b93cd5d68f99cbc1f1f0dfef9`. This is cohort
+qualification, not consumer execution or a source-delivery grant.
+
+No CLI argument, environment variable, candidate JSON, PR body or wildcard may
+supply the production target. The production owner retains its private copy of
+the source-defined record/event pair. Its regression case compares the complete
+pair against that immutable qualified registry, rejects the synthetic head
+target and retains the explicit null-owner refusal.
 
 ## Accepted semantic contract
 
@@ -178,7 +196,7 @@ run/attempt and the whole current before policy. If that census contains a
 third execution, a bounded amendment covering the actual observed census must
 receive independent review before qualification. Do not discard an older run,
 turn the slots into a hidden unbounded list, reuse old parser inputs or waive an
-uncovered check. This UNBOUND candidate retains the limit of two.
+uncovered check. This source candidate retains the limit of two.
 
 ## Reuse and private closure
 
@@ -232,7 +250,8 @@ Test ownership is independent: `scripts/docs-b304-policy-transition.test.ts`,
 immutable and labeled. Synthetic future operations and target bindings are
 explicitly synthetic and do not claim hosted qualification.
 
-Actual physical source size after the required owner formatter is:
+The previously validated unbound checkpoint had these physical source sizes
+after the required owner formatter:
 
 | Owned responsibility                          | Physical lines |
 | --------------------------------------------- | -------------: |
@@ -246,8 +265,9 @@ Actual physical source size after the required owner formatter is:
 | Main focused tests                            |          1,097 |
 | Fixture builder                               |            799 |
 
-The owner totals 1,970 lines plus 161 contract lines; tests and their fixture
-builder total 1,896 lines. These counts include normal formatting and blank
+At that checkpoint the owner totaled 1,970 lines plus 161 contract lines;
+tests and their fixture builder totaled 1,896 lines. The final binding adds the
+complete immutable target data and its production-boundary regression case. These counts include normal formatting and blank
 lines. The existing-owner hook deltas, metadata and 16 immutable compressed
 provider captures are separate. The ordinary adapter's original 4,049-character
 literal, including alias and override cleanup, was mechanically moved into an
@@ -344,17 +364,20 @@ guards. Neither approval substitutes for implementation review.
 
 ## Work remaining at this checkpoint
 
-Complete the remaining ordinary local and hosted gates and independent final
-source review. The current candidate includes the strict owner, two-slot proof,
-private finalization, staging, complete-census and regular-source readers,
-shared IO factory, controller/workflow hooks and exact tooling inventories.
-The production target and both installed authority slots remain null. There
-are no active grants or archived operational proof files in this source change.
+Run the ordinary native and Node 24 gates and independent review on the final
+bound integration. The complete target is now source-defined; both installed
+authority slots remain null. There are no active grants or archived operational
+proof files in this source change.
 
-Then bind only an actually released compatible producer tuple and genuinely
-QUALIFIED cohort through reviewed source. Qualify the exact finite composite
-source successor, install its immutable source controls, perform the positive
-and two rejecting canaries, and follow the restoration sequence above. Live
-selection still requires the ordinary wave gate and fresh per-execution proof
-of the exact before policy. No executable cohort transition, consumer adoption,
-hosted qualification or end-to-end success is claimed by this branch.
+Qualify the exact finite composite source successor, install its immutable
+source controls, perform the positive and two rejecting canaries, and follow
+the restoration sequence above. Live selection still requires the ordinary
+wave gate and fresh per-execution proof of the exact before policy. Do not
+merge another Central change during disposable consumer lifecycle cycles that
+bind the current protected-main authority. A later main advance requires a
+fresh truthful binding and run; it cannot be ignored.
+
+Source delivery, actual Runtime and Token upgrade/rollback/repeat, ordinary
+consumer CI, and observed policy advancement remain separate obligations.
+Neither cohort qualification nor this source binding establishes end-to-end
+consumer completion.
