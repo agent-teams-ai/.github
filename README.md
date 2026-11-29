@@ -138,3 +138,9 @@ and secret mappings without copying checkout, setup, or runtime steps.
 Organization-wide community health, repository policy, and dependency automation configuration.
 
 See the [organization documentation map](docs/README.md) for task-oriented navigation.
+
+## Runtime and admission V13 admission-negative canary
+
+Disposable source qualification for Central PR491 at `e810f9123708e3687ad85d5d579c49eac3725099`.
+Both retained owners must refuse the unreviewed admission verifier image.
+This branch is evidence only and will not be merged.
