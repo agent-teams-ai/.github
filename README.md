@@ -138,3 +138,9 @@ and secret mappings without copying checkout, setup, or runtime steps.
 Organization-wide community health, repository policy, and dependency automation configuration.
 
 See the [organization documentation map](docs/README.md) for task-oriented navigation.
+
+## Runtime and admission V13 runtime-negative canary
+
+Disposable source qualification for Central PR491 at `e810f9123708e3687ad85d5d579c49eac3725099`.
+The frozen Runtime V4 owner must refuse; the independent admission V1 owner must report noop.
+This branch is evidence only and will not be merged.
