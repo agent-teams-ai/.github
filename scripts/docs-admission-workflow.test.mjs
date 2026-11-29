@@ -20,6 +20,9 @@ const INVENTORY_PATH = "governance/organization-repository-inventory.json";
 const B304_AUTHORITY_PATH = "governance/docs-b304-registry-recovery.json";
 const B304_PROOF_PATH = "governance/evidence/docs-b304-registry-recovery/runtime-20261126.json";
 const MANAGED_RUNTIME_PATH = "scripts/docs-managed-runtime-policy.ts";
+const B304_POLICY_AUTHORITY_PATH = "governance/docs-b304-policy-transition.json";
+const B304_POLICY_OWNER_PATH = "scripts/docs-b304-policy-transition.ts";
+const B304_POLICY_TYPES_PATH = "scripts/docs-b304-policy-types.ts";
 
 const workflow = await readFile(
   new URL("../.github/workflows/docs-admission-evidence.yml", import.meta.url),
@@ -120,6 +123,7 @@ async function fixture(mutate = () => {}) {
       [EXCEPTIONS_PATH]: `synthetic:${EXCEPTIONS_PATH}`,
       [INVENTORY_PATH]: `synthetic:${INVENTORY_PATH}`,
       [B304_AUTHORITY_PATH]: '{"schema_version":1,"authorization":null}',
+      [B304_POLICY_AUTHORITY_PATH]: '{"schema_version":1,"runtime":null,"token":null}',
       "README.md": "unchanged",
     },
     mutateTree: () => {},
@@ -169,6 +173,9 @@ async function fixture(mutate = () => {}) {
               INVENTORY_PATH,
               B304_AUTHORITY_PATH,
               B304_PROOF_PATH,
+              B304_POLICY_AUTHORITY_PATH,
+              "governance/evidence/docs-b304-policy-transition/runtime.json",
+              "governance/evidence/docs-b304-policy-transition/token.json",
             ].includes(filePath),
           );
           state.contentCalls++;
@@ -448,6 +455,28 @@ for (const [label, mutate] of Object.entries(mutations)) {
 }
 
 for (const [label, files] of [
+  ["finite policy owner", [{ filename: B304_POLICY_OWNER_PATH, status: "modified" }]],
+  ["finite policy types", [{ filename: B304_POLICY_TYPES_PATH, status: "modified" }]],
+  [
+    "finite policy rename away",
+    [
+      {
+        filename: "scripts/other.ts",
+        previous_filename: B304_POLICY_OWNER_PATH,
+        status: "renamed",
+      },
+    ],
+  ],
+  [
+    "finite policy rename into",
+    [
+      {
+        filename: B304_POLICY_TYPES_PATH,
+        previous_filename: "scripts/other.ts",
+        status: "renamed",
+      },
+    ],
+  ],
   ["modification", [{ filename: MANAGED_RUNTIME_PATH, status: "modified" }]],
   ["addition", [{ filename: MANAGED_RUNTIME_PATH, status: "added" }]],
   ["deletion", [{ filename: MANAGED_RUNTIME_PATH, status: "removed" }]],
@@ -538,16 +567,38 @@ test("inert pending receipt by itself supplies neither an admission tuple nor ex
   assert.equal(result.contentCalls, 0);
 });
 
-for (const [mode, filePath, status, content] of [
-  ["archive", B304_PROOF_PATH, "added", '{"inert":"unverified"}'],
+for (const [mode, filePath, status, content, verifier] of [
+  ["archive", B304_PROOF_PATH, "added", '{"inert":"unverified"}', "docs-b304-recovery-staging.ts"],
   [
     "stage",
     B304_AUTHORITY_PATH,
     "modified",
     '{"schema_version":1,"authorization":{"state":"active"}}',
+    "docs-b304-recovery-staging.ts",
+  ],
+  [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/runtime.json",
+    "added",
+    '{"inert":"runtime-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/token.json",
+    "added",
+    '{"inert":"token-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
+    "b304-policy-stage",
+    B304_POLICY_AUTHORITY_PATH,
+    "modified",
+    '{"schema_version":1,"runtime":{"state":"active"},"token":null}',
+    "docs-b304-policy-transition.ts",
   ],
 ]) {
-  test(`materializer routes only the exact B304 ${mode} bytes to base-owned typed verification`, async () => {
+  test(`materializer routes only the exact B304 ${mode} ${filePath} bytes to base-owned typed verification`, async () => {
     const result = await fixture((state) => {
       state.headFiles[POLICY_PATH] = "prior-policy";
       state.headFiles[filePath] = content;
@@ -561,7 +612,7 @@ for (const [mode, filePath, status, content] of [
     const execution = JSON.parse(result.writes.get(result.outputs.get("execution-path")));
     assert.deepEqual(execution.changed_files, [filePath]);
     assert.equal(execution.base, result.context.payload.pull_request.base.sha);
-    assert.match(workflow, /run: node scripts\/docs-b304-recovery-staging.ts/u);
+    assert.ok(workflow.includes("run: node scripts/" + verifier));
     assert.match(workflow, /fetch-depth: 0/u);
   });
 }

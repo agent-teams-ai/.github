@@ -527,3 +527,33 @@ Its existing B304 guard entries remain unchanged. Actual source delivery must
 qualify that continuing boundary with a helper-only rejecting canary after
 restoring predecessor source controls. This source support does not create a
 permanent replacement Runtime framework or authorize its own installation.
+
+## Finite b304 policy selection candidate
+
+The current candidate adds the finite Runtime/Token policy transition owner,
+its typed contract, tests and fixture builder to the existing strict program.
+The program contains 32 selected entries and the maintained lint census 54
+files. Existing required test identities, compiler/runtime pins and frozen
+source files remain unchanged. The normal test runner discovers the new tests.
+
+The owner accepts one exact four-field selection from stable31 to a source-bound
+qualified generation 3 record. Runtime has closed dedicated-push and Nightly
+proof slots; Token has only the dedicated push. Full provider checks and jobs,
+original controller inputs, immutable callers and complete parser rejection
+lines are verified. Finalization rechecks current runs, the full check census
+and the consumer head after owner/controller reads. Its sole source result is
+pending with semantic and qualification status unverified; native failures
+remain in the retained observations.
+
+The base-owned archive/stage modes permit only an exact new proof or one
+modified two-slot authority file. Runtime must complete ordinary adoption and
+observation before Token activation. A restrictive revocation preserves its
+record and remains possible after source advancement or expiry. New executable
+source is guarded before no-op/data classification. Production target and both
+authority slots are null in this candidate; head data and CLI cannot bind them.
+
+See the [design and implementation checkpoint](development/docs-b304-policy-transition-wip.md)
+for actual source size, review findings, validation limits and the finite
+composite source-delivery/restoration route. Consumer preparation, cohort
+qualification, live policy selection and source delivery retain their own
+ordinary gates.

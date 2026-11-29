@@ -69,27 +69,40 @@ export interface PolicyAuthority {
   readonly token: PolicyAuthorization | null;
 }
 
-export interface PolicyProof {
-  readonly schema_version: 1;
-  readonly source: PolicyAuthorization["incident"];
+export type PolicyExecutionSlot = "dedicated_push" | "runtime_nightly";
+
+export interface PolicyExecutionProof {
+  readonly caller: { readonly path: string; readonly blob: string };
   readonly central_inputs: {
     readonly policy: PolicyCoordinate;
     readonly registry: PolicyCoordinate;
     readonly policy_schema: PolicyCoordinate;
     readonly registry_schema: PolicyCoordinate;
   };
-  readonly source_files: readonly { readonly path: string; readonly blob: string }[];
   readonly run: PolicyMapping;
   readonly attempt: PolicyMapping;
   readonly jobs: readonly PolicyMapping[];
-  readonly checks: readonly PolicyMapping[];
-  readonly parser_errors: { readonly policy: readonly unknown[]; readonly registry: readonly unknown[] };
+  readonly parser_errors: {
+    readonly policy: readonly unknown[];
+    readonly registry: readonly unknown[];
+  };
   readonly logs: readonly {
     readonly role: "trusted-authorize" | "trusted-qualification" | "docs-protocol-check";
     readonly job_id: number;
     readonly bytes: number;
     readonly digest: string;
   }[];
+}
+
+export interface PolicyProof {
+  readonly schema_version: 1;
+  readonly source: PolicyAuthorization["incident"];
+  readonly source_files: readonly { readonly path: string; readonly blob: string }[];
+  readonly checks: readonly PolicyMapping[];
+  readonly executions: {
+    readonly dedicated_push: PolicyExecutionProof;
+    readonly runtime_nightly: PolicyExecutionProof | null;
+  };
 }
 
 export interface PolicyIncidentAdapters extends B304IncidentAdapters {
@@ -119,7 +132,10 @@ export interface PolicyPending {
 
 export interface PolicyRecovery {
   verify(entry: unknown, head: string, adapters: PolicyIncidentAdapters): Promise<PolicyPending>;
-  finalize(report: unknown, execution: unknown): Promise<{
+  finalize(
+    report: unknown,
+    execution: unknown,
+  ): Promise<{
     readonly evidence: PolicyMapping;
     readonly legacyView: PolicyMapping;
   }>;
@@ -136,5 +152,10 @@ export interface PolicyStagingPorts {
 
 export interface PolicyOwner {
   prepare(input: PolicyPrepareInput): Promise<PolicyRecovery | undefined>;
-  stage(mode: "archive" | "stage", execution: unknown, candidate: Buffer, ports: PolicyStagingPorts): Promise<PolicyMapping>;
+  stage(
+    mode: "archive" | "stage",
+    execution: unknown,
+    candidate: Buffer,
+    ports: PolicyStagingPorts,
+  ): Promise<PolicyMapping>;
 }

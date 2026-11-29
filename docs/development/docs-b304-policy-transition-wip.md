@@ -1,7 +1,10 @@
 # Finite b304 policy transition: WIP design and recovery checkpoint
 
-Status: **incomplete, unvalidated, target UNBOUND**. This branch preserves work
-while the execution environment is unavailable. It does not activate a grant,
+Status: **implemented candidate, target UNBOUND, delivery not authorized by this source**.
+The execution environment has been restored. The first two commits preserve the
+recovery checkpoint; the current candidate completes the owner, staging, IO and
+controller/workflow hooks. Required implementation validation and final review
+are recorded separately from source delivery. It does not activate a grant,
 select a cohort, qualify a consumer, change a required check or change protection.
 
 Base: `57e3f5b91a9a0699b50d3553009b13112e0b1823`;
@@ -23,10 +26,10 @@ incompatibility. Native and security failures remain separate real failures.
 
 The finite owner may cover only:
 
-| Slot | Repository | Repository ID |
-| --- | --- | --- |
-| Runtime | `agent-teams-ai/agent-runtime` | `1314129620` |
-| Token | `agent-teams-ai/agent-teams-token` | `1348461381` |
+| Slot    | Repository                         | Repository ID |
+| ------- | ---------------------------------- | ------------- |
+| Runtime | `agent-teams-ai/agent-runtime`     | `1314129620`  |
+| Token   | `agent-teams-ai/agent-teams-token` | `1348461381`  |
 
 It may permit only the exact selection of one source-bound, genuinely published
 and QUALIFIED generation 3 cohort from `docs-2026-10-03-stable31`. Runtime must
@@ -63,12 +66,12 @@ A record binds all of the following:
 
 Only these four fields may change on one admitted, active consumer row:
 
-| Field | Before | After |
-| --- | --- | --- |
-| `cohort_binding_status` | `bound` | `rollout_pending` |
-| `desired_cohort_id` | stable31 | exact source-bound target |
-| `desired_cohort_generation` | `2` | `3` |
-| `v3_qualification_coordinates` | exact generation 2 tuple | exact generation 3 tuple |
+| Field                          | Before                   | After                     |
+| ------------------------------ | ------------------------ | ------------------------- |
+| `cohort_binding_status`        | `bound`                  | `rollout_pending`         |
+| `desired_cohort_id`            | stable31                 | exact source-bound target |
+| `desired_cohort_generation`    | `2`                      | `3`                       |
+| `v3_qualification_coordinates` | exact generation 2 tuple | exact generation 3 tuple  |
 
 The exact generation 2 tuple is profile 3, cohort 2, managed state 2,
 receipt 3, execution envelope 1, evidence class
@@ -124,15 +127,15 @@ current registry. Old six-error captures cannot authorize a later policy after
 Orchestrator or Runtime becomes observed generation 3. Fresh actual execution
 proof is mandatory then.
 
-### Bounded two-execution refinement under review
+### Reviewed bounded two-execution contract
 
 The retained Runtime census contains two decisive failed executions at
 `9655a4d5ccd97f1dee823fe7bc1660f72a58648c`:
 
-| Slot | Run/attempt | Event/path | Complete jobs |
-| --- | --- | --- | --- |
-| Dedicated push | `46083506664/1` | push / `.github/workflows/docs-protocol.yml` | 4 Docs jobs |
-| Runtime Nightly | `46128053311/1` | schedule / `.github/workflows/ci-nightly.yml` | 28 jobs |
+| Slot            | Run/attempt     | Event/path                                    | Complete jobs |
+| --------------- | --------------- | --------------------------------------------- | ------------- |
+| Dedicated push  | `46083506664/1` | push / `.github/workflows/docs-protocol.yml`  | 4 Docs jobs   |
+| Runtime Nightly | `46128053311/1` | schedule / `.github/workflows/ci-nightly.yml` | 28 jobs       |
 
 Nightly includes four Docs jobs, 23 successful native jobs and an intentionally
 skipped native `runtime / foundation / pr` job. The unchanged
@@ -160,10 +163,22 @@ push, `46083512955/1`, at `42c88484f5d97335c0ebac0624d3f53583768d93`.
 
 Run IDs, source heads and future parser arrays are evidence, not permanently
 hardcoded acceptance values. Closed path/event and supported caller rules remain
-finite. The current partial source has the older one-execution representation
-and correctly refuses the two-execution Runtime census. The direction and these bounded freshness/census amendments have received root
-and independent critique approval. They remain a design checkpoint, not
-implemented or qualified evidence.
+finite. The first recovered source commit had the older one-execution representation
+and correctly refused the two-execution Runtime census. The current source
+implements the reviewed two-slot representation. The direction and these bounded freshness/census amendments have received root
+and independent critique approval. The implementation remains a candidate;
+those approvals do not establish hosted source or consumer qualification.
+
+Operational readiness is time-sensitive: the exact retained Nightly wrapper
+has cron `17 1 * * *` UTC. Another scheduled execution on the unchanged Runtime
+source head creates a third distinct Docs execution, which the current closed
+two-slot owner must reject. Before final target binding, source qualification
+and archive publication, capture a fresh complete check census, each current
+run/attempt and the whole current before policy. If that census contains a
+third execution, a bounded amendment covering the actual observed census must
+receive independent review before qualification. Do not discard an older run,
+turn the slots into a hidden unbounded list, reuse old parser inputs or waive an
+uncovered check. This UNBOUND candidate retains the limit of two.
 
 ## Reuse and private closure
 
@@ -189,7 +204,8 @@ The original report retains the identical pending object and all unrelated
 failures. A filtered view exists only for the legacy reconciliation owner. It
 must not be substituted for the original report or converted to success.
 
-Known finalization correction still pending in the recovered source: re-read
+The current implementation applies the finalization correction identified
+during independent review: re-read
 the consumer default head, full current check census and every accepted run's
 normal endpoint projection after the last mutable owner/controller reads.
 A source advance or a current run-attempt change must reject even if a rerun has
@@ -216,20 +232,62 @@ Test ownership is independent: `scripts/docs-b304-policy-transition.test.ts`,
 immutable and labeled. Synthetic future operations and target bindings are
 explicitly synthetic and do not claim hosted qualification.
 
-Approved planning estimate, before actual final diff measurement: 660-955 new
-production lines and 650-1000 test lines for the incident owner/hooks, about 150
-literally moved IO lines; a later finite source-delivery adapter was estimated
-separately at 200-400 production and 180-350 test lines. The two-slot refinement
-is provisionally estimated at another 80-130 production and 140-210 test lines.
-These are estimates, not a quota or permission to duplicate the old kernel.
+Actual physical source size after the required owner formatter is:
 
-Complexity: 3/5, primarily asynchronous evidence and authority freshness.
-Design confidence: 4/5 after two independent rounds, with the two-slot
-refinement approved subject to the explicit freshness and complete-census
-amendments above. Implementation confidence: 1/5 until the
-incomplete source is completed, run under the required toolchain and
-independently reviewed. Reliability must be established by meaningful adverse
-tests and ordinary gates; it is not established by this checkpoint.
+| Owned responsibility                          | Physical lines |
+| --------------------------------------------- | -------------: |
+| Constants and primitive decoders              |            204 |
+| Authority, selection and source-bound session |            420 |
+| Full execution/source/parser proof            |            594 |
+| Private recovery lifetime                     |            110 |
+| Exact archive, activation and revocation      |            458 |
+| Production IO and CLI                         |            184 |
+| Typed contract                                |            161 |
+| Main focused tests                            |          1,097 |
+| Fixture builder                               |            799 |
+
+The owner totals 1,970 lines plus 161 contract lines; tests and their fixture
+builder total 1,896 lines. These counts include normal formatting and blank
+lines. The existing-owner hook deltas, metadata and 16 immutable compressed
+provider captures are separate. The ordinary adapter's original 4,049-character
+literal, including alias and override cleanup, was mechanically moved into an
+exported factory; it is inherited IO, not a second implementation.
+
+The initial 660-955 production / 650-1,000 test estimate, followed by an
+80-130 / 140-210 two-slot allowance, understated the delivered physical size.
+The main source was 1,082 lines before canonical formatting. The additional
+burden is explicit original-run/attempt coverage for two executions, exact
+full-line parser proof, current run-attempt freshness, complete-tree staging and
+regular Git-blob IO. The later finite source-delivery adapter remains separate,
+originally estimated at 200-400 production / 180-350 test lines; it has not been
+silently added to this owner. No line-count target is used to justify compressed
+formatting or weakened checks.
+
+The production file has one finite policy responsibility. Its sections reuse
+one parser/coordinate owner, one source-proof pipeline and one staged-selection
+validator. Frozen legacy job/schema/digest/target helpers remain authoritative.
+Independent preliminary review found no reason to introduce another framework;
+one repeated pure authority-shape validation of at most two records was noted
+as nonblocking. The immutable source packet still needs independent final
+review; this observation is not final source approval.
+
+The production Git source readers accept a read-only test port with the same
+default GitHub adapter. Focused tests execute their actual commit/tree/blob
+validation, including symlink, duplicate path, truncated tree, size/hash drift,
+and unauthorized repository/ref/path refusals before IO. The normal admission
+dispatch tests also retain the original bound-generation-2 legacy route and
+refuse generation-3 failure at both verification passes without falling back.
+
+Current owner-facing ratings (1-10, higher complexity means more burden):
+function fit 8, quality 7, reliability 7, scope fit 9, complexity 7; confidence 7.
+The complete census, exact immutable inputs and fail-closed lifecycle support
+reliability. Sequential provider observations, API availability and the larger
+review surface remain costs. Actual strict typecheck passed with 32 selected
+entries. The continued candidate adds actual admission-dispatch coverage and
+three direct source-reader boundary cases; their focused results and the complete
+Node 24/26 runs are recorded separately against the final source bytes. The
+ordinary native gates and final source review remain distinct requirements. These ratings estimate the bounded design; they do not assert
+consumer adoption, source qualification or end-to-end success.
 
 Review questions:
 
@@ -270,14 +328,14 @@ live selection.
 
 The accepted local review artifacts had these SHA-256 identities:
 
-| Artifact | SHA-256 |
-| --- | --- |
-| Original design plan | `7e6022231afa877d569e77cebbc06babef885f77c41ade9b074e223c2509bd1d` |
-| Original selection design JSON | `716409c34ffe4dccfd87f64df2f40dd317bd51ad71776935eb856498bcf23094` |
+| Artifact                             | SHA-256                                                            |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| Original design plan                 | `7e6022231afa877d569e77cebbc06babef885f77c41ade9b074e223c2509bd1d` |
+| Original selection design JSON       | `716409c34ffe4dccfd87f64df2f40dd317bd51ad71776935eb856498bcf23094` |
 | Round 1 semantic refinement Markdown | `3bf6e7785a23e8106789d56052a1252dbf23d7c65326e45c7bd8793148680943` |
-| Round 1 semantic refinement JSON | `22e691bc8499d2eaf4add4a4247fd600d1eda9edd8a8ba8b513181cc9c8d4924` |
-| Round 2 reuse design | `f528cdaaf00e5a2ea8368885a8c8ca7e4026a3b2cefdb5787980b82cfdea8d86` |
-| Independent Round 2 review | `5bf0867a4c71cb9a8ab09ee77e437381bab593ba50efef5b75cd6602364bed97` |
+| Round 1 semantic refinement JSON     | `22e691bc8499d2eaf4add4a4247fd600d1eda9edd8a8ba8b513181cc9c8d4924` |
+| Round 2 reuse design                 | `f528cdaaf00e5a2ea8368885a8c8ca7e4026a3b2cefdb5787980b82cfdea8d86` |
+| Independent Round 2 review           | `5bf0867a4c71cb9a8ab09ee77e437381bab593ba50efef5b75cd6602364bed97` |
 
 These identify the retained reviews; they are not digests of this reconstructed
 document. Round 1 approved the bounded semantic/authority contract. Round 2
@@ -286,13 +344,17 @@ guards. Neither approval substitutes for implementation review.
 
 ## Work remaining at this checkpoint
 
-Complete proof/session separation for a real archive envelope, staging,
-factory/CLI/readers, all narrow hooks and inventories. Apply the reviewed bounded
-two-slot proof contract and final source/census freshness correction. Complete
-positive and adverse fixtures without relabeling synthetic evidence. Reconcile
-against a real Git checkout, run required strict/native gates when an execution
-environment is available, and obtain independent final source review.
+Complete the remaining ordinary local and hosted gates and independent final
+source review. The current candidate includes the strict owner, two-slot proof,
+private finalization, staging, complete-census and regular-source readers,
+shared IO factory, controller/workflow hooks and exact tooling inventories.
+The production target and both installed authority slots remain null. There
+are no active grants or archived operational proof files in this source change.
 
-Then wait for the actual compatible producer release and new QUALIFIED cohort
-before binding any target. No executable cohort transition, consumer adoption,
+Then bind only an actually released compatible producer tuple and genuinely
+QUALIFIED cohort through reviewed source. Qualify the exact finite composite
+source successor, install its immutable source controls, perform the positive
+and two rejecting canaries, and follow the restoration sequence above. Live
+selection still requires the ordinary wave gate and fresh per-execution proof
+of the exact before policy. No executable cohort transition, consumer adoption,
 hosted qualification or end-to-end success is claimed by this branch.

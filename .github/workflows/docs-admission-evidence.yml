@@ -32,6 +32,11 @@ jobs:
             const b304RecoveryPath = "governance/docs-b304-registry-recovery.json";
             const b304EvidencePrefix = "governance/evidence/docs-b304-registry-recovery/";
             const b304ProofPath = b304EvidencePrefix + "runtime-20261126.json";
+            const b304PolicyPath = "governance/docs-b304-policy-transition.json";
+            const b304PolicyEvidencePrefix = "governance/evidence/docs-b304-policy-transition/";
+            const b304PolicyProofs = new Set([
+              b304PolicyEvidencePrefix + "runtime.json", b304PolicyEvidencePrefix + "token.json"
+            ]);
             const recoveryEvidencePrefix = "governance/evidence/docs-admission-recovery/";
             const allowedData = new Set([policyPath, exceptionsPath, inventoryPath]);
             const allowedEvidence = /^governance\/evidence\/docs-admission\/[a-z0-9][a-z0-9._/-]*\.(?:json|md)$/;
@@ -52,6 +57,8 @@ jobs:
               "scripts/docs-legacy-admission-recovery.mjs",
               "scripts/docs-b304-registry-incident.ts",
               "scripts/docs-b304-recovery-staging.ts",
+              "scripts/docs-b304-policy-transition.ts",
+              "scripts/docs-b304-policy-types.ts",
               "scripts/docs-managed-runtime-policy.ts",
               "scripts/verify-docs-cohort-evidence.mjs",
               "scripts/docs-cohort-policy.mjs",
@@ -78,6 +85,7 @@ jobs:
             const allPaths = (file) => [file.filename, file.previous_filename].filter(Boolean);
             const protectedDocsExecutable = new Set([
               "scripts/docs-b304-registry-incident.ts", "scripts/docs-b304-recovery-staging.ts",
+              "scripts/docs-b304-policy-transition.ts", "scripts/docs-b304-policy-types.ts",
               "scripts/docs-managed-runtime-policy.ts"
             ]);
             if (changed.some((file) => allPaths(file).some((entry) => protectedDocsExecutable.has(entry)))) {
@@ -93,9 +101,22 @@ jobs:
             }
             const changesB304 = changed.some((file) => allPaths(file).some((entry) =>
               entry === b304RecoveryPath || entry.startsWith(b304EvidencePrefix)));
+            const changesB304Policy = changed.some((file) => allPaths(file).some((entry) =>
+              entry === b304PolicyPath || entry.startsWith(b304PolicyEvidencePrefix)));
             let mode = "admission";
             let candidatePath;
-            if (changesB304) {
+            if (changesB304Policy) {
+              const file = changed[0];
+              if (changed.length !== 1 || changesAdmission || changesB304 ||
+                  file.previous_filename !== undefined ||
+                  !((b304PolicyProofs.has(file.filename) && file.status === "added") ||
+                    (file.filename === b304PolicyPath && file.status === "modified"))) {
+                core.setFailed("Finite B304 policy staging requires one exact new proof or modified authority file.");
+                return;
+              }
+              mode = b304PolicyProofs.has(file.filename) ? "b304-policy-archive" : "b304-policy-stage";
+              candidatePath = file.filename;
+            } else if (changesB304) {
               const file = changed[0];
               if (changed.length !== 1 || changesAdmission || file.previous_filename !== undefined ||
                   !((file.filename === b304ProofPath && file.status === "added") ||
@@ -282,22 +303,22 @@ jobs:
             }
             core.setOutput("execution-path", executionOutput);
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: contains(fromJSON('["admission","archive","stage"]'), steps.materialize.outputs.mode)
+        if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
-        if: contains(fromJSON('["admission","archive","stage"]'), steps.materialize.outputs.mode)
+        if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
         with:
           version: 11.18.0
           run_install: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        if: contains(fromJSON('["admission","archive","stage"]'), steps.materialize.outputs.mode)
+        if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
         with:
           node-version: 24.21.0
           cache: pnpm
-      - if: contains(fromJSON('["admission","archive","stage"]'), steps.materialize.outputs.mode)
+      - if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
         run: >-
           pnpm install --frozen-lockfile --ignore-scripts
           --ignore-pnpmfile
@@ -319,3 +340,11 @@ jobs:
           DOCS_B304_CANDIDATE_PATH: ${{ steps.materialize.outputs.candidate-path }}
           DOCS_ADMISSION_EXECUTION_PATH: ${{ steps.materialize.outputs.execution-path }}
         run: node scripts/docs-b304-recovery-staging.ts
+      - name: Verify finite B304 policy archive or staging with trusted base code
+        if: contains(fromJSON('["b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_GOVERNANCE_READ_TOKEN || github.token }}
+          DOCS_B304_POLICY_MODE: ${{ steps.materialize.outputs.mode == 'b304-policy-archive' && 'archive' || 'stage' }}
+          DOCS_B304_POLICY_CANDIDATE_PATH: ${{ steps.materialize.outputs.candidate-path }}
+          DOCS_ADMISSION_EXECUTION_PATH: ${{ steps.materialize.outputs.execution-path }}
+        run: node scripts/docs-b304-policy-transition.ts
