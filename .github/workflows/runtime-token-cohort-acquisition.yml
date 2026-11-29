@@ -132,14 +132,15 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/runtime-token-cohort-npm" --ignore-scripts --no-audit --no-fund --no-save npm@11.19.0
           printf '%s\n' "$RUNNER_TEMP/runtime-token-cohort-npm/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Acquire real published packages, signatures and full closure
+        working-directory: owner
         env:
           CLOSURE_PNPM: ${{ steps.pnpm-v2.outputs.bin_dest }}/pnpm
         run: |
           set -euo pipefail
           test "$(npm --version)" = 11.19.0
-          node diagnostic/scripts/diagnostics/acquire-runtime-token-v3.ts "$GITHUB_WORKSPACE/owner" "$RUNNER_TEMP/runtime-token-cohort-evidence/acquired" "$CLOSURE_PNPM" "$RELEASE_REVISION" "$OWNER_REVISION" 2>&1 | tee "$RUNNER_TEMP/runtime-token-cohort-evidence/acquisition.log"
-          test -z "$(git -C owner status --porcelain)"
-          test "$(git -C owner rev-parse HEAD)" = "$OWNER_REVISION"
+          node ../diagnostic/scripts/diagnostics/acquire-runtime-token-v3.ts "$GITHUB_WORKSPACE/owner" "$RUNNER_TEMP/runtime-token-cohort-evidence/acquired" "$CLOSURE_PNPM" "$RELEASE_REVISION" "$OWNER_REVISION" 2>&1 | tee "$RUNNER_TEMP/runtime-token-cohort-evidence/acquisition.log"
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "$OWNER_REVISION"
       - name: Preserve exact acquisition data and truthful failures
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
