@@ -104,7 +104,7 @@ test("rejects caller-controlled workflow inputs and secret capability", () => {
   assert.throws(() => validateDocsProtocolWorkflow(withSecret, YAML.stringify(withSecret)));
 });
 
-test("requires the authorizer's closed runtime output for both executable consumer jobs", () => {
+test("requires the authorizer's closed runtime outputs for the executable consumer jobs", () => {
   assert.equal(
     workflow.jobs["trusted-authorize"].outputs["qualification-node-version"],
     "${{ steps.authorization.outputs.qualification-node-version }}",
@@ -126,6 +126,26 @@ test("requires the authorizer's closed runtime output for both executable consum
   const changed = clone(workflow);
   changed.jobs["trusted-authorize"].outputs["qualification-node-version"] = "${{ inputs.node }}";
   assert.throws(() => validateDocsProtocolWorkflow(changed), /allowlist/u);
+  assert.equal(
+    workflow.jobs["trusted-authorize"].outputs["qualification-pnpm-version"],
+    "${{ steps.authorization.outputs.qualification-pnpm-version }}",
+  );
+  for (const selector of [
+    "11.20.0",
+    "11.24.0",
+    "${{ inputs.pnpm }}",
+    "${{ env.PNPM_VERSION }}",
+    "${{ needs.trusted-authorize.outputs.qualification-profile == 'cohort-v3' && '11.24.0' || '11.20.0' }}",
+  ]) {
+    const changedPnpm = clone(workflow);
+    changedPnpm.jobs["trusted-qualification"].steps.find(
+      (step) => step.name === "Set up pnpm for Cohort v2 or v3 trusted qualification tooling",
+    ).with.version = selector;
+    assert.throws(() => validateDocsProtocolWorkflow(changedPnpm), /allowlist/u);
+    const changedOutput = clone(workflow);
+    changedOutput.jobs["trusted-authorize"].outputs["qualification-pnpm-version"] = selector;
+    assert.throws(() => validateDocsProtocolWorkflow(changedOutput), /allowlist/u);
+  }
 });
 
 test("rejects semantic commands in OIDC and changed authority", () => {
@@ -192,7 +212,7 @@ test("dispatches none, legacy, Cohort v2, and generation3 while preserving v2 No
   );
   assert.equal(
     byName.get("Set up pnpm for Cohort v2 or v3 trusted qualification tooling").with.version,
-    "11.20.0",
+    "${{ needs.trusted-authorize.outputs.qualification-pnpm-version }}",
   );
   assert.match(
     byName.get("Run only the exact installed agent-teams-docs qualify CLI").run,

@@ -8,7 +8,6 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 import {
   FINITE_PULL,
-  INERT_B304_AUTHORITY,
   PRESERVED_HISTORICAL_PATHS,
   REQUIRED_ATOMIC_PATHS,
   assertFiniteTargetBinding,
@@ -24,92 +23,121 @@ function parserFixture() {
       headSHA: "2".repeat(40),
       baseTreeSHA: "3".repeat(40),
       headTreeSHA: "4".repeat(40),
-      commits: 2,
+      commits: 1,
     },
-    tuple: REQUIRED_ATOMIC_PATHS.map((path): [string, string | null, string] =>
-      path === INERT_B304_AUTHORITY.path
-        ? [path, null, INERT_B304_AUTHORITY.blob]
-        : [path, "5".repeat(40), "6".repeat(40)],
-    ),
-    commits: ["2".repeat(40), "7".repeat(40)],
+    tuple: REQUIRED_ATOMIC_PATHS.map((path): [string, string | null, string] => [
+      path,
+      path === "docs/decisions/0020-bounded-docs-policy32-pnpm.md" ? null : "5".repeat(40),
+      "6".repeat(40),
+    ]),
+    commits: ["2".repeat(40)],
   };
 }
 
-function authorityFixture(bytes: Buffer) {
+function forbiddenImageFixture(path: string, bytes: Buffer) {
   const fixture = parserFixture();
   const blob = createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+  const entry: [string, null, string] = [path, null, blob];
   return {
     blob,
-    binding: {
-      ...fixture,
-      tuple: fixture.tuple.map(([path, before, after]): [string, string | null, string] => [
-        path,
-        before,
-        path === "governance/docs-b304-policy-transition.json" ? blob : after,
-      ]),
-    },
+    bindings: [
+      { ...fixture, tuple: [...fixture.tuple, entry] },
+      { ...fixture, tuple: [entry, ...fixture.tuple.slice(1)] },
+    ],
   };
 }
 
-void test("V13 source accepts only the independently observed four-null-slot authority bytes", async () => {
-  const bytes = await readFile(
-    new URL("../governance/docs-b304-policy-transition.json", import.meta.url),
+void test("V13 source support binds only PR491 and its complete thirteen-path source tuple", () => {
+  const actual = requireTargetBinding();
+  assert.equal(actual.target.pullRequest, 491);
+  assert.equal(actual.target.pullId, 5549335465);
+  assert.equal(actual.target.commits, 1);
+  assert.equal(actual.tuple.length, 13);
+  assert.deepEqual(actual.commits, [actual.target.headSHA]);
+  assert.deepEqual(
+    actual.tuple.map(([path]) => path).toSorted(),
+    [...REQUIRED_ATOMIC_PATHS].toSorted(),
   );
-  const actual: unknown = JSON.parse(bytes.toString("utf8"));
-  assert.deepEqual(actual, { schema_version: 1, runtime: null, token: null, ef: null, orch: null });
-  const fixture = authorityFixture(bytes);
-  assert.equal(fixture.blob, "4549f390eaaae82984223dfc2dd26852fddbf149");
-  assert.equal(INERT_B304_AUTHORITY.blob, fixture.blob);
-  assert.doesNotThrow(() => assertFiniteTargetBinding(fixture.binding));
+  for (const path of PRESERVED_HISTORICAL_PATHS) {
+    assert.ok(!actual.tuple.some(([name]) => name === path));
+  }
 });
 
-void test("V13 EF amendment refuses the exact previously admitted two-slot authority", () => {
-  const bytes = Buffer.from(
-    JSON.stringify({ schema_version: 1, runtime: null, token: null }, null, 2) + "\n",
-  );
-  const fixture = authorityFixture(bytes);
-  assert.equal(fixture.blob, "b70424ec18414180891632d06e0d2eba5893d558");
-  assert.throws(
-    () => assertFiniteTargetBinding(fixture.binding),
-    /exact inert-null policy authority/u,
-  );
-});
-
-void test("V13 ORCH amendment refuses the exact previously admitted three-slot authority", () => {
-  const bytes = Buffer.from(
-    JSON.stringify({ schema_version: 1, runtime: null, token: null, ef: null }, null, 2) + "\n",
-  );
-  const fixture = authorityFixture(bytes);
-  assert.equal(fixture.blob, "dfa5462ef91502e22a9e232daef01f171cdbe27c");
-  assert.throws(
-    () => assertFiniteTargetBinding(fixture.binding),
-    /exact inert-null policy authority/u,
-  );
-});
-
-for (const slot of ["ef", "orch"] as const) {
-  void test(`V13 source cannot install active ${slot.toUpperCase()} authority while the other slots remain null`, () => {
-    const bytes = Buffer.from(
-      JSON.stringify(
-        {
-          schema_version: 1,
-          runtime: null,
-          token: null,
-          ef: slot === "ef" ? { status: "active" } : null,
-          orch: slot === "orch" ? { status: "active" } : null,
-        },
-        null,
-        2,
-      ) + "\n",
+for (const [slots, expectedBlob] of [
+  [{ schema_version: 1, runtime: null, token: null }, "b70424ec18414180891632d06e0d2eba5893d558"],
+  [
+    { schema_version: 1, runtime: null, token: null, ef: null },
+    "dfa5462ef91502e22a9e232daef01f171cdbe27c",
+  ],
+  [
+    { schema_version: 1, runtime: null, token: null, ef: null, orch: null },
+    "4549f390eaaae82984223dfc2dd26852fddbf149",
+  ],
+] as const) {
+  void test(`V13 source support refuses the historical null authority ${expectedBlob}`, () => {
+    const fixture = forbiddenImageFixture(
+      "governance/docs-b304-policy-transition.json",
+      Buffer.from(JSON.stringify(slots, null, 2) + "\n"),
     );
-    const fixture = authorityFixture(bytes);
-    assert.notEqual(fixture.blob, "4549f390eaaae82984223dfc2dd26852fddbf149");
-    assert.throws(
-      () => assertFiniteTargetBinding(fixture.binding),
-      /exact inert-null policy authority/u,
-    );
+    assert.equal(fixture.blob, expectedBlob);
+    for (const binding of fixture.bindings) {
+      assert.throws(() => assertFiniteTargetBinding(binding));
+    }
   });
 }
+
+for (const slot of ["runtime", "token", "ef", "orch"] as const) {
+  void test(`V13 source support cannot install active ${slot.toUpperCase()} authority`, () => {
+    const fixture = forbiddenImageFixture(
+      "governance/docs-b304-policy-transition.json",
+      Buffer.from(
+        JSON.stringify(
+          {
+            schema_version: 1,
+            runtime: null,
+            token: null,
+            ef: null,
+            orch: null,
+            [slot]: { status: "active" },
+          },
+          null,
+          2,
+        ) + "\n",
+      ),
+    );
+    for (const binding of fixture.bindings) {
+      assert.throws(() => assertFiniteTargetBinding(binding));
+    }
+  });
+}
+
+for (const path of [
+  "governance/docs-qualified-cohorts.json",
+  "governance/docs-protocol-policy-v2.json",
+  "governance/docs-protocol-exceptions.json",
+]) {
+  void test(`V13 source support refuses registry or consumer data at ${path}`, () => {
+    const fixture = forbiddenImageFixture(path, Buffer.from('{"unreviewedFixture":true}\n'));
+    for (const binding of fixture.bindings) {
+      assert.throws(() => assertFiniteTargetBinding(binding));
+    }
+  });
+}
+
+void test("V13 source support refuses the previously bound PR486 identity", () => {
+  const fixture = parserFixture();
+  assert.throws(() =>
+    assertFiniteTargetBinding({
+      ...fixture,
+      target: {
+        ...fixture.target,
+        pullRequest: 486,
+        pullId: 5545541520,
+        headRef: "fix/docs-b304-policy-transition",
+      },
+    }),
+  );
+});
 
 void test("V13 finite parser accepts a complete schema and refuses an unbound source", () => {
   const fixture = parserFixture();
@@ -127,11 +155,12 @@ void test("V13 finite parser admits only the observed same-repository policy PR 
     { repository: "attacker/.github" },
     { repositoryId: 1316243982 },
     { pullRequest: 447 },
-    { pullId: 5545541521 },
+    { pullId: 5549335466 },
     { headRef: "fix/another-policy-transition" },
-    { headRef: "fix/docs-b304-policy-transition\n" },
+    { headRef: "wip/docs-policy32-support-20261129\n" },
     { headRef: "main" },
     { commits: 0 },
+    { commits: 2 },
     { commits: 251 },
     { commits: 1.5 },
     { extra: true },
@@ -192,20 +221,14 @@ void test("V13 finite tuple requires every policy owner input and only changed c
   }
 });
 
-void test("V13 source leg can only add the exact null policy authority", () => {
+void test("V13 source support rejects an extra or substituted unreviewed source path", () => {
   const fixture = parserFixture();
-  for (const entry of [
-    [INERT_B304_AUTHORITY.path, "8".repeat(40), INERT_B304_AUTHORITY.blob],
-    [INERT_B304_AUTHORITY.path, null, "8".repeat(40)],
+  const entry: [string, null, string] = ["docs/unreviewed-support.md", null, "8".repeat(40)];
+  for (const tuple of [
+    [...fixture.tuple, entry],
+    [entry, ...fixture.tuple.slice(1)],
   ]) {
-    assert.throws(() =>
-      assertFiniteTargetBinding({
-        ...fixture,
-        tuple: fixture.tuple.map((original) =>
-          original[0] === INERT_B304_AUTHORITY.path ? entry : original,
-        ),
-      }),
-    );
+    assert.throws(() => assertFiniteTargetBinding({ ...fixture, tuple }));
   }
 });
 
@@ -227,11 +250,12 @@ void test("V13 finite target preserves old B304 authority and excludes source co
   }
 });
 
-void test("V13 finite target requires a complete canonical commit census containing its head", () => {
+void test("V13 finite target requires exactly its single head commit in the complete census", () => {
   const fixture = parserFixture();
   for (const commits of [
     [],
-    ["2".repeat(40)],
+    ["7".repeat(40)],
+    ["2".repeat(40), "7".repeat(40)],
     ["2".repeat(40), "2".repeat(40)],
     ["2".repeat(40), "0".repeat(40)],
     ["7".repeat(40), "2".repeat(40)],

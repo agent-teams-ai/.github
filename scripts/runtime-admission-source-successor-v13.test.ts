@@ -57,15 +57,12 @@ import {
   targetPullSnapshot,
 } from "./runtime-admission-source-successor-v13.ts";
 import type { GitHubReadApi, GitHubStatusApi } from "./runtime-admission-source-successor-v13.ts";
-import {
-  INERT_B304_AUTHORITY,
-  REQUIRED_ATOMIC_PATHS,
-} from "./runtime-admission-source-successor-v13-target.ts";
+import { REQUIRED_ATOMIC_PATHS } from "./runtime-admission-source-successor-v13-target.ts";
 import {
   OrdinarySourceOwnersRefused,
   type AdmissionV1Snapshot,
 } from "./runtime-admission-source-successor-v7-owners.ts";
-const FINITE_ADDED_EVIDENCE_PATH = "governance/docs-b304-policy-transition.json";
+const FINITE_ADDED_EVIDENCE_PATH = "docs/decisions/0020-bounded-docs-policy32-pnpm.md";
 
 const git = (...args: string[]): Buffer =>
   execFileSync("git", args, {
@@ -1119,7 +1116,7 @@ void test("finite source adoption is selected only by the actual complete review
 
 void test("finite policy compatibility admits only the exact integration, never an altered helper", async () => {
   const accepted = legacyFixture(TARGET.baseSHA, TARGET.headSHA, TARGET.pullRequest);
-  assert.ok(TARGET_TUPLE.some(([path]) => path === "scripts/docs-b304-policy-transition.ts"));
+  assert.ok(TARGET_TUPLE.some(([path]) => path === "scripts/docs-managed-runtime-policy.ts"));
   assert.ok(TARGET_TUPLE.some(([path]) => path === FINITE_ADDED_EVIDENCE_PATH));
   assert.equal(
     await checkSourceSuccessor(
@@ -2699,11 +2696,20 @@ void test("v13 binding rejects incomplete coordinates, missing policy inputs and
       assertTargetBinding({ ...fixture, tuple: fixture.tuple.filter(([name]) => name !== path) }),
     );
   }
-  const activeAuthority = structuredClone(fixture);
-  const authorityEntry = activeAuthority.tuple.find(([name]) => name === INERT_B304_AUTHORITY.path);
-  assert.ok(authorityEntry);
-  authorityEntry[2] = "e".repeat(40);
-  assert.throws(() => assertTargetBinding(activeAuthority));
+  for (const path of [
+    "governance/docs-b304-policy-transition.json",
+    "governance/docs-qualified-cohorts.json",
+    "governance/docs-protocol-policy-v2.json",
+    "governance/docs-protocol-exceptions.json",
+  ]) {
+    const entry: [string, null, string] = [path, null, "e".repeat(40)];
+    for (const tuple of [
+      [...fixture.tuple, entry],
+      [entry, ...fixture.tuple.slice(1)],
+    ]) {
+      assert.throws(() => assertTargetBinding({ ...fixture, tuple }));
+    }
+  }
   for (const tuple of [fixture.tuple.slice(1), [...fixture.tuple, fixture.tuple[0]!]]) {
     assert.throws(() => assertTargetBinding({ ...fixture, tuple }));
   }
@@ -3039,5 +3045,59 @@ void test("finite policy source keeps the actual retired B304 authority and help
     await assert.rejects(
       checkSourceSuccessor(changed.envelope, changed.baseManifest, changed.baseLock, sourceSHA),
     );
+  }
+});
+
+void test("policy 3.2 source preparation preserves registry bytes and omits the former adoption closure", () => {
+  const base = treeAt(TARGET.baseSHA);
+  const head = treeAt(TARGET.headSHA);
+  const source = treeAt("HEAD");
+  for (const path of [
+    "governance/docs-qualified-cohorts.json",
+    "governance/docs-protocol-policy-v2.json",
+    "governance/docs-protocol-exceptions.json",
+  ]) {
+    const original = base.tree.find((entry) => entry.path === path);
+    assert.ok(original && original.type === "blob" && original.mode === "100644");
+    assert.deepEqual(head.tree.find((entry) => entry.path === path), original);
+    assert.deepEqual(source.tree.find((entry) => entry.path === path), original);
+    assert.deepEqual(
+      git("show", `${TARGET.baseSHA}:${path}`),
+      git("show", `${TARGET.headSHA}:${path}`),
+    );
+  }
+  for (const path of [
+    "docs/development/docs-b304-policy-transition-wip.md",
+    "governance/docs-b304-policy-transition.json",
+    "scripts/docs-b304-policy-fixtures.ts",
+    "scripts/docs-b304-policy-transition.test.ts",
+    "scripts/docs-b304-policy-transition.ts",
+    "scripts/docs-b304-policy-types.ts",
+    "scripts/fixtures/docs-b304-policy-transition/README.md",
+    "scripts/fixtures/docs-b304-policy-transition/capture-manifest.json",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-aggregate.log.gz",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-authorize.log.gz",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-jobs.json.gz",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-aggregate.log.gz",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-authorize.log.gz",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-provider.json.gz",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-qualification.log.gz",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-provider.json.gz",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-qualification.log.gz",
+    "scripts/fixtures/docs-b304-policy-transition/runtime-source-files.json.gz",
+    "scripts/fixtures/docs-b304-policy-transition/token-aggregate.log.gz",
+    "scripts/fixtures/docs-b304-policy-transition/token-authorize.log.gz",
+    "scripts/fixtures/docs-b304-policy-transition/token-jobs.json.gz",
+    "scripts/fixtures/docs-b304-policy-transition/token-provider.json.gz",
+    "scripts/fixtures/docs-b304-policy-transition/token-qualification.log.gz",
+    "scripts/fixtures/docs-b304-policy-transition/token-source-files.json.gz",
+  ]) {
+    for (const tree of [base, head, source]) {
+      assert.equal(
+        tree.tree.find((entry) => entry.path === path),
+        undefined,
+        "Source support cannot install the former consumer adoption closure: " + path,
+      );
+    }
   }
 });

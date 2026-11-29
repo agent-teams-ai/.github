@@ -1,7 +1,10 @@
 {
   "schemaVersion": "consumer-quality-profile-v1",
   "status": "active-foundation",
-  "languages": ["javascript", "typescript"],
+  "languages": [
+    "javascript",
+    "typescript"
+  ],
   "sourceRoots": {
     "tooling": [
       "scripts/**/*.mjs",
@@ -24,8 +27,13 @@
   },
   "lint": {
     "configPath": "oxlint.json",
-    "includedRoles": ["tooling"],
-    "includedExtensions": [".mts", ".ts"]
+    "includedRoles": [
+      "tooling"
+    ],
+    "includedExtensions": [
+      ".mts",
+      ".ts"
+    ]
   },
   "toolchain": {
     "node": "26.11.1",
@@ -67,10 +75,6 @@
       "scripts/docs-b304-recovery-staging.test.ts",
       "scripts/docs-managed-runtime-policy.ts",
       "scripts/docs-managed-runtime-policy.test.ts",
-      "scripts/docs-b304-policy-types.ts",
-      "scripts/docs-b304-policy-transition.ts",
-      "scripts/docs-b304-policy-fixtures.ts",
-      "scripts/docs-b304-policy-transition.test.ts",
       "scripts/docs-quality-source-successor-v2.ts",
       "scripts/docs-quality-source-successor-v3-target.ts",
       "scripts/docs-quality-source-successor-v3.ts",

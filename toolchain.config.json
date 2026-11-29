@@ -2,7 +2,9 @@
   "schemaVersion": 1,
   "profile": "typescript-node",
   "typecheck": {
-    "projects": ["tsconfig.tooling.json"]
+    "projects": [
+      "tsconfig.tooling.json"
+    ]
   },
   "lint": {
     "config": "oxlint.json",
@@ -18,10 +20,6 @@
       "scripts/compiler-floor.test.ts",
       "scripts/compiler-floor.ts",
       "scripts/docs-b304-admission-integration.test.ts",
-      "scripts/docs-b304-policy-fixtures.ts",
-      "scripts/docs-b304-policy-transition.test.ts",
-      "scripts/docs-b304-policy-transition.ts",
-      "scripts/docs-b304-policy-types.ts",
       "scripts/docs-b304-recovery-staging.test.ts",
       "scripts/docs-b304-recovery-staging.ts",
       "scripts/docs-b304-registry-incident.test.ts",
@@ -78,13 +76,11 @@
     "paths": [
       ".github/workflows/docs-admission-evidence.yml",
       ".github/workflows/docs-protocol-check.yml",
-      "docs/development/docs-b304-policy-transition-wip.md",
       "docs/engineering-quality-profile.json",
       "docs/engineering-quality-source-policy.yaml",
       "docs/engineering-quality.md",
       "docs/governance/docs-gen3-current-policy-mapping.md",
       "foundation.config.yaml",
-      "governance/docs-b304-policy-transition.json",
       "governance/docs-b304-registry-recovery.json",
       "governance/docs-protocol-policy-v2.schema.json",
       "oxlint.json",
@@ -110,10 +106,6 @@
       "scripts/docs-admission-recovery.test.mjs",
       "scripts/docs-admission-workflow.test.mjs",
       "scripts/docs-b304-admission-integration.test.ts",
-      "scripts/docs-b304-policy-fixtures.ts",
-      "scripts/docs-b304-policy-transition.test.ts",
-      "scripts/docs-b304-policy-transition.ts",
-      "scripts/docs-b304-policy-types.ts",
       "scripts/docs-b304-recovery-staging.test.ts",
       "scripts/docs-b304-recovery-staging.ts",
       "scripts/docs-b304-registry-incident.test.ts",

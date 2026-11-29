@@ -467,7 +467,7 @@ test("current G census is independently pinned and agrees with actual Oxlint sel
     sha256: "sha256:8bc75ef356c9a4c2e2eb1031e54b59e73d52c6b955232519ab844f1593ec4e4b",
   };
   verifyPortableBlob(live, current);
-  assert.equal(pre.length, 65);
+  assert.equal(pre.length, 61);
   for (const p of [
     "scripts/runtime-admission-source-successor-v13-target.test.ts",
     "scripts/runtime-admission-source-successor-v13-target.ts",
@@ -480,10 +480,6 @@ test("current G census is independently pinned and agrees with actual Oxlint sel
     "scripts/runtime-admission-source-successor-v7-owners.test.ts",
     "scripts/runtime-admission-source-successor-v7-owners.ts",
     "scripts/runtime-admission-source-successor-v7-target.ts",
-    "scripts/docs-b304-policy-transition.ts",
-    "scripts/docs-b304-policy-types.ts",
-    "scripts/docs-b304-policy-fixtures.ts",
-    "scripts/docs-b304-policy-transition.test.ts",
     "scripts/docs-managed-runtime-policy.ts",
     "scripts/docs-managed-runtime-policy.test.ts",
     "scripts/docs-b304-registry-incident.ts",

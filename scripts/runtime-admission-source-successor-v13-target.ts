@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 
-// Finite source preparation for the independently reviewed PR486 source.
+// Finite source preparation for independently reviewed policy 3.2 support in PR491.
 // The binding records the actual provider head, base, trees, complete file
-// tuples and commit census. Source installation leaves all consumer authority
-// slots null; this binding grants no consumer activation.
+// tuples and commit census. It contains no Cohort registration, consumer
+// selection or activation authority.
 export interface FiniteTarget {
   readonly repository: "agent-teams-ai/.github";
   readonly repositoryId: 1316243981;
@@ -23,27 +23,28 @@ export interface BoundFiniteTarget {
   readonly commits: readonly string[];
 }
 
-// Restricted to actual PR486. The final source coordinates are bound below.
+// Restricted to the actual source-only PR491.
 export const FINITE_PULL = Object.freeze({
   repository: "agent-teams-ai/.github",
   repositoryId: 1316243981,
-  pullRequest: 486,
-  pullId: 5545541520,
-  headRef: "fix/docs-b304-policy-transition",
+  pullRequest: 491,
+  pullId: 5549335465,
+  headRef: "wip/docs-policy32-support-20261129",
 } as const);
-export const INERT_B304_AUTHORITY = Object.freeze({
-  path: "governance/docs-b304-policy-transition.json",
-  blob: "4549f390eaaae82984223dfc2dd26852fddbf149",
-});
 export const REQUIRED_ATOMIC_PATHS = Object.freeze([
-  ".github/workflows/docs-admission-evidence.yml",
-  "governance/docs-b304-policy-transition.json",
-  "scripts/docs-b304-policy-transition.ts",
-  "scripts/docs-b304-policy-transition.test.ts",
-  "scripts/docs-b304-policy-types.ts",
-  "scripts/docs-b304-policy-fixtures.ts",
-  "scripts/verify-docs-admission-change.mjs",
-  "scripts/verify-docs-cohort-evidence.mjs",
+  ".github/workflows/docs-protocol-check.yml",
+  "docs/decisions/0020-bounded-docs-policy32-pnpm.md",
+  "docs/decisions/README.md",
+  "docs/engineering-quality.md",
+  "docs/governance/docs-gen3-current-policy-mapping.md",
+  "governance/docs-qualified-cohorts.schema.json",
+  "scripts/check-community-files.mjs",
+  "scripts/check-community-files.test.mjs",
+  "scripts/docs-cohort-v2.test.mjs",
+  "scripts/docs-managed-runtime-policy.test.ts",
+  "scripts/docs-managed-runtime-policy.ts",
+  "scripts/verify-docs-consumer-gate.mjs",
+  "scripts/verify-docs-consumer-gate.test.mjs",
 ]);
 export const PRESERVED_HISTORICAL_PATHS = Object.freeze([
   "governance/docs-b304-registry-recovery.json",
@@ -51,6 +52,10 @@ export const PRESERVED_HISTORICAL_PATHS = Object.freeze([
   "scripts/docs-b304-registry-incident.ts",
   "scripts/docs-b304-recovery-staging.ts",
   "scripts/docs-legacy-admission-recovery.mjs",
+  "governance/docs-b304-policy-transition.json",
+  "governance/docs-qualified-cohorts.json",
+  "governance/docs-protocol-policy-v2.json",
+  "governance/docs-protocol-exceptions.json",
 ]);
 
 // BEGIN OBSERVED FINITE TARGET BINDING
@@ -58,190 +63,83 @@ export const TARGET: BoundFiniteTarget | null = {
   target: {
     repository: "agent-teams-ai/.github",
     repositoryId: 1316243981,
-    pullRequest: 486,
-    pullId: 5545541520,
-    headRef: "fix/docs-b304-policy-transition",
+    pullRequest: 491,
+    pullId: 5549335465,
+    headRef: "wip/docs-policy32-support-20261129",
     baseSHA: "14a30449f4dc9736fd680b62aa3ea86567cc10e5",
-    headSHA: "9fe56c877016fa797c1979173d89c21ff4895fad",
+    headSHA: "f9a65b99cfa05e1d97b68cf0f24a6cfb8c3ea633",
     baseTreeSHA: "a07e51c4568f0c3fce7801cce9cc2801c2d1225e",
-    headTreeSHA: "97a9cc33f7701e4ac98c3dd0b321a6eb0572b699",
-    commits: 8,
+    headTreeSHA: "38613dc461ffa62f97137bf6eab269ed8c28cd6d",
+    commits: 1,
   },
   tuple: [
     [
-      ".github/workflows/docs-admission-evidence.yml",
-      "aa6570aa02f19c34085f2e05dc2934514fe9ebd5",
-      "b86459dddde58b4a55d55e329811b09fb8234ee0",
+      ".github/workflows/docs-protocol-check.yml",
+      "714af12998ef140dd55a2ec3057f67775586cfd7",
+      "e28bc70124a83f279275d827d3a11e7bc14d2388",
     ],
     [
-      "docs/development/docs-b304-policy-transition-wip.md",
+      "docs/decisions/0020-bounded-docs-policy32-pnpm.md",
       null,
-      "340b1445c9a1b2da822d8800454b165208e6e9d1",
+      "7c984e9c7d6128ba1b8699ea25eae9d85650a2ac",
     ],
     [
-      "docs/engineering-quality-profile.json",
-      "0ef4543c714e948d8447eb656cbb45b7942a5abc",
-      "41e75d3d5e7862aca1ad8b1285b725f259634cbe",
+      "docs/decisions/README.md",
+      "2106f457b22a9cd53cd6c2ccbe82c5d1ec28735a",
+      "060416a7b71fc2be58a4d92fccfd1fdc37b1519e",
     ],
     [
       "docs/engineering-quality.md",
       "b99083fb1a1ff660879a97d3dc788c33935272c8",
-      "466d0b3cb16b7f8d4a4680601a6bb2c8411f88d2",
+      "45fae6763a25fede50720876df7a4c9fb5674040",
     ],
     [
-      "governance/docs-b304-policy-transition.json",
-      null,
-      "4549f390eaaae82984223dfc2dd26852fddbf149",
+      "docs/governance/docs-gen3-current-policy-mapping.md",
+      "ea5259846430568c376b6569044a6dcfbe7e6383",
+      "0be5d5450c33771ec2020a2f896ea3b288bd3dc0",
     ],
     [
-      "scripts/check-quality-scope.mjs",
-      "f28b1ed946ef186862206a2c6ee8740c7be8a5e5",
-      "c6d41a2b4fcc4d72819bdb1be435dd6eb539e3e2",
+      "governance/docs-qualified-cohorts.schema.json",
+      "4ff09c8d88b01798dc1aa650a8e92a33d3b83e8d",
+      "d28a003c629e493f0e361842da071dda77b8b7f6",
     ],
     [
-      "scripts/check-quality-scope.test.mjs",
-      "f3bfc6a83dedf494789deab2a46193e5a5a61f03",
-      "4220de250301cadaebce3c234006ed9df695435f",
+      "scripts/check-community-files.mjs",
+      "69d1c284e4f821a15c707bd7c559fa345eb28127",
+      "4cb734c0354eee3a6b60df8f894d0ead0b394c89",
     ],
     [
-      "scripts/docs-admission-workflow.test.mjs",
-      "fb272c2f9ebd5d0c99c20fa2579b06c9029759c7",
-      "8d47f778ee5a3eeb195beec220dee8ca3ab34f19",
-    ],
-    ["scripts/docs-b304-policy-fixtures.ts", null, "584858ebe326a346453ab9d5a6421c704f6e11fa"],
-    [
-      "scripts/docs-b304-policy-transition.test.ts",
-      null,
-      "b9edc32fdcb736d378c0aac7797393808c02ff89",
-    ],
-    ["scripts/docs-b304-policy-transition.ts", null, "73366e13830b623f2e2cdf2440c3f257bd077dd9"],
-    ["scripts/docs-b304-policy-types.ts", null, "1dceda29359bc3a4a1f054910f7dfd4c703b0769"],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/README.md",
-      null,
-      "6045255bc59c949855795779115d49d06fdc6a71",
+      "scripts/check-community-files.test.mjs",
+      "44e6400728b0c5ac68c4704d0dae5949e97c5d57",
+      "f4006d187d08b772fb3a1e7929677e69005653ee",
     ],
     [
-      "scripts/fixtures/docs-b304-policy-transition/capture-manifest.json",
-      null,
-      "d7b4735223012053d1715b978ca8267df3ea3cb7",
+      "scripts/docs-cohort-v2.test.mjs",
+      "1b3f5d4b6dafe2c9a6cf8f282a5930bcdf1681e6",
+      "f5df51ad027ae786934168471e812a2ee6edeee5",
     ],
     [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-aggregate.log.gz",
-      null,
-      "824198c9d99ccfa55d938b0ea67810cf1f0ad593",
+      "scripts/docs-managed-runtime-policy.test.ts",
+      "5b4dd3ba18a935c3d95768adf450aed6655ba160",
+      "017fb7ca3c42c08e356da0d1f2741732f355025a",
     ],
     [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-authorize.log.gz",
-      null,
-      "4e2fa848d3ef71dd2b91b0ea091ce70537a4e559",
+      "scripts/docs-managed-runtime-policy.ts",
+      "78952c0e45290d00be8a2a89c150496435620f18",
+      "ca4886e31035611ca7a32521c40c141ff6aab114",
     ],
     [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-jobs.json.gz",
-      null,
-      "315f1b3a1bd48362e0f317be6a47e6e60b678fba",
+      "scripts/verify-docs-consumer-gate.mjs",
+      "efcc1ae738d2fa603aea6ca06ffd32f2e3000717",
+      "cf62787cee26ea3bda5cb18cc297d1bd09663d63",
     ],
     [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-aggregate.log.gz",
-      null,
-      "635576c917bacf1e1b015d703934a14748ce2ebc",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-authorize.log.gz",
-      null,
-      "c063b4133ed637b9312d9895728dbd15be1ef5b3",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-provider.json.gz",
-      null,
-      "2e1d43f38d532dfcf274c2b6ccb6467c051c08d3",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-qualification.log.gz",
-      null,
-      "70805fc2182664ca9f9e53ff30644d433bc4c312",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-provider.json.gz",
-      null,
-      "4a690862bc574af9d85bacf36b8bbd39109984f4",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-qualification.log.gz",
-      null,
-      "e30b8c8d940821172cdd4325510c0f261f3233a0",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/runtime-source-files.json.gz",
-      null,
-      "85f945ea69818adc3d6df2c50d4cbf626a4ca707",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/token-aggregate.log.gz",
-      null,
-      "e3cf9eabf4d8b831954fdc2daca2d9eea4abe24f",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/token-authorize.log.gz",
-      null,
-      "e8cf5404d7ffedb43b88b07bf1ffb9bf4c6df22f",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/token-jobs.json.gz",
-      null,
-      "1ff55e024a2a52b7e7696d30e3a9ab02be5a5d26",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/token-provider.json.gz",
-      null,
-      "6b43da8cfc9e9142445ebf98ae3e11992169312b",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/token-qualification.log.gz",
-      null,
-      "6a5924d756dba6c6e0f9fe1daabbec3c6474c478",
-    ],
-    [
-      "scripts/fixtures/docs-b304-policy-transition/token-source-files.json.gz",
-      null,
-      "704f6a37aaf471019c173e2ea5b93de57760058d",
-    ],
-    [
-      "scripts/read-docs-portable-authority-r322.test.mjs",
-      "4c989cb9d409b4b896ac5776818e65e9fe9820bd",
-      "e1f9bd388fb599471db7b8cc40d80f1263e495a2",
-    ],
-    [
-      "scripts/verify-docs-admission-change.mjs",
-      "109ca56d41ceba6c24fd056fee68cc518abd43e7",
-      "60b8127eaf10bfdabca2f10982fa9530a46f6916",
-    ],
-    [
-      "scripts/verify-docs-cohort-evidence.mjs",
-      "f7e3d76923ad7c853f568c8a5f6dc4da6b8ce32c",
-      "7803ff3cf787b2081b5ff9b4063755df63da5e3c",
-    ],
-    [
-      "toolchain.config.json",
-      "904d00f10d4b254b9dccf2ea93466da407665f2a",
-      "4382281e58962eb7b90b715c208953aa9b3c9466",
-    ],
-    [
-      "tsconfig.tooling.json",
-      "b60690407479bf65e96a53615132ce8c223593e4",
-      "5353177139a1fa9ff782f6388ac9786af2d5e71f",
+      "scripts/verify-docs-consumer-gate.test.mjs",
+      "1720cb51da26b4ddfc1f14b855f81cfdfceb8f90",
+      "437f44dc5826167ed2cabf05eb225af6aee1250f",
     ],
   ],
-  commits: [
-    "7793baa10212850a4df5dbbdc641ab0701824057",
-    "863fb0650f1ff97d510d47d024b2b4745bbd3c9a",
-    "9cc3d5167da0c52fceb67e5c46572d86e031155a",
-    "9fe56c877016fa797c1979173d89c21ff4895fad",
-    "a279690c05c9b47053ac6aace66d97aa438342e9",
-    "b6222fe7edd972354d97d2d4be291ef0dd007112",
-    "c717dc1b94a9bf1914a0b00e921511fc629f982c",
-    "e2a5370f5fee78c591f48376e2b1c3123264865c",
-  ],
+  commits: ["f9a65b99cfa05e1d97b68cf0f24a6cfb8c3ea633"],
 };
 // END OBSERVED FINITE TARGET BINDING
 
@@ -297,6 +195,7 @@ export function assertFiniteTargetBinding(value: unknown): asserts value is Boun
     assert.ok(Number.isSafeInteger(target[key]) && Number(target[key]) > 0);
   }
   assert.ok(Number(target["commits"]) <= 250);
+  assert.equal(target["commits"], 1, "The source-support target has exactly one reviewed commit");
   assert.ok(
     typeof target["headRef"] === "string" &&
       target["headRef"].length > 0 &&
@@ -311,7 +210,11 @@ export function assertFiniteTargetBinding(value: unknown): asserts value is Boun
   assert.notEqual(target["baseTreeSHA"], target["headTreeSHA"]);
 
   const tuple = list(binding["tuple"]);
-  assert.ok(tuple.length >= REQUIRED_ATOMIC_PATHS.length && tuple.length <= 3000);
+  assert.equal(
+    tuple.length,
+    REQUIRED_ATOMIC_PATHS.length,
+    "Complete source-support path census required",
+  );
   const images = new Map<string, unknown[]>();
   for (const raw of tuple) {
     const entry = list(raw);
@@ -319,10 +222,14 @@ export function assertFiniteTargetBinding(value: unknown): asserts value is Boun
     assertFinitePath(entry[0]);
     assert.ok(!images.has(entry[0]), "Duplicate finite path");
     assert.ok(
+      REQUIRED_ATOMIC_PATHS.includes(entry[0]),
+      "Path is outside the exact policy 3.2 source-support target",
+    );
+    assert.ok(
       !PRESERVED_HISTORICAL_PATHS.includes(entry[0]) &&
         !entry[0].includes("runtime-admission-source-successor-") &&
         !entry[0].includes("docs-quality-source-successor-"),
-      "The functional target must preserve historical owners and exclude source machinery",
+      "The source-support target must preserve authority data and exclude source machinery",
     );
     if (entry[1] !== null) {
       sha(entry[1]);
@@ -334,11 +241,6 @@ export function assertFiniteTargetBinding(value: unknown): asserts value is Boun
   for (const required of REQUIRED_ATOMIC_PATHS) {
     assert.ok(images.has(required), "Incomplete atomic source target: " + required);
   }
-  assert.deepEqual(
-    images.get(INERT_B304_AUTHORITY.path),
-    [INERT_B304_AUTHORITY.path, null, INERT_B304_AUTHORITY.blob],
-    "The source leg may only add the exact inert-null policy authority",
-  );
   const commits = list(binding["commits"]);
   assert.equal(commits.length, target["commits"]);
   assert.equal(new Set(commits).size, commits.length);
