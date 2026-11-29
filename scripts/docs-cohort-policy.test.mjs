@@ -3568,9 +3568,10 @@ test("permits desired/observed staging only across an explicit migration edge", 
     ({ repository_id }) => repository_id === secondConsumer.repository_id,
   ).desired_cohort_id = successor.cohort_id;
   assert.throws(
-    () => validateDocsGovernanceReferences(staged, exceptions, wrongCanary, securityPolicy, {
-      asOf: "2026-08-19T04:00:00Z",
-    }),
+    () =>
+      validateDocsGovernanceReferences(staged, exceptions, wrongCanary, securityPolicy, {
+        asOf: "2026-08-19T04:00:00Z",
+      }),
     /rollout target is not currently selectable/u,
   );
 
