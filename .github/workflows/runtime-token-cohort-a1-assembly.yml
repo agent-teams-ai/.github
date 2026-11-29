@@ -1,0 +1,292 @@
+name: Runtime Token unqualified cohort A1 assembly diagnostic
+
+on:
+  push:
+    branches: [diagnostic/runtime-token-cohort-a1-20261129]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: runtime-token-cohort-a1-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  assemble-unqualified-cohort:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      OWNER_REVISION: 1abb3d62e359b93920360b664bbcc43975954ca1
+      NODE_OPTIONS: --max-old-space-size=2048
+      GOMEMLIMIT: 1GiB
+      GOMAXPROCS: '2'
+    steps:
+      - name: Checkout reviewed finite assembly source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - name: Checkout exact existing Central owner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 1abb3d62e359b93920360b664bbcc43975954ca1
+          path: owner
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Bind the original acquisition and verify its exact raw artifact ZIP
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const assert = require('node:assert/strict');
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const crypto = require('node:crypto');
+            assert.equal(context.repo.owner, 'agent-teams-ai'); assert.equal(context.repo.repo, '.github');
+            assert.equal(context.eventName, 'push');
+            assert.equal(context.ref, 'refs/heads/diagnostic/runtime-token-cohort-a1-20261129');
+            const repo = {owner: 'agent-teams-ai', repo: '.github'};
+            const runId = 46212426800, artifactId = 15290486388;
+            const expectedHead = '090630492b76e8de91a55e1989dbd116de03b1b2';
+            const digest = 'sha256:eb908e384555be357dd3b6b429124e859b01b7969230cc86f2a66f482bc71071';
+            const [central, currentOwner, normal, attempt, jobs, artifacts] = await Promise.all([
+              github.rest.repos.get(repo),
+              github.rest.repos.getBranch({...repo, branch: 'main'}),
+              github.rest.actions.getWorkflowRun({...repo, run_id: runId}),
+              github.rest.actions.getWorkflowRunAttempt({...repo, run_id: runId, attempt_number: 1}),
+              github.rest.actions.listJobsForWorkflowRunAttempt({...repo, run_id: runId, attempt_number: 1, per_page: 100, page: 1}),
+              github.rest.actions.listWorkflowRunArtifacts({...repo, run_id: runId, per_page: 100, page: 1}),
+            ]);
+            assert.equal(central.data.id, 1316243981); assert.equal(central.data.full_name, 'agent-teams-ai/.github');
+            assert.equal(central.data.default_branch, 'main');
+            assert.equal(currentOwner.data.protected, true);
+            assert.equal(currentOwner.data.commit.sha, process.env.OWNER_REVISION);
+            for (const run of [normal.data, attempt.data]) {
+              assert.equal(run.id, runId); assert.equal(run.run_attempt, 1); assert.equal(run.head_sha, expectedHead);
+              assert.equal(run.head_branch, 'diagnostic/runtime-token-cohort-20261129');
+              assert.equal(run.event, 'push'); assert.equal(run.path, '.github/workflows/runtime-token-cohort-acquisition.yml');
+              assert.equal(run.repository.id, 1316243981); assert.equal(run.head_repository.id, 1316243981);
+              assert.equal(run.status, 'completed'); assert.equal(run.conclusion, 'success');
+            }
+            assert.equal(jobs.data.total_count, 1); assert.equal(jobs.data.jobs.length, 1);
+            const job = jobs.data.jobs[0];
+            assert.equal(job.id, 141188879270); assert.equal(job.run_id, runId); assert.equal(job.run_attempt, 1);
+            assert.equal(job.head_sha, expectedHead); assert.equal(job.name, 'published-cohort-acquisition');
+            assert.equal(job.status, 'completed'); assert.equal(job.conclusion, 'success');
+            assert(job.steps.length > 0 && job.steps.every((step) => step.status === 'completed' && step.conclusion === 'success'));
+            assert.equal(job.steps.filter((step) => step.name === 'Acquire real published packages, signatures and full closure').length, 1);
+            assert.equal(artifacts.data.total_count, 1); assert.equal(artifacts.data.artifacts.length, 1);
+            const artifact = artifacts.data.artifacts[0];
+            assert.equal(artifact.id, artifactId); assert.equal(artifact.expired, false);
+            assert.equal(artifact.name, 'runtime-token-cohort-acquisition-' + expectedHead + '-1');
+            assert.equal(artifact.size_in_bytes, 2506920); assert.equal(artifact.digest, digest);
+            assert.deepEqual(artifact.workflow_run, {id: runId, repository_id: 1316243981, head_repository_id: 1316243981,
+              head_branch: 'diagnostic/runtime-token-cohort-20261129', head_sha: expectedHead});
+            const download = await github.rest.actions.downloadArtifact({...repo, artifact_id: artifactId, archive_format: 'zip'});
+            const bytes = Buffer.from(download.data);
+            assert.equal(bytes.length, artifact.size_in_bytes);
+            assert.equal('sha256:' + crypto.createHash('sha256').update(bytes).digest('hex'), digest);
+            const root = path.join(process.env.RUNNER_TEMP, 'runtime-token-cohort-a1');
+            fs.mkdirSync(root);
+            fs.writeFileSync(path.join(root, 'acquisition.zip'), bytes, {flag: 'wx'});
+            fs.writeFileSync(path.join(root, 'provider.json'), JSON.stringify({
+              evidenceClass: 'a1-preparation-only', observedAt: new Date().toISOString(),
+              assemblyRevision: context.sha, assemblyRun: context.runId, assemblyAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+              central: central.data, currentOwner: currentOwner.data, originalAcquisition: normal.data,
+              originalAcquisitionAttempt: attempt.data, originalAcquisitionJobs: jobs.data,
+              originalAcquisitionArtifacts: artifacts.data, verifiedZipBytes: bytes.length, verifiedZipSha256: digest,
+            }, null, 2) + '\n', {flag: 'wx'});
+      - name: Safely extract the exact closed acquisition census before assembly
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, stat, zipfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "runtime-token-cohort-a1"
+          raw = (root / "acquisition.zip").read_bytes()
+          assert len(raw) == 2506920
+          assert hashlib.sha256(raw).hexdigest() == "eb908e384555be357dd3b6b429124e859b01b7969230cc86f2a66f482bc71071"
+          stems = ["repository-mutation-0.5.2", "document-authoring-0.3.9", "docs-protocol-0.7.0",
+                   "docs-protocol-agent-teams-0.9.0", "engineering-foundation-4.2.0"]
+          captures = {stem + suffix for stem in stems for suffix in [".metadata.json", ".packument.json", ".attestations.json", ".tgz", ".package.json"]}
+          captures.update(["verified-signatures.json", "runtime-closure.json", "runtime-closure-authority.json", "packages.json"])
+          assert len(captures) == 29
+          expected = {"acquired/" + name for name in captures}
+          expected.update(["acquired/acquisition-manifest.json", "preflight.json", "acquisition.log"])
+          contents = {}
+          with zipfile.ZipFile(root / "acquisition.zip") as archive:
+              entries = archive.infolist()
+              names = [entry.filename for entry in entries]
+              assert len(names) == len(set(names))
+              assert len(entries) <= 33
+              assert sum(entry.file_size for entry in entries) < 32 * 1024 * 1024
+              for entry in entries:
+                  assert not entry.flag_bits & 1
+                  mode = stat.S_IFMT(entry.external_attr >> 16)
+                  if entry.is_dir():
+                      assert entry.filename == "acquired/" and mode in [0, stat.S_IFDIR]
+                      continue
+                  assert entry.filename in expected and mode in [0, stat.S_IFREG]
+                  data = archive.read(entry)
+                  assert len(data) == entry.file_size
+                  contents[entry.filename] = data
+          assert set(contents) == expected
+          manifest = json.loads(contents["acquired/acquisition-manifest.json"])
+          assert manifest["status"] == "acquired-not-qualified"
+          assert manifest["actualReleaseCommit"] == "9285758e4bfb0bec9e67d8577162a34c158ef3ca"
+          assert manifest["owner"]["revision"] == os.environ["OWNER_REVISION"]
+          assert manifest["source"] == {"name": "acquire-runtime-token-v3.ts", "bytes": 12377,
+              "sha256": "sha256:9aef08b6b412cf5c345bf02c5a22e2c29e761dfb077006d1958b92d5d8079961"}
+          rows = manifest["files"]
+          assert len(rows) == 29 and {row["path"] for row in rows} == captures
+          for row in rows:
+              data = contents["acquired/" + row["path"]]
+              assert len(data) == row["bytes"]
+              assert "sha256:" + hashlib.sha256(data).hexdigest() == row["sha256"]
+          preflight = json.loads(contents["preflight.json"])
+          assert preflight["evidenceClass"] == "published-acquisition-diagnostic-not-qualification"
+          assert preflight["diagnosticRevision"] == "090630492b76e8de91a55e1989dbd116de03b1b2"
+          assert preflight["diagnosticRun"] == 46212426800 and preflight["diagnosticAttempt"] == 1
+          assert preflight["central"]["id"] == 1316243981
+          assert preflight["currentOwner"]["protected"] is True
+          assert preflight["currentOwner"]["commit"]["sha"] == os.environ["OWNER_REVISION"]
+          release = preflight["originalReleaseAttempt"]
+          assert release["id"] == 46209177796 and release["run_attempt"] == 1
+          assert release["head_sha"] == "9285758e4bfb0bec9e67d8577162a34c158ef3ca"
+          assert release["repository"]["id"] == 1316243988
+          assert release["status"] == "completed" and release["conclusion"] == "success"
+          assert release["head_branch"] == "main" and release["event"] == "push" and release["path"] == ".github/workflows/release.yml"
+          destination = root / "input"
+          destination.mkdir()
+          custody = []
+          for name, data in sorted(contents.items()):
+              target = destination / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              with target.open("xb") as stream:
+                  stream.write(data)
+              custody.append({"path": name, "bytes": len(data), "sha256": "sha256:" + hashlib.sha256(data).hexdigest()})
+          with (root / "extraction-custody.json").open("x") as stream:
+              json.dump({"status": "exact-acquisition-extracted-not-qualified", "files": custody}, stream, indent=2)
+              stream.write("\n")
+          print("Verified exact acquisition ZIP and all 32 files, including all 29 capture bindings.")
+          PY
+      - name: Setup exact physical assembly runtime
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 26.12.1
+          package-manager-cache: false
+      - name: Setup existing owner package manager
+        id: pnpm-owner
+        uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
+        with:
+          version: 11.18.0
+          dest: ${{ runner.temp }}/runtime-token-a1-pnpm-owner
+          package_json_file: owner/package.json
+          run_install: false
+      - name: Install trusted owner and strictly typecheck the finite assembler
+        working-directory: owner
+        env:
+          OWNER_PNPM: ${{ steps.pnpm-owner.outputs.bin_dest }}/pnpm
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = v26.12.1
+          test "$(cd "$RUNNER_TEMP" && "$OWNER_PNPM" --version)" = 11.18.0
+          test "$(git rev-parse HEAD)" = "$OWNER_REVISION"
+          test -z "$(git status --porcelain)"
+          "$OWNER_PNPM" install --frozen-lockfile --ignore-scripts --ignore-pnpmfile --engine-strict
+          node scripts/compiler-floor.ts
+          ln -s "$GITHUB_WORKSPACE/owner/node_modules" "$GITHUB_WORKSPACE/diagnostic/node_modules"
+          compilerManifest="$(node -p 'require("node:module").createRequire(require.resolve("stack-toolchain/package.json")).resolve("typescript/package.json")')"
+          test "$(node -p 'require(process.argv[1]).version' "$compilerManifest")" = 7.0.2
+          node "$(dirname "$compilerManifest")/bin/tsc" --project ../diagnostic/scripts/diagnostics/tsconfig.runtime-token-cohort-a1.json --pretty false
+      - name: Assemble four local unqualified proposal files with the existing owner
+        working-directory: owner
+        run: |
+          set -euo pipefail
+          node ../diagnostic/scripts/diagnostics/assemble-runtime-token-v3-a1.ts "$GITHUB_WORKSPACE/owner" "$OWNER_REVISION" "$RUNNER_TEMP/runtime-token-cohort-a1/input/acquired" 2>&1 | tee "$RUNNER_TEMP/runtime-token-cohort-a1/assembly.log"
+      - name: Seal the exact public proposal and emit a bounded recoverable transfer
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const assert = require('node:assert/strict');
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const crypto = require('node:crypto');
+            const cp = require('node:child_process');
+            const root = path.join(process.env.RUNNER_TEMP, 'runtime-token-cohort-a1');
+            const owner = path.join(process.env.GITHUB_WORKSPACE, 'owner');
+            const diagnostic = path.join(process.env.GITHUB_WORKSPACE, 'diagnostic');
+            const digest = (bytes) => 'sha256:' + crypto.createHash('sha256').update(bytes).digest('hex');
+            const git = (...args) => cp.execFileSync('git', args, {cwd: owner, maxBuffer: 16 * 1024 * 1024}).toString('utf8');
+            const registryPath = 'governance/docs-qualified-cohorts.json';
+            const cohortId = 'docs-2026-11-29-runtime-token-v3';
+            const evidenceRoot = 'governance/evidence/docs-cohorts/' + cohortId;
+            const closurePath = 'governance/docs-runtime-closures/sha256-9f6614c8e0402b400053af5cb46c422ff237962994b6bcadc58021367d2a806a.json';
+            const paths = [registryPath, evidenceRoot + '/candidate-input.json', evidenceRoot + '/publication.json', closurePath];
+            assert.equal(git('rev-parse', 'HEAD').trim(), process.env.OWNER_REVISION);
+            cp.execFileSync('git', ['diff', '--cached', '--exit-code'], {cwd: owner});
+            assert.deepEqual(git('diff', '--name-status', '--no-renames', '-z').split('\0').filter(Boolean), ['M', registryPath]);
+            assert.deepEqual(git('ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean).sort(), paths.slice(1).sort());
+            const current = await github.rest.repos.getBranch({owner: 'agent-teams-ai', repo: '.github', branch: 'main'});
+            assert.equal(current.data.protected, true); assert.equal(current.data.commit.sha, process.env.OWNER_REVISION);
+            const registry = JSON.parse(fs.readFileSync(path.join(owner, registryPath), 'utf8'));
+            const base = JSON.parse(git('show', process.env.OWNER_REVISION + ':' + registryPath));
+            assert.equal(registry.cohorts.length, base.cohorts.length + 1); assert.equal(registry.events.length, base.events.length + 1);
+            assert.deepEqual(registry.cohorts.slice(0, -1), base.cohorts); assert.deepEqual(registry.events.slice(0, -1), base.events);
+            assert.equal(registry.cohorts.at(-1).cohort_id, cohortId);
+            assert.equal(registry.cohorts.at(-1).cohort_generation, 3);
+            assert.equal(registry.events.at(-1).cohort_id, cohortId);
+            assert.equal(registry.events.at(-1).state, 'PUBLISHED_UNQUALIFIED');
+            assert.deepEqual(registry.events.at(-1).canary_evidence, []);
+            const files = paths.map((entry) => {
+              const file = path.join(owner, entry), stat = fs.lstatSync(file);
+              assert(stat.isFile() && (stat.mode & 0o777) === 0o644);
+              const bytes = fs.readFileSync(file);
+              assert(bytes.length > 0 && bytes.length <= 2 * 1024 * 1024);
+              assert(Buffer.from(bytes.toString('utf8'), 'utf8').equals(bytes));
+              return {path: entry, bytes};
+            });
+            const assemblerPath = 'scripts/diagnostics/assemble-runtime-token-v3-a1.ts';
+            const assemblerBytes = fs.readFileSync(path.join(diagnostic, assemblerPath));
+            assert.equal(digest(assemblerBytes), 'sha256:ba5bfcd324bc203272c9cccffdf850a813358930b184324e9a2d7dd2783211d5');
+            const proposal = path.join(root, 'proposal');
+            fs.mkdirSync(proposal);
+            const manifest = {status: 'a1-proposal-not-qualified', generatedAt: new Date().toISOString(),
+              repository: 'agent-teams-ai/.github', repositoryId: 1316243981, baseRevision: process.env.OWNER_REVISION,
+              baseTree: current.data.commit.commit.tree.sha, cohortId, recordDigest: registry.cohorts.at(-1).record_digest,
+              candidateDigest: registry.cohorts.at(-1).candidate_digest, initialEventDigest: registry.events.at(-1).event_digest,
+              source: {revision: context.sha, runId: context.runId, attempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+                assembler: {path: assemblerPath, bytes: assemblerBytes.length, sha256: digest(assemblerBytes)}},
+              provider: JSON.parse(fs.readFileSync(path.join(root, 'provider.json'), 'utf8')),
+              extraction: JSON.parse(fs.readFileSync(path.join(root, 'extraction-custody.json'), 'utf8')),
+              acquisition: JSON.parse(fs.readFileSync(path.join(root, 'input', 'acquired', 'acquisition-manifest.json'), 'utf8')),
+              qualification: {hostedTrustedQualificationCompleted: false, consumerCanaryExecuted: false},
+              files: files.map(({path: name, bytes}) => ({path: name, mode: '100644', bytes: bytes.length, sha256: digest(bytes),
+                gitBlob: crypto.createHash('sha1').update(Buffer.from('blob ' + bytes.length + '\0')).update(bytes).digest('hex')}))};
+            const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+            assert(manifestBytes.length <= 1024 * 1024);
+            files.push({path: 'proposal-manifest.json', bytes: manifestBytes});
+            assert(files.reduce((sum, file) => sum + file.bytes.length, 0) <= 4 * 1024 * 1024);
+            for (const file of files) {
+              const target = path.join(proposal, file.path);
+              fs.mkdirSync(path.dirname(target), {recursive: true});
+              fs.writeFileSync(target, file.bytes, {flag: 'wx'});
+            }
+            console.log('A1_TRANSFER_BEGIN_V1 files=5 manifest=' + digest(manifestBytes));
+            for (const [index, file] of files.entries()) {
+              const encoded = file.bytes.toString('base64'), count = Math.ceil(encoded.length / 4096);
+              console.log('A1_FILE_BEGIN_V1 ' + index + ' ' + Buffer.from(file.path, 'utf8').toString('base64') + ' ' + file.bytes.length + ' ' + digest(file.bytes) + ' ' + count);
+              for (let part = 0; part < count; part++) console.log('A1_FILE_CHUNK_V1 ' + index + ' ' + part + ' ' + encoded.slice(part * 4096, (part + 1) * 4096));
+              console.log('A1_FILE_END_V1 ' + index + ' ' + digest(file.bytes));
+            }
+            console.log('A1_TRANSFER_END_V1 files=5 manifest=' + digest(manifestBytes));
+      - name: Preserve exactly the four unqualified proposal files and their manifest
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: runtime-token-cohort-a1-proposal-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runtime-token-cohort-a1/proposal/
+          if-no-files-found: error
+          retention-days: 14
