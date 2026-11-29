@@ -106,26 +106,14 @@ export const TARGET: BoundFiniteTarget | null = {
       "fb272c2f9ebd5d0c99c20fa2579b06c9029759c7",
       "11577844904fd6945281d892b169eda02212fee5",
     ],
-    [
-      "scripts/docs-b304-policy-fixtures.ts",
-      null,
-      "0bae32f439d31752a771050d8def6401a554e590",
-    ],
+    ["scripts/docs-b304-policy-fixtures.ts", null, "0bae32f439d31752a771050d8def6401a554e590"],
     [
       "scripts/docs-b304-policy-transition.test.ts",
       null,
       "077915f09ce7a07d9469b7b3c327d09233f9748d",
     ],
-    [
-      "scripts/docs-b304-policy-transition.ts",
-      null,
-      "de66978ca6b11026c2c5e992126af5cd216d0a66",
-    ],
-    [
-      "scripts/docs-b304-policy-types.ts",
-      null,
-      "deec6ac14b84a33ea1a446cc29b73b623db1c5c7",
-    ],
+    ["scripts/docs-b304-policy-transition.ts", null, "de66978ca6b11026c2c5e992126af5cd216d0a66"],
+    ["scripts/docs-b304-policy-types.ts", null, "deec6ac14b84a33ea1a446cc29b73b623db1c5c7"],
     [
       "scripts/fixtures/docs-b304-policy-transition/README.md",
       null,
