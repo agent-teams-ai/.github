@@ -3552,18 +3552,21 @@ test("permits desired/observed staging only across an explicit migration edge", 
   appendEvent(independentTarget.cohort_id, "COOLDOWN", "2026-08-18T06:00:00Z");
   appendEvent(independentTarget.cohort_id, "QUALIFIED", "2026-08-19T04:00:00Z");
   const independent = structuredClone(unauthorized);
-  independent.repositories.find(({ repository_id }) => repository_id === secondConsumer.repository_id)
-    .desired_cohort_id = independentTarget.cohort_id;
+  independent.repositories.find(
+    ({ repository_id }) => repository_id === secondConsumer.repository_id,
+  ).desired_cohort_id = independentTarget.cohort_id;
   assert.doesNotThrow(() =>
     validateDocsGovernanceReferences(staged, exceptions, independent, securityPolicy, {
       asOf: "2026-08-19T04:00:00Z",
     }),
   );
   const wrongCanary = structuredClone(independent);
-  wrongCanary.repositories.find(({ repository_id }) => repository_id === consumer.repository_id)
-    .desired_cohort_id = independentTarget.cohort_id;
-  wrongCanary.repositories.find(({ repository_id }) => repository_id === secondConsumer.repository_id)
-    .desired_cohort_id = successor.cohort_id;
+  wrongCanary.repositories.find(
+    ({ repository_id }) => repository_id === consumer.repository_id,
+  ).desired_cohort_id = independentTarget.cohort_id;
+  wrongCanary.repositories.find(
+    ({ repository_id }) => repository_id === secondConsumer.repository_id,
+  ).desired_cohort_id = successor.cohort_id;
   assert.throws(
     () => validateDocsGovernanceReferences(staged, exceptions, wrongCanary, securityPolicy, {
       asOf: "2026-08-19T04:00:00Z",
