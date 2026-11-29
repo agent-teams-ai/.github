@@ -3059,8 +3059,14 @@ void test("policy 3.2 source preparation preserves registry bytes and omits the 
   ]) {
     const original = base.tree.find((entry) => entry.path === path);
     assert.ok(original && original.type === "blob" && original.mode === "100644");
-    assert.deepEqual(head.tree.find((entry) => entry.path === path), original);
-    assert.deepEqual(source.tree.find((entry) => entry.path === path), original);
+    assert.deepEqual(
+      head.tree.find((entry) => entry.path === path),
+      original,
+    );
+    assert.deepEqual(
+      source.tree.find((entry) => entry.path === path),
+      original,
+    );
     assert.deepEqual(
       git("show", `${TARGET.baseSHA}:${path}`),
       git("show", `${TARGET.headSHA}:${path}`),
