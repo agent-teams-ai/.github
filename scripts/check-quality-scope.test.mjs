@@ -72,7 +72,18 @@ test("actual tracked source census distinguishes tooling, tests, and authority d
 test("actual derived tooling paths exactly match Oxlint debug selection", async () => {
   const census = assertQualityAdoption(accepted);
   const paths = deriveLintPaths(census, accepted.profile);
-  assert.equal(paths.length, 54);
+  assert.equal(paths.length, 65);
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v13-target.test.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v13-target.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v13.test.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v13.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v2.test.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v2.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v4.test.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v4.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v7-owners.test.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v7-owners.ts"));
+  assert.ok(paths.includes("scripts/runtime-admission-source-successor-v7-target.ts"));
   assert.ok(paths.includes("scripts/verify-docs-admission-change.mjs"));
   assert.ok(paths.includes("scripts/docs-b304-registry-incident.ts"));
   assert.ok(paths.includes("scripts/docs-b304-registry-incident.test.ts"));
