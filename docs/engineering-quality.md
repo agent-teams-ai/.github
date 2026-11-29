@@ -527,3 +527,27 @@ Its existing B304 guard entries remain unchanged. Actual source delivery must
 qualify that continuing boundary with a helper-only rejecting canary after
 restoring predecessor source controls. This source support does not create a
 permanent replacement Runtime framework or authorize its own installation.
+
+## Bounded policy 3.2 package-manager source support
+
+[ADR-0020](decisions/0020-bounded-docs-policy32-pnpm.md) extends the existing typed
+selector with exactly policy 3.2.0: Node 26.12.1 and pnpm 11.24.0 on Linux x64.
+Policies 3.0.0 and 3.1.0 retain their exact pnpm 11.20.0 tuples. Both workflow
+runtime outputs come from the authorized selected record, including pending
+upgrade and rollback states. The existing installation and runner adapters
+reject cross-paired authorized managers before package execution. Physical
+runtime and receipt equality checks remain separate and mandatory.
+
+The strict 28-file program and 50-file lint census are unchanged: the new
+selection belongs to the already-owned TypeScript module and its existing
+typed test. The existing JavaScript integration tests extend their closed
+synthetic fixtures and execute the real preparation, runner and receipt
+boundaries. Those legacy adapters and fixtures are not newly covered by static
+TypeScript checking. Their localized changes do not introduce a second runtime
+owner or duplicate the typed policy mapping.
+
+Closure v2 keeps its canonical pnpm 11.20.0 resolver, protocol label and exact
+evidence owner. Registry data and active transition authority remain unchanged.
+This source support requires its own protected delivery before real producer
+publication evidence can pass A1/B; actual new consumer cycles, offline-policy
+regression, final dependency audit and native E2E remain separate obligations.
