@@ -9,17 +9,23 @@ receipt, production record, policy publication, or release claim.
 
 ## Authorized current identity
 
-- Policy identity: `agent-teams.docs-protocol-current-policy`, version `3.0.0`.
+- Policy identity: `agent-teams.docs-protocol-current-policy`, closed versions
+  `3.0.0` and `3.1.0` under [ADR-0019](../decisions/0019-bounded-docs-policy31-runtime.md),
+  plus `3.2.0` under [ADR-0020](../decisions/0020-bounded-docs-policy32-pnpm.md).
 - Authorized policy/schema metadata: policy generation `3`, schema generation `3`.
 - Cohort digest domain: `agent-teams.docs-qualified-cohort/v3`.
 - Cohort schema: generation `3`.
 - Current managed lane: `node-26-managed-qualified`.
-- Node range: `>=26.0.0 <27`.
+- Policy `3.0.0` retains Node range `>=26.0.0 <27`; policies `3.1.0` and `3.2.0` require
+  the patched floor `>=26.12.1 <27`.
 - pnpm range: `>=11.17.0 <12`.
-- Exact observed qualification tuple: Node `26.11.1`, pnpm `11.20.0`,
-  platform `linux`, architecture `x64`.
+- Exact qualification tuple: policy `3.0.0` requires Node `26.11.1`; policy
+  `3.1.0` requires Node `26.12.1`. Both retain pnpm `11.20.0`, Linux x64.
+  Policy `3.2.0` requires Node `26.12.1`, pnpm `11.24.0`, Linux x64.
+  Cross-paired versions/ranges/runtimes and all other policy versions reject.
 - Runtime closure identity: domain `agent-teams.docs-runtime-closure/v2`,
-  package manager `pnpm@11.20.0`, lockfile version `9.0`.
+  canonical resolver/protocol label `pnpm@11.20.0`, lockfile version `9.0`.
+  This identity is separate from the selected physical qualification pnpm.
 - Package closure: exactly five existing package coordinates and exactly seven
   existing internal dependency edges. Generation 3 does not add a sixth
   coordinate.
@@ -113,8 +119,18 @@ blob and its exact trusted-qualification role/condition. Historical generation
 `2` runners retain their literal old step name. Current generation `3` requires
 `Run Cohort v2 or v3 qualification through the trusted base-owned runner`;
 a successful step with a similar name or an unselected successful alternative
-is insufficient. Source preparation on Node `24.21.0` cannot establish the
-physical Node `26.11.1` / pnpm `11.20.0` / Linux x64 qualification.
+is insufficient. The current reusable validator bootstrap uses patched Node `24.22.3`. Its
+trusted authorizer emits the exact Node and pnpm versions only after validating the
+record selected by committed managed state. Trusted qualification consumes both
+closed outputs; the semantic job uses the closed Node output and the
+already-authorized consumer package-manager pin. Desired rollout policy and
+caller/environment inputs cannot select a runtime. Historical none/legacy/generation 2 lanes
+retain Node `24.21.0`, policy `3.0.0` retains `26.11.1`, and policies `3.1.0`
+and `3.2.0` select `26.12.1`. The none/legacy pnpm stays `11.18.0`; generation 2
+and policies `3.0.0`/`3.1.0` retain `11.20.0`, while policy `3.2.0` selects
+`11.24.0`. The workflow allowlist accepts only those authorizer output bindings,
+never a literal replacement or caller/environment selector. Validator preparation
+is not physical managed qualification.
 
 After receipt verification and successful controller stability, the existing
 trusted job may retain exactly the nonsecret qualification receipt and install

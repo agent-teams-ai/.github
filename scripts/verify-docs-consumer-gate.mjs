@@ -26,6 +26,10 @@ import {
   validateDocsQualifiedCohorts,
 } from "./docs-cohort-policy.mjs";
 import { installedPackageTreeDigest } from "./verify-docs-cohort-v2-receipt.mjs";
+import {
+  docsQualificationNodeVersion,
+  docsQualificationPnpmVersion,
+} from "./docs-managed-runtime-policy.ts";
 
 const CONTROLLER_REPOSITORY = "agent-teams-ai/.github";
 const REUSABLE_WORKFLOW_PATH = ".github/workflows/docs-protocol-check.yml";
@@ -1495,11 +1499,10 @@ export function authorizeConsumerGate(input) {
     cohortId: record.cohort_id,
     profilePath: profile.profilePath,
     qualificationProfile,
-    qualificationPackageManager: v3
-      ? `pnpm@${record.runtime.qualification_runtime.pnpm_version}`
-      : qualificationProfile === "cohort-v2"
-        ? "pnpm@11.20.0"
-        : "pnpm@11.18.0",
+    qualificationPackageManager: `pnpm@${docsQualificationPnpmVersion(
+      qualificationProfile,
+      v3 ? record.policy_identity : undefined,
+    )}`,
     ...(v2 || v3
       ? {
           qualificationAuthority: {
@@ -1753,9 +1756,17 @@ async function authorizeCommand() {
   const envelope = { authorization, authorizationDigest: authorizationDigest(authorization) };
   await writeFile(process.env.AUTHORIZATION_PATH, `${canonicalJson(envelope)}\n`, { mode: 0o600 });
   if (process.env.GITHUB_OUTPUT) {
+    const qualificationNodeVersion = docsQualificationNodeVersion(
+      authorization.qualificationProfile,
+      authorization.qualificationAuthority?.policyIdentity,
+    );
+    const qualificationPnpmVersion = docsQualificationPnpmVersion(
+      authorization.qualificationProfile,
+      authorization.qualificationAuthority?.policyIdentity,
+    );
     await writeFile(
       process.env.GITHUB_OUTPUT,
-      `qualification-profile=${authorization.qualificationProfile}\n`,
+      `qualification-profile=${authorization.qualificationProfile}\nqualification-node-version=${qualificationNodeVersion}\nqualification-pnpm-version=${qualificationPnpmVersion}\n`,
       { flag: "a" },
     );
   }
@@ -1838,8 +1849,13 @@ export async function runQualificationV3Command(options = {}) {
   const authorization = await readAuthorization();
   assert(
     ["cohort-v2", "cohort-v3"].includes(authorization.qualificationProfile) &&
-      authorization.qualificationPackageManager === "pnpm@11.20.0" &&
-      authorization.schemaVersion === (authorization.qualificationProfile === "cohort-v3" ? 3 : 2),
+      authorization.schemaVersion ===
+        (authorization.qualificationProfile === "cohort-v3" ? 3 : 2) &&
+      authorization.qualificationPackageManager ===
+        `pnpm@${docsQualificationPnpmVersion(
+          authorization.qualificationProfile,
+          authorization.qualificationAuthority?.policyIdentity,
+        )}`,
     "Managed qualification requires one explicit Cohort v2 or generation3 authorization.",
   );
   const consumerRoot = resolve(process.env.CONSUMER_CHECKOUT);
@@ -2138,7 +2154,10 @@ async function prepareInstallCommand() {
   );
   assert(
     authorization.qualificationPackageManager ===
-      (authorization.qualificationProfile === "legacy" ? "pnpm@11.18.0" : "pnpm@11.20.0"),
+      `pnpm@${docsQualificationPnpmVersion(
+        authorization.qualificationProfile,
+        authorization.qualificationAuthority?.policyIdentity,
+      )}`,
     "Central authorization qualification pnpm does not match its explicit profile.",
   );
   const fivePackage = ["cohort-v2", "cohort-v3"].includes(authorization.qualificationProfile);
