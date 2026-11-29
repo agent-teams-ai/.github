@@ -1,7 +1,7 @@
 import type { B304IncidentAdapters } from "./docs-b304-registry-incident.ts";
 
 export type PolicyMapping = Record<string, unknown>;
-export type PolicySlot = "runtime" | "token";
+export type PolicySlot = "runtime" | "token" | "ef";
 export type PolicyReadFile = (path: string, revision: string) => Promise<Buffer | null>;
 
 export interface PolicyTargetBinding {
@@ -67,6 +67,7 @@ export interface PolicyAuthority {
   readonly schema_version: 1;
   readonly runtime: PolicyAuthorization | null;
   readonly token: PolicyAuthorization | null;
+  readonly ef: PolicyAuthorization | null;
 }
 
 export type PolicyExecutionSlot = "dedicated_push" | "runtime_nightly";

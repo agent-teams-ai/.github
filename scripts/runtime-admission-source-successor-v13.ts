@@ -1342,7 +1342,7 @@ export function callerWorkflowDefinition(sourceSHA: string): object {
     statuses: "write",
   };
   return {
-    name: "Trusted Runtime and Admission Source Successor V7",
+    name: "Trusted Runtime and Admission Source Successor V13",
     on: { pull_request_target: { types: ["opened", "synchronize", "reopened", "edited"] } },
     permissions,
     jobs: {
@@ -1359,7 +1359,7 @@ export function canaryWorkflowDefinition(sourceSHA: string): object {
     statuses: "write",
   };
   return {
-    name: "Runtime and Admission Source Canary V7",
+    name: "Runtime and Admission Source Canary V13",
     on: { push: { branches: CANARY_REFS.map((ref) => ref.slice("refs/heads/".length)) } },
     permissions,
     jobs: {

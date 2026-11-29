@@ -530,30 +530,47 @@ permanent replacement Runtime framework or authorize its own installation.
 
 ## Finite b304 policy selection candidate
 
-The current candidate adds the finite Runtime/Token policy transition owner,
-its typed contract, tests and fixture builder to the existing strict program.
-The program contains 32 selected entries and the maintained lint census 54
-files. Existing required test identities, compiler/runtime pins and frozen
-source files remain unchanged. The normal test runner discovers the new tests.
+The current candidate extends the finite Runtime/Token policy transition owner
+with one literal Extension Foundation slot. The owner, typed contract, tests and
+fixture builder remain in the existing strict program. The program still
+contains 32 selected entries and the maintained lint census 54 files; the EF
+target is an inline source constant, not another entry file. Existing required
+test identities, compiler/runtime pins and frozen source files remain unchanged.
+The normal test runner discovers the additional cases in the same typed tests.
 
 The owner accepts one exact four-field selection from stable31 to a source-bound
 qualified generation 3 record. Runtime has closed dedicated-push and Nightly
-proof slots; Token has only the dedicated push. Full provider checks and jobs,
-original controller inputs, immutable callers and complete parser rejection
-lines are verified. Finalization rechecks current runs, the full check census
-and the consumer head after owner/controller reads. Its sole source result is
-pending with semantic and qualification status unverified; native failures
-remain in the retained observations.
+proof slots; Token and EF have only the dedicated push. Full provider checks and
+jobs, original controller inputs, immutable callers and complete parser
+rejection lines are verified. Finalization rechecks current runs, the full check
+census and the consumer head after owner/controller reads. Its sole source
+result is pending with semantic and qualification status unverified; native
+failures remain in the retained observations.
 
 The base-owned archive/stage modes permit only an exact new proof or one
-modified two-slot authority file. Runtime must complete ordinary adoption and
-observation before Token activation. A restrictive revocation preserves its
-record and remains possible after source advancement or expiry. New executable
-source is guarded before no-op/data classification. Production target and both
-authority slots are null in this candidate; head data and CLI cannot bind them.
+modified three-slot authority file. EF proof uses only
+`governance/evidence/docs-b304-policy-transition/ef.json`. Runtime must complete
+ordinary adoption and observation before Token activation. The EF slot is
+independent of that ordering, while the same single-active-slot limit and
+ordinary wave gate apply. A restrictive revocation preserves its record and
+remains possible after source advancement or expiry. New executable source is
+guarded before no-op/data classification. The Runtime/Token production target
+is the literal QUALIFIED `docs-2026-11-29-runtime-token-v3` record and event
+delivered by Central PR #489. EF retains its separate literal binding to the
+already QUALIFIED `docs-2026-11-28-stable36` record and event. All three candidate
+authority slots remain null. Head data, environment and CLI cannot supply a
+target or grant.
+
+The workflow change adds only that literal proof path to the existing
+GitHub-script host block. The matching localized fixture additions remain in
+`scripts/docs-admission-workflow.test.mjs`; they exercise its existing workflow
+materializer, without adding a helper or responsibility. Migrating that legacy
+fixture host would expand this bounded path change. Its remaining untyped
+coverage is explicit; the finite owner and its new cases receive the existing
+strict TypeScript gate.
 
 See the [design and implementation checkpoint](development/docs-b304-policy-transition-wip.md)
-for actual source size, review findings, validation limits and the finite
-composite source-delivery/restoration route. Consumer preparation, cohort
-qualification, live policy selection and source delivery retain their own
-ordinary gates.
+for the retained two-slot evidence, explicit EF candidate amendment, actual
+source size, review findings, validation limits and the finite composite
+source-delivery/restoration route. Consumer preparation, cohort qualification,
+live policy selection and source delivery retain their own ordinary gates.
