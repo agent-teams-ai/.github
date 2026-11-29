@@ -1,5 +1,11 @@
 # Finite b304 policy transition: WIP design and recovery checkpoint
 
+The original sections below retain the two-slot checkpoint at
+`b6222fe7edd972354d97d2d4be291ef0dd007112`. The separate
+[EF candidate amendment](#ef-candidate-amendment-2026-11-29) records the later,
+uninstalled source delta. Historical validation of the two-slot source does not
+qualify the amended bytes.
+
 Status: **implemented candidate, target UNBOUND, delivery not authorized by this source**.
 The execution environment has been restored. The first two commits preserve the
 recovery checkpoint; the current candidate completes the owner, staging, IO and
@@ -358,3 +364,59 @@ and two rejecting canaries, and follow the restoration sequence above. Live
 selection still requires the ordinary wave gate and fresh per-execution proof
 of the exact before policy. No executable cohort transition, consumer adoption,
 hosted qualification or end-to-end success is claimed by this branch.
+
+## EF candidate amendment (2026-11-29)
+
+This amendment adds only the literal `ef` slot for
+`agent-teams-ai/extension-foundation` (`1333298097`) to the same finite owner.
+The closed authority becomes exactly `schema_version`, `runtime`, `token`
+and `ef`; all three slots are initially null. The existing single-use
+null-to-active-to-revoked lifecycle and at-most-one-active rule cover all three.
+Any fourth repository or slot remains outside this contract.
+
+`B304_POLICY_BOUND_TARGET` remains null for Runtime and Token.
+`B304_POLICY_EF_BOUND_TARGET` separately embeds the complete immutable
+`docs-2026-11-28-stable36` record and its actual QUALIFIED event:
+
+- Record: `sha256:d9bdd022e9f4b6c79aeb013d268c9e1f94fabfcd479f4dea8bd2d0d2b2f0829b`.
+- QUALIFIED event: `sha256:8af7562e928b0ea7d08a1fdcc996d5bedd94f9d56bb092db3ce88b5e7559d92e`.
+
+The EF target is an inline source constant in the existing strict owner.
+The production factory retains its existing Runtime/Token target argument and
+takes no EF target, repository map, callback, environment or CLI override.
+A source binding does not install authority, admit EF, prove consumer semantics
+or qualify an adoption. Existing source records and actual provider evidence
+remain separately verified.
+
+The Runtime-to-Token serial guard is unchanged. EF does not wait for that
+separate sequence, but the shared authority rejects another active slot and
+ordinary governance still enforces the current rollout wave. In particular,
+this amendment does not close or waive the pending Orchestrator rollout,
+replace its selected target, or authorize a second incompatible pending wave.
+
+EF supports exactly the dedicated `push` Docs execution; its
+`runtime_nightly` slot must be null. The complete current source head/tree,
+check census, original run/attempt, jobs, caller and managed preimages, parser
+replay and full failed-role logs remain mandatory. The one EF archive path is
+`governance/evidence/docs-b304-policy-transition/ef.json`; only a new regular
+proof file may use that mode. Modification, rename, an alternative filename or
+mixing the proof with policy selection is rejected by the existing materializer
+before candidate bytes are read. The unchanged trusted-base controller verifies
+the inert candidate bytes; workflow routing is not source or grant admission.
+
+The retained Runtime/Token captures and the two-execution limit above remain
+historical evidence with their existing freshness requirements. No old capture
+is relabeled as EF evidence or as proof of the later complete before policy.
+The authority file in this source candidate contains three null slots and no
+operational proof is published by the amendment.
+
+The same four TypeScript owner/contract/fixture/test paths remain selected:
+32 strict entries and 54 maintained lint files. The workflow host and its
+localized existing JavaScript fixture are described in the
+[quality route](../engineering-quality.md#finite-b304-policy-selection-candidate).
+Focused checks, independent review and full native qualification must bind the
+combined amended source. Earlier successful runs on `b6222fe7` remain results
+for those earlier bytes. No local or hosted result for the combined amendment
+is asserted by this checkpoint. The protected composite source transition,
+immutable controls, canaries, ordinary merge and predecessor restoration remain
+the separate delivery route above.

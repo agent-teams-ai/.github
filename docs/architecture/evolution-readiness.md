@@ -114,6 +114,54 @@ and live sync differ. Conflicts, deletion and revocation remain explicit.
 Rollout cannot delay emergency revocation; optional federation must not burden
 local execution that does not need it.
 
+## First contracts that become expensive to change
+
+Owner follow-through, 2026-11-28: for an applicable first public or durable
+surface, extend its existing plan with the promised observation and smallest
+rejecting case below. These refine existing ownership, compatibility and
+recovery rules; they do not assign unrelated work or require new services.
+Resolve the exposed meaning before dependent code, while independent slices
+continue. A plan or passing document check is not executed product E2E.
+
+| Actual boundary | Preserve before first exposure | First useful acceptance evidence |
+| --- | --- | --- |
+| Durable user project or extension-owned data | Separate readable archive, supported import and authorized continuation; explicit format, incompleteness, retention/erasure and native-provider limits | Read one permitted completed project/artifact without the original cloud or optional extension; reject corruption/unsupported import and never turn imported credentials or old effects into new authority |
+| Operator-visible setting | Safe value or redacted reference, source/scope/revision, desired vs observed vs verified-applied state, apply timing and reset/inherit meaning | Upgrade with absent/explicit/default/clear values; detect stale preview or revision mismatch; do not present discovered files as applied engine settings |
+| Public SDK/wire outcome or operator recovery | Owner-scoped stable reason identity, typed safe parameters, disclosure/freshness and applicable actions separate from localized prose | One blocked/uncertain operation is explainable and safely recoverable where supported; reject sentence parsing, blind retry after unknown effects and stop-request-as-termination claims |
+| Independently updated control-plane consumer | Explicit supported-reader/data compatibility and relevant global authority dependencies | An unchanged supported consumer survives an irrelevant compatible profile addition; malformed selected evidence and relevant revocation still reject |
+| Real consumer development graph | Measured private-change locality and legitimate public-contract fan-out | Compare one private leaf edit and one public-contract edit, cold/warm feedback and queue/execution time on named inputs; detect false dependencies without dropping real ones |
+
+Use existing product export, configuration, operation, SDK and development
+owners. Do not create a universal export graph, configuration service, global
+error enum or metrics platform. A native Temporal history, physical backup and
+readable user archive make different promises. A configuration snapshot does
+not freeze authorization. Passive inspection and desired state are evidence
+classes, not proof of application. Safe public reasons must not disclose private
+payloads or model reasoning.
+
+Control-plane compatibility is not permission to ignore unknown security
+fields, bypass a check or keep stale authority. The existing owner must qualify
+the reader/data transition and preserve applicable fleet-wide invariants and
+revocation. Prefer a supported compatible rollout over simultaneous fleet
+upgrades where that can be proven; choose the concrete mechanism in its owning
+decision. The current central incident work retains its separate source and
+consumer qualification obligations.
+
+For development feedback, reuse the accepted build graph and Foundation gates.
+Record the first real baseline before choosing a budget; package/module count
+or a synthetic benchmark alone does not prove cheap product changes. Preserve
+full checking until affected selection and cache inputs are qualified.
+
+Cryptographic key rotation already has its owner. Only before supporting a
+second algorithm profile, use that existing manifest/security seam to qualify
+mixed readers, unsupported outcomes, interrupted migration and no weakening
+fallback. No new algorithm or generic crypto framework is selected here.
+
+The [dated research and counterevidence](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md)
+separates existing coverage, concrete remaining acceptance and unexecuted
+scenarios. Follow its product routes; do not copy the study or this table into
+every repository's agent instructions.
+
 ## One implementation owner, not one mandatory runtime
 
 | Owner | Mechanism and evidence | Outside its ownership |

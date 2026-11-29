@@ -3,6 +3,8 @@ import test from "node:test";
 import {
   B304_POLICY_AUTHORITY_PATH as AUTHORITY,
   B304_POLICY_BOUND_TARGET,
+  B304_POLICY_EF_BOUND_TARGET,
+  B304_POLICY_PROOF_PATHS,
   createB304PolicyTransitionOwner,
   isB304PolicyTransitionSource,
   prepareB304PolicyTransition,
@@ -67,11 +69,20 @@ async function rejectAuthority(
   await assert.rejects(f.owner.prepare(f.input), pattern);
 }
 
-void test("source-null production binding cannot be supplied by active head authority", async () => {
-  const f = fixture();
+void test("Runtime and Token retain source-null production targets despite the EF binding", async () => {
   assert.equal(B304_POLICY_BOUND_TARGET, null);
-  await assert.rejects(prepareB304PolicyTransition(f.input), /UNBOUND/u);
-  await assert.rejects(createB304PolicyTransitionOwner(null).prepare(f.input), /UNBOUND/u);
+  for (const slot of ["runtime", "token"] as const) {
+    const f = fixture(slot);
+    await assert.rejects(prepareB304PolicyTransition(f.input), /UNBOUND/u);
+    await assert.rejects(createB304PolicyTransitionOwner(null).prepare(f.input), /UNBOUND/u);
+    const archive = staging(f, "archive");
+    await assert.rejects(
+      createB304PolicyTransitionOwner(null).stage(
+        "archive", archive.execution, archive.state.candidate, archive.ports,
+      ),
+      /UNBOUND/u,
+    );
+  }
 });
 
 void test("absent and exactly inert installed authority mint no recovery closure", async () => {
@@ -79,7 +90,7 @@ void test("absent and exactly inert installed authority mint no recovery closure
   f.overrides.set(BASE + ":" + AUTHORITY, null);
   assert.equal(await f.owner.prepare(f.input), undefined);
   f.overrides.delete(BASE + ":" + AUTHORITY);
-  f.setAuthority({ schema_version: 1, runtime: null, token: null });
+  f.setAuthority({ schema_version: 1, runtime: null, token: null, ef: null });
   assert.equal(await f.owner.prepare(f.input), undefined);
   assert.equal(await prepareB304PolicyTransition(f.input), undefined);
   assert.equal(
@@ -111,7 +122,7 @@ void test("closed authority rejects unknown fields, slots, schemas, states and d
   const f = fixture();
   f.base.set(
     AUTHORITY,
-    Buffer.from('{"schema_version":1,"runtime":null,"runtime":null,"token":null}'),
+    Buffer.from('{"schema_version":1,"runtime":null,"runtime":null,"token":null,"ef":null}'),
   );
   await assert.rejects(f.owner.prepare(f.input), /duplicate/u);
   f.base.set(AUTHORITY, Buffer.from([0xff, 0xfe]));
@@ -234,8 +245,8 @@ void test("selection refuses another row, policy header or repository inventory 
   }
 });
 
-void test("closed routing covers only pending generation3 selections from exact Runtime/Token stable31 sources", () => {
-  for (const slot of ["runtime", "token"] as const) {
+void test("closed routing covers only pending generation3 selections from exact Runtime/Token/EF stable31 sources", () => {
+  for (const slot of ["runtime", "token", "ef"] as const) {
     const f = fixture(slot);
     assert.equal(isB304PolicyTransitionSource(f.entry, f.head), true);
     assert.equal(
@@ -345,7 +356,7 @@ function admissionRoute(
 }
 
 void test("actual admission dispatch preserves the original legacy route for same-generation bound rows", async () => {
-  for (const slot of ["runtime", "token"] as const) {
+  for (const slot of ["runtime", "token", "ef"] as const) {
     const f = fixture(slot);
     const before = rowFor(parse(f.input.basePolicyBytes), f.id);
     assert.equal(before["desired_cohort_generation"], 2);
@@ -880,8 +891,7 @@ void test("complete check reader has no foreign repository or ambiguous revision
   assert.equal(calls, 0);
 });
 
-function sourceReaderFixture() {
-  const repository = "agent-teams-ai/agent-runtime";
+function sourceReaderFixture(repository = "agent-teams-ai/agent-runtime") {
   const path = ".github/workflows/docs-protocol.yml";
   const bytes = Buffer.from("synthetic immutable source bytes\n");
   const expectedBlob = blob(bytes);
@@ -1088,6 +1098,265 @@ void test("revoked slots cannot be cleared, reused or reactivated and active gra
     }
     if (kind === "renew") {
       object(after["runtime"])["expires_at"] = "2026-11-30T21:00:00Z";
+    }
+    value.state.originalBase.set(AUTHORITY, encode(before));
+    value.state.candidate = encode(after);
+    value.state.stagedHead.set(AUTHORITY, value.state.candidate);
+    await assert.rejects(value.run(), /slot|revok|single-use/u);
+  }
+});
+
+void test("EF source binding is the complete genuine stable36 record and original qualification", () => {
+  const registry = parse(git(REGISTRY));
+  const cohort = rows(registry["cohorts"])
+    .map(object)
+    .find((row) => row["cohort_id"] === "docs-2026-11-28-stable36");
+  const qualified = rows(registry["events"])
+    .map(object)
+    .find(
+      (row) => row["cohort_id"] === "docs-2026-11-28-stable36" && row["state"] === "QUALIFIED",
+    );
+  assert.deepEqual(B304_POLICY_EF_BOUND_TARGET, { cohort, qualified_event: qualified });
+  assert.equal(
+    B304_POLICY_EF_BOUND_TARGET.cohort["record_digest"],
+    "sha256:d9bdd022e9f4b6c79aeb013d268c9e1f94fabfcd479f4dea8bd2d0d2b2f0829b",
+  );
+  assert.equal(
+    B304_POLICY_EF_BOUND_TARGET.qualified_event["event_digest"],
+    "sha256:8af7562e928b0ea7d08a1fdcc996d5bedd94f9d56bb092db3ce88b5e7559d92e",
+  );
+  assert.deepEqual(B304_POLICY_EF_BOUND_TARGET.cohort["canary_repositories"], [
+    { repository_id: 1333298097, repository: "agent-teams-ai/extension-foundation" },
+  ]);
+  assert.throws(
+    () => createB304PolicyTransitionOwner(B304_POLICY_EF_BOUND_TARGET),
+    /canary/u,
+    "an EF target cannot be injected into the Runtime/Token factory input",
+  );
+});
+
+void test("synthetic EF recovery uses its own source target while both other authority slots stay null", async () => {
+  const f = fixture("ef");
+  assert.equal(f.providerEvidence, "synthetic-token-to-ef-unit-fixture");
+  assert.equal(f.authority["runtime"], null);
+  assert.equal(f.authority["token"], null);
+  assert.equal(object(f.proof["executions"])["runtime_nightly"], null);
+  const nativeBefore = structuredClone(f.native.checks);
+  assert.ok(nativeBefore.some((row) => row["conclusion"] === "failure" &&
+    !string(row["name"]).startsWith("docs-protocol / ")));
+  const capability = await prepareB304PolicyTransition(f.input);
+  assert.ok(capability);
+  const pending = await capability.verify(f.entry, f.head, f.adapters);
+  assert.equal(pending.repository_id, 1333298097);
+  assert.equal(pending.semantics, "unverified");
+  assert.equal(pending.qualification, "unverified");
+  assert.equal(Object.isFrozen(pending), true);
+  assert.equal(await capability.verify(f.entry, f.head, f.adapters), pending);
+  const failure = { repository_id: 1333298097, reason: "synthetic unrelated review failure" };
+  const report = { recovery_pending: [pending], failures: [failure] };
+  const result = await capability.finalize(report, f.execution);
+  assert.equal(report.recovery_pending[0], pending);
+  assert.equal(rows(result.legacyView["failures"])[0], failure);
+  assert.deepEqual(f.native.checks, nativeBefore);
+  assert.deepEqual(rows(f.proof["checks"]), nativeBefore);
+  await assert.rejects(capability.finalize(report, f.execution), /consumed/u);
+});
+
+void test("EF and Runtime/Token target identities cannot cross their closed slots", async () => {
+  const ef = fixture("ef");
+  const runtime = fixture();
+  editAuthority(ef, (document) => {
+    object(object(document["ef"])["operation"])["target"] = runtime.binding;
+  });
+  await assert.rejects(ef.owner.prepare(ef.input), /canary/u);
+  for (const slot of ["runtime", "token"] as const) {
+    const f = fixture(slot);
+    editAuthority(f, (document) => {
+      object(object(document[slot])["operation"])["target"] = B304_POLICY_EF_BOUND_TARGET;
+    });
+    await assert.rejects(f.owner.prepare(f.input), /canary/u);
+  }
+});
+
+void test("EF refuses extra canaries and head-supplied replacements for its source-bound target", async () => {
+  for (const kind of ["extra-canary", "different-record"] as const) {
+    const f = fixture("ef");
+    editAuthority(f, (document) => {
+      const binding = object(object(object(document["ef"])["operation"])["target"]);
+      const cohort = object(binding["cohort"]);
+      if (kind === "extra-canary") {
+        rows(cohort["canary_repositories"]).push({
+          repository: "agent-teams-ai/agent-runtime", repository_id: 1314129620,
+        });
+      } else {
+        cohort["record_digest"] = "sha256:" + "1".repeat(64);
+      }
+    });
+    await assert.rejects(f.owner.prepare(f.input), /canary|source-defined target/u);
+  }
+});
+
+void test("the EF authority is closed, single-active and cannot occupy another repository slot", async () => {
+  for (const change of [
+    (document: PolicyMapping) => { delete document["ef"]; },
+    (document: PolicyMapping) => { document["fourth"] = null; },
+    (document: PolicyMapping) => {
+      document["runtime"] = document["ef"];
+      document["ef"] = null;
+    },
+    (document: PolicyMapping) => {
+      object(object(document["ef"])["operation"])["repository_id"] = 1310245598;
+    },
+  ]) {
+    const f = fixture("ef");
+    editAuthority(f, change);
+    await assert.rejects(f.owner.prepare(f.input), /closed|slot|covered/u);
+  }
+  for (const slot of ["runtime", "token"] as const) {
+    const f = fixture("ef");
+    editAuthority(f, (document) => { document[slot] = fixture(slot).record; });
+    await assert.rejects(f.owner.prepare(f.input), /one active slot/u);
+  }
+});
+
+void test("synthetic EF still permits only its exact four-field desired selection", async () => {
+  const f = fixture("ef");
+  const before = rowFor(parse(f.input.basePolicyBytes), f.id);
+  assert.deepEqual(f.entry, {
+    ...before,
+    cohort_binding_status: "rollout_pending",
+    desired_cohort_id: "docs-2026-11-28-stable36",
+    desired_cohort_generation: 3,
+    v3_qualification_coordinates: {
+      profile_schema_version: 4,
+      cohort_schema_version: 3,
+      managed_state_schema_version: 3,
+      receipt_schema_version: 1,
+      execution_envelope_schema_version: 1,
+      evidence_class: "cohort-v3-supporting-canary",
+    },
+  });
+  for (const field of ["observed_cohort_id", "observed_cohort_record_digest", "qualification"]) {
+    const changed = fixture("ef");
+    const input = changedAfter(changed, (document) => {
+      rowFor(document, changed.id)[field] = "forged";
+    });
+    await assert.rejects(changed.owner.prepare(input), /four-field selection/u);
+  }
+});
+
+void test("synthetic EF archive has one exact proof path, no Nightly slot and no grant", async () => {
+  const f = fixture("ef");
+  const value = staging(f, "archive");
+  assert.deepEqual(value.execution.changed_files, [B304_POLICY_PROOF_PATHS.ef]);
+  const result = await value.run();
+  assert.equal(result["capability_created"], false);
+  assert.equal(result["qualification"], "unverified");
+  assert.deepEqual(parse(value.state.originalBase.get(AUTHORITY) ?? Buffer.alloc(0)), {
+    schema_version: 1, runtime: null, token: null, ef: null,
+  });
+  await assert.rejects(
+    f.owner.stage("archive", {
+      ...value.execution, changed_files: [B304_POLICY_PROOF_PATHS.runtime],
+    }, value.state.candidate, value.ports),
+    /one-file/u,
+  );
+  const nightly = fixture("ef");
+  object(nightly.proof["executions"])["runtime_nightly"] = executionProof(fixture(), "runtime_nightly");
+  nightly.sync();
+  await assert.rejects(staging(nightly, "archive").run(), /Nightly proof belongs only to Runtime/u);
+});
+
+void test("synthetic EF retains every check and refuses an uncovered second Docs execution", async () => {
+  const missing = fixture("ef");
+  rows(missing.proof["checks"]).pop();
+  missing.sync();
+  await assert.rejects(verified(missing), /census/u);
+  const additional = fixture("ef");
+  const original = additional.native.checks.find(
+    (row) => row["name"] === "docs-protocol / trusted-authorize",
+  );
+  assert.ok(original);
+  additional.native.checks.push({
+    ...structuredClone(original),
+    id: 900000000003,
+    html_url: "https://github.com/agent-teams-ai/extension-foundation/actions/runs/900000003/job/900000000003",
+  });
+  additional.proof["checks"] = structuredClone(additional.native.checks);
+  additional.sync();
+  await assert.rejects(verified(additional), /covered|execution/u);
+});
+
+void test("EF read-only adapters accept only its fixed repository and existing managed paths", async () => {
+  const f = sourceReaderFixture("agent-teams-ai/extension-foundation");
+  assert.deepEqual(await readB304SourceFile(f.repository, f.path, HEAD, f.read), f.bytes);
+  assert.deepEqual(f.calls, [...f.responses.keys()]);
+  const calls: string[] = [];
+  assert.deepEqual(await readCompleteB304CheckRuns(f.repository, HEAD, async (path) => {
+    calls.push(path);
+    return { total_count: 1, check_runs: [{ id: 1 }] };
+  }), [{ id: 1 }]);
+  assert.deepEqual(calls, [
+    "repos/agent-teams-ai/extension-foundation/commits/" + HEAD +
+      "/check-runs?per_page=100&filter=all&page=1",
+  ]);
+  const prior = f.calls.length;
+  await assert.rejects(readB304SourceFile(f.repository, ".github/workflows/ci-nightly.yml", HEAD, f.read));
+  await assert.rejects(readB304SourceCommit("agent-teams-ai/foreign", HEAD, f.read));
+  assert.equal(f.calls.length, prior);
+});
+
+void test("EF activation retains the ordinary wave gate until synthetic Orchestrator completion", async () => {
+  const pending = fixture("ef");
+  await assert.rejects(staging(pending).run(), /one desired-Cohort wave/u);
+  const completed = fixture("ef");
+  completeOrchestrator(completed);
+  const value = staging(completed);
+  const result = await value.run();
+  assert.equal(object(result["verification"])["classification"], "authorization_staged");
+  assert.equal(result["qualification"], "unverified");
+  assert.equal(completed.authority["runtime"], null);
+  assert.equal(completed.authority["token"], null);
+});
+
+void test("synthetic EF revocation does not require a Runtime/Token target or fresh source proof", async () => {
+  const f = fixture("ef");
+  const value = staging(f);
+  value.state.originalBase.set(AUTHORITY, encode(f.authority));
+  const revoked = structuredClone(f.authority);
+  object(revoked["ef"])["state"] = "revoked";
+  value.state.candidate = encode(revoked);
+  value.state.stagedHead.set(AUTHORITY, value.state.candidate);
+  f.state.sourceHead = HEAD;
+  f.state.now = "2026-12-01T22:00:00Z";
+  f.adapters.getCheckRuns = async () => {
+    throw new Error("Restrictive EF revoke must not replay evidence");
+  };
+  const result = await createB304PolicyTransitionOwner(null).stage(
+    "stage", value.execution, value.state.candidate, value.ports,
+  );
+  assert.equal(object(result["verification"])["classification"], "authorization_revoked");
+  assert.equal(result["capability_created"], false);
+  assert.equal(
+    f.state.calls.some((name) => name.startsWith("run:") || name.startsWith("log:")),
+    false,
+  );
+});
+
+void test("the EF slot cannot be cleared, reused, reactivated or renewed", async () => {
+  for (const kind of ["clear", "reactivate", "renew"] as const) {
+    const f = fixture("ef");
+    const value = staging(f);
+    const before = structuredClone(f.authority);
+    const after = structuredClone(f.authority);
+    if (kind !== "renew") {
+      object(before["ef"])["state"] = "revoked";
+    }
+    if (kind === "clear") {
+      after["ef"] = null;
+    }
+    if (kind === "renew") {
+      object(after["ef"])["expires_at"] = "2026-11-30T21:00:00Z";
     }
     value.state.originalBase.set(AUTHORITY, encode(before));
     value.state.candidate = encode(after);

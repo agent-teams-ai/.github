@@ -7,6 +7,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import type { Schema } from "ajv/dist/2020.js";
 import {
   B304_POLICY_AUTHORITY_PATH as AUTHORITY,
+  B304_POLICY_EF_BOUND_TARGET,
   B304_POLICY_PROOF_PATHS,
   B304_POLICY_VERIFIER_PATH as VERIFIER,
   b304PolicyDecisionText,
@@ -237,16 +238,56 @@ export function leaves(files: Map<string, Buffer>): Buffer {
   );
 }
 
+// These EF-only unit inputs are deliberately synthetic transformations of the
+// retained Token capture. They are not EF provider evidence or an operational
+// incident proof. No original capture or log bytes are overwritten.
+function syntheticEfValue(value: unknown, originalHead: string): unknown {
+  if (typeof value === "string") {
+    return value
+      .replaceAll("agent-teams-ai/agent-teams-token", "agent-teams-ai/extension-foundation")
+      .replaceAll("1348461381", "1333298097")
+      .replaceAll(originalHead, "6".repeat(40));
+  }
+  if (typeof value === "number") {
+    return value === 1348461381 ? 1333298097 : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((entry: unknown) => syntheticEfValue(entry, originalHead));
+  }
+  if (isMapping(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, syntheticEfValue(entry, originalHead)]),
+    );
+  }
+  return value;
+}
+
 export function fixture(slot: PolicySlot = "runtime") {
-  const source = parse(retained(slot + "-source-files.json.gz"));
-  const provider = parse(retained(slot + "-provider.json.gz"));
+  const captureSlot = slot === "ef" ? "token" : slot;
+  const captured = {
+    source: parse(retained(captureSlot + "-source-files.json.gz")),
+    provider: parse(retained(captureSlot + "-provider.json.gz")),
+    jobs: parse(retained(captureSlot + "-jobs.json.gz")),
+  };
+  const originalHead = string(captured.source["head"]);
+  const inputs = slot === "ef" ? object(syntheticEfValue(captured, originalHead)) : captured;
+  const source = object(inputs["source"]),
+    provider = object(inputs["provider"]);
+  if (slot === "ef") {
+    source["tree"] = "7".repeat(40);
+    for (const kind of ["files", "extra_files"]) {
+      for (const file of rows(source[kind]).map(object)) {
+        file["blob"] = blob(Buffer.from(string(file["content"])));
+      }
+    }
+  }
   const nightlyProvider =
     slot === "runtime" ? parse(retained("runtime-nightly-provider.json.gz")) : null;
   const native = {
     run: object(provider["run"]),
     attempt: object(provider["attempt"]),
     checks: rows(object(provider["checks"])["check_runs"]).map(object),
-    jobs: rows(parse(retained(slot + "-jobs.json.gz"))["jobs"]).map(object),
+    jobs: rows(object(inputs["jobs"])["jobs"]).map(object),
     nightly:
       nightlyProvider === null
         ? null
@@ -271,9 +312,9 @@ export function fixture(slot: PolicySlot = "runtime") {
   }
   const repository = string(source["repository"]),
     head = string(source["head"]);
-  const id = slot === "runtime" ? 1314129620 : 1348461381;
+  const id = slot === "runtime" ? 1314129620 : slot === "token" ? 1348461381 : 1333298097;
   const registry = parse(git(REGISTRY)),
-    binding = syntheticTarget(registry);
+    binding = slot === "ef" ? structuredClone(B304_POLICY_EF_BOUND_TARGET) : syntheticTarget(registry);
   const before = git(POLICY),
     exceptions = git(EXCEPTIONS);
   const verifierBytes = readFileSync(new URL("./docs-b304-policy-transition.ts", import.meta.url));
@@ -309,8 +350,12 @@ export function fixture(slot: PolicySlot = "runtime") {
       if (suffix === undefined) {
         continue;
       }
-      const bytes = retained(prefix + "-" + suffix + ".log.gz"),
-        jobId = integer(job["id"]);
+      const capturedBytes = retained(prefix + "-" + suffix + ".log.gz");
+      const bytes =
+        slot === "ef"
+          ? Buffer.from(string(syntheticEfValue(capturedBytes.toString("utf8"), originalHead)))
+          : capturedBytes;
+      const jobId = integer(job["id"]);
       logs.set(jobId, bytes);
       logRows.push({ role, job_id: jobId, bytes: bytes.length, digest: digest(bytes) });
     }
@@ -350,7 +395,7 @@ export function fixture(slot: PolicySlot = "runtime") {
     source_files: [...sourceFiles].map(([path, bytes]) => ({ path, blob: blob(bytes) })),
     checks: structuredClone(native.checks),
     executions: {
-      dedicated_push: retainedExecutionProof(native, slot),
+      dedicated_push: retainedExecutionProof(native, captureSlot),
       runtime_nightly:
         native.nightly === null ? null : retainedExecutionProof(native.nightly, "runtime-nightly"),
     },
@@ -399,7 +444,7 @@ export function fixture(slot: PolicySlot = "runtime") {
       body_digest: digest(Buffer.from("not yet synchronized")),
     },
   };
-  const authority: PolicyMapping = { schema_version: 1, runtime: null, token: null };
+  const authority: PolicyMapping = { schema_version: 1, runtime: null, token: null, ef: null };
   authority[slot] = record;
   const comment: PolicyMapping = {};
   const overrides = new Map<string, Buffer | null>();
@@ -555,9 +600,11 @@ export function fixture(slot: PolicySlot = "runtime") {
     base.set(AUTHORITY, encode(authority));
   };
   sync();
-  const owner = createB304PolicyTransitionOwner(binding);
+  const owner = createB304PolicyTransitionOwner(slot === "ef" ? null : binding);
   return {
     slot,
+    providerEvidence:
+      slot === "ef" ? "synthetic-token-to-ef-unit-fixture" : "retained-provider-capture",
     source,
     sourceFiles,
     allSourceFiles,
@@ -704,7 +751,7 @@ export function staging(f: Fixture, mode: "archive" | "stage" = "stage") {
   const candidate = mode === "archive" ? encode(f.proof) : encode(f.authority);
   const originalBase = new Map(f.base),
     stagedHead = new Map(f.base);
-  originalBase.set(AUTHORITY, encode({ schema_version: 1, runtime: null, token: null }));
+  originalBase.set(AUTHORITY, encode({ schema_version: 1, runtime: null, token: null, ef: null }));
   stagedHead.set(AUTHORITY, originalBase.get(AUTHORITY) ?? Buffer.alloc(0));
   stagedHead.set(file, candidate);
   const operationFiles = new Map(originalBase);
