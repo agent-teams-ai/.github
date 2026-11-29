@@ -1,0 +1,509 @@
+{
+  "evidenceClass": "preparatory-published-cohort-candidate",
+  "qualified": false,
+  "assembledAt": "2026-11-29T02:03:38.481Z",
+  "source": {
+    "repository": "agent-teams-ai/.github",
+    "revision": "1abb3d62e359b93920360b664bbcc43975954ca1",
+    "tree": "b28a3308e175a608d5d6a281e2dc6d633975d110",
+    "registryBlob": "7b974a6cbf7e2204890466379303d4c322e3de3d"
+  },
+  "proposedRecord": {
+    "cohort_generation": 3,
+    "cohort_id": "docs-2026-11-29-runtime-token-v3",
+    "channel": "stable",
+    "policy_identity": {
+      "id": "agent-teams.docs-protocol-current-policy",
+      "version": "3.1.0",
+      "digest": "sha256:18db0135d1d6191ef78c1feb243f5dc672aaed9985f52be1a72af4fdd7e9bb4e"
+    },
+    "packages": [
+      {
+        "name": "@agent-teams/repository-mutation",
+        "version": "0.5.2",
+        "role": "transitive",
+        "integrity": "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
+        "registry": "https://registry.npmjs.org/",
+        "published_at": "2026-11-26T12:19:37.492Z",
+        "provenance": {
+          "source_repository": "agent-teams-ai/engineering-foundation",
+          "source_repository_id": 1316243988,
+          "source_workflow": ".github/workflows/release.yml",
+          "source_commit": "da1868240b96113582b508b0c15341c477d6334b",
+          "workflow_run_id": 45816094753,
+          "workflow_run_attempt": 1,
+          "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2",
+          "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+          "signature_verified": true
+        }
+      },
+      {
+        "name": "@agent-teams/document-authoring",
+        "version": "0.3.9",
+        "role": "transitive",
+        "integrity": "sha512-a6SOuytNOoKJVW+pp51AUMhrjzTvbYvro6nUuAFqmu0l0G63xkSAnhpwlaPJbHSbSBvoIawm8z+nL8OVMFIY3A==",
+        "registry": "https://registry.npmjs.org/",
+        "published_at": "2026-11-26T12:25:07.116Z",
+        "provenance": {
+          "source_repository": "agent-teams-ai/engineering-foundation",
+          "source_repository_id": 1316243988,
+          "source_workflow": ".github/workflows/release.yml",
+          "source_commit": "da1868240b96113582b508b0c15341c477d6334b",
+          "workflow_run_id": 45816094753,
+          "workflow_run_attempt": 1,
+          "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.9",
+          "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+          "signature_verified": true
+        }
+      },
+      {
+        "name": "@agent-teams/docs-protocol",
+        "version": "0.7.0",
+        "role": "direct",
+        "integrity": "sha512-ckvYov3PeJpsmc00NzTJmi9ZYdr67jdDLhKQTryd5WqRtSnh3l3jsl3XQSgJ5bVTlU05vcRoPjiRdM0c4mSl2Q==",
+        "registry": "https://registry.npmjs.org/",
+        "published_at": "2026-11-29T01:14:12.781Z",
+        "provenance": {
+          "source_repository": "agent-teams-ai/engineering-foundation",
+          "source_repository_id": 1316243988,
+          "source_workflow": ".github/workflows/release.yml",
+          "source_commit": "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
+          "workflow_run_id": 46209177796,
+          "workflow_run_attempt": 1,
+          "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.0",
+          "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
+          "signature_verified": true
+        }
+      },
+      {
+        "name": "@agent-teams/docs-protocol-agent-teams",
+        "version": "0.9.0",
+        "role": "direct",
+        "integrity": "sha512-H13b1TqJhzPGysaRmkGxqw0VdajjYdJW+LLTVDi+1s8vmo2RmMiZkedOWkF4EGb8Ft+PVHPSnAlD7xFfVAtZ4Q==",
+        "registry": "https://registry.npmjs.org/",
+        "published_at": "2026-11-29T01:17:35.728Z",
+        "provenance": {
+          "source_repository": "agent-teams-ai/engineering-foundation",
+          "source_repository_id": 1316243988,
+          "source_workflow": ".github/workflows/release.yml",
+          "source_commit": "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
+          "workflow_run_id": 46209177796,
+          "workflow_run_attempt": 1,
+          "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.9.0",
+          "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
+          "signature_verified": true
+        }
+      },
+      {
+        "name": "@agent-teams/engineering-foundation",
+        "version": "4.2.0",
+        "role": "direct",
+        "integrity": "sha512-EdrmNHmjHLf/csomH4RAo4qkqjdC8SfJ6/x42Toyizoah4oLBoBaEw86tzrwwhAMfNvjVApvOv5pLvn6gUAc0w==",
+        "registry": "https://registry.npmjs.org/",
+        "published_at": "2026-11-29T01:25:26.316Z",
+        "provenance": {
+          "source_repository": "agent-teams-ai/engineering-foundation",
+          "source_repository_id": 1316243988,
+          "source_workflow": ".github/workflows/release.yml",
+          "source_commit": "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
+          "workflow_run_id": 46209177796,
+          "workflow_run_attempt": 1,
+          "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.2.0",
+          "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
+          "signature_verified": true
+        }
+      }
+    ],
+    "dependency_edges": [
+      {
+        "from": "@agent-teams/document-authoring",
+        "to": "@agent-teams/repository-mutation"
+      },
+      {
+        "from": "@agent-teams/docs-protocol",
+        "to": "@agent-teams/document-authoring"
+      },
+      {
+        "from": "@agent-teams/docs-protocol",
+        "to": "@agent-teams/repository-mutation"
+      },
+      {
+        "from": "@agent-teams/docs-protocol-agent-teams",
+        "to": "@agent-teams/docs-protocol"
+      },
+      {
+        "from": "@agent-teams/docs-protocol-agent-teams",
+        "to": "@agent-teams/repository-mutation"
+      },
+      {
+        "from": "@agent-teams/engineering-foundation",
+        "to": "@agent-teams/document-authoring"
+      },
+      {
+        "from": "@agent-teams/engineering-foundation",
+        "to": "@agent-teams/repository-mutation"
+      }
+    ],
+    "reusable_workflow": {
+      "repository": "agent-teams-ai/.github",
+      "repository_id": 1316243981,
+      "path": ".github/workflows/docs-protocol-check.yml",
+      "revision": "1abb3d62e359b93920360b664bbcc43975954ca1",
+      "blob_sha": "714af12998ef140dd55a2ec3057f67775586cfd7"
+    },
+    "schemas": {
+      "consumer_integration": 4,
+      "managed_state": 3,
+      "qualification_receipt": 1,
+      "docs_protocol": 1,
+      "foundation_plan": 1,
+      "foundation_journal": 1,
+      "foundation_receipt": 1,
+      "foundation_envelope": 5
+    },
+    "assets": {
+      "skill": {
+        "package": "@agent-teams/docs-protocol-agent-teams",
+        "path": "skills/docs/SKILL.md",
+        "digest": "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5"
+      },
+      "caller_workflow": {
+        "package": "@agent-teams/docs-protocol-agent-teams",
+        "path": "assets/docs-protocol.yml",
+        "digest": "sha256:1d4424682157e101f3ae98538a19e59ceeb2fcf8b96687f2694fec77315276ac",
+        "rendered_digest": "sha256:3a601f4901703ed9199ac2188cd2426892adc081045160dcd188c7b950c34da6"
+      },
+      "asset_catalog": {
+        "package": "@agent-teams/docs-protocol-agent-teams",
+        "path": "assets/catalog.json",
+        "digest": "sha256:3ec380a1a6dd8534824ba82ff23affba993e19e9cb6b3c5e424ea9973ad686da"
+      },
+      "transition_catalog": {
+        "package": "@agent-teams/docs-protocol-agent-teams",
+        "path": "assets/transition-catalog.json",
+        "digest": "sha256:605fad26bd2c836e0dcf7484910ee62ac3fba7963bc05c90f8a89f813b41cb4a"
+      }
+    },
+    "runtime": {
+      "selected_lane": "node-26-managed-qualified",
+      "node": ">=26.12.1 <27",
+      "pnpm": ">=11.17.0 <12",
+      "qualification_runtime": {
+        "node_version": "26.12.1",
+        "pnpm_version": "11.20.0",
+        "platform": "linux",
+        "architecture": "x64"
+      }
+    },
+    "runtime_closure": {
+      "schema_version": 2,
+      "domain": "agent-teams.docs-runtime-closure/v2",
+      "package_manager": "pnpm@11.20.0",
+      "lockfile_version": "9.0",
+      "package_count": 88,
+      "projection_path": "governance/docs-runtime-closures/sha256-9f6614c8e0402b400053af5cb46c422ff237962994b6bcadc58021367d2a806a.json",
+      "digest": "sha256:9f6614c8e0402b400053af5cb46c422ff237962994b6bcadc58021367d2a806a"
+    },
+    "eligible_after": "2026-11-29T01:25:27Z",
+    "upgrade_from": [
+      "docs-2026-10-03-stable31"
+    ],
+    "rollback_to": [
+      "docs-2026-10-03-stable31"
+    ],
+    "canary_repositories": [
+      {
+        "repository_id": 1314129620,
+        "repository": "agent-teams-ai/agent-runtime"
+      },
+      {
+        "repository_id": 1348461381,
+        "repository": "agent-teams-ai/agent-teams-token"
+      }
+    ],
+    "evidence_references": [
+      "governance/evidence/docs-cohorts/docs-2026-11-29-runtime-token-v3/candidate-input.json",
+      "governance/evidence/docs-cohorts/docs-2026-11-29-runtime-token-v3/publication.json",
+      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1",
+      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796/attempts/1"
+    ]
+  },
+  "acquisition": {
+    "runId": 46212426800,
+    "attempt": 1,
+    "jobId": 141188879270,
+    "revision": "090630492b76e8de91a55e1989dbd116de03b1b2",
+    "artifactId": 15290486388,
+    "artifactZipBytes": 2506920,
+    "artifactZipSha256": "sha256:eb908e384555be357dd3b6b429124e859b01b7969230cc86f2a66f482bc71071",
+    "manifestBytes": 9860,
+    "manifestSha256": "sha256:b412a01d0fb199905ef7c9b11e4f5ffeebade06232c533853ff79501170c4fed",
+    "captured": {
+      "status": "acquired-not-qualified",
+      "actualReleaseCommit": "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
+      "completedAt": "2026-11-29T01:43:14.303Z",
+      "owner": {
+        "repository": "agent-teams-ai/.github",
+        "revision": "1abb3d62e359b93920360b664bbcc43975954ca1",
+        "tree": "b28a3308e175a608d5d6a281e2dc6d633975d110",
+        "scriptsTree": "ca89747a25726b9da5e86fe48e3c2d91cb8c88de",
+        "sources": [
+          {
+            "path": "scripts/verify-docs-cohort-evidence.mjs",
+            "blob": "f7e3d76923ad7c853f568c8a5f6dc4da6b8ce32c",
+            "bytes": 75954,
+            "sha256": "sha256:66094fbc09227fa65a1b26206b2605bc02a754f89eaa6dbc2a1f3569ca766108"
+          },
+          {
+            "path": "scripts/docs-cohort-policy.mjs",
+            "blob": "95a9b9b50e0d6a648e64e4253b5128b438f88d86",
+            "bytes": 55832,
+            "sha256": "sha256:7f56855e23cb6a1a2e956b6f770b9498dd210abe752e083aee46f31863497f5a"
+          },
+          {
+            "path": "scripts/docs-managed-runtime-policy.ts",
+            "blob": "78952c0e45290d00be8a2a89c150496435620f18",
+            "bytes": 2960,
+            "sha256": "sha256:87a6a3f8f1a1afd5154c1438c64d48f7cace2d8a23b2091398e0934ed7d50dd6"
+          },
+          {
+            "path": "governance/docs-qualified-cohorts.schema.json",
+            "blob": "4ff09c8d88b01798dc1aa650a8e92a33d3b83e8d",
+            "bytes": 30303,
+            "sha256": "sha256:de8fa946051ecc45fba5305dfddc41f03bf7584eb9806f71686c396b652080f1"
+          },
+          {
+            "path": "package.json",
+            "blob": "5ab4bcd5e495d684c9a235c90272b94689dca154",
+            "bytes": 2493,
+            "sha256": "sha256:aec03062f4fdc4fe7e9959249d29249ce614a50ed00e6585d1fa5ee690beb58d"
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "blob": "c624f55d7ef1820c3c176eb2c228f2be7342fb68",
+            "bytes": 52446,
+            "sha256": "sha256:73e67625b6f57f1cbec7d9fdce52768c54460206c415ba46f2fbf3e598c8b749"
+          }
+        ]
+      },
+      "runtime": {
+        "node": "26.12.1",
+        "nodeBinary": "/opt/hostedtoolcache/node/26.12.1/x64/bin/node",
+        "pnpm": "11.20.0",
+        "pnpmBinary": "/home/runner/work/_temp/runtime-token-cohort-pnpm-v2/node_modules/.bin/bin/pnpm",
+        "npm": "11.19.0",
+        "platform": "linux",
+        "architecture": "x64"
+      },
+      "signatureStartedAt": "2026-11-29T01:43:08.281Z",
+      "signatureCompletedAt": "2026-11-29T01:43:12.641Z",
+      "closureStartedAt": "2026-11-29T01:43:12.643Z",
+      "closureCompletedAt": "2026-11-29T01:43:14.292Z",
+      "source": {
+        "name": "acquire-runtime-token-v3.ts",
+        "bytes": 12377,
+        "sha256": "sha256:9aef08b6b412cf5c345bf02c5a22e2c29e761dfb077006d1958b92d5d8079961"
+      },
+      "verificationScope": {
+        "signaturesAndTarballIntegrity": true,
+        "freshRuntimeClosure": true,
+        "liveGitHubSourceProvenance": false,
+        "hostedQualification": false,
+        "consumerCanary": false
+      },
+      "files": [
+        {
+          "path": "repository-mutation-0.5.2.metadata.json",
+          "bytes": 3280,
+          "sha256": "sha256:dd7c130e42c88c14808e3d8faea456879227b3a155a29089516efaf0a38df0d7",
+          "url": "https://registry.npmjs.org/@agent-teams%2frepository-mutation/0.5.2"
+        },
+        {
+          "path": "repository-mutation-0.5.2.packument.json",
+          "bytes": 50822,
+          "sha256": "sha256:9f3867712a688bab1a1e51381091948352222faa42486b0bc2d332d2bd85d4ba",
+          "url": "https://registry.npmjs.org/@agent-teams%2frepository-mutation"
+        },
+        {
+          "path": "repository-mutation-0.5.2.attestations.json",
+          "bytes": 15125,
+          "sha256": "sha256:a254b3c5d160eb181f7e622cf7c7ac4241d8c2b0d12408d907064c5d2a99544a",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2"
+        },
+        {
+          "path": "repository-mutation-0.5.2.tgz",
+          "bytes": 159623,
+          "sha256": "sha256:7232f641ad670abccd1af40262c2a49aa699d3dca1eea0598523c7c316e41ceb",
+          "url": "https://registry.npmjs.org/@agent-teams/repository-mutation/-/repository-mutation-0.5.2.tgz"
+        },
+        {
+          "path": "repository-mutation-0.5.2.package.json",
+          "bytes": 1695,
+          "sha256": "sha256:7d4ff96ce6b4d87890a72c479d248ea31e68659a17700a9bb85644b57f45c5d0"
+        },
+        {
+          "path": "document-authoring-0.3.9.metadata.json",
+          "bytes": 3143,
+          "sha256": "sha256:af4cf9de8dfe6ae1dd93d8e28de3bc088656ab3d5592c968a5f9d560388eb0c1",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocument-authoring/0.3.9"
+        },
+        {
+          "path": "document-authoring-0.3.9.packument.json",
+          "bytes": 45093,
+          "sha256": "sha256:51dcfca6b595e0e24825cf06e6a053a050a4758f27a3c966c483ab438916037e",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocument-authoring"
+        },
+        {
+          "path": "document-authoring-0.3.9.attestations.json",
+          "bytes": 15065,
+          "sha256": "sha256:96aef93f6376501774d20e9192bf32665ef4669550bdbde07aa669fc7838b196",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.9"
+        },
+        {
+          "path": "document-authoring-0.3.9.tgz",
+          "bytes": 355612,
+          "sha256": "sha256:970859f5d0e36a1c849ad2452df9c9765d156848ae35ed8934f52a44d206212b",
+          "url": "https://registry.npmjs.org/@agent-teams/document-authoring/-/document-authoring-0.3.9.tgz"
+        },
+        {
+          "path": "document-authoring-0.3.9.package.json",
+          "bytes": 1491,
+          "sha256": "sha256:e74a57ced5e2596240b4fab7d494bdd49c9360d21726613e96d8f429e033099d"
+        },
+        {
+          "path": "docs-protocol-0.7.0.metadata.json",
+          "bytes": 3126,
+          "sha256": "sha256:d9d0f41d4e4136558231421cfd5792a08eb714f8b6d4fb63915412c1acab3bb5",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol/0.7.0"
+        },
+        {
+          "path": "docs-protocol-0.7.0.packument.json",
+          "bytes": 120421,
+          "sha256": "sha256:f114cbb4ff1a32e438d59302b13771cb9ed684017aad6e35592e403919b37671",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol"
+        },
+        {
+          "path": "docs-protocol-0.7.0.attestations.json",
+          "bytes": 15013,
+          "sha256": "sha256:ceba9fbeb63365e1ee08ed93b932de1aa05a756a424d5c5d0df00aafa8d24c8e",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.0"
+        },
+        {
+          "path": "docs-protocol-0.7.0.tgz",
+          "bytes": 163794,
+          "sha256": "sha256:42731068945f3d691f4b267f274546645c3e2b69da5b1bc7a4b4f768331d194c",
+          "url": "https://registry.npmjs.org/@agent-teams/docs-protocol/-/docs-protocol-0.7.0.tgz"
+        },
+        {
+          "path": "docs-protocol-0.7.0.package.json",
+          "bytes": 2073,
+          "sha256": "sha256:8fed92a081a057684e4c20923a019f7ea9829101be65476470f1a80a37e9c939"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.metadata.json",
+          "bytes": 3722,
+          "sha256": "sha256:91b9ab23c301c0827313f8e1bcc24df6554bf4b6b9c6c25301c8e1f5e5fd2317",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol-agent-teams/0.9.0"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.packument.json",
+          "bytes": 136520,
+          "sha256": "sha256:4561ce469885a3df725e45430a46390aa028c410b2785a5e2d38dd8bff795033",
+          "url": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol-agent-teams"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.attestations.json",
+          "bytes": 15485,
+          "sha256": "sha256:c360986d9b19e390b61e195916d1ef73d03d04f3a7e81474ee726220b0bed155",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.9.0"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.tgz",
+          "bytes": 418558,
+          "sha256": "sha256:4ae3d8225d8f326f92c55f94b6d5c853b93f4d9783ef7be4ec7d8c23c68683ec",
+          "url": "https://registry.npmjs.org/@agent-teams/docs-protocol-agent-teams/-/docs-protocol-agent-teams-0.9.0.tgz"
+        },
+        {
+          "path": "docs-protocol-agent-teams-0.9.0.package.json",
+          "bytes": 2219,
+          "sha256": "sha256:e805c12851aa1a37e9a869d72e36c52095c61479c05d40baaa09082bb0e3daa9"
+        },
+        {
+          "path": "engineering-foundation-4.2.0.metadata.json",
+          "bytes": 4098,
+          "sha256": "sha256:35324d46256c8f078eef7ec14228fdcac980e8c968e507d5c9adb7a4f74e9656",
+          "url": "https://registry.npmjs.org/@agent-teams%2fengineering-foundation/4.2.0"
+        },
+        {
+          "path": "engineering-foundation-4.2.0.packument.json",
+          "bytes": 290836,
+          "sha256": "sha256:74e0cc16a23fbb4953a0fbcd07b322ee86436e6440c0247b0bfda43b2ad275ab",
+          "url": "https://registry.npmjs.org/@agent-teams%2fengineering-foundation"
+        },
+        {
+          "path": "engineering-foundation-4.2.0.attestations.json",
+          "bytes": 15237,
+          "sha256": "sha256:1651e4847cd07dc34d3b45b38b47c80640d3d535eabc16f202999027dfc97c81",
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.2.0"
+        },
+        {
+          "path": "engineering-foundation-4.2.0.tgz",
+          "bytes": 1172588,
+          "sha256": "sha256:36e85a563116b1185a555027d054e709c393800766f0c4df27a3877ff3061656",
+          "url": "https://registry.npmjs.org/@agent-teams/engineering-foundation/-/engineering-foundation-4.2.0.tgz"
+        },
+        {
+          "path": "engineering-foundation-4.2.0.package.json",
+          "bytes": 5876,
+          "sha256": "sha256:c80407ab5c2e2c48d3f2080d9ba8472a2920e69ba6fad219bb92914ae051bd6f"
+        },
+        {
+          "path": "verified-signatures.json",
+          "bytes": 212048,
+          "sha256": "sha256:3f7769a3468e0c02fdbe22a1d56729fbcf2e01e0220d5f13901b2ae4f041eccd"
+        },
+        {
+          "path": "runtime-closure.json",
+          "bytes": 28744,
+          "sha256": "sha256:9f6614c8e0402b400053af5cb46c422ff237962994b6bcadc58021367d2a806a"
+        },
+        {
+          "path": "runtime-closure-authority.json",
+          "bytes": 387,
+          "sha256": "sha256:cef7ba679e45fa2c61db2c695a9169fc453b1e0a7c96d81e0f4a78f0984950f2"
+        },
+        {
+          "path": "packages.json",
+          "bytes": 4600,
+          "sha256": "sha256:1f81cbda9464fe6c5dd59bfb9fd2ede11cd8a1a9b7966dbdc0fe5a71d004be76"
+        }
+      ]
+    }
+  },
+  "publishedRuntimePolicy": {
+    "path": "assets/runtime-policy.v1.json",
+    "bytes": 1622,
+    "sha256": "sha256:ba8d2d2bb0ee9d4d18a6d099a8189e862e85a04e7946eb5c3ab18ffc2f7cc93a",
+    "identity": {
+      "id": "agent-teams.docs-protocol-current-policy",
+      "version": "3.1.0",
+      "digest": "sha256:18db0135d1d6191ef78c1feb243f5dc672aaed9985f52be1a72af4fdd7e9bb4e"
+    }
+  },
+  "localAssemblyRuntime": {
+    "node": "26.12.1",
+    "platform": "linux",
+    "architecture": "x64",
+    "pnpmInvoked": false,
+    "runtimeClosureResolvedDuringAssembly": false
+  },
+  "collector": {
+    "sourceName": "assemble-runtime-token-v3-a1.ts",
+    "sourceSha256": "sha256:ba5bfcd324bc203272c9cccffdf850a813358930b184324e9a2d7dd2783211d5",
+    "sourceBytes": 23004,
+    "ownerRecordDigest": "scripts/docs-cohort-policy.mjs#cohortRecordDigest",
+    "ownerEventDigest": "scripts/docs-cohort-policy.mjs#cohortEventDigest",
+    "ownerClosureReplay": "scripts/docs-cohort-policy.mjs#docsRuntimeClosureV2Evidence",
+    "ownerCallerRenderer": "scripts/verify-docs-cohort-evidence.mjs#renderCallerWorkflowTemplate"
+  }
+}
