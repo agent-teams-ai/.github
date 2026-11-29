@@ -11,6 +11,7 @@ import { parse, stringify } from "yaml";
 import { checkDocsSourceSuccessor } from "./check-docs-source-successor-v1.mts";
 import {
   ADR_PATH,
+  CURRENT_RUNTIME_INPUTS,
   FROZEN_SOURCE_IMAGES,
   PREDECESSOR_CONTEXTS,
   FINITE_PRESERVED_ADMISSION_AUTHORITY,
@@ -937,11 +938,13 @@ const retainedRuntimeInputs = new Set([
   "scripts/verify-docs-cohort-evidence.mjs",
   ".github/workflows/docs-admission-evidence.yml",
 ]);
-const laterCriticalInputs = [
-  "scripts/docs-b304-registry-incident.ts",
-  "scripts/docs-b304-recovery-staging.ts",
+const absentRuntimeInputs = [
   "scripts/docs-b304-policy-transition.ts",
   "scripts/docs-b304-policy-types.ts",
+];
+const installedCriticalInputs = [
+  "scripts/docs-b304-registry-incident.ts",
+  "scripts/docs-b304-recovery-staging.ts",
   "scripts/verify-docs-cohort-evidence.mjs",
   ".github/workflows/docs-admission-evidence.yml",
   "governance/repository-registration-supplements.schema.json",
@@ -960,7 +963,30 @@ const laterCriticalInputs = [
 ];
 
 void test("post-integration ordinary delegation protects every newly critical runtime input", async () => {
-  for (const path of laterCriticalInputs) {
+  assert.deepEqual(CURRENT_RUNTIME_INPUTS, [
+    "scripts/docs-b304-registry-incident.ts",
+    "scripts/docs-b304-recovery-staging.ts",
+    "scripts/docs-b304-policy-transition.ts",
+    "scripts/docs-b304-policy-types.ts",
+  ]);
+  assert.equal(installedCriticalInputs.length, 17);
+  assert.equal(absentRuntimeInputs.length, 2);
+  assert.equal(new Set([...installedCriticalInputs, ...absentRuntimeInputs]).size, 19);
+  for (const revision of [TARGET.baseSHA, TARGET.headSHA, "HEAD"]) {
+    const actual = treeAt(revision);
+    for (const path of installedCriticalInputs) {
+      const entry = actual.tree.find((item) => item.path === path);
+      assert.ok(entry?.type === "blob" && entry.mode === "100644", revision + ":" + path);
+    }
+    for (const path of absentRuntimeInputs) {
+      assert.equal(
+        actual.tree.find((entry) => entry.path === path),
+        undefined,
+        revision + ":" + path,
+      );
+    }
+  }
+  for (const path of installedCriticalInputs) {
     for (const mutation of ["added", "modified", "removed", "symlink"] as const) {
       const f = legacyFixture(ordinaryBaseline, ordinaryBaseline);
       if (mutation === "added") {
@@ -2432,7 +2458,7 @@ void test("finite collection rejects a substituted commit even with complete cou
 });
 
 void test("unchanged symlinked admission inputs cannot hide in an ordinary baseline", async () => {
-  for (const path of laterCriticalInputs) {
+  for (const path of installedCriticalInputs) {
     const fixture = ordinaryFixture();
     for (const tree of [fixture.envelope.baseTree, fixture.envelope.headTree]) {
       const entry = tree.tree.find((value) => value.path === path);
@@ -2994,14 +3020,17 @@ void test("temporary composite delegation preserves the frozen V4 three-file ins
 
 void test("new B304 helper closure is refused even when both frozen owners see ordinary data", async () => {
   const previous = await import("./runtime-admission-source-successor-v4.ts");
-  for (const path of [
-    "scripts/docs-b304-registry-incident.ts",
-    "scripts/docs-b304-recovery-staging.ts",
-    "scripts/docs-b304-policy-transition.ts",
-    "scripts/docs-b304-policy-types.ts",
-  ]) {
+  for (const [path, expectedStatus] of [
+    ["scripts/docs-b304-registry-incident.ts", "modified"],
+    ["scripts/docs-b304-recovery-staging.ts", "modified"],
+    ["scripts/docs-b304-policy-transition.ts", "added"],
+    ["scripts/docs-b304-policy-types.ts", "added"],
+  ] as const) {
     const f = ordinaryFixture();
+    const before = f.envelope.baseTree.tree.find((entry) => entry.path === path);
+    assert.equal(before === undefined, expectedStatus === "added");
     change(f, path, Buffer.from("// Unreviewed maintained runtime helper fixture\n"));
+    assert.equal(f.envelope.files.find((entry) => entry.filename === path)?.status, expectedStatus);
     assert.equal(
       await previous.checkSourceSuccessor(f.envelope, f.baseManifest, f.baseLock, sourceSHA),
       "noop",
