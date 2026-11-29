@@ -1,0 +1,150 @@
+name: Runtime Token published cohort acquisition diagnostic
+
+on:
+  push:
+    branches: [diagnostic/runtime-token-cohort-20261129]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: runtime-token-cohort-acquisition-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  published-cohort-acquisition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      OWNER_REVISION: 1abb3d62e359b93920360b664bbcc43975954ca1
+      RELEASE_REVISION: 9285758e4bfb0bec9e67d8577162a34c158ef3ca
+      NODE_OPTIONS: --max-old-space-size=2048
+      GOMEMLIMIT: 1GiB
+      GOMAXPROCS: '2'
+    steps:
+      - name: Checkout reviewed diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - name: Checkout exact existing Central owner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 1abb3d62e359b93920360b664bbcc43975954ca1
+          path: owner
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require actual completed producer release and protected current owner
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const assert = require('node:assert/strict');
+            const fs = require('node:fs');
+            const path = require('node:path');
+            assert.equal(context.repo.owner, 'agent-teams-ai');
+            assert.equal(context.repo.repo, '.github');
+            assert.equal(context.eventName, 'push');
+            assert.equal(context.ref, 'refs/heads/diagnostic/runtime-token-cohort-20261129');
+            const [central, producer, currentOwner, producerMain, release] = await Promise.all([
+              github.rest.repos.get({owner: 'agent-teams-ai', repo: '.github'}),
+              github.rest.repos.get({owner: 'agent-teams-ai', repo: 'engineering-foundation'}),
+              github.rest.repos.getBranch({owner: 'agent-teams-ai', repo: '.github', branch: 'main'}),
+              github.rest.repos.getBranch({owner: 'agent-teams-ai', repo: 'engineering-foundation', branch: 'main'}),
+              github.rest.actions.getWorkflowRunAttempt({owner: 'agent-teams-ai', repo: 'engineering-foundation', run_id: 46209177796, attempt_number: 1}),
+            ]);
+            assert.equal(central.data.id, 1316243981);
+            assert.equal(producer.data.id, 1316243988);
+            assert.equal(currentOwner.data.protected, true);
+            assert.equal(producerMain.data.protected, true);
+            assert.equal(currentOwner.data.commit.sha, process.env.OWNER_REVISION);
+            const run = release.data;
+            assert.equal(run.id, 46209177796); assert.equal(run.run_attempt, 1);
+            assert.equal(run.head_sha, process.env.RELEASE_REVISION);
+            assert.equal(run.head_branch, 'main'); assert.equal(run.event, 'push');
+            assert.equal(run.path, '.github/workflows/release.yml');
+            assert.equal(run.repository.id, 1316243988);
+            assert.equal(run.repository.full_name, 'agent-teams-ai/engineering-foundation');
+            assert.equal(run.status, 'completed'); assert.equal(run.conclusion, 'success');
+            const comparison = await github.rest.repos.compareCommits({owner: 'agent-teams-ai', repo: 'engineering-foundation', base: process.env.RELEASE_REVISION, head: producerMain.data.commit.sha});
+            assert(['ahead', 'identical'].includes(comparison.data.status));
+            const output = path.join(process.env.RUNNER_TEMP, 'runtime-token-cohort-evidence');
+            fs.mkdirSync(output);
+            fs.writeFileSync(path.join(output, 'preflight.json'), JSON.stringify({
+              evidenceClass: 'published-acquisition-diagnostic-not-qualification',
+              observedAt: new Date().toISOString(), diagnosticRevision: context.sha,
+              diagnosticRun: context.runId, diagnosticAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+              central: central.data, producer: producer.data, currentOwner: currentOwner.data,
+              producerMain: producerMain.data, originalReleaseAttempt: run, producerAncestry: comparison.data,
+            }, null, 2) + '\n', {flag: 'wx'});
+      - name: Setup exact physical acquisition runtime
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 26.12.1
+          package-manager-cache: false
+      - name: Setup existing owner package manager
+        id: pnpm-v1
+        uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
+        with:
+          version: 11.18.0
+          dest: ${{ runner.temp }}/runtime-token-cohort-pnpm-v1
+          package_json_file: owner/package.json
+          run_install: false
+      - name: Setup existing generation3 closure package manager
+        id: pnpm-v2
+        uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
+        with:
+          version: 11.20.0
+          dest: ${{ runner.temp }}/runtime-token-cohort-pnpm-v2
+          package_json_file: owner/governance/docs-qualified-cohorts.schema.json
+          run_install: false
+      - name: Install exact trusted owner dependencies without scripts
+        working-directory: owner
+        env:
+          OWNER_PNPM: ${{ steps.pnpm-v1.outputs.bin_dest }}/pnpm
+          CLOSURE_PNPM: ${{ steps.pnpm-v2.outputs.bin_dest }}/pnpm
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = v26.12.1
+          test "$(cd "$RUNNER_TEMP" && "$OWNER_PNPM" --version)" = 11.18.0
+          test "$(cd "$RUNNER_TEMP" && "$CLOSURE_PNPM" --version)" = 11.20.0
+          test "$OWNER_PNPM" != "$CLOSURE_PNPM"
+          test "$(git rev-parse HEAD)" = "$OWNER_REVISION"
+          test -z "$(git status --porcelain)"
+          "$OWNER_PNPM" install --frozen-lockfile --ignore-scripts --ignore-pnpmfile --engine-strict
+          node scripts/compiler-floor.ts
+      - name: Strictly typecheck the one-use acquisition helper
+        working-directory: owner
+        run: |
+          set -euo pipefail
+          ln -s "$GITHUB_WORKSPACE/owner/node_modules" "$GITHUB_WORKSPACE/diagnostic/node_modules"
+          compilerManifest="$(node -p 'require("node:module").createRequire(require.resolve("stack-toolchain/package.json")).resolve("typescript/package.json")')"
+          test "$(node -p 'require(process.argv[1]).version' "$compilerManifest")" = 7.0.2
+          node "$(dirname "$compilerManifest")/bin/tsc" --project ../diagnostic/scripts/diagnostics/tsconfig.runtime-token-cohort-acquisition.json --pretty false
+      - name: Prepare exact npm signature verifier outside owner
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/runtime-token-cohort-npm" --ignore-scripts --no-audit --no-fund --no-save npm@11.19.0
+          printf '%s\n' "$RUNNER_TEMP/runtime-token-cohort-npm/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Acquire real published packages, signatures and full closure
+        env:
+          CLOSURE_PNPM: ${{ steps.pnpm-v2.outputs.bin_dest }}/pnpm
+        run: |
+          set -euo pipefail
+          test "$(npm --version)" = 11.19.0
+          node diagnostic/scripts/diagnostics/acquire-runtime-token-v3.ts "$GITHUB_WORKSPACE/owner" "$RUNNER_TEMP/runtime-token-cohort-evidence/acquired" "$CLOSURE_PNPM" "$RELEASE_REVISION" "$OWNER_REVISION" 2>&1 | tee "$RUNNER_TEMP/runtime-token-cohort-evidence/acquisition.log"
+          test -z "$(git -C owner status --porcelain)"
+          test "$(git -C owner rev-parse HEAD)" = "$OWNER_REVISION"
+      - name: Preserve exact acquisition data and truthful failures
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: runtime-token-cohort-acquisition-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runtime-token-cohort-evidence/
+          if-no-files-found: error
+          retention-days: 14
