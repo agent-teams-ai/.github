@@ -2354,10 +2354,18 @@ void test("pre-query bootstrap rejects relative global configuration paths befor
 void test("successor retains both owners' exact complete frozen source closure", async () => {
   const raw = treeAt("HEAD");
   assertFrozenSourceInputs(parseCompleteTree(raw, raw.sha));
+  const v7SourceSHA = "5ef0d779e5d207a5f027a85e0ae2fd93ca5d7902";
+  const v7Paths = new Set([
+    "scripts/runtime-admission-source-successor-v7-owners.ts",
+    "scripts/runtime-admission-source-successor-v7-owners.test.ts",
+    "scripts/runtime-admission-source-successor-v7-target.ts",
+  ]);
+  git("merge-base", "--is-ancestor", v7SourceSHA, "HEAD");
   for (const [path, expectedBlob] of FROZEN_SOURCE_IMAGES) {
     const bytes = await readFile(new URL(`../${path}`, import.meta.url));
     assert.equal(hash("blob", bytes), expectedBlob);
-    assert.deepEqual(bytes, git("show", `${PREVIOUS_SOURCE_SHA}:${path}`));
+    const origin = v7Paths.has(path) ? v7SourceSHA : PREVIOUS_SOURCE_SHA;
+    assert.deepEqual(bytes, git("show", `${origin}:${path}`));
     const missing = structuredClone(raw);
     missing.tree = missing.tree.filter((entry) => entry.path !== path);
     rehashTree(missing);
