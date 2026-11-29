@@ -279,6 +279,9 @@
                   "properties": {
                     "node_version": {
                       "const": "26.11.1"
+                    },
+                    "pnpm_version": {
+                      "const": "11.20.0"
                     }
                   }
                 }
@@ -307,6 +310,40 @@
                   "properties": {
                     "node_version": {
                       "const": "26.12.1"
+                    },
+                    "pnpm_version": {
+                      "const": "11.20.0"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "policy_identity": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "const": "3.2.0"
+                }
+              }
+            },
+            "runtime": {
+              "type": "object",
+              "properties": {
+                "node": {
+                  "const": ">=26.12.1 <27"
+                },
+                "qualification_runtime": {
+                  "type": "object",
+                  "properties": {
+                    "node_version": {
+                      "const": "26.12.1"
+                    },
+                    "pnpm_version": {
+                      "const": "11.24.0"
                     }
                   }
                 }
@@ -326,7 +363,7 @@
           "required": ["id", "version", "digest"],
           "properties": {
             "id": { "const": "agent-teams.docs-protocol-current-policy" },
-            "version": { "enum": ["3.0.0", "3.1.0"] },
+            "version": { "enum": ["3.0.0", "3.1.0", "3.2.0"] },
             "digest": { "$ref": "#/$defs/sha256" }
           }
         },
@@ -402,7 +439,7 @@
               "required": ["node_version", "pnpm_version", "platform", "architecture"],
               "properties": {
                 "node_version": { "enum": ["26.11.1", "26.12.1"] },
-                "pnpm_version": { "const": "11.20.0" },
+                "pnpm_version": { "enum": ["11.20.0", "11.24.0"] },
                 "platform": { "const": "linux" },
                 "architecture": { "const": "x64" }
               }
