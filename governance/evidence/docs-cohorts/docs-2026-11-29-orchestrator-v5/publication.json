@@ -1,0 +1,39 @@
+{
+  "evidenceClass": "preparatory-published-cohort-candidate",
+  "qualified": false,
+  "cohortId": "docs-2026-11-29-orchestrator-v5",
+  "state": "PUBLISHED_UNQUALIFIED",
+  "preparedAt": "2026-11-29T03:14:23.897Z",
+  "base": {
+    "repository": "agent-teams-ai/.github",
+    "revision": "14a30449f4dc9736fd680b62aa3ea86567cc10e5",
+    "registry": {
+      "bytes": 695181,
+      "sha256": "sha256:2e8a0f9ff2170f60bb5278704510c4cd3b91aa1eb50d94b8467e107ea7f04e22",
+      "gitBlob": "66601bb84c13ceedac731123ded4acd17e665924"
+    }
+  },
+  "candidateInputPath": "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v5/candidate-input.json",
+  "candidateInputDigest": "sha256:1c3001d1751d08cebca79b9587d726af15ef189d458b0c1ff7c32dccd04d674d",
+  "recordDigest": "sha256:c60691e6290f3c381625f6e21e0ad7b6e7250c381f57817067b6c3057381f7fe",
+  "eventDigest": "sha256:51cb7891564cc27a96364c4478612b4c6879845a69660c759517990e01032ccb",
+  "publicationTimeSemantics": "Retained actual latest package publication timestamp; not this preparation or qualification time.",
+  "verificationScope": {
+    "retainedPublishedEvidence": true,
+    "suppliedNewWorkflowAndMainCIObserved": true,
+    "independentNetworkReadByBuilder": false,
+    "freshSignatureAuditExecuted": false,
+    "freshRuntimeClosureResolved": false,
+    "unchangedFullLiveVerifierCompleted": false,
+    "hostedTrustedQualificationCompleted": false,
+    "consumerCanaryExecuted": false,
+    "defaultBranchDeliveryClaimed": false
+  },
+  "pending": [
+    "Fresh trusted full live verification of this exact initial record on source A",
+    "Separately reviewed genuine VERIFIED and QUALIFIED append",
+    "Fresh final-head required checks and protected main delivery",
+    "Separate desired policy and fresh authentic current-source generation2-to3 lifecycle",
+    "Actual consumer main evidence and separate observed/CANARY proposals"
+  ]
+}
