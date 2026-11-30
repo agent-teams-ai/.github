@@ -10,20 +10,32 @@ permissions:
 
 jobs:
   format-probe:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bb5564d8032001a0bc974e33b76616814cf11e11
+          persist-credentials: false
       - uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9
         with:
           version: 11.18.0
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: 26.12.1
+          node-version-file: .node-version
           cache: pnpm
       - name: Install locked tools
         run: pnpm install --frozen-lockfile
-      - name: Format and print the exact changed section
+      - name: Format exact PR input using installed pinned Oxfmt
         run: |
-          pnpm exec stack-toolchain format
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "bb5564d8032001a0bc974e33b76616814cf11e11"
+          package="$(find node_modules/.pnpm/oxfmt@0.74.0*/node_modules/oxfmt -maxdepth 1 -name package.json -print -quit)"
+          test -n "$package"
+          bin="$(node -e 'const p=require(process.cwd()+"/"+process.argv[1]); if(p.version!=="0.74.0")throw Error("wrong formatter"); console.log(typeof p.bin==="string"?p.bin:p.bin.oxfmt)' "$package")"
+          "$(dirname "$package")/$bin" scripts/verify-docs-consumer-gate.test.mjs
           git diff -- scripts/verify-docs-consumer-gate.test.mjs
-          awk '/^function combinedV3RolloutFixtures\(\) \{/{show=1} /^test\("rejects generation3 profile/{show=0} show{print}' scripts/verify-docs-consumer-gate.test.mjs
+          git hash-object scripts/verify-docs-consumer-gate.test.mjs
+          pnpm format:check
+      - name: Run focused actual consumer authorization tests
+        run: node --test scripts/verify-docs-consumer-gate.test.mjs
