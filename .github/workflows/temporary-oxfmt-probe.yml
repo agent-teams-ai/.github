@@ -1,0 +1,29 @@
+name: Temporary Oxfmt probe
+
+on:
+  push:
+    branches:
+      - temp/format-probe-496-20261130
+
+permissions:
+  contents: read
+
+jobs:
+  format-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9
+        with:
+          version: 11.18.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 26.12.1
+          cache: pnpm
+      - name: Install locked tools
+        run: pnpm install --frozen-lockfile
+      - name: Format and print the exact changed section
+        run: |
+          pnpm exec stack-toolchain format
+          git diff -- scripts/verify-docs-consumer-gate.test.mjs
+          awk '/^function combinedV3RolloutFixtures\(\) \{/{show=1} /^test\("rejects generation3 profile/{show=0} show{print}' scripts/verify-docs-consumer-gate.test.mjs
