@@ -1,7 +1,10 @@
 {
   "schemaVersion": "consumer-quality-profile-v1",
   "status": "active-foundation",
-  "languages": ["javascript", "typescript"],
+  "languages": [
+    "javascript",
+    "typescript"
+  ],
   "sourceRoots": {
     "tooling": [
       "scripts/**/*.mjs",
@@ -24,8 +27,13 @@
   },
   "lint": {
     "configPath": "oxlint.json",
-    "includedRoles": ["tooling"],
-    "includedExtensions": [".mts", ".ts"]
+    "includedRoles": [
+      "tooling"
+    ],
+    "includedExtensions": [
+      ".mts",
+      ".ts"
+    ]
   },
   "toolchain": {
     "node": "26.11.1",
@@ -70,7 +78,22 @@
       "scripts/docs-b304-policy-types.ts",
       "scripts/docs-b304-policy-transition.ts",
       "scripts/docs-b304-policy-fixtures.ts",
-      "scripts/docs-b304-policy-transition.test.ts"
+      "scripts/docs-b304-policy-transition.test.ts",
+      "scripts/docs-quality-source-successor-v2.ts",
+      "scripts/docs-quality-source-successor-v3-target.ts",
+      "scripts/docs-quality-source-successor-v3.ts",
+      "scripts/runtime-admission-source-successor-v14-target.test.ts",
+      "scripts/runtime-admission-source-successor-v14-target.ts",
+      "scripts/runtime-admission-source-successor-v14.test.ts",
+      "scripts/runtime-admission-source-successor-v14.ts",
+      "scripts/runtime-admission-source-successor-v2.test.ts",
+      "scripts/runtime-admission-source-successor-v2.ts",
+      "scripts/runtime-admission-source-successor-v4.test.ts",
+      "scripts/runtime-admission-source-successor-v4.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.test.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.ts",
+      "scripts/runtime-admission-source-successor-v7-target.ts",
+      "scripts/runtime-admission-source-successor-v14-provider.ts"
     ],
     "compilerManifest": "stack-toolchain/toolchain-manifest.json"
   },
@@ -90,6 +113,18 @@
     {
       "path": "scripts/check-docs-verifier-authority.test.mts",
       "gitBlob": "c34697abc079e0a161fb3872a8a9acb07e951ded"
+    },
+    {
+      "path": "scripts/docs-quality-source-successor-v2.ts",
+      "gitBlob": "767e4c4b530fdfad8356e299709be08f3237fdb0"
+    },
+    {
+      "path": "scripts/docs-quality-source-successor-v3-target.ts",
+      "gitBlob": "f0b15b0ec460171a7b9a7b39d005cd897888634e"
+    },
+    {
+      "path": "scripts/docs-quality-source-successor-v3.ts",
+      "gitBlob": "bd0072b49306a78069be10bbe34bacff5ac457cc"
     }
   ],
   "formatRetainedAuthoritySources": []

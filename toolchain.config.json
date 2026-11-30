@@ -2,7 +2,10 @@
   "schemaVersion": 1,
   "profile": "typescript-node",
   "typecheck": {
-    "projects": ["tsconfig.tooling.json"]
+    "projects": [
+      "tsconfig.tooling.json",
+      "tsconfig.runtime-admission-source-successor-v14.json"
+    ]
   },
   "lint": {
     "config": "oxlint.json",
@@ -60,7 +63,19 @@
       "scripts/verify-docs-consumer-gate.mjs",
       "scripts/verify-docs-platform-recovery-installation-r317.mjs",
       "scripts/verify-docs-qualification-receipt.mjs",
-      "tools/feature-module-standard/check.mjs"
+      "tools/feature-module-standard/check.mjs",
+      "scripts/runtime-admission-source-successor-v14-target.test.ts",
+      "scripts/runtime-admission-source-successor-v14-target.ts",
+      "scripts/runtime-admission-source-successor-v14.test.ts",
+      "scripts/runtime-admission-source-successor-v14.ts",
+      "scripts/runtime-admission-source-successor-v2.test.ts",
+      "scripts/runtime-admission-source-successor-v2.ts",
+      "scripts/runtime-admission-source-successor-v4.test.ts",
+      "scripts/runtime-admission-source-successor-v4.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.test.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.ts",
+      "scripts/runtime-admission-source-successor-v7-target.ts",
+      "scripts/runtime-admission-source-successor-v14-provider.ts"
     ]
   },
   "format": {
@@ -189,7 +204,23 @@
       "tools/feature-module-standard/check.mjs",
       "tools/feature-module-standard/check.test.mjs",
       "tsconfig.json",
-      "tsconfig.tooling.json"
+      "tsconfig.tooling.json",
+      "scripts/docs-governance-authority-evolution-v14.test.mjs",
+      "scripts/runtime-admission-source-successor-v14-target.test.ts",
+      "scripts/runtime-admission-source-successor-v14-target.ts",
+      "scripts/runtime-admission-source-successor-v14.test.ts",
+      "scripts/runtime-admission-source-successor-v14.ts",
+      "scripts/runtime-admission-source-successor-v2.test.ts",
+      "scripts/runtime-admission-source-successor-v2.ts",
+      "scripts/runtime-admission-source-successor-v4.test.ts",
+      "scripts/runtime-admission-source-successor-v4.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.test.ts",
+      "scripts/runtime-admission-source-successor-v7-owners.ts",
+      "scripts/runtime-admission-source-successor-v7-target.ts",
+      "scripts/runtime-admission-source-successor-v14-provider.ts",
+      ".github/workflows/runtime-admission-source-successor-v14.yml",
+      ".github/workflows/runtime-admission-source-successor-v14-full-preparation.yml",
+      "tsconfig.runtime-admission-source-successor-v14.json"
     ]
   }
 }
