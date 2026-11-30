@@ -69,6 +69,27 @@ jobs:
             cp "$file" "$RUNNER_TEMP/v14-formatted/$file"
             sha256sum "$file"
           done
+      - name: Emit public formatter bytes in bounded, checksum-labelled chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            docs/engineering-quality-profile.json
+            scripts/check-quality-scope.mjs
+            scripts/runtime-admission-source-successor-v14-provider.ts
+            scripts/runtime-admission-source-successor-v14-target.test.ts
+            scripts/runtime-admission-source-successor-v14-target.ts
+            scripts/runtime-admission-source-successor-v14.ts
+            toolchain.config.json
+            tsconfig.tooling.json
+          )
+          for file in "${files[@]}"; do
+            copy="$RUNNER_TEMP/v14-formatted/$file"
+            test -f "$copy"
+            printf '@@V14BEGIN@@ %s %s %s\n' "$file" "$(wc -c < "$copy" | tr -d ' ')" "$(sha256sum "$copy" | cut -d' ' -f1)"
+            base64 -w0 "$copy" | fold -w 2048
+            printf '@@V14END@@ %s\n' "$file"
+          done
       - name: Preserve exact formatted bytes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
         with:
