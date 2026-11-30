@@ -235,10 +235,12 @@ migration. If an existing adoption profile needs a stronger package rule,
 record it through its owning review rather than silently reinterpreting FMS.
 
 Use the [evolution-ready guide](architecture/evolution-readiness.md) for
-first-contract evidence. The [maintained research priority and evidence register](https://github.com/agent-teams-ai/engineering-research/blob/5e12b42fd467490f799c0e11137ac29b0c38211d/docs/studies/headless-plugin-and-module-architecture-2026-11-30.md#maintained-evidence-and-priority-register-2026-11-30)
-records the bounded package-install/ESM spike, outstanding bundler and
-toolchain qualification, research priorities and conditional triggers.
-Consult it for applicable evidence; do not treat its status as a new gate. Installed-extension specifics belong in the
+first-contract evidence. The [maintained research priority and evidence register](https://github.com/agent-teams-ai/engineering-research/blob/a978e81682f1221af791b4b3f1177281facb6b8f/docs/studies/headless-plugin-and-module-architecture-2026-11-30.md#maintained-evidence-and-priority-register-2026-11-30)
+records the bounded package-install/ESM and passing native TS7, pnpm and
+esbuild synthetic experiments, research priorities and conditional triggers.
+The actual owner package and supported target profile still require their
+own qualification. Consult the register for evidence, not as a new gate.
+Installed-extension specifics belong in the
 [Extension Foundation delivery plan](https://github.com/agent-teams-ai/extension-foundation/pull/76);
 research and counterexamples are in
 [Engineering Research #34](https://github.com/agent-teams-ai/engineering-research/pull/34).
