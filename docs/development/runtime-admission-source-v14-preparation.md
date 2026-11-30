@@ -2,11 +2,13 @@
 
 Status: **inert, read-only preparation only**. This is neither protected-source qualification nor consumer E2E.
 
-- Exact Central base: `1784dbe5fcf41e1f3329e8aa0c563fc4346f7f4b`.
-- Exact PR #498 head: `f114f5cdab1d8e3d27c08a8f0d94f8fdc6e884ff`.
-- Exact provider head tree: `7da9149ba2ade57568ff6398fa06973b0a5db479`.
+- Exact Central base: `6621fe57f25f4fbb44afb81733b6edaba2495832`.
+- Exact prospective PR #498 candidate (isolated; NOT the live PR head): `f27d420a5908b9f38d9fad1e42928be532baa588`.
+- Exact provider head tree: `e2f7e800fc55f1507bfe3fff7d7dcf54b4d15465`.
 - Exactly 35 regular files: 11 modified and 24 added. The new `governance/docs-b304-policy-transition.json` retains **four null authorization slots**.
-- The provider check uses a read-only GitHub token and examines the PR, base/head, commit and tree identities, regular-file modes, complete changed-file census, exact B304 blob, and final current snapshot. It cannot grant a status or update protection.
+- Live PR #498 remains frozen at `f114f5cdab1d8e3d27c08a8f0d94f8fdc6e884ff`. This candidate has the new protected base, the same 35-path census and both reviewed documentation corrections. Its isolated native preparation passed; no live PR qualification is inferred. The provider check must fail closed until the exact current live PR/base/head tuple matches this candidate. Any replacement of the non-fast-forward PR topic needs explicit coordinated authorization.
+
+The provider check uses a read-only GitHub token and examines the PR, base/head, commit and tree identities, regular-file modes, complete changed-file census, exact B304 blob, and final current snapshot. It cannot grant a status or update protection.
 
 Source predecessor: immutable V13 `cc2c22a6dd59d4275a267742408a506034622842`. Its PR491 binding, current source lock, and existing permanent required contexts are unchanged. The new target file adapts only the closed 35-path PR498 binding. The preparatory workflow has no `statuses: write` permission, no admin permission and no condition that could treat its result as source admission.
 

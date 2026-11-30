@@ -163,6 +163,90 @@ Keep archive/import/execution, observed/applied configuration and human-readable
 explanation/machine outcome distinct where relevant. Record the first falsifying
 case at the existing owner; avoid new policy copies or empty per-function records.
 
+### Contract-first module and plugin authoring
+
+Owner direction, 2026-11-30: design for an ecosystem of 10–100 million
+lines across projects and 10,000–100,000 independently authored plugins.
+These are design targets, not supported capacity or a mandate to implement
+all future runtime profiles. New independently consumable or independently
+composable modules and plugins must have separate contract and implementation
+packages. Apply this rule at the actual public/reusable boundary, including
+static modules that are independently consumed; it does not require a package
+per internal interface, feature slice, use case or helper.
+
+A cohesive internal same-release module that has no independent contract-only
+consumer, deployment or replacement requirement may keep separate public
+entrypoints within one package, or keep private ports as ordinary source.
+Apply the stricter adopted local module standard where applicable. Separate
+contract packages are mandatory at independent public/replacement/portability
+boundaries; do not weaken that separation merely because a bundler can remove
+unused JavaScript. Tree shaking affects a particular emitted bundle, not the
+package installation graph, versioning, publication or trust boundary.
+Use explicit subpath exports, ESM, type-only imports and accurate side-effect
+metadata; verify packed import/dependency closure and actual bundled and
+unbundled behavior where relevant. A package split by itself is not isolation
+or an obligation to publish packages on separate release trains.
+
+- Publish a small, owner-scoped public contract package, usable without
+  installing an implementation, Host, UI framework or infrastructure SDK.
+  Keep exports deliberate, dependencies limited to relevant public contracts
+  and an applicable admitted narrow authoring descriptor API, and imports
+  inert. Preserve the selected GM CMS contract rules; do not introduce a
+  second descriptor protocol. Never expose foreign private classes, mutable globals,
+  internal aggregates or implementation-only types through the contract.
+- Implementation packages conform to those contracts and keep domain,
+  application, adapter and composition responsibilities explicit. Transport
+  DTOs remain outer contracts; map them rather than importing them into
+  domain/application layers. Optional platform and UI adapters must not become
+  mandatory dependencies of ordinary headless use.
+- Define identity, version/stability, applicable behavioral guarantees,
+  errors, cancellation, resource/state ownership and compatibility with the
+  consumer. Preserve distinct artifact, API, durable state, target, execution
+  generation and authority identities at actual crossing seams. A TypeScript
+  declaration or SemVer label is not a complete behavioral contract.
+- Use declared public exports only. Qualify a built contract-only consumer
+  outside workspace aliases and source trees, reject private imports and
+  implementation dependencies, and exercise the promised behavior including
+  rejecting cases. Keep conformance fixtures/test tooling outside production
+  contract dependencies. A public SPI still requires the existing owner
+  qualification and admission, including independent implementations where
+  applicable.
+- For public plugin dependencies distinguish build packages, installed
+  artifacts, module/capability bindings and Host extension contributions.
+  Resolve installed dependencies before evaluation, use admitted exact
+  artifacts, and keep compatibility separate from grants. Extend through
+  explicit owner-published extension points; no private monkey-patching,
+  ambient service locator or authority inheritance.
+- At first supported publication declare the compatibility envelope,
+  deprecation/remediation path and relevant migration/recovery cases.
+  Follow the existing MVP/release rules above and any already declared
+  commitments; do not claim indefinite support or invent speculative v2 APIs.
+- Maintain usable authoring examples and contract tests with their owner.
+  Reuse selected FMS/CMS/Engineering Foundation tooling and scoped test
+  evidence. Prefer a small working example to a universal generator or new
+  checker. Update guidance and negative cases when a new failure is observed.
+
+Separate packages need not mean separate repositories, processes, databases
+or release pipelines. Choose cohesive owner boundaries and prove applicable
+package admission. This is maintained common authoring practice for new or
+substantially changed applicable boundaries; it does not alter immutable FMS
+versions, consumer pins, existing accepted decisions, or authorize unrelated
+migration. If an existing adoption profile needs a stronger package rule,
+record it through its owning review rather than silently reinterpreting FMS.
+
+Use the [evolution-ready guide](architecture/evolution-readiness.md) for
+first-contract evidence. The [maintained research priority and evidence register](https://github.com/agent-teams-ai/engineering-research/blob/a978e81682f1221af791b4b3f1177281facb6b8f/docs/studies/headless-plugin-and-module-architecture-2026-11-30.md#maintained-evidence-and-priority-register-2026-11-30)
+records the bounded package-install/ESM and passing native TS7, pnpm and
+esbuild synthetic experiments, research priorities and conditional triggers.
+The actual owner package and supported target profile still require their
+own qualification. Consult the register for evidence, not as a new gate.
+Installed-extension specifics belong in the
+[Extension Foundation delivery plan](https://github.com/agent-teams-ai/extension-foundation/pull/76);
+research and counterexamples are in
+[Engineering Research #34](https://github.com/agent-teams-ai/engineering-research/pull/34).
+These PR links are navigation to the current design work, not evidence of
+adoption or a second source of organization policy.
+
 ## Language selection and runtime boundaries
 
 Owner direction recorded on 2026-10-22: TypeScript remains the main application

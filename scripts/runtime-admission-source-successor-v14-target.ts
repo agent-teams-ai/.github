@@ -79,6 +79,7 @@ export const PRESERVED_HISTORICAL_PATHS = Object.freeze([
 ]);
 
 // BEGIN OBSERVED FINITE TARGET BINDING
+// Prospective current-base candidate, not the live PR498 head. Provider intake must reject until the exact live PR matches this tuple.
 // Includes the exact inert four-null B304 policy record and no active grant.
 export const TARGET: BoundFiniteTarget | null = {
   target: {
@@ -87,10 +88,10 @@ export const TARGET: BoundFiniteTarget | null = {
     pullRequest: 498,
     pullId: 5556584658,
     headRef: "fix/docs-b304-policy-orchestrator-v6-20261129-1d71",
-    baseSHA: "1784dbe5fcf41e1f3329e8aa0c563fc4346f7f4b",
-    headSHA: "f114f5cdab1d8e3d27c08a8f0d94f8fdc6e884ff",
-    baseTreeSHA: "a0fd1f7fa1e859b340b34ca00369f4921f6ef34f",
-    headTreeSHA: "7da9149ba2ade57568ff6398fa06973b0a5db479",
+    baseSHA: "6621fe57f25f4fbb44afb81733b6edaba2495832",
+    headSHA: "f27d420a5908b9f38d9fad1e42928be532baa588",
+    baseTreeSHA: "470d0867396ea24c13fd46a992039f7ead6ad911",
+    headTreeSHA: "e2f7e800fc55f1507bfe3fff7d7dcf54b4d15465",
     commits: 1,
   },
   tuple: [
@@ -102,7 +103,7 @@ export const TARGET: BoundFiniteTarget | null = {
     [
       "docs/development/docs-b304-policy-transition-wip.md",
       null,
-      "04d313022637b656ed69119b4444922c5c85f500",
+      "bfeadc9c4a358333d21bf3ea74a5368f9b18bd5e",
     ],
     [
       "docs/engineering-quality-profile.json",
@@ -112,7 +113,7 @@ export const TARGET: BoundFiniteTarget | null = {
     [
       "docs/engineering-quality.md",
       "45fae6763a25fede50720876df7a4c9fb5674040",
-      "9d787bfd34d6afda6e44073fbaa214772fa8028b",
+      "a5e5b20695623cb97e880d417b8179069af787d2",
     ],
     [
       "governance/docs-b304-policy-transition.json",
@@ -258,7 +259,7 @@ export const TARGET: BoundFiniteTarget | null = {
       "5353177139a1fa9ff782f6388ac9786af2d5e71f",
     ],
   ],
-  commits: ["f114f5cdab1d8e3d27c08a8f0d94f8fdc6e884ff"],
+  commits: ["f27d420a5908b9f38d9fad1e42928be532baa588"],
 };
 // END OBSERVED FINITE TARGET BINDING
 
