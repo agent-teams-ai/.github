@@ -54,25 +54,48 @@ void test("V14 binds the exact PR498 identity and 35 file images", () => {
   assert.ok(!REQUIRED_ATOMIC_PATHS.some((path) => path.includes("source-successor-v14")));
 });
 void test("the only included B304 grant record is the inert four-null image", () => {
-  const row = requireTargetBinding().tuple.find(([path]) => path ===
-    "governance/docs-b304-policy-transition.json");
+  const row = requireTargetBinding().tuple.find(
+    ([path]) => path === "governance/docs-b304-policy-transition.json",
+  );
   assert.deepEqual(row, [
     "governance/docs-b304-policy-transition.json",
     null,
     "4549f390eaaae82984223dfc2dd26852fddbf149",
   ]);
 });
-reject("a different provider head is refused", (x) => { x.target["headSHA"] = "a".repeat(40); });
-reject("a different protected base is refused", (x) => { x.target["baseSHA"] = "a".repeat(40); });
-reject("a different target tree is refused", (x) => { x.target["headTreeSHA"] = "a".repeat(40); });
-reject("a different target PR is refused", (x) => { x.target["pullRequest"] = 486; });
-reject("a different pull identity is refused", (x) => { x.target["pullId"] = 1; });
-reject("a foreign repository is refused", (x) => { x.target["repository"] = "another/repo"; });
-reject("an altered head ref is refused", (x) => { x.target["headRef"] = "main"; });
-reject("an incomplete tuple is refused", (x) => { x.tuple.pop(); });
-reject("an extra path is refused", (x) => { x.tuple.push(["README.md", null, "b".repeat(40)]); });
-reject("a repeated path is refused", (x) => { x.tuple[1] = [...x.tuple[0]!]; });
-reject("a tampered file image is refused", (x) => { x.tuple[0]![2] = "b".repeat(40); });
+reject("a different provider head is refused", (x) => {
+  x.target["headSHA"] = "a".repeat(40);
+});
+reject("a different protected base is refused", (x) => {
+  x.target["baseSHA"] = "a".repeat(40);
+});
+reject("a different target tree is refused", (x) => {
+  x.target["headTreeSHA"] = "a".repeat(40);
+});
+reject("a different target PR is refused", (x) => {
+  x.target["pullRequest"] = 486;
+});
+reject("a different pull identity is refused", (x) => {
+  x.target["pullId"] = 1;
+});
+reject("a foreign repository is refused", (x) => {
+  x.target["repository"] = "another/repo";
+});
+reject("an altered head ref is refused", (x) => {
+  x.target["headRef"] = "main";
+});
+reject("an incomplete tuple is refused", (x) => {
+  x.tuple.pop();
+});
+reject("an extra path is refused", (x) => {
+  x.tuple.push(["README.md", null, "b".repeat(40)]);
+});
+reject("a repeated path is refused", (x) => {
+  x.tuple[1] = [...x.tuple[0]!];
+});
+reject("a tampered file image is refused", (x) => {
+  x.tuple[0]![2] = "b".repeat(40);
+});
 reject("a different inert B304 record is refused", (x) => {
   const row = x.tuple.find(([path]) => path === "governance/docs-b304-policy-transition.json");
   assert.ok(row);
@@ -83,6 +106,12 @@ reject("a forged previous B304 record is refused", (x) => {
   assert.ok(row);
   row[1] = "a".repeat(40);
 });
-reject("an unreviewed commit is refused", (x) => { x.commits.push("a".repeat(40)); });
-reject("a fake current commit is refused", (x) => { x.commits[0] = "a".repeat(40); });
-reject("an extra object property is refused", (x) => { x.target["permission"] = "bypass"; });
+reject("an unreviewed commit is refused", (x) => {
+  x.commits.push("a".repeat(40));
+});
+reject("a fake current commit is refused", (x) => {
+  x.commits[0] = "a".repeat(40);
+});
+reject("an extra object property is refused", (x) => {
+  x.target["permission"] = "bypass";
+});

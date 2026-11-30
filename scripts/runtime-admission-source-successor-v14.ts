@@ -1643,13 +1643,12 @@ export function assertFiniteSourceGrant(
   // protected main/canaries retain the original, finite provider HEAD owns the new.
   for (const tree of [base, head]) {
     const entry = tree.entries.get(ADMISSION_EVIDENCE_WORKFLOW);
-    const expected = executor.mode === "push" && tree === head
-      ? "b86459dddde58b4a55d55e329811b09fb8234ee0"
-      : ADMISSION_EVIDENCE_WORKFLOW_BLOB;
+    const expected =
+      executor.mode === "push" && tree === head
+        ? "b86459dddde58b4a55d55e329811b09fb8234ee0"
+        : ADMISSION_EVIDENCE_WORKFLOW_BLOB;
     assert.ok(
-      entry?.type === "blob" &&
-        entry.mode === "100644" &&
-        entry.sha === expected,
+      entry?.type === "blob" && entry.mode === "100644" && entry.sha === expected,
       "The finite third-owner admission-evidence file image differs from PR498",
     );
   }

@@ -39,10 +39,12 @@ async function get(path: string): Promise<unknown> {
     },
   });
   assert.equal(response.status, 200, "Provider snapshot unavailable: HTTP " + response.status);
-  return await response.json() as unknown;
+  return (await response.json()) as unknown;
 }
 function validatePull(raw: unknown): void {
-  const pull = mapping(raw), base = mapping(pull["base"]), head = mapping(pull["head"]);
+  const pull = mapping(raw),
+    base = mapping(pull["base"]),
+    head = mapping(pull["head"]);
   assert.equal(pull["number"], target.target.pullRequest);
   assert.equal(pull["id"], target.target.pullId);
   assert.equal(pull["state"], "open");
@@ -63,7 +65,8 @@ function tree(raw: unknown, sha: string): Map<string, Mapping> {
   assert.equal(rootTree["truncated"], false, "Incomplete Git tree");
   const result = new Map<string, Mapping>();
   for (const entry of array(rootTree["tree"])) {
-    const leaf = mapping(entry), path = string(leaf["path"]);
+    const leaf = mapping(entry),
+      path = string(leaf["path"]);
     assert.ok(!result.has(path), "Repeated tree path");
     result.set(path, leaf);
   }
@@ -81,7 +84,11 @@ function shaOf(treeMap: Map<string, Mapping>, path: string): string | null {
 async function main(): Promise<void> {
   validatePull(await get(root + "/pulls/498"));
   const current = mapping(await get(root + "/branches/main"));
-  assert.equal(mapping(current["commit"])["sha"], target.target.baseSHA, "main advanced; requalify");
+  assert.equal(
+    mapping(current["commit"])["sha"],
+    target.target.baseSHA,
+    "main advanced; requalify",
+  );
   assert.equal(current["protected"], true, "Protected main required");
   const baseCommit = mapping(await get(root + "/git/commits/" + target.target.baseSHA));
   const headCommit = mapping(await get(root + "/git/commits/" + target.target.headSHA));
@@ -91,21 +98,27 @@ async function main(): Promise<void> {
   assert.equal(parents.length, 1);
   assert.equal(mapping(parents[0])["sha"], target.target.baseSHA);
   const commits = array(await get(root + "/pulls/498/commits?per_page=100"));
-  assert.deepEqual(commits.map((v) => mapping(v)["sha"]), target.commits);
+  assert.deepEqual(
+    commits.map((v) => mapping(v)["sha"]),
+    target.commits,
+  );
   const [before, after, files, comparison] = await Promise.all([
     get(root + "/git/trees/" + target.target.baseTreeSHA + "?recursive=1"),
     get(root + "/git/trees/" + target.target.headTreeSHA + "?recursive=1"),
     get(root + "/pulls/498/files?per_page=100"),
     get(root + "/compare/" + target.target.baseSHA + "..." + target.target.headSHA),
   ]);
-  const b = tree(before, target.target.baseTreeSHA), h = tree(after, target.target.headTreeSHA);
+  const b = tree(before, target.target.baseTreeSHA),
+    h = tree(after, target.target.headTreeSHA);
   const changed = array(files);
   assert.equal(changed.length, target.tuple.length, "Incomplete changed-file page");
-  const expected = new Map(target.tuple.map(([path, oldSha, newSha]) =>
-    [path, [oldSha, newSha]] as const));
+  const expected = new Map(
+    target.tuple.map(([path, oldSha, newSha]) => [path, [oldSha, newSha]] as const),
+  );
   const observed = new Set<string>();
   for (const raw of changed) {
-    const file = mapping(raw), path = string(file["filename"]);
+    const file = mapping(raw),
+      path = string(file["filename"]);
     assert.ok(!observed.has(path), "Duplicate path");
     observed.add(path);
     assert.equal(file["previous_filename"], undefined, "Rename/copy outside target");
@@ -124,29 +137,43 @@ async function main(): Promise<void> {
   assert.equal(cmp["behind_by"], 0);
   assert.equal(cmp["total_commits"], 1);
   assert.deepEqual(
-    array(cmp["files"]).map((v) => string(mapping(v)["filename"])).toSorted(),
+    array(cmp["files"])
+      .map((v) => string(mapping(v)["filename"]))
+      .toSorted(),
     [...expected.keys()].toSorted(),
   );
-  const authority = mapping(await get(root + "/git/blobs/4549f390eaaae82984223dfc2dd26852fddbf149"));
+  const authority = mapping(
+    await get(root + "/git/blobs/4549f390eaaae82984223dfc2dd26852fddbf149"),
+  );
   assert.equal(authority["sha"], "4549f390eaaae82984223dfc2dd26852fddbf149");
   assert.equal(authority["encoding"], "base64");
-  const payload: unknown = JSON.parse(Buffer.from(
-    string(authority["content"]).replace(/\s/gu, ""), "base64",
-  ).toString("utf8"));
-  assert.deepEqual(payload, { schema_version: 1, runtime: null, token: null, ef: null, orch: null });
+  const payload: unknown = JSON.parse(
+    Buffer.from(string(authority["content"]).replace(/\s/gu, ""), "base64").toString("utf8"),
+  );
+  assert.deepEqual(payload, {
+    schema_version: 1,
+    runtime: null,
+    token: null,
+    ef: null,
+    orch: null,
+  });
   validatePull(await get(root + "/pulls/498"));
-  assert.equal(mapping(mapping(await get(root + "/branches/main"))["commit"])["sha"],
-    target.target.baseSHA);
-  process.stdout.write(JSON.stringify({
-    result: "READ_ONLY_FINITE_TARGET_PREPARATION_VERIFIED",
-    note: "not an authorization, V14 source qualification, protected-ruleset transition or consumer E2E",
-    head: target.target.headSHA,
-    base: target.target.baseSHA,
-    tree: target.target.headTreeSHA,
-    files: changed.length,
-    added: target.tuple.filter(([, oldSha]) => oldSha === null).length,
-    modified: target.tuple.filter(([, oldSha]) => oldSha !== null).length,
-    authority: "exact four-null Git blob",
-  }) + "\n");
+  assert.equal(
+    mapping(mapping(await get(root + "/branches/main"))["commit"])["sha"],
+    target.target.baseSHA,
+  );
+  process.stdout.write(
+    JSON.stringify({
+      result: "READ_ONLY_FINITE_TARGET_PREPARATION_VERIFIED",
+      note: "not an authorization, V14 source qualification, protected-ruleset transition or consumer E2E",
+      head: target.target.headSHA,
+      base: target.target.baseSHA,
+      tree: target.target.headTreeSHA,
+      files: changed.length,
+      added: target.tuple.filter(([, oldSha]) => oldSha === null).length,
+      modified: target.tuple.filter(([, oldSha]) => oldSha !== null).length,
+      authority: "exact four-null Git blob",
+    }) + "\n",
+  );
 }
 await main();

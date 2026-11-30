@@ -2,10 +2,7 @@
   "schemaVersion": 1,
   "profile": "typescript-node",
   "typecheck": {
-    "projects": [
-      "tsconfig.tooling.json",
-      "tsconfig.runtime-admission-source-successor-v14.json"
-    ]
+    "projects": ["tsconfig.tooling.json", "tsconfig.runtime-admission-source-successor-v14.json"]
   },
   "lint": {
     "config": "oxlint.json",
