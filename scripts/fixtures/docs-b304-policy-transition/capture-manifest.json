@@ -1,0 +1,162 @@
+{
+  "classification": "INERT_RETAINED_UNIT_TEST_INPUTS",
+  "assembled_at": "2026-11-28T23:20:46Z",
+  "scope": "Original provider and source responses; future authority/target/controller fixtures are synthetic and confer no execution qualification.",
+  "files": [
+    {
+      "path": "runtime-provider.json.gz",
+      "bytes": 299098,
+      "sha256": "900c8a4adad6ac17b5e345f733f7eef890ce64305ea48487b03e1fd540b1ddf7",
+      "gzip_sha256": "be03efa761176e52ee909914fe787f7999deae14b58c5c9383320d9730c504ab",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/runs/46083506664",
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/runs/46083506664/attempts/1",
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/commits/9655a4d5ccd97f1dee823fe7bc1660f72a58648c/check-runs?per_page=100&page=1&filter=all"
+      ]
+    },
+    {
+      "path": "runtime-jobs.json.gz",
+      "bytes": 11465,
+      "sha256": "b0bf40d6aa131d25720806d61fd07b654029d17eca14eaa6218e77dacf65da25",
+      "gzip_sha256": "6c37dbef398d6ff68cc50f009a07f1772e0a446117e060e3914436d770287fcd",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/runs/46083506664/attempts/1/jobs?per_page=100"
+      ]
+    },
+    {
+      "path": "runtime-authorize.log.gz",
+      "bytes": 30060,
+      "sha256": "df66ff8d7c35909599f0cd55c4982878edb5f81f9ef437a9407fbf392299faed",
+      "gzip_sha256": "f2e7b35d23b8c22a23444be5ed1e272e7729635c7a584fb879f8da06a1f14b2a",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/jobs/140787676980/logs"
+      ]
+    },
+    {
+      "path": "runtime-qualification.log.gz",
+      "bytes": 3335,
+      "sha256": "d28500dbffc8e11d67d25c1df0fc3837e6b1212e1fd492a2ddc7b4ec4e389684",
+      "gzip_sha256": "092dd54ef0b3df00130dfaba04f06505a1a14c5f2f7391f873e7607bceccba15",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/jobs/140787874496/logs"
+      ]
+    },
+    {
+      "path": "runtime-aggregate.log.gz",
+      "bytes": 2754,
+      "sha256": "01cec507fef9e4c1fe8441513a14724ca0e9ada418a3ededada029f7946c9cdd",
+      "gzip_sha256": "608cce757fa32c7e75bb4e6d40edc5eac333526769d57fa6ed9a4fa35070f5f9",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/jobs/140789161737/logs"
+      ]
+    },
+    {
+      "path": "runtime-source-files.json.gz",
+      "bytes": 7715,
+      "sha256": "8a01b51ee536e52fd615e095238f08bc978ec5442692da99c3e844325cc124b5",
+      "gzip_sha256": "3cfe476a9bb8f380653d5762e348c348ff3d9773ee00e5f87cd22c8458245d92",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/contents/.github/workflows/docs-protocol.yml?ref=9655a4d5ccd97f1dee823fe7bc1660f72a58648c",
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/contents/architecture/foundation/docs-consumer-integration.json?ref=9655a4d5ccd97f1dee823fe7bc1660f72a58648c",
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/contents/architecture/foundation/docs-protocol-managed-state.json?ref=9655a4d5ccd97f1dee823fe7bc1660f72a58648c",
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/contents/.github/workflows/ci-nightly.yml?ref=9655a4d5ccd97f1dee823fe7bc1660f72a58648c"
+      ]
+    },
+    {
+      "path": "token-provider.json.gz",
+      "bytes": 145132,
+      "sha256": "2c8a08de7e2e213acc4a9c12e8fe9cbe96874ce161817853bd2dad02312ea559",
+      "gzip_sha256": "18484c0f09a886bce7f7e3d120de74497f2c5fd4fffd4e7c465079d57b19c1e4",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/actions/runs/46083512955",
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/actions/runs/46083512955/attempts/1",
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/commits/42c88484f5d97335c0ebac0624d3f53583768d93/check-runs?per_page=100&page=1&filter=all"
+      ]
+    },
+    {
+      "path": "token-jobs.json.gz",
+      "bytes": 11529,
+      "sha256": "1d7ba66b9b3ba4e197110c19dac9302a84d0ebb02ab373c612a286fc70b04900",
+      "gzip_sha256": "f88363a1848a72f2e1ba56742965db7d6ace1dbe0454f769bd39f5f5132303e4",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/actions/runs/46083512955/attempts/1/jobs?per_page=100"
+      ]
+    },
+    {
+      "path": "token-authorize.log.gz",
+      "bytes": 29901,
+      "sha256": "6f5cad708d26872f4f05ef282f0b57bd7d57ebeff09904ba10dac9134ed998e9",
+      "gzip_sha256": "2890b53f50172047ac87f4e031ddde6364ba1d83d616f35d1e85a749ec1a5c59",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/actions/jobs/140787697147/logs"
+      ]
+    },
+    {
+      "path": "token-qualification.log.gz",
+      "bytes": 3357,
+      "sha256": "e2e0c59664d1ddc895f64fab56bbf12ec2bb53cc72ce3d7e0e4bca4d3fe689af",
+      "gzip_sha256": "8dd9a8f63dfb2735490caeb28419f70fc45bf04765184050987343d7edecd1c1",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/actions/jobs/140788318964/logs"
+      ]
+    },
+    {
+      "path": "token-aggregate.log.gz",
+      "bytes": 2761,
+      "sha256": "6d080ae482115e34f09e01ca139e1a6777efbd8c0fa17a4f02f41ec42f2206b1",
+      "gzip_sha256": "2ae8278c0859bd1ef27400185d38f3115a25742a9cd1d90494ae68db6bc6054b",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/actions/jobs/140789031965/logs"
+      ]
+    },
+    {
+      "path": "token-source-files.json.gz",
+      "bytes": 7204,
+      "sha256": "83e2011fcfd9710cd5ee22e9d34196b321a78aad5d22b31ee62b4a02fbb9d45e",
+      "gzip_sha256": "6ad3a56ae54f5c7654eff53cf68efc07f0dab4719f14aa3c9b24c976b55ed86c",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/contents/.github/workflows/docs-protocol.yml?ref=42c88484f5d97335c0ebac0624d3f53583768d93",
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/contents/architecture/foundation/docs-consumer-integration.json?ref=42c88484f5d97335c0ebac0624d3f53583768d93",
+        "https://api.github.com/repos/agent-teams-ai/agent-teams-token/contents/architecture/foundation/docs-protocol-managed-state.json?ref=42c88484f5d97335c0ebac0624d3f53583768d93"
+      ]
+    },
+    {
+      "path": "runtime-nightly-provider.json.gz",
+      "bytes": 198487,
+      "sha256": "4e8fdcc29dea88f8831e833d3f303fc3b298715e4b3f3830727ff84e5763677b",
+      "gzip_sha256": "6c191f96e700f5583e480a80873670ae69ea3d3ef237fe2e99ebc3621af1ddf3",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/runs/46128053311",
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/runs/46128053311/attempts/1",
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/runs/46128053311/attempts/1/jobs?per_page=100"
+      ]
+    },
+    {
+      "path": "runtime-nightly-authorize.log.gz",
+      "bytes": 30060,
+      "sha256": "2e6ce317e684ce796696f8214e60fa3e34fe3e8b1da6ba05c93a6a99402018e6",
+      "gzip_sha256": "b4248e0cabf717b2b5b7ecb63d004fba6b3552fdff34d9af590189afa4add9e9",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/jobs/140926934386/logs"
+      ]
+    },
+    {
+      "path": "runtime-nightly-qualification.log.gz",
+      "bytes": 3333,
+      "sha256": "a42aa8fb8faf564f76e2767589654026cd669d3bde0e5ee5cb7ce6d8a70f3e60",
+      "gzip_sha256": "7dcdecec88f5b699e924e651683c320c045c2e815eae48f0928a58ef7e155628",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/jobs/140927036071/logs"
+      ]
+    },
+    {
+      "path": "runtime-nightly-aggregate.log.gz",
+      "bytes": 2754,
+      "sha256": "a67485558fc1c02da34a7fc2be14410ea8c8c826dd20cae1a337a60ca9af8b94",
+      "gzip_sha256": "5378836111707081edd57ea3f72bff40865a430496ebb3768d88c916f003321b",
+      "origins": [
+        "https://api.github.com/repos/agent-teams-ai/agent-runtime/actions/jobs/140927070914/logs"
+      ]
+    }
+  ]
+}
