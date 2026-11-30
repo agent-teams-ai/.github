@@ -2277,6 +2277,7 @@ void test("the full central test route reaches the actual dedicated strict succe
         (path) =>
           path.includes("/scripts/runtime-admission-source-successor-v14.") ||
           path.includes("/scripts/runtime-admission-source-successor-v14-target.") ||
+          path.includes("/scripts/runtime-admission-source-successor-v14-provider.") ||
           path.includes("/scripts/runtime-admission-source-successor-v7-owners.") ||
           path.includes("/scripts/runtime-admission-source-successor-v7-target."),
       )
