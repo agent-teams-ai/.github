@@ -3234,10 +3234,10 @@ void test("finite policy source preserves registry and admits only the exact ine
     "scripts/fixtures/docs-b304-policy-transition/token-source-files.json.gz",
   ];
   assert.deepEqual(
-    [...addedPaths].sort(),
+    addedPaths.toSorted(),
     TARGET_TUPLE.filter(([, before]) => before === null)
       .map(([path]) => path)
-      .sort(),
+      .toSorted(),
     "Exact PR498 24-file addition census must be complete",
   );
   for (const path of addedPaths) {
