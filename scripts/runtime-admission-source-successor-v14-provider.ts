@@ -5,9 +5,12 @@ import {
 } from "./runtime-admission-source-successor-v14-target.ts";
 
 type Mapping = Record<string, unknown>;
+function isMapping(value: unknown): value is Mapping {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
 function mapping(value: unknown): Mapping {
-  assert.ok(value !== null && typeof value === "object" && !Array.isArray(value));
-  return value as Mapping;
+  assert.ok(isMapping(value));
+  return value;
 }
 function array(value: unknown): unknown[] {
   assert.ok(Array.isArray(value));
@@ -68,7 +71,9 @@ function tree(raw: unknown, sha: string): Map<string, Mapping> {
 }
 function shaOf(treeMap: Map<string, Mapping>, path: string): string | null {
   const leaf = treeMap.get(path);
-  if (!leaf) return null;
+  if (!leaf) {
+    return null;
+  }
   assert.equal(leaf["mode"], "100644", "Nonregular/executable target file");
   assert.equal(leaf["type"], "blob", "Target file is not a blob");
   return string(leaf["sha"]);

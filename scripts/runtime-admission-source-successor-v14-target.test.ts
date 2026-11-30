@@ -15,7 +15,12 @@ type MutableBinding = {
   commits: string[];
 };
 function fixture(): MutableBinding {
-  return structuredClone(requireTargetBinding()) as unknown as MutableBinding;
+  const binding = requireTargetBinding();
+  return {
+    target: { ...binding.target },
+    tuple: binding.tuple.map((row) => [...row]),
+    commits: [...binding.commits],
+  };
 }
 function reject(name: string, change: (value: MutableBinding) => void): void {
   void test(name, () => {
