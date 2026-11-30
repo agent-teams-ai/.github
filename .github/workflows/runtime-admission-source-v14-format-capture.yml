@@ -41,8 +41,25 @@ jobs:
             toolchain.config.json
             tsconfig.tooling.json
           )
-          pnpm exec oxfmt --version
-          pnpm exec oxfmt --write "${files[@]}"
+          node - "${files[@]}" <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const cp = require("node:child_process");
+          const root = fs.realpathSync("node_modules/stack-toolchain");
+          const pkgDir = fs.realpathSync(path.resolve(root, "../oxfmt"));
+          const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
+          if (pkg.name !== "oxfmt") throw Error("Pinned Stack formatter dependency is not oxfmt");
+          const binEntry = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.oxfmt;
+          if (typeof binEntry !== "string") throw Error("Formatter executable is missing");
+          const exe = path.resolve(pkgDir, binEntry);
+          if (!exe.startsWith(pkgDir + path.sep)) throw Error("Formatter escaped installed package");
+          const files = process.argv.slice(2);
+          if (files.length !== 8) throw Error("Only eight explicit files are allowed");
+          for (const args of [["--version"], ["--write", ...files]]) {
+            const result = cp.spawnSync(exe, args, { stdio: "inherit", timeout: 120000 });
+            if (result.error || result.status !== 0) throw Error("Pinned formatter execution failed");
+          }
+          NODE
           git diff --check
           node -e 'const c=require("node:child_process");const files=c.execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split("\n").filter(Boolean);if(files.length!==8||files.some(p=>!process.argv.slice(1).includes(p)))throw Error("Unexpected formatter changes: "+files.join(","))' "${files[@]}"
           pnpm exec stack-toolchain format:check
