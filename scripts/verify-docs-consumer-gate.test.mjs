@@ -1056,6 +1056,243 @@ for (const [policyVersion, expectedNode, expectedPnpm] of [
   });
 }
 
+
+function combinedV3RolloutFixtures() {
+  const efSource = cohortV3Fixture("3.1.0");
+  const orchestratorSource = cohortV3Fixture("3.1.0");
+  const efRepository = {
+    id: 1333298097,
+    fullName: "agent-teams-ai/extension-foundation",
+  };
+  const orchestratorRepository = {
+    id: 1310245598,
+    fullName: "agent-teams-ai/agent-teams-orchestrator",
+  };
+  const origin = structuredClone(efSource.registry.cohorts[0]);
+  const efTarget = structuredClone(efSource.registry.cohorts.at(-1));
+  const orchestratorTarget = structuredClone(orchestratorSource.registry.cohorts.at(-1));
+  const originId = "docs-2026-10-03-stable31";
+
+  Object.assign(origin, {
+    cohort_id: originId,
+    channel: "stable",
+    canary_repositories: [
+      {
+        repository_id: efRepository.id,
+        repository: efRepository.fullName,
+      },
+      {
+        repository_id: orchestratorRepository.id,
+        repository: orchestratorRepository.fullName,
+      },
+    ],
+  });
+  origin.record_digest = cohortRecordDigest(origin);
+
+  const configureTarget = (record, cohortId, repository, candidateDigest) => {
+    Object.assign(record, {
+      cohort_id: cohortId,
+      channel: "stable",
+      candidate_digest: candidateDigest,
+      upgrade_from: [originId],
+      rollback_to: [originId],
+      canary_repositories: [
+        {
+          repository_id: repository.id,
+          repository: repository.fullName,
+        },
+      ],
+    });
+    record.record_digest = cohortRecordDigest(record);
+  };
+  configureTarget(
+    efTarget,
+    "docs-2026-11-29-stable37",
+    efRepository,
+    "sha256:" + "a".repeat(64),
+  );
+  configureTarget(
+    orchestratorTarget,
+    "docs-2026-11-27-orchestrator-v3",
+    orchestratorRepository,
+    "sha256:" + "c".repeat(64),
+  );
+
+  const rawEvents = [
+    ...efSource.registry.events.slice(0, 4).map((event) => ({
+      ...event,
+      cohort_id: originId,
+    })),
+    ...efSource.registry.events.slice(4).map((event) => ({
+      ...event,
+      cohort_id: efTarget.cohort_id,
+    })),
+    ...orchestratorSource.registry.events.slice(4).map((event, index) => ({
+      ...event,
+      cohort_id: orchestratorTarget.cohort_id,
+      effective_at: "2026-08-17T02:0" + index + ":00Z",
+    })),
+  ];
+  const events = [];
+  for (const [index, event] of rawEvents.entries()) {
+    const next = {
+      ...event,
+      sequence: index + 1,
+      previous_event_digest: events.at(-1)?.event_digest ?? null,
+    };
+    next.event_digest = cohortEventDigest(next);
+    events.push(next);
+  }
+  const registry = {
+    ...structuredClone(efSource.registry),
+    cohorts: [origin, efTarget, orchestratorTarget],
+    events,
+  };
+  const originQualification = events.find(
+    ({ cohort_id: cohortId, state }) => cohortId === originId && state === "QUALIFIED",
+  );
+  const originPackages = new Map(origin.packages.map((entry) => [entry.name, entry]));
+  const policyRows = [
+    [efRepository, efTarget],
+    [orchestratorRepository, orchestratorTarget],
+  ].map(([repository, target]) => {
+    const row = structuredClone(efSource.policy.repositories[0]);
+    Object.assign(row, {
+      repository: repository.fullName,
+      repository_id: repository.id,
+      cohort_binding_status: "rollout_pending",
+      desired_cohort_id: target.cohort_id,
+      desired_cohort_generation: 3,
+      observed_cohort_id: originId,
+      observed_cohort_generation: 2,
+      observed_cohort_record_digest: origin.record_digest,
+      observed_cohort_event_digest: originQualification.event_digest,
+      exact_package_version: originPackages.get("@agent-teams/docs-protocol").version,
+      exact_foundation_version: originPackages.get("@agent-teams/engineering-foundation").version,
+      reusable_workflow_revision: origin.reusable_workflow.revision,
+      v3_qualification_coordinates: { ...GENERATION3_COORDINATES },
+    });
+    return row;
+  });
+  const policy = { repositories: policyRows };
+
+  const bindConsumer = (source, repository, target) => {
+    const input = structuredClone(source);
+    input.registry = structuredClone(registry);
+    input.policy = structuredClone(policy);
+    input.repository = {
+      id: repository.id,
+      fullName: repository.fullName,
+      defaultBranch: "main",
+    };
+    input.asOf = "2026-08-18T00:00:00Z";
+    const profilePath = "architecture/foundation/docs-consumer-integration.json";
+    const managedPath = "architecture/foundation/docs-protocol-managed-state.json";
+    const profile = JSON.parse(input.files[profilePath]);
+    profile.repository = {
+      provider: "github",
+      id: String(repository.id),
+      nameWithOwner: repository.fullName,
+    };
+    const qualification = events.find(
+      ({ cohort_id: cohortId, state }) =>
+        cohortId === target.cohort_id && state === "QUALIFIED",
+    );
+    Object.assign(profile.cohort, {
+      cohortId: target.cohort_id,
+      channel: target.channel,
+      candidateDigest: target.candidate_digest,
+      recordDigest: target.record_digest,
+      qualificationEventDigest: qualification.event_digest,
+      eligibleAfter: target.eligible_after,
+      upgradeFrom: target.upgrade_from,
+      rollbackTo: target.rollback_to,
+    });
+    input.files[profilePath] = JSON.stringify(profile) + "\n";
+    input.files[managedPath] =
+      JSON.stringify(canonicalManagedProjection(profile, profile.cohort, profile.repository)) +
+      "\n";
+    return input;
+  };
+
+  return {
+    efRepository,
+    orchestratorRepository,
+    efTarget,
+    orchestratorTarget,
+    efInput: bindConsumer(efSource, efRepository, efTarget),
+    orchestratorInput: bindConsumer(
+      orchestratorSource,
+      orchestratorRepository,
+      orchestratorTarget,
+    ),
+  };
+}
+
+test("authorizes EF stable37 and Orchestrator v3 through the actual pinned consumer gate", () => {
+  const fixture = combinedV3RolloutFixtures();
+  const efAuthorization = authorizeConsumerGate(fixture.efInput);
+  assert.equal(efAuthorization.repositoryId, fixture.efRepository.id);
+  assert.equal(efAuthorization.cohortId, "docs-2026-11-29-stable37");
+  assert.deepEqual(efAuthorization.qualificationAuthority.canaryRepositories, [
+    {
+      repository_id: fixture.efRepository.id,
+      repository: fixture.efRepository.fullName,
+    },
+  ]);
+
+  const orchestratorAuthorization = authorizeConsumerGate(fixture.orchestratorInput);
+  assert.equal(orchestratorAuthorization.repositoryId, fixture.orchestratorRepository.id);
+  assert.equal(orchestratorAuthorization.cohortId, "docs-2026-11-27-orchestrator-v3");
+  assert.deepEqual(orchestratorAuthorization.qualificationAuthority.canaryRepositories, [
+    {
+      repository_id: fixture.orchestratorRepository.id,
+      repository: fixture.orchestratorRepository.fullName,
+    },
+  ]);
+
+  const wrongCanary = structuredClone(fixture.efInput);
+  const efPolicyEntry = wrongCanary.policy.repositories.find(
+    ({ repository_id: id }) => id === fixture.efRepository.id,
+  );
+  efPolicyEntry.desired_cohort_id = fixture.orchestratorTarget.cohort_id;
+  efPolicyEntry.desired_cohort_generation = 3;
+  const profilePath = "architecture/foundation/docs-consumer-integration.json";
+  const managedPath = "architecture/foundation/docs-protocol-managed-state.json";
+  const wrongProfile = JSON.parse(wrongCanary.files[profilePath]);
+  const wrongQualification = wrongCanary.registry.events.find(
+    ({ cohort_id: cohortId, state }) =>
+      cohortId === fixture.orchestratorTarget.cohort_id && state === "QUALIFIED",
+  );
+  Object.assign(wrongProfile.cohort, {
+    cohortId: fixture.orchestratorTarget.cohort_id,
+    channel: fixture.orchestratorTarget.channel,
+    candidateDigest: fixture.orchestratorTarget.candidate_digest,
+    recordDigest: fixture.orchestratorTarget.record_digest,
+    qualificationEventDigest: wrongQualification.event_digest,
+    eligibleAfter: fixture.orchestratorTarget.eligible_after,
+    upgradeFrom: fixture.orchestratorTarget.upgrade_from,
+    rollbackTo: fixture.orchestratorTarget.rollback_to,
+  });
+  wrongCanary.files[profilePath] = JSON.stringify(wrongProfile) + "\n";
+  wrongCanary.files[managedPath] =
+    JSON.stringify(
+      canonicalManagedProjection(
+        wrongProfile,
+        wrongProfile.cohort,
+        wrongProfile.repository,
+      ),
+    ) + "\n";
+  assert.throws(
+    () => authorizeConsumerGate(wrongCanary),
+    {
+      name: "GatePolicyError",
+      message:
+        "Requested Cohort state QUALIFIED is neither selectable nor supported for this repository.",
+    },
+  );
+});
+
 test("rejects generation3 profile, schema, generation, policy, and physical-canary mixes", () => {
   const wrongProfile = cohortV3Fixture();
   const profilePath = "architecture/foundation/docs-consumer-integration.json";
