@@ -1056,7 +1056,6 @@ for (const [policyVersion, expectedNode, expectedPnpm] of [
   });
 }
 
-
 function combinedV3RolloutFixtures() {
   const efSource = cohortV3Fixture("3.1.0");
   const orchestratorSource = cohortV3Fixture("3.1.0");
@@ -1234,28 +1233,22 @@ test("authorizes EF stable37 and Orchestrator v3 through the actual pinned consu
   const efAuthorization = authorizeConsumerGate(fixture.efInput);
   assert.equal(efAuthorization.repositoryId, fixture.efRepository.id);
   assert.equal(efAuthorization.cohortId, "docs-2026-11-29-stable37");
-  assert.deepEqual(
-    efAuthorization.qualificationAuthority.canaryRepositories,
-    [
-      {
-        repository_id: fixture.efRepository.id,
-        repository: fixture.efRepository.fullName,
-      },
-    ],
-  );
+  assert.deepEqual(efAuthorization.qualificationAuthority.canaryRepositories, [
+    {
+      repository_id: fixture.efRepository.id,
+      repository: fixture.efRepository.fullName,
+    },
+  ]);
 
   const orchestratorAuthorization = authorizeConsumerGate(fixture.orchestratorInput);
   assert.equal(orchestratorAuthorization.repositoryId, fixture.orchestratorRepository.id);
   assert.equal(orchestratorAuthorization.cohortId, "docs-2026-11-27-orchestrator-v3");
-  assert.deepEqual(
-    orchestratorAuthorization.qualificationAuthority.canaryRepositories,
-    [
-      {
-        repository_id: fixture.orchestratorRepository.id,
-        repository: fixture.orchestratorRepository.fullName,
-      },
-    ],
-  );
+  assert.deepEqual(orchestratorAuthorization.qualificationAuthority.canaryRepositories, [
+    {
+      repository_id: fixture.orchestratorRepository.id,
+      repository: fixture.orchestratorRepository.fullName,
+    },
+  ]);
 
   const wrongCanary = structuredClone(fixture.efInput);
   const efPolicyEntry = wrongCanary.policy.repositories.find(
@@ -1284,14 +1277,11 @@ test("authorizes EF stable37 and Orchestrator v3 through the actual pinned consu
   wrongCanary.files[managedPath] = `${JSON.stringify(
     canonicalManagedProjection(wrongProfile, wrongProfile.cohort, wrongProfile.repository),
   )}\n`;
-  assert.throws(
-    () => authorizeConsumerGate(wrongCanary),
-    {
-      name: "GatePolicyError",
-      message:
-        "Requested Cohort state QUALIFIED is neither selectable nor supported for this repository.",
-    },
-  );
+  assert.throws(() => authorizeConsumerGate(wrongCanary), {
+    name: "GatePolicyError",
+    message:
+      "Requested Cohort state QUALIFIED is neither selectable nor supported for this repository.",
+  });
 });
 
 test("rejects generation3 profile, schema, generation, policy, and physical-canary mixes", () => {
