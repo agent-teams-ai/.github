@@ -1,0 +1,86 @@
+# Read-only artifact capture: never pushes Git, publishes status or changes policy.
+name: V14 Source Formatter Capture
+on:
+  push:
+    branches:
+      - prep/runtime-admission-v14-one-file-format-20261130
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26.11.1"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.18.0
+          run_install: false
+          cache: false
+      - run: pnpm install --frozen-lockfile --config.engine-strict=true --strict-peer-dependencies
+      - name: Format only eight audited source/profile paths with pinned native formatter
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            scripts/runtime-admission-source-successor-v14.test.ts
+          )
+          node - "${files[@]}" <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const cp = require("node:child_process");
+          const root = fs.realpathSync("node_modules/stack-toolchain");
+          const pkgDir = fs.realpathSync(path.resolve(root, "../oxfmt"));
+          const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
+          if (pkg.name !== "oxfmt") throw Error("Pinned Stack formatter dependency is not oxfmt");
+          const binEntry = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.oxfmt;
+          if (typeof binEntry !== "string") throw Error("Formatter executable is missing");
+          const exe = path.resolve(pkgDir, binEntry);
+          if (!exe.startsWith(pkgDir + path.sep)) throw Error("Formatter escaped installed package");
+          const files = process.argv.slice(2);
+          if (files.length !== 1) throw Error("Only one explicit file is allowed");
+          for (const args of [["--version"], ["--write", ...files]]) {
+            const result = cp.spawnSync(exe, args, { stdio: "inherit", timeout: 120000 });
+            if (result.error || result.status !== 0) throw Error("Pinned formatter execution failed");
+          }
+          NODE
+          git diff --check
+          node -e 'const c=require("node:child_process");const files=c.execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split("\n").filter(Boolean);if(files.length!==1||files.some(p=>!process.argv.slice(1).includes(p)))throw Error("Unexpected formatter changes: "+files.join(","))' "${files[@]}"
+          pnpm exec stack-toolchain format:check
+          mkdir -p "$RUNNER_TEMP/v14-formatted"
+          for file in "${files[@]}"; do
+            mkdir -p "$RUNNER_TEMP/v14-formatted/$(dirname "$file")"
+            cp "$file" "$RUNNER_TEMP/v14-formatted/$file"
+            sha256sum "$file"
+          done
+      - name: Emit public formatter bytes in bounded, checksum-labelled chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            scripts/runtime-admission-source-successor-v14.test.ts
+          )
+          for file in "${files[@]}"; do
+            copy="$RUNNER_TEMP/v14-formatted/$file"
+            test -f "$copy"
+            printf '@@V14BEGIN@@ %s %s %s\n' "$file" "$(wc -c < "$copy" | tr -d ' ')" "$(sha256sum "$copy" | cut -d' ' -f1)"
+            base64 -w0 "$copy" | fold -w 2048
+            printf '@@V14END@@ %s\n' "$file"
+          done
+      - name: Preserve exact formatted bytes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
+        with:
+          name: v14-single-formatted-file
+          path: ${{ runner.temp }}/v14-formatted
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 15
