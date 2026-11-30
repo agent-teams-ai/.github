@@ -1,0 +1,49 @@
+# Inert read-only preparation; no status publication or branch-rule changes.
+name: V14 Finite Target Preparation
+
+on:
+  push:
+    branches:
+      - prep/runtime-admission-source-successor-v14-20261130
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: v14-finite-target-preparation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  finite:
+    name: Read-only finite PR498 target verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26.11.1"
+          package-manager-cache: false
+      - name: Confirm exact native runtime
+        run: node -e "if (process.version !== 'v26.11.1') throw Error('Wrong Node')"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.18.0
+          run_install: false
+          cache: false
+      - name: Install strict frozen tooling
+        run: pnpm install --frozen-lockfile --config.engine-strict=true --strict-peer-dependencies
+      - name: Compile exact narrow target with TypeScript 7
+        run: |
+          node scripts/compiler-floor.ts
+          pnpm exec stack-toolchain compile --project tsconfig.runtime-admission-source-successor-v14.json
+      - name: Test the exact tuple and tamper refusals
+        run: node --test scripts/runtime-admission-source-successor-v14-target.test.ts
+      - name: Verify actual provider PR/commits/trees/inert-authority
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/runtime-admission-source-successor-v14-provider.ts
