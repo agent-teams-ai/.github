@@ -1282,11 +1282,7 @@ test("authorizes EF stable37 and Orchestrator v3 through the actual pinned consu
   });
   wrongCanary.files[profilePath] = `${JSON.stringify(wrongProfile)}\n`;
   wrongCanary.files[managedPath] = `${JSON.stringify(
-    canonicalManagedProjection(
-      wrongProfile,
-      wrongProfile.cohort,
-      wrongProfile.repository,
-    ),
+    canonicalManagedProjection(wrongProfile, wrongProfile.cohort, wrongProfile.repository),
   )}\n`;
   assert.throws(
     () => authorizeConsumerGate(wrongCanary),
