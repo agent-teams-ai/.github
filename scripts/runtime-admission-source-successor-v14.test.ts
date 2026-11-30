@@ -1072,7 +1072,11 @@ void test("post-integration ordinary delegation protects every newly critical ru
       } else {
         const tuple = TARGET_TUPLE.find(([name]) => name === path);
         assert.ok(entry?.type === "blob" && entry.mode === "100644", revision + ":" + path);
-        assert.deepEqual(tuple, [path, null, entry.sha], "Only exact finite source image is admitted");
+        assert.deepEqual(
+          tuple,
+          [path, null, entry.sha],
+          "Only exact finite source image is admitted",
+        );
       }
     }
   }
