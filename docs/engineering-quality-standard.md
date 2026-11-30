@@ -174,10 +174,25 @@ packages. Apply this rule at the actual public/reusable boundary, including
 static modules that are independently consumed; it does not require a package
 per internal interface, feature slice, use case or helper.
 
+A cohesive internal same-release module that has no independent contract-only
+consumer, deployment or replacement requirement may keep separate public
+entrypoints within one package, or keep private ports as ordinary source.
+Apply the stricter adopted local module standard where applicable. Separate
+contract packages are mandatory at independent public/replacement/portability
+boundaries; do not weaken that separation merely because a bundler can remove
+unused JavaScript. Tree shaking affects a particular emitted bundle, not the
+package installation graph, versioning, publication or trust boundary.
+Use explicit subpath exports, ESM, type-only imports and accurate side-effect
+metadata; verify packed import/dependency closure and actual bundled and
+unbundled behavior where relevant. A package split by itself is not isolation
+or an obligation to publish packages on separate release trains.
+
 - Publish a small, owner-scoped public contract package, usable without
   installing an implementation, Host, UI framework or infrastructure SDK.
-  Keep exports deliberate, dependencies limited to relevant public contracts,
-  and imports inert. Never expose foreign private classes, mutable globals,
+  Keep exports deliberate, dependencies limited to relevant public contracts
+  and an applicable admitted narrow authoring descriptor API, and imports
+  inert. Preserve the selected GM CMS contract rules; do not introduce a
+  second descriptor protocol. Never expose foreign private classes, mutable globals,
   internal aggregates or implementation-only types through the contract.
 - Implementation packages conform to those contracts and keep domain,
   application, adapter and composition responsibilities explicit. Transport
@@ -220,7 +235,10 @@ migration. If an existing adoption profile needs a stronger package rule,
 record it through its owning review rather than silently reinterpreting FMS.
 
 Use the [evolution-ready guide](architecture/evolution-readiness.md) for
-first-contract evidence. Installed-extension specifics belong in the
+first-contract evidence. The [maintained research priority and evidence register](https://github.com/agent-teams-ai/engineering-research/blob/5e12b42fd467490f799c0e11137ac29b0c38211d/docs/studies/headless-plugin-and-module-architecture-2026-11-30.md#maintained-evidence-and-priority-register-2026-11-30)
+records the bounded package-install/ESM spike, outstanding bundler and
+toolchain qualification, research priorities and conditional triggers.
+Consult it for applicable evidence; do not treat its status as a new gate. Installed-extension specifics belong in the
 [Extension Foundation delivery plan](https://github.com/agent-teams-ai/extension-foundation/pull/76);
 research and counterexamples are in
 [Engineering Research #34](https://github.com/agent-teams-ai/engineering-research/pull/34).
