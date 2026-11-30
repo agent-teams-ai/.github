@@ -451,7 +451,9 @@ Its own focused and full native results remain pending at this source checkpoint
 immutable controls, canaries, ordinary merge and predecessor restoration remain
 the separate delivery route above.
 
-## ORCH pending-retarget amendment (2026-11-29)
+## ORCH pending-retarget amendment (2026-11-29; superseded v5 proposal)
+
+**Historical only:** the v5 record/event, digests and desired target described in this section were superseded by the actually QUALIFIED `docs-2026-11-29-orchestrator-v6` binding. The current finite owner's accepted literal target is v6 (see [Isolated current target preparation](#isolated-current-target-preparation-2026-11-29-utc) below), not v5. This section preserves the prior reasoning, not an executable selection or current authorization. All four authority slots remain null pending the separately qualified V14 source transition and wave/consumer admission.
 
 The fourth and final literal slot is `orch`, repository
 `agent-teams-ai/agent-teams-orchestrator` (`1310245598`). The existing Runtime,
