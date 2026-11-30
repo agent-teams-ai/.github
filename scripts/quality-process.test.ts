@@ -598,6 +598,8 @@ void test(
         "pnpm-workspace.yaml",
         "oxlint.json",
         "tsconfig.tooling.json",
+        // Stack validates the complete typecheck project census even for a lint invocation.
+        "tsconfig.runtime-admission-source-successor-v14.json",
         "foundation.config.yaml",
         ".node-version",
         ".github/workflows/ci.yml",

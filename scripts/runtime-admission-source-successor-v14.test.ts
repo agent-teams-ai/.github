@@ -1066,11 +1066,14 @@ void test("post-integration ordinary delegation protects every newly critical ru
       assert.ok(entry?.type === "blob" && entry.mode === "100644", revision + ":" + path);
     }
     for (const path of absentRuntimeInputs) {
-      assert.equal(
-        actual.tree.find((entry) => entry.path === path),
-        undefined,
-        revision + ":" + path,
-      );
+      const entry = actual.tree.find((item) => item.path === path);
+      if (revision === TARGET.baseSHA) {
+        assert.equal(entry, undefined, "New B304 helper must not predate PR498: " + path);
+      } else {
+        const tuple = TARGET_TUPLE.find(([name]) => name === path);
+        assert.ok(entry?.type === "blob" && entry.mode === "100644", revision + ":" + path);
+        assert.deepEqual(tuple, [path, null, entry.sha], "Only exact finite source image is admitted");
+      }
     }
   }
   for (const path of installedCriticalInputs) {
@@ -2224,6 +2227,7 @@ void test("the full central test route reaches the actual dedicated strict succe
     "scripts/runtime-admission-source-successor-v7-owners.test.ts",
     "scripts/runtime-admission-source-successor-v7-target.ts",
     "scripts/runtime-admission-source-successor-v14-target.test.ts",
+    "scripts/runtime-admission-source-successor-v14-provider.ts",
   ];
   assert.deepEqual(project, { extends: "./tsconfig.tooling.json", include: files });
   const owner = createRequire(
@@ -3120,13 +3124,13 @@ void test("frozen V4 installation stays unchanged but cannot receive a new finit
   );
 });
 
-void test("new B304 helper closure is refused even when both frozen owners see ordinary data", async () => {
+void test("unreviewed B304 helper mutations are refused even when both frozen owners see ordinary data", async () => {
   const previous = await import("./runtime-admission-source-successor-v4.ts");
   for (const [path, expectedStatus] of [
     ["scripts/docs-b304-registry-incident.ts", "modified"],
     ["scripts/docs-b304-recovery-staging.ts", "modified"],
-    ["scripts/docs-b304-policy-transition.ts", "added"],
-    ["scripts/docs-b304-policy-types.ts", "added"],
+    ["scripts/docs-b304-policy-transition.ts", "modified"],
+    ["scripts/docs-b304-policy-types.ts", "modified"],
   ] as const) {
     const f = ordinaryFixture();
     const before = f.envelope.baseTree.tree.find((entry) => entry.path === path);
@@ -3179,7 +3183,7 @@ void test("finite policy source keeps the actual retired B304 authority and help
   }
 });
 
-void test("policy 3.2 source preparation preserves registry bytes and omits the former adoption closure", () => {
+void test("finite policy source preserves registry and admits only the exact inert 24-file PR498 closure", () => {
   const base = treeAt(TARGET.baseSHA);
   const head = treeAt(TARGET.headSHA);
   const source = treeAt("HEAD");
@@ -3203,7 +3207,7 @@ void test("policy 3.2 source preparation preserves registry bytes and omits the 
       git("show", `${TARGET.headSHA}:${path}`),
     );
   }
-  for (const path of [
+  const addedPaths = [
     "docs/development/docs-b304-policy-transition-wip.md",
     "governance/docs-b304-policy-transition.json",
     "scripts/docs-b304-policy-fixtures.ts",
@@ -3228,15 +3232,43 @@ void test("policy 3.2 source preparation preserves registry bytes and omits the 
     "scripts/fixtures/docs-b304-policy-transition/token-provider.json.gz",
     "scripts/fixtures/docs-b304-policy-transition/token-qualification.log.gz",
     "scripts/fixtures/docs-b304-policy-transition/token-source-files.json.gz",
-  ]) {
-    for (const tree of [base, head, source]) {
-      assert.equal(
-        tree.tree.find((entry) => entry.path === path),
-        undefined,
-        "Source support cannot install the former consumer adoption closure: " + path,
+  ];
+  assert.deepEqual(
+    [...addedPaths].sort(),
+    TARGET_TUPLE.filter(([, before]) => before === null)
+      .map(([path]) => path)
+      .sort(),
+    "Exact PR498 24-file addition census must be complete",
+  );
+  for (const path of addedPaths) {
+    assert.equal(
+      base.tree.find((entry) => entry.path === path),
+      undefined,
+      "New finite helper must be absent from protected base: " + path,
+    );
+    const tuple = TARGET_TUPLE.find(([name]) => name === path);
+    assert.ok(tuple && tuple[1] === null, "Only the finite reviewed addition is admitted");
+    for (const tree of [head, source]) {
+      const entry = tree.tree.find((item) => item.path === path);
+      assert.ok(
+        entry?.type === "blob" && entry.mode === "100644" && entry.sha === tuple[2],
+        "Head/source must retain exact PR498 regular-file image: " + path,
       );
     }
+    assert.deepEqual(
+      git("show", `${TARGET.headSHA}:${path}`),
+      git("show", `HEAD:${path}`),
+      "Source adoption must retain exact new data bytes",
+    );
   }
+  const grant: unknown = JSON.parse(
+    git("show", `${TARGET.headSHA}:governance/docs-b304-policy-transition.json`).toString("utf8"),
+  );
+  assert.deepEqual(
+    grant,
+    { schema_version: 1, runtime: null, token: null, ef: null, orch: null },
+    "The only permitted new policy record is wholly inert",
+  );
 });
 
 /** Independent literal from provider blob a0ce73f0; only its immutable source pin varies. */
