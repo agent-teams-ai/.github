@@ -1,0 +1,62 @@
+# Read-only artifact capture: never pushes Git, publishes status or changes policy.
+name: V14 Source Formatter Capture
+on:
+  push:
+    branches:
+      - prep/runtime-admission-source-v14-format-20261130
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26.11.1"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.18.0
+          run_install: false
+          cache: false
+      - run: pnpm install --frozen-lockfile --config.engine-strict=true --strict-peer-dependencies
+      - name: Format only eight audited source/profile paths with pinned native formatter
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            docs/engineering-quality-profile.json
+            scripts/check-quality-scope.mjs
+            scripts/runtime-admission-source-successor-v14-provider.ts
+            scripts/runtime-admission-source-successor-v14-target.test.ts
+            scripts/runtime-admission-source-successor-v14-target.ts
+            scripts/runtime-admission-source-successor-v14.ts
+            toolchain.config.json
+            tsconfig.tooling.json
+          )
+          pnpm exec oxfmt --version
+          pnpm exec oxfmt --write "${files[@]}"
+          git diff --check
+          node -e 'const c=require("node:child_process");const files=c.execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split("\n").filter(Boolean);if(files.length!==8||files.some(p=>!process.argv.slice(1).includes(p)))throw Error("Unexpected formatter changes: "+files.join(","))' "${files[@]}"
+          pnpm exec stack-toolchain format:check
+          mkdir -p "$RUNNER_TEMP/v14-formatted"
+          for file in "${files[@]}"; do
+            mkdir -p "$RUNNER_TEMP/v14-formatted/$(dirname "$file")"
+            cp "$file" "$RUNNER_TEMP/v14-formatted/$file"
+            sha256sum "$file"
+          done
+      - name: Preserve exact formatted bytes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
+        with:
+          name: v14-eight-formatted-files
+          path: ${{ runner.temp }}/v14-formatted
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 15
