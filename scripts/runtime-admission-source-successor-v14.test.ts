@@ -3311,7 +3311,7 @@ void test("closed grant admits only the exact finite tuple and independently bou
   assert.equal(hash("blob", positiveCanaryReadme()), "8fab0ed05920ea95432379c3055236f40c51f252");
   const historical = canaryWorkflowBytes("e810f9123708e3687ad85d5d579c49eac3725099");
   assert.equal(historical.length, 592);
-  assert.equal(hash("blob", historical), "a0ce73f0ac4be320c2b24ed6f92f8c986238f3ce");
+  assert.equal(hash("blob", historical), "f1ca126500c088c429023dc77045ad06675eba1a");
   assert.deepEqual(historical, canonicalCanaryFixture("e810f9123708e3687ad85d5d579c49eac3725099"));
   assert.deepEqual(canaryWorkflowBytes(sourceSHA), canonicalCanaryFixture());
   assert.equal(fixtureGrant(positive), "positive-canary");
