@@ -1,0 +1,44 @@
+{
+  "evidenceClass": "preparatory-published-cohort-candidate",
+  "qualified": false,
+  "source": {
+    "repository": "agent-teams-ai/.github",
+    "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+    "tree": "470d0867396ea24c13fd46a992039f7ead6ad911",
+    "registryBlob": "da9e7b345fb93821e730ca59074c8113ac23f883"
+  },
+  "cohortId": "docs-2026-11-30-platform-v1",
+  "state": "PUBLISHED_UNQUALIFIED",
+  "candidateInputPath": "governance/evidence/docs-cohorts/docs-2026-11-30-platform-v1/candidate-input.json",
+  "candidateInputDigest": "sha256:b3daaacdc83d70d2ad8f4bff6788417135a80bb84cad54fc58a579a280ec8115",
+  "recordDigest": "sha256:334eb7e5745805c791b5ac71df211069f2fbcbb3069a2e7b57056265c12efbdb",
+  "initialEventDigest": "sha256:2f33aced06757e4f31686490b4879b30b6c4b34a2e6809a7df9831a51ad77d99",
+  "latestActualPublication": "2026-11-29T21:06:13.943Z",
+  "runtimeClosure": {
+    "schema_version": 2,
+    "domain": "agent-teams.docs-runtime-closure/v2",
+    "package_manager": "pnpm@11.20.0",
+    "lockfile_version": "9.0",
+    "package_count": 90,
+    "projection_path": "governance/docs-runtime-closures/sha256-938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325.json",
+    "digest": "sha256:938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325"
+  },
+  "retainedProducerEvidence": {
+    "sourceCohortId": "docs-2026-11-29-orchestrator-v6",
+    "sourceRecordDigest": "sha256:ba7404460d532f93d3f4802da3be3269a0beb43d5947d12da610f27cd7c1c830",
+    "sourceCandidateInputPath": "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/candidate-input.json",
+    "sourceCandidateInputBlob": "06be7fb3d6399eea264e6fad2b7284c789ace235",
+    "sourceCandidateInputDigest": "sha256:81d1069a785df398c3c6b47b13b8ae739dddd741b74ac1480f4b519c4d091724",
+    "sourcePublicationPath": "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/publication.json",
+    "sourceQualificationEventDigest": "sha256:809e2e874afe183455a444337b3012592c74c38c22f6f9946a5e28f3700e0663",
+    "scope": "The original five-package producer evidence and content-addressed runtime closure are reused as inputs. The historical qualification event is not evidence of qualification of this new record."
+  },
+  "verificationScope": {
+    "retainedSourceRegistryDigestChainVerified": true,
+    "freshNpmSignatureAuditExecuted": false,
+    "freshRuntimeClosureResolved": false,
+    "hostedTrustedQualificationCompleted": false,
+    "consumerCanaryExecuted": false
+  },
+  "scope": "Data-only candidate for Platform. Reuse exact published tuple and immutable closure without copying prior qualification. Fresh base-owned live verifier must check the new record. No rollout selection, grant, policy or workflow change."
+}
