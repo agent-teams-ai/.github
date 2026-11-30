@@ -3134,7 +3134,10 @@ void test("unreviewed B304 helper mutations are refused even when both frozen ow
   ] as const) {
     const f = ordinaryFixture();
     const before = f.envelope.baseTree.tree.find((entry) => entry.path === path);
-    assert.equal(before === undefined, expectedStatus === "added");
+    assert.ok(
+      before?.type === "blob" && before.mode === "100644",
+      "PR498 now owns an exact regular B304 helper before this unreviewed mutation: " + path,
+    );
     change(f, path, Buffer.from("// Unreviewed maintained runtime helper fixture\n"));
     assert.equal(f.envelope.files.find((entry) => entry.filename === path)?.status, expectedStatus);
     assert.equal(
