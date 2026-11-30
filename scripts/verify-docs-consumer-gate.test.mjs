@@ -1104,12 +1104,7 @@ function combinedV3RolloutFixtures() {
     });
     record.record_digest = cohortRecordDigest(record);
   };
-  configureTarget(
-    efTarget,
-    "docs-2026-11-29-stable37",
-    efRepository,
-    "sha256:" + "a".repeat(64),
-  );
+  configureTarget(efTarget, "docs-2026-11-29-stable37", efRepository, "sha256:" + "a".repeat(64));
   configureTarget(
     orchestratorTarget,
     "docs-2026-11-27-orchestrator-v3",
@@ -1126,12 +1121,11 @@ function combinedV3RolloutFixtures() {
       ...event,
       cohort_id: efTarget.cohort_id,
     })),
-    ...orchestratorSource.registry.events.slice(4).map((event, index) => ({
+    ...orchestratorSource.registry.events.slice(4).map((event) => ({
       ...event,
       cohort_id: orchestratorTarget.cohort_id,
-      effective_at: "2026-08-17T02:0" + index + ":00Z",
     })),
-  ];
+  ].sort((left, right) => left.effective_at.localeCompare(right.effective_at));
   const events = [];
   for (const [index, event] of rawEvents.entries()) {
     const next = {
@@ -1194,8 +1188,7 @@ function combinedV3RolloutFixtures() {
       nameWithOwner: repository.fullName,
     };
     const qualification = events.find(
-      ({ cohort_id: cohortId, state }) =>
-        cohortId === target.cohort_id && state === "QUALIFIED",
+      ({ cohort_id: cohortId, state }) => cohortId === target.cohort_id && state === "QUALIFIED",
     );
     Object.assign(profile.cohort, {
       cohortId: target.cohort_id,
@@ -1220,11 +1213,7 @@ function combinedV3RolloutFixtures() {
     efTarget,
     orchestratorTarget,
     efInput: bindConsumer(efSource, efRepository, efTarget),
-    orchestratorInput: bindConsumer(
-      orchestratorSource,
-      orchestratorRepository,
-      orchestratorTarget,
-    ),
+    orchestratorInput: bindConsumer(orchestratorSource, orchestratorRepository, orchestratorTarget),
   };
 }
 
