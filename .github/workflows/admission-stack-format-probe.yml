@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 959e24925c120cab56d27c084f23a3ed17843a40
+          ref: 955f3d0d5151844a2bddd6aaaae3da77010268db
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
@@ -21,7 +21,7 @@ jobs:
           version: 11.18.0
           run_install: false
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
-      - name: Emit exact pinned Oxfmt source diff without writing to repository
+      - name: Emit exact pinned Oxfmt diff for the current consumer-gate regression
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
@@ -33,11 +33,11 @@ jobs:
           const file = stack.resolve('oxfmt/package.json');
           const entry = stack(file).bin;
           const executable = resolve(dirname(file), typeof entry === 'string' ? entry : entry.oxfmt);
-          const paths = ['scripts/check-repository-admission.ts', 'scripts/check-repository-admission.test.ts'];
+          const paths = ['scripts/verify-docs-consumer-gate.test.mjs'];
           const proc = spawnSync(process.execPath, [executable, '--write', ...paths], { stdio: 'inherit' });
           if (proc.status !== 0) process.exit(proc.status ?? 1);
           NODE
           git diff --check
-          echo 'ADMISSION_FORMAT_DIFF_BEGIN'
-          git diff --no-ext-diff --no-color --unified=3 -- scripts/check-repository-admission.ts scripts/check-repository-admission.test.ts
-          echo 'ADMISSION_FORMAT_DIFF_END'
+          echo 'CONSUMER_GATE_FORMAT_DIFF_BEGIN'
+          git diff --no-ext-diff --no-color --unified=3 -- scripts/verify-docs-consumer-gate.test.mjs
+          echo 'CONSUMER_GATE_FORMAT_DIFF_END'
