@@ -81,198 +81,184 @@ export const PRESERVED_HISTORICAL_PATHS = Object.freeze([
 // BEGIN OBSERVED FINITE TARGET BINDING
 // Includes the exact inert four-null B304 policy record and no active grant.
 export const TARGET: BoundFiniteTarget | null = {
-  "target": {
-    "repository": "agent-teams-ai/.github",
-    "repositoryId": 1316243981,
-    "pullRequest": 498,
-    "pullId": 5556584658,
-    "headRef": "fix/docs-b304-policy-orchestrator-v6-20261129-1d71",
-    "baseSHA": "1784dbe5fcf41e1f3329e8aa0c563fc4346f7f4b",
-    "headSHA": "f114f5cdab1d8e3d27c08a8f0d94f8fdc6e884ff",
-    "baseTreeSHA": "a0fd1f7fa1e859b340b34ca00369f4921f6ef34f",
-    "headTreeSHA": "7da9149ba2ade57568ff6398fa06973b0a5db479",
-    "commits": 1
+  target: {
+    repository: "agent-teams-ai/.github",
+    repositoryId: 1316243981,
+    pullRequest: 498,
+    pullId: 5556584658,
+    headRef: "fix/docs-b304-policy-orchestrator-v6-20261129-1d71",
+    baseSHA: "1784dbe5fcf41e1f3329e8aa0c563fc4346f7f4b",
+    headSHA: "f114f5cdab1d8e3d27c08a8f0d94f8fdc6e884ff",
+    baseTreeSHA: "a0fd1f7fa1e859b340b34ca00369f4921f6ef34f",
+    headTreeSHA: "7da9149ba2ade57568ff6398fa06973b0a5db479",
+    commits: 1,
   },
-  "tuple": [
+  tuple: [
     [
       ".github/workflows/docs-admission-evidence.yml",
       "aa6570aa02f19c34085f2e05dc2934514fe9ebd5",
-      "b86459dddde58b4a55d55e329811b09fb8234ee0"
+      "b86459dddde58b4a55d55e329811b09fb8234ee0",
     ],
     [
       "docs/development/docs-b304-policy-transition-wip.md",
       null,
-      "04d313022637b656ed69119b4444922c5c85f500"
+      "04d313022637b656ed69119b4444922c5c85f500",
     ],
     [
       "docs/engineering-quality-profile.json",
       "0ef4543c714e948d8447eb656cbb45b7942a5abc",
-      "41e75d3d5e7862aca1ad8b1285b725f259634cbe"
+      "41e75d3d5e7862aca1ad8b1285b725f259634cbe",
     ],
     [
       "docs/engineering-quality.md",
       "45fae6763a25fede50720876df7a4c9fb5674040",
-      "9d787bfd34d6afda6e44073fbaa214772fa8028b"
+      "9d787bfd34d6afda6e44073fbaa214772fa8028b",
     ],
     [
       "governance/docs-b304-policy-transition.json",
       null,
-      "4549f390eaaae82984223dfc2dd26852fddbf149"
+      "4549f390eaaae82984223dfc2dd26852fddbf149",
     ],
     [
       "scripts/check-quality-scope.mjs",
       "f28b1ed946ef186862206a2c6ee8740c7be8a5e5",
-      "c6d41a2b4fcc4d72819bdb1be435dd6eb539e3e2"
+      "c6d41a2b4fcc4d72819bdb1be435dd6eb539e3e2",
     ],
     [
       "scripts/check-quality-scope.test.mjs",
       "f3bfc6a83dedf494789deab2a46193e5a5a61f03",
-      "4220de250301cadaebce3c234006ed9df695435f"
+      "4220de250301cadaebce3c234006ed9df695435f",
     ],
     [
       "scripts/docs-admission-workflow.test.mjs",
       "fb272c2f9ebd5d0c99c20fa2579b06c9029759c7",
-      "8d47f778ee5a3eeb195beec220dee8ca3ab34f19"
+      "8d47f778ee5a3eeb195beec220dee8ca3ab34f19",
     ],
-    [
-      "scripts/docs-b304-policy-fixtures.ts",
-      null,
-      "c4c85ecc2fff29fb3444012e8ddd15febd1e1809"
-    ],
+    ["scripts/docs-b304-policy-fixtures.ts", null, "c4c85ecc2fff29fb3444012e8ddd15febd1e1809"],
     [
       "scripts/docs-b304-policy-transition.test.ts",
       null,
-      "23087b056de4a13fd13ff9c7c276d968d0c346d6"
+      "23087b056de4a13fd13ff9c7c276d968d0c346d6",
     ],
-    [
-      "scripts/docs-b304-policy-transition.ts",
-      null,
-      "aaf5fcdb4c14d6b9f00594d68c4daa26c10309c7"
-    ],
-    [
-      "scripts/docs-b304-policy-types.ts",
-      null,
-      "1dceda29359bc3a4a1f054910f7dfd4c703b0769"
-    ],
+    ["scripts/docs-b304-policy-transition.ts", null, "aaf5fcdb4c14d6b9f00594d68c4daa26c10309c7"],
+    ["scripts/docs-b304-policy-types.ts", null, "1dceda29359bc3a4a1f054910f7dfd4c703b0769"],
     [
       "scripts/fixtures/docs-b304-policy-transition/capture-manifest.json",
       null,
-      "d7b4735223012053d1715b978ca8267df3ea3cb7"
+      "d7b4735223012053d1715b978ca8267df3ea3cb7",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/README.md",
       null,
-      "6045255bc59c949855795779115d49d06fdc6a71"
+      "6045255bc59c949855795779115d49d06fdc6a71",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-aggregate.log.gz",
       null,
-      "824198c9d99ccfa55d938b0ea67810cf1f0ad593"
+      "824198c9d99ccfa55d938b0ea67810cf1f0ad593",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-authorize.log.gz",
       null,
-      "4e2fa848d3ef71dd2b91b0ea091ce70537a4e559"
+      "4e2fa848d3ef71dd2b91b0ea091ce70537a4e559",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-jobs.json.gz",
       null,
-      "315f1b3a1bd48362e0f317be6a47e6e60b678fba"
+      "315f1b3a1bd48362e0f317be6a47e6e60b678fba",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-aggregate.log.gz",
       null,
-      "635576c917bacf1e1b015d703934a14748ce2ebc"
+      "635576c917bacf1e1b015d703934a14748ce2ebc",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-authorize.log.gz",
       null,
-      "c063b4133ed637b9312d9895728dbd15be1ef5b3"
+      "c063b4133ed637b9312d9895728dbd15be1ef5b3",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-provider.json.gz",
       null,
-      "2e1d43f38d532dfcf274c2b6ccb6467c051c08d3"
+      "2e1d43f38d532dfcf274c2b6ccb6467c051c08d3",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-nightly-qualification.log.gz",
       null,
-      "70805fc2182664ca9f9e53ff30644d433bc4c312"
+      "70805fc2182664ca9f9e53ff30644d433bc4c312",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-provider.json.gz",
       null,
-      "4a690862bc574af9d85bacf36b8bbd39109984f4"
+      "4a690862bc574af9d85bacf36b8bbd39109984f4",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-qualification.log.gz",
       null,
-      "e30b8c8d940821172cdd4325510c0f261f3233a0"
+      "e30b8c8d940821172cdd4325510c0f261f3233a0",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/runtime-source-files.json.gz",
       null,
-      "85f945ea69818adc3d6df2c50d4cbf626a4ca707"
+      "85f945ea69818adc3d6df2c50d4cbf626a4ca707",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/token-aggregate.log.gz",
       null,
-      "e3cf9eabf4d8b831954fdc2daca2d9eea4abe24f"
+      "e3cf9eabf4d8b831954fdc2daca2d9eea4abe24f",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/token-authorize.log.gz",
       null,
-      "e8cf5404d7ffedb43b88b07bf1ffb9bf4c6df22f"
+      "e8cf5404d7ffedb43b88b07bf1ffb9bf4c6df22f",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/token-jobs.json.gz",
       null,
-      "1ff55e024a2a52b7e7696d30e3a9ab02be5a5d26"
+      "1ff55e024a2a52b7e7696d30e3a9ab02be5a5d26",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/token-provider.json.gz",
       null,
-      "6b43da8cfc9e9142445ebf98ae3e11992169312b"
+      "6b43da8cfc9e9142445ebf98ae3e11992169312b",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/token-qualification.log.gz",
       null,
-      "6a5924d756dba6c6e0f9fe1daabbec3c6474c478"
+      "6a5924d756dba6c6e0f9fe1daabbec3c6474c478",
     ],
     [
       "scripts/fixtures/docs-b304-policy-transition/token-source-files.json.gz",
       null,
-      "704f6a37aaf471019c173e2ea5b93de57760058d"
+      "704f6a37aaf471019c173e2ea5b93de57760058d",
     ],
     [
       "scripts/read-docs-portable-authority-r322.test.mjs",
       "4c989cb9d409b4b896ac5776818e65e9fe9820bd",
-      "e1f9bd388fb599471db7b8cc40d80f1263e495a2"
+      "e1f9bd388fb599471db7b8cc40d80f1263e495a2",
     ],
     [
       "scripts/verify-docs-admission-change.mjs",
       "109ca56d41ceba6c24fd056fee68cc518abd43e7",
-      "60b8127eaf10bfdabca2f10982fa9530a46f6916"
+      "60b8127eaf10bfdabca2f10982fa9530a46f6916",
     ],
     [
       "scripts/verify-docs-cohort-evidence.mjs",
       "f7e3d76923ad7c853f568c8a5f6dc4da6b8ce32c",
-      "7803ff3cf787b2081b5ff9b4063755df63da5e3c"
+      "7803ff3cf787b2081b5ff9b4063755df63da5e3c",
     ],
     [
       "toolchain.config.json",
       "904d00f10d4b254b9dccf2ea93466da407665f2a",
-      "4382281e58962eb7b90b715c208953aa9b3c9466"
+      "4382281e58962eb7b90b715c208953aa9b3c9466",
     ],
     [
       "tsconfig.tooling.json",
       "b60690407479bf65e96a53615132ce8c223593e4",
-      "5353177139a1fa9ff782f6388ac9786af2d5e71f"
-    ]
+      "5353177139a1fa9ff782f6388ac9786af2d5e71f",
+    ],
   ],
-  "commits": [
-    "f114f5cdab1d8e3d27c08a8f0d94f8fdc6e884ff"
-  ]
+  commits: ["f114f5cdab1d8e3d27c08a8f0d94f8fdc6e884ff"],
 };
 // END OBSERVED FINITE TARGET BINDING
 
@@ -401,5 +387,9 @@ export function requireTargetBinding(binding: unknown = TARGET): BoundFiniteTarg
 /** For actual provider intake, structure alone is not sufficient to authorize a different tuple. */
 export function assertExactReviewedBinding(value: unknown): asserts value is BoundFiniteTarget {
   assertFiniteTargetBinding(value);
-  assert.deepEqual(value, TARGET, "Only exact PR498 head/base/commit and 35 immutable image tuples may be used");
+  assert.deepEqual(
+    value,
+    TARGET,
+    "Only exact PR498 head/base/commit and 35 immutable image tuples may be used",
+  );
 }
