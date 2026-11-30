@@ -1208,10 +1208,10 @@ function combinedV3RolloutFixtures() {
       upgradeFrom: target.upgrade_from,
       rollbackTo: target.rollback_to,
     });
-    input.files[profilePath] = JSON.stringify(profile) + "\n";
-    input.files[managedPath] =
-      JSON.stringify(canonicalManagedProjection(profile, profile.cohort, profile.repository)) +
-      "\n";
+    input.files[profilePath] = `${JSON.stringify(profile)}\n`;
+    input.files[managedPath] = `${JSON.stringify(
+      canonicalManagedProjection(profile, profile.cohort, profile.repository),
+    )}\n`;
     return input;
   };
 
@@ -1234,22 +1234,28 @@ test("authorizes EF stable37 and Orchestrator v3 through the actual pinned consu
   const efAuthorization = authorizeConsumerGate(fixture.efInput);
   assert.equal(efAuthorization.repositoryId, fixture.efRepository.id);
   assert.equal(efAuthorization.cohortId, "docs-2026-11-29-stable37");
-  assert.deepEqual(efAuthorization.qualificationAuthority.canaryRepositories, [
-    {
-      repository_id: fixture.efRepository.id,
-      repository: fixture.efRepository.fullName,
-    },
-  ]);
+  assert.deepEqual(
+    efAuthorization.qualificationAuthority.canaryRepositories,
+    [
+      {
+        repository_id: fixture.efRepository.id,
+        repository: fixture.efRepository.fullName,
+      },
+    ],
+  );
 
   const orchestratorAuthorization = authorizeConsumerGate(fixture.orchestratorInput);
   assert.equal(orchestratorAuthorization.repositoryId, fixture.orchestratorRepository.id);
   assert.equal(orchestratorAuthorization.cohortId, "docs-2026-11-27-orchestrator-v3");
-  assert.deepEqual(orchestratorAuthorization.qualificationAuthority.canaryRepositories, [
-    {
-      repository_id: fixture.orchestratorRepository.id,
-      repository: fixture.orchestratorRepository.fullName,
-    },
-  ]);
+  assert.deepEqual(
+    orchestratorAuthorization.qualificationAuthority.canaryRepositories,
+    [
+      {
+        repository_id: fixture.orchestratorRepository.id,
+        repository: fixture.orchestratorRepository.fullName,
+      },
+    ],
+  );
 
   const wrongCanary = structuredClone(fixture.efInput);
   const efPolicyEntry = wrongCanary.policy.repositories.find(
@@ -1274,15 +1280,14 @@ test("authorizes EF stable37 and Orchestrator v3 through the actual pinned consu
     upgradeFrom: fixture.orchestratorTarget.upgrade_from,
     rollbackTo: fixture.orchestratorTarget.rollback_to,
   });
-  wrongCanary.files[profilePath] = JSON.stringify(wrongProfile) + "\n";
-  wrongCanary.files[managedPath] =
-    JSON.stringify(
-      canonicalManagedProjection(
-        wrongProfile,
-        wrongProfile.cohort,
-        wrongProfile.repository,
-      ),
-    ) + "\n";
+  wrongCanary.files[profilePath] = `${JSON.stringify(wrongProfile)}\n`;
+  wrongCanary.files[managedPath] = `${JSON.stringify(
+    canonicalManagedProjection(
+      wrongProfile,
+      wrongProfile.cohort,
+      wrongProfile.repository,
+    ),
+  )}\n`;
   assert.throws(
     () => authorizeConsumerGate(wrongCanary),
     {
