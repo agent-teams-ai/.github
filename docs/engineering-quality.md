@@ -587,10 +587,12 @@ guarded before no-op/data classification. The Runtime/Token production target
 is the literal QUALIFIED `docs-2026-11-29-runtime-token-v3` record and event
 delivered by Central PR #489. EF retains its separate literal binding to the
 already QUALIFIED `docs-2026-11-29-stable37` record and event. ORCH's literal
-`docs-2026-11-29-orchestrator-v6` binding cannot activate or select until the
-exact genuine qualified record/event exists in the live operation base. All
-four candidate authority slots remain null. Head data, environment and CLI
-cannot supply a target or grant.
+`docs-2026-11-29-orchestrator-v6` qualified record and QUALIFIED event already
+exist in the protected operation base at `1784dbe5`. This does not enable
+activation or selection: all four authority slots are still null, and the
+separately qualified V14 protected-source transition, current per-cohort wave
+and consumer admission gates remain outstanding. Head data, environment and
+CLI cannot supply a target or grant.
 
 The workflow change adds only these literal proof paths to the existing
 GitHub-script host block. The matching localized fixture additions remain in
