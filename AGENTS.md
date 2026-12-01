@@ -100,6 +100,11 @@ adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
 
+Preserve the actual contributor's Git identity and existing authorship. Do not
+configure another contributor as the repository owner. Follow
+[contributor identity and agent environments](GOVERNANCE.md#contributor-identity-and-agent-environments)
+before applying any owner-specific identity recipe.
+
 For owner PR merges, follow the [authorship policy](GOVERNANCE.md#commit-and-pull-request-authorship).
 ChatGPT agents without `gh` may use the connected GitHub plugin through the
 [plugin merge route](GOVERNANCE.md#github-plugin-merge-route); missing CLI or
