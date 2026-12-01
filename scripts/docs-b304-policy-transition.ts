@@ -2896,7 +2896,7 @@ async function inputFile(path: string, limit = MAX_BYTES): Promise<Buffer> {
   need(info.isFile() && info.size > 0 && info.size <= limit, "bounded regular materialized input");
   return readFile(path);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+async function main(): Promise<void> {
   const mode = process.env["DOCS_B304_POLICY_MODE"];
   need(mode === "archive" || mode === "stage", "fixed policy staging mode");
   const [candidate, envelope] = await Promise.all([
@@ -2916,4 +2916,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       ),
     ),
   );
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // Finish module evaluation before importing the ordinary owners, which import
+  // this source themselves. Awaiting those imports here creates an ESM cycle.
+  void main();
 }

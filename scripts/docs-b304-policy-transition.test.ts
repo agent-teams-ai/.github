@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import test from "node:test";
 import { isDeepStrictEqual } from "node:util";
@@ -2076,4 +2080,45 @@ void test("proof alone has a bounded two-MiB budget while authority remains one 
   await assert.rejects(archive.run(), /bounded|size|large/u);
   f.base.set(AUTHORITY, Buffer.concat([Buffer.alloc(1024 * 1024, 0x20), encode(f.authority)]));
   await assert.rejects(f.owner.prepare(f.input), /bounded|size|large/u);
+});
+
+void test("materialized proof files use two MiB while authority and envelope files retain one MiB", () => {
+  const directory = mkdtempSync(join(tmpdir(), "b304-policy-input-bounds-")),
+    candidate = join(directory, "candidate.json"),
+    envelope = join(directory, "envelope.json"),
+    cli = fileURLToPath(new URL("./docs-b304-policy-transition.ts", import.meta.url));
+  try {
+    for (const [mode, candidateSize, envelopeSize, expected] of [
+      [
+        "archive",
+        1024 * 1024 + 1,
+        2,
+        /closed fields: schema_version source source_files checks executions/u,
+      ],
+      ["archive", 2 * 1024 * 1024 + 1, 2, /bounded regular materialized input/u],
+      ["stage", 1024 * 1024 + 1, 2, /bounded regular materialized input/u],
+      ["archive", 2, 1024 * 1024 + 1, /bounded regular materialized input/u],
+    ] as const) {
+      writeFileSync(candidate, "{}" + " ".repeat(candidateSize - 2));
+      writeFileSync(envelope, "{}" + " ".repeat(envelopeSize - 2));
+      const result = spawnSync(process.execPath, [cli], {
+        cwd: fileURLToPath(new URL("../", import.meta.url)),
+        env: {
+          PATH: process.env["PATH"],
+          DOCS_B304_POLICY_MODE: mode,
+          DOCS_B304_POLICY_CANDIDATE_PATH: candidate,
+          DOCS_ADMISSION_EXECUTION_PATH: envelope,
+        },
+        encoding: "utf8",
+        timeout: 15000,
+        maxBuffer: 1024 * 1024,
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.signal, null);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, expected);
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
