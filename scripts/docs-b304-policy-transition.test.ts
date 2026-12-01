@@ -1805,8 +1805,9 @@ function capturedOrchestrator() {
     f.allSourceFiles.set(path, bytes);
   }
   f.logs.clear();
-  for (const row of rows(capture["logs"]).map(object))
+  for (const row of rows(capture["logs"]).map(object)) {
     f.logs.set(Number(row["job_id"]), Buffer.from(string(row["content"])));
+  }
   const observed = async (event: string, id: number) => {
     f.state.calls.push(event + ":" + id);
     await f.state.during(event + ":" + id);
@@ -2044,13 +2045,24 @@ for (const kind of ["run", "attempt", "jobs", "census", "source-head"] as const)
       { capability, pending } = await verified(f);
     await capability.verify(f.entry, f.head, f.adapters);
     f.state.during = async (event) => {
-      if (event !== "permission") return;
-      if (kind === "run") skipped.run["run_attempt"] = 2;
-      if (kind === "attempt") skipped.attempt["head_branch"] = "main";
-      if (kind === "jobs") object(skipped.jobs[0])["conclusion"] = "failure";
-      if (kind === "census")
+      if (event !== "permission") {
+        return;
+      }
+      if (kind === "run") {
+        skipped.run["run_attempt"] = 2;
+      }
+      if (kind === "attempt") {
+        skipped.attempt["head_branch"] = "main";
+      }
+      if (kind === "jobs") {
+        object(skipped.jobs[0])["conclusion"] = "failure";
+      }
+      if (kind === "census") {
         f.native.checks.push({ ...object(f.native.checks[0]), id: 900000000002 });
-      if (kind === "source-head") f.state.sourceHead = HEAD;
+      }
+      if (kind === "source-head") {
+        f.state.sourceHead = HEAD;
+      }
     };
     await assert.rejects(capability.finalize({ recovery_pending: [pending] }, f.execution));
   });

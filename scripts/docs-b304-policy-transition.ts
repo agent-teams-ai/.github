@@ -1826,10 +1826,12 @@ async function collectNonExecutingPushes(
 ): Promise<NonExecutingPushObservation[]> {
   const actual = decisiveExecutions(checks, context),
     covered = new Set(executions.map((entry) => positive(entry.run["id"]))),
-    pending = [...actual.keys()].filter((id) => !covered.has(id));
-  need(pending.length <= MAX_NON_EXECUTING_PUSHES, "bounded non-executing push census");
+    remaining = [...actual.keys()].filter((id) => !covered.has(id));
+  need(remaining.length <= MAX_NON_EXECUTING_PUSHES, "bounded non-executing push census");
   const observations: NonExecutingPushObservation[] = [];
-  for (const id of pending) observations.push(await observeNonExecutingPush(checks, id, context));
+  for (const id of remaining) {
+    observations.push(await observeNonExecutingPush(checks, id, context));
+  }
   return observations;
 }
 function coverExecutions(
