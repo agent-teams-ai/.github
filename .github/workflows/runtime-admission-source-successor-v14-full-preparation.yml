@@ -4,7 +4,7 @@ name: Runtime Admission V14 Full Preparation
 on:
   push:
     branches:
-      - prep/runtime-admission-v14-current-base-20261130
+      - prep/runtime-admission-v14-current-base-20261201
 
 permissions:
   contents: read

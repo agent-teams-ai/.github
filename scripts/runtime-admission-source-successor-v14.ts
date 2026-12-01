@@ -13,7 +13,7 @@ import {
 } from "./runtime-admission-source-successor-v14-target.ts";
 import type { AdmissionV1Snapshot } from "./runtime-admission-source-successor-v7-owners.ts";
 
-// Fails closed at module evaluation if no actual independently reviewed target is bound.
+// Fails closed at module evaluation if no actual exact finite target is bound.
 const finiteBinding = requireTargetBinding();
 export const TARGET = finiteBinding.target;
 export const TARGET_TUPLE = finiteBinding.tuple;
@@ -1639,7 +1639,7 @@ export function assertFiniteSourceGrant(
       object(branch.commit).sha === TARGET.baseSHA,
     "Finite success requires the exact protected default branch",
   );
-  // The only permitted third-owner change is the precise PR498 Git image:
+  // The only permitted third-owner change is the precise PR501 Git image:
   // protected main/canaries retain the original, finite provider HEAD owns the new.
   for (const tree of [base, head]) {
     const entry = tree.entries.get(ADMISSION_EVIDENCE_WORKFLOW);
@@ -1649,7 +1649,7 @@ export function assertFiniteSourceGrant(
         : ADMISSION_EVIDENCE_WORKFLOW_BLOB;
     assert.ok(
       entry?.type === "blob" && entry.mode === "100644" && entry.sha === expected,
-      "The finite third-owner admission-evidence file image differs from PR498",
+      "The finite third-owner admission-evidence file image differs from PR501",
     );
   }
   const files = array(evidence.files),

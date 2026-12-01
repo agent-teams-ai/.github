@@ -82,7 +82,7 @@ function shaOf(treeMap: Map<string, Mapping>, path: string): string | null {
   return string(leaf["sha"]);
 }
 async function main(): Promise<void> {
-  validatePull(await get(root + "/pulls/498"));
+  validatePull(await get(root + "/pulls/501"));
   const current = mapping(await get(root + "/branches/main"));
   assert.equal(
     mapping(current["commit"])["sha"],
@@ -97,7 +97,7 @@ async function main(): Promise<void> {
   const parents = array(headCommit["parents"]);
   assert.equal(parents.length, 1);
   assert.equal(mapping(parents[0])["sha"], target.target.baseSHA);
-  const commits = array(await get(root + "/pulls/498/commits?per_page=100"));
+  const commits = array(await get(root + "/pulls/501/commits?per_page=100"));
   assert.deepEqual(
     commits.map((v) => mapping(v)["sha"]),
     target.commits,
@@ -105,7 +105,7 @@ async function main(): Promise<void> {
   const [before, after, files, comparison] = await Promise.all([
     get(root + "/git/trees/" + target.target.baseTreeSHA + "?recursive=1"),
     get(root + "/git/trees/" + target.target.headTreeSHA + "?recursive=1"),
-    get(root + "/pulls/498/files?per_page=100"),
+    get(root + "/pulls/501/files?per_page=100"),
     get(root + "/compare/" + target.target.baseSHA + "..." + target.target.headSHA),
   ]);
   const b = tree(before, target.target.baseTreeSHA),
@@ -157,7 +157,7 @@ async function main(): Promise<void> {
     ef: null,
     orch: null,
   });
-  validatePull(await get(root + "/pulls/498"));
+  validatePull(await get(root + "/pulls/501"));
   assert.equal(
     mapping(mapping(await get(root + "/branches/main"))["commit"])["sha"],
     target.target.baseSHA,

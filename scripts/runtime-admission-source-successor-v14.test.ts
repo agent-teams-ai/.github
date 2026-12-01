@@ -1068,7 +1068,7 @@ void test("post-integration ordinary delegation protects every newly critical ru
     for (const path of absentRuntimeInputs) {
       const entry = actual.tree.find((item) => item.path === path);
       if (revision === TARGET.baseSHA) {
-        assert.equal(entry, undefined, "New B304 helper must not predate PR498: " + path);
+        assert.equal(entry, undefined, "New B304 helper must not predate PR501: " + path);
       } else {
         const tuple = TARGET_TUPLE.find(([name]) => name === path);
         assert.ok(entry?.type === "blob" && entry.mode === "100644", revision + ":" + path);
@@ -3141,7 +3141,7 @@ void test("unreviewed B304 helper mutations are refused even when both frozen ow
     const before = f.envelope.baseTree.tree.find((entry) => entry.path === path);
     assert.ok(
       before?.type === "blob" && before.mode === "100644",
-      "PR498 now owns an exact regular B304 helper before this unreviewed mutation: " + path,
+      "PR501 now owns an exact regular B304 helper before this unreviewed mutation: " + path,
     );
     change(f, path, Buffer.from("// Unreviewed maintained runtime helper fixture\n"));
     assert.equal(f.envelope.files.find((entry) => entry.filename === path)?.status, expectedStatus);
@@ -3191,7 +3191,7 @@ void test("finite policy source keeps the actual retired B304 authority and help
   }
 });
 
-void test("finite policy source preserves registry and admits only the exact inert 24-file PR498 closure", () => {
+void test("finite policy source preserves registry and admits only the exact inert 24-file PR501 closure", () => {
   const base = treeAt(TARGET.baseSHA);
   const head = treeAt(TARGET.headSHA);
   const source = treeAt("HEAD");
@@ -3246,7 +3246,7 @@ void test("finite policy source preserves registry and admits only the exact ine
     TARGET_TUPLE.filter(([, before]) => before === null)
       .map(([path]) => path)
       .toSorted(),
-    "Exact PR498 24-file addition census must be complete",
+    "Exact PR501 24-file addition census must be complete",
   );
   for (const path of addedPaths) {
     assert.equal(
@@ -3260,7 +3260,7 @@ void test("finite policy source preserves registry and admits only the exact ine
       const entry = tree.tree.find((item) => item.path === path);
       assert.ok(
         entry?.type === "blob" && entry.mode === "100644" && entry.sha === tuple[2],
-        "Head/source must retain exact PR498 regular-file image: " + path,
+        "Head/source must retain exact PR501 regular-file image: " + path,
       );
     }
     assert.deepEqual(

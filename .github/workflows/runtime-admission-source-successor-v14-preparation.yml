@@ -4,7 +4,7 @@ name: V14 Finite Target Preparation
 on:
   push:
     branches:
-      - prep/runtime-admission-source-successor-v14-20261130
+      - prep/runtime-admission-source-successor-v14-20261201
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   finite:
-    name: Read-only finite PR498 target verification
+    name: Read-only finite PR501 target verification
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
