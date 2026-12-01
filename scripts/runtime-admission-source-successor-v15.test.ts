@@ -124,7 +124,6 @@ function protections() {
         { type: "deletion" },
         { type: "non_fast_forward" },
         { type: "required_linear_history" },
-        { type: "update" },
         statusRule([
           "check",
           "trusted-validation",
@@ -135,11 +134,20 @@ function protections() {
         {
           type: "pull_request",
           parameters: {
-            required_approving_review_count: 0,
+            required_approving_review_count: 1,
             dismiss_stale_reviews_on_push: true,
-            required_reviewers: [],
+            required_reviewers: [
+              {
+                minimum_approvals: 1,
+                file_patterns: ["*", "**/*"],
+                reviewer: { id: 20957627, type: "Team" },
+              },
+            ],
             require_code_owner_review: false,
-            dismissal_restriction: { enabled: false, allowed_actors: [] },
+            dismissal_restriction: {
+              enabled: true,
+              allowed_actors: [{ id: 13103045, type: "User" }],
+            },
             require_last_push_approval: false,
             required_review_thread_resolution: true,
             require_extra_approval_for_unattributed_changes: true,
@@ -184,10 +192,10 @@ await test("exact owner-main policy distinguishes hosted observation from owner 
   assertMainProtection(a, b, "public_read");
   assert.throws(() => assertMainProtection(a, b));
 });
-await test("old scope, foreign bypass, missing update and weakened required controls are refused", () => {
+await test("old scope, foreign bypass, superseded update and weakened required controls are refused", () => {
   const cases: ((main: Record<string, unknown>, identity: Record<string, unknown>) => void)[] = [
     (main) => {
-      main.rules = array(main.rules).filter((rule) => mapping(rule).type !== "update");
+      array(main.rules).push({ type: "update" });
     },
     (main) => {
       mapping(mapping(main.conditions).ref_name).include = ["~DEFAULT_BRANCH"];
@@ -232,6 +240,78 @@ await test("old scope, foreign bypass, missing update and weakened required cont
     mutate(main, identity);
     assert.throws(() => assertMainProtection(main, identity));
   }
+});
+await test("real team approval and owner-restricted review dismissal cannot be weakened or replaced", () => {
+  const cases: [string, (parameters: Record<string, unknown>) => void][] = [
+    ["zero required approvals", (parameters) => (parameters.required_approving_review_count = 0)],
+    ["missing required team", (parameters) => (parameters.required_reviewers = [])],
+    [
+      "wrong reviewer team",
+      (parameters) => {
+        mapping(mapping(array(parameters.required_reviewers)[0]).reviewer).id = 20957628;
+      },
+    ],
+    [
+      "reviewer is not a team",
+      (parameters) => {
+        mapping(mapping(array(parameters.required_reviewers)[0]).reviewer).type = "User";
+      },
+    ],
+    [
+      "team approval waived",
+      (parameters) => {
+        mapping(array(parameters.required_reviewers)[0]).minimum_approvals = 0;
+      },
+    ],
+    [
+      "team coverage narrowed",
+      (parameters) => {
+        mapping(array(parameters.required_reviewers)[0]).file_patterns = ["*"];
+      },
+    ],
+    [
+      "dismissal restriction disabled",
+      (parameters) => {
+        mapping(parameters.dismissal_restriction).enabled = false;
+      },
+    ],
+    [
+      "foreign dismissal actor",
+      (parameters) => {
+        mapping(parameters.dismissal_restriction).allowed_actors = [{ id: 5, type: "User" }];
+      },
+    ],
+    [
+      "additional dismissal actor",
+      (parameters) => {
+        array(mapping(parameters.dismissal_restriction).allowed_actors).push({
+          id: 5,
+          type: "User",
+        });
+      },
+    ],
+  ];
+  for (const [name, mutate] of cases) {
+    const { main, identity } = protections();
+    const parameters = mapping(
+      array(main.rules)
+        .map(mapping)
+        .find((rule) => rule.type === "pull_request")!.parameters,
+    );
+    mutate(parameters);
+    assert.throws(() => assertMainProtection(main, identity), name);
+  }
+  const { main, identity } = protections();
+  array(main.rules).push({ type: "update" });
+  const previous = mapping(
+    array(main.rules)
+      .map(mapping)
+      .find((rule) => rule.type === "pull_request")!.parameters,
+  );
+  previous.required_approving_review_count = 0;
+  previous.required_reviewers = [];
+  previous.dismissal_restriction = { enabled: false, allowed_actors: [] };
+  assert.throws(() => assertMainProtection(main, identity), "superseded owner-main profile");
 });
 await test("add-before-retire preserves authority and identity through finite bridge and restoration", () => {
   const { main, identity } = protections();

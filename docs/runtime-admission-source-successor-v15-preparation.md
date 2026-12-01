@@ -8,6 +8,12 @@ main profile. Its immutable source lock has no bypass actors. Hosted public
 reads do not attest omitted private fields; cutover also requires owner-visible
 verification. No settings mutation exists in this source.
 
+The current main profile requires one approval from team `20957627` for both
+`*` and `**/*`, restricts review dismissal to user `13103045`, and has no `update`
+rule. V15 checks those exact settings and preserves the genuine team approval
+requirement through every status-context transition. The previous zero-approval
+profile is refused.
+
 ## Closed installation
 
 After #501 merges and V14's predecessors are restored, the exact installer has

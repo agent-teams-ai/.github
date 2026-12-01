@@ -127,9 +127,8 @@ export function assertMainProtection(
     "pull_request",
     "required_linear_history",
     "required_status_checks",
-    "update",
   ]);
-  for (const type of ["deletion", "non_fast_forward", "required_linear_history", "update"]) {
+  for (const type of ["deletion", "non_fast_forward", "required_linear_history"]) {
     assert.deepEqual(
       mainRules.find((rule) => rule.type === type),
       { type },
@@ -172,11 +171,20 @@ export function assertMainProtection(
   );
   assert.deepEqual(contexts(identityRules), ["commit-author-identity"]);
   assert.deepEqual(mainRules.find((rule) => rule.type === "pull_request")!.parameters, {
-    required_approving_review_count: 0,
+    required_approving_review_count: 1,
     dismiss_stale_reviews_on_push: true,
-    required_reviewers: [],
+    required_reviewers: [
+      {
+        minimum_approvals: 1,
+        file_patterns: ["*", "**/*"],
+        reviewer: { id: 20957627, type: "Team" },
+      },
+    ],
     require_code_owner_review: false,
-    dismissal_restriction: { enabled: false, allowed_actors: [] },
+    dismissal_restriction: {
+      enabled: true,
+      allowed_actors: [{ id: 13103045, type: "User" }],
+    },
     require_last_push_approval: false,
     required_review_thread_resolution: true,
     require_extra_approval_for_unattributed_changes: true,
