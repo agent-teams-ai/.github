@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-// Finite source preparation for independently reviewed Orchestrator-v6 policy transition PR498.
+// Finite source preparation for the self-reviewed exact Orchestrator-v6 policy transition PR501.
 // The binding records the actual provider head, base, trees, complete file
 // tuples and commit census. The registry and consumer policy stay unchanged; the four B304 grant slots are null.
 export interface FiniteTarget {
@@ -22,13 +22,13 @@ export interface BoundFiniteTarget {
   readonly commits: readonly string[];
 }
 
-// Restricted to the reviewed PR498 only, without an active grant.
+// Restricted to the exact finite PR501 only, without an active grant.
 export const FINITE_PULL = Object.freeze({
   repository: "agent-teams-ai/.github",
   repositoryId: 1316243981,
-  pullRequest: 498,
-  pullId: 5556584658,
-  headRef: "fix/docs-b304-policy-orchestrator-v6-20261129-1d71",
+  pullRequest: 501,
+  pullId: 5586040706,
+  headRef: "fix/docs-b304-policy-orchestrator-v6-v14-20261201",
 } as const);
 export const REQUIRED_ATOMIC_PATHS = Object.freeze([
   ".github/workflows/docs-admission-evidence.yml",
@@ -79,15 +79,15 @@ export const PRESERVED_HISTORICAL_PATHS = Object.freeze([
 ]);
 
 // BEGIN OBSERVED FINITE TARGET BINDING
-// Prospective current-base candidate, not the live PR498 head. Provider intake must reject until the exact live PR matches this tuple.
+// Exact current-base candidate. Provider intake rejects any drift from this tuple.
 // Includes the exact inert four-null B304 policy record and no active grant.
 export const TARGET: BoundFiniteTarget | null = {
   target: {
     repository: "agent-teams-ai/.github",
     repositoryId: 1316243981,
-    pullRequest: 498,
-    pullId: 5556584658,
-    headRef: "fix/docs-b304-policy-orchestrator-v6-20261129-1d71",
+    pullRequest: 501,
+    pullId: 5586040706,
+    headRef: "fix/docs-b304-policy-orchestrator-v6-v14-20261201",
     baseSHA: "6621fe57f25f4fbb44afb81733b6edaba2495832",
     headSHA: "f27d420a5908b9f38d9fad1e42928be532baa588",
     baseTreeSHA: "470d0867396ea24c13fd46a992039f7ead6ad911",
@@ -391,6 +391,6 @@ export function assertExactReviewedBinding(value: unknown): asserts value is Bou
   assert.deepEqual(
     value,
     TARGET,
-    "Only exact PR498 head/base/commit and 35 immutable image tuples may be used",
+    "Only exact PR501 head/base/commit and 35 immutable image tuples may be used",
   );
 }

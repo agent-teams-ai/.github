@@ -29,12 +29,12 @@ function reject(name: string, change: (value: MutableBinding) => void): void {
     assert.throws(() => assertExactReviewedBinding(candidate));
   });
 }
-void test("V14 binds the exact PR498 identity and 35 file images", () => {
+void test("V14 binds the exact PR501 identity and 35 file images", () => {
   const binding = requireTargetBinding();
   assertFiniteTargetBinding(binding);
   assertExactReviewedBinding(binding);
-  assert.equal(FINITE_PULL.pullRequest, 498);
-  assert.equal(FINITE_PULL.pullId, 5556584658);
+  assert.equal(FINITE_PULL.pullRequest, 501);
+  assert.equal(FINITE_PULL.pullId, 5586040706);
   assert.equal(binding.target.repositoryId, 1316243981);
   assert.equal(binding.target.commits, 1);
   assert.equal(binding.commits[0], binding.target.headSHA);
