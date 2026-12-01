@@ -600,6 +600,7 @@ void test(
         "tsconfig.tooling.json",
         // Stack validates the complete typecheck project census even for a lint invocation.
         "tsconfig.runtime-admission-source-successor-v14.json",
+        "tsconfig.runtime-admission-source-successor-v15.json",
         "foundation.config.yaml",
         ".node-version",
         ".github/workflows/ci.yml",

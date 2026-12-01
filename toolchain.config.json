@@ -2,7 +2,11 @@
   "schemaVersion": 1,
   "profile": "typescript-node",
   "typecheck": {
-    "projects": ["tsconfig.tooling.json", "tsconfig.runtime-admission-source-successor-v14.json"]
+    "projects": [
+      "tsconfig.tooling.json",
+      "tsconfig.runtime-admission-source-successor-v14.json",
+      "tsconfig.runtime-admission-source-successor-v15.json"
+    ]
   },
   "lint": {
     "config": "oxlint.json",
@@ -55,6 +59,11 @@
       "scripts/runtime-admission-source-successor-v14-target.ts",
       "scripts/runtime-admission-source-successor-v14.test.ts",
       "scripts/runtime-admission-source-successor-v14.ts",
+      "scripts/runtime-admission-source-successor-v15-evidence.ts",
+      "scripts/runtime-admission-source-successor-v15-provider.ts",
+      "scripts/runtime-admission-source-successor-v15-target.ts",
+      "scripts/runtime-admission-source-successor-v15.test.ts",
+      "scripts/runtime-admission-source-successor-v15.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
@@ -79,11 +88,14 @@
     "paths": [
       ".github/workflows/docs-admission-evidence.yml",
       ".github/workflows/docs-protocol-check.yml",
+      ".github/workflows/runtime-admission-source-successor-v15-full-preparation.yml",
+      ".github/workflows/runtime-admission-source-successor-v15.yml",
       "docs/development/docs-b304-policy-transition-wip.md",
       "docs/engineering-quality-profile.json",
       "docs/engineering-quality-source-policy.yaml",
       "docs/engineering-quality.md",
       "docs/governance/docs-gen3-current-policy-mapping.md",
+      "docs/runtime-admission-source-successor-v15-preparation.md",
       "foundation.config.yaml",
       "governance/docs-b304-policy-transition.json",
       "governance/docs-b304-registry-recovery.json",
@@ -190,6 +202,11 @@
       "scripts/runtime-admission-source-successor-v14-target.ts",
       "scripts/runtime-admission-source-successor-v14.test.ts",
       "scripts/runtime-admission-source-successor-v14.ts",
+      "scripts/runtime-admission-source-successor-v15-evidence.ts",
+      "scripts/runtime-admission-source-successor-v15-provider.ts",
+      "scripts/runtime-admission-source-successor-v15-target.ts",
+      "scripts/runtime-admission-source-successor-v15.test.ts",
+      "scripts/runtime-admission-source-successor-v15.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
@@ -213,6 +230,7 @@
       "tools/feature-module-standard/check.mjs",
       "tools/feature-module-standard/check.test.mjs",
       "tsconfig.json",
+      "tsconfig.runtime-admission-source-successor-v15.json",
       "tsconfig.tooling.json"
     ]
   }
