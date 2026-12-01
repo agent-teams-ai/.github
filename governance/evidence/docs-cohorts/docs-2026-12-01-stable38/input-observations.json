@@ -1,0 +1,2318 @@
+{
+  "evidenceClass": "operator-captured-published-input-observations",
+  "qualified": false,
+  "assembledAt": "2026-12-01T20:05:23.190Z",
+  "source": {
+    "repository": "agent-teams-ai/.github",
+    "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+    "tree": "470d0867396ea24c13fd46a992039f7ead6ad911",
+    "registryBlob": "da9e7b345fb93821e730ca59074c8113ac23f883"
+  },
+  "packageMetadata": {
+    "observedAt": "2026-12-01T19:58:12.730Z",
+    "packages": [
+      {
+        "name": "@agent-teams/repository-mutation",
+        "version": "0.5.2",
+        "role": "transitive",
+        "metadataPath": "repository-mutation-0.5.2-metadata.json",
+        "metadataSha256": "sha256:dd8698db59fae284cf98326568d6c2b06283339cfeb93f2d470ead6fa79d2cf5",
+        "metadata": {
+          "_id": "@agent-teams/repository-mutation@0.5.2",
+          "_rev": "15-275fed1ec42e01afcee94daa43511f33",
+          "name": "@agent-teams/repository-mutation",
+          "dist-tags": {
+            "bootstrap": "0.0.0",
+            "latest": "0.5.2"
+          },
+          "versions": [
+            "0.0.0",
+            "0.1.0",
+            "0.1.1",
+            "0.1.2",
+            "0.2.0",
+            "0.2.1",
+            "0.2.2",
+            "0.3.0",
+            "0.4.0",
+            "0.4.1",
+            "0.4.2",
+            "0.5.0",
+            "0.5.1",
+            "0.5.2"
+          ],
+          "time": {
+            "created": "2026-09-03T23:56:34.983Z",
+            "modified": "2026-11-26T12:19:37.919Z",
+            "0.0.0": "2026-09-03T23:56:35.318Z",
+            "0.1.0": "2026-09-05T12:58:17.556Z",
+            "0.1.1": "2026-09-06T01:06:18.048Z",
+            "0.1.2": "2026-09-07T16:34:32.553Z",
+            "0.2.0": "2026-09-07T22:59:41.813Z",
+            "0.2.1": "2026-09-24T00:06:42.167Z",
+            "0.2.2": "2026-09-29T17:21:53.963Z",
+            "0.3.0": "2026-10-20T16:05:16.310Z",
+            "0.4.0": "2026-10-21T01:39:03.323Z",
+            "0.4.1": "2026-10-23T12:07:02.769Z",
+            "0.4.2": "2026-10-25T11:29:37.389Z",
+            "0.5.0": "2026-11-23T22:37:46.561Z",
+            "0.5.1": "2026-11-26T06:13:03.404Z",
+            "0.5.2": "2026-11-26T12:19:37.492Z"
+          },
+          "bugs": {
+            "url": "https://github.com/agent-teams-ai/engineering-foundation/issues"
+          },
+          "license": "Apache-2.0",
+          "homepage": "https://github.com/agent-teams-ai/engineering-foundation#readme",
+          "repository": {
+            "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+            "type": "git",
+            "directory": "packages/repository-mutation"
+          },
+          "description": "Closed, portable repository mutation and exact recovery primitives.",
+          "maintainers": [
+            "ilyazelenko <iliyazelenkog@gmail.com>"
+          ],
+          "readmeFilename": "README.md",
+          "_contentLength": 50822,
+          "dist": {
+            "shasum": "ffd261362c683841fa6771a9f166df4e3244c52f",
+            "tarball": "https://registry.npmjs.org/@agent-teams/repository-mutation/-/repository-mutation-0.5.2.tgz",
+            "fileCount": 353,
+            "integrity": "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
+            "signatures": [
+              {
+                "sig": "MEUCIQD+Dk4EE/Tyjvcj/HDd//hAEC4RkQlMlDb+8L6bVxpUkAIgL1KkrltrSD0vt4tu4pHnIlgT5c2xkIt3ud/WDsipMyQ=",
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+              },
+              {
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+                "sig": "MEUCIC2TlCEZojM1gO2zbpTFvxbQGK9/EYgmkO0oZHn9BL6iAiEAlGhGmlI4ZZmjMhq6cSVDXNAqawz30b3bS2TK7Nlzxk0="
+              }
+            ],
+            "attestations": {
+              "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2",
+              "provenance": {
+                "predicateType": "https://slsa.dev/provenance/v1"
+              }
+            },
+            "unpackedSize": 861712
+          },
+          "type": "module",
+          "_from": "file:/tmp/ordered-release-pack-QRyrex/qualified-package-artifacts-WkfGeV/406167656e742d7465616d732f7265706f7369746f72792d6d75746174696f6e/agent-teams-repository-mutation-0.5.2.tgz",
+          "engines": {
+            "node": "^24.18.0 || ^26.0.0",
+            "pnpm": ">=11.17.0 <12"
+          },
+          "exports": {
+            ".": {
+              "types": "./dist/index.d.ts",
+              "import": "./dist/index.js"
+            },
+            "./node": {
+              "types": "./dist/node.d.ts",
+              "import": "./dist/node.js"
+            },
+            "./paths": {
+              "types": "./dist/paths.d.ts",
+              "import": "./dist/paths.js"
+            },
+            "./schemas/*": "./schemas/*",
+            "./known-file": {
+              "types": "./dist/known-file.d.ts",
+              "import": "./dist/known-file.js"
+            },
+            "./coordination": {
+              "types": "./dist/coordination.d.ts",
+              "import": "./dist/coordination.js"
+            },
+            "./package.json": "./package.json",
+            "./qualification": {
+              "types": "./dist/qualification/index.d.ts",
+              "import": "./dist/qualification/index.js"
+            },
+            "./serialization": {
+              "types": "./dist/serialization.d.ts",
+              "import": "./dist/serialization.js"
+            }
+          },
+          "scripts": {
+            "build": "tsc --build tsconfig.json --pretty false"
+          },
+          "version": "0.5.2",
+          "_npmUser": "GitHub Actions <npm-oidc-no-reply@github.com>",
+          "_resolved": "/tmp/ordered-release-pack-QRyrex/qualified-package-artifacts-WkfGeV/406167656e742d7465616d732f7265706f7369746f72792d6d75746174696f6e/agent-teams-repository-mutation-0.5.2.tgz",
+          "_integrity": "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
+          "_npmVersion": "11.19.0",
+          "directories": {},
+          "sideEffects": false,
+          "_nodeVersion": "26.11.1",
+          "publishConfig": {
+            "access": "public",
+            "registry": "https://registry.npmjs.org/",
+            "provenance": true
+          },
+          "_hasShrinkwrap": false,
+          "devDependencies": {
+            "typescript": "7.0.2",
+            "@types/node": "24.13.3"
+          },
+          "_npmOperationalInternal": {
+            "host": "s3://npm-registry-packages-npm-production",
+            "tmp": "tmp/repository-mutation_0.5.2_1795695577344_0.6082726364615935"
+          }
+        }
+      },
+      {
+        "name": "@agent-teams/document-authoring",
+        "version": "0.3.9",
+        "role": "transitive",
+        "metadataPath": "document-authoring-0.3.9-metadata.json",
+        "metadataSha256": "sha256:8f43da431d74065540ff411639344a58da28c03d5ef2d15dc34c05af61ba5e50",
+        "metadata": {
+          "_id": "@agent-teams/document-authoring@0.3.9",
+          "_rev": "15-561bae0b4e901b0e1e74a9a2fa4e8b67",
+          "name": "@agent-teams/document-authoring",
+          "dist-tags": {
+            "bootstrap": "0.0.0",
+            "latest": "0.3.9"
+          },
+          "versions": [
+            "0.0.0",
+            "0.1.0",
+            "0.2.0",
+            "0.2.1",
+            "0.3.0",
+            "0.3.1",
+            "0.3.2",
+            "0.3.3",
+            "0.3.4",
+            "0.3.5",
+            "0.3.6",
+            "0.3.7",
+            "0.3.8",
+            "0.3.9"
+          ],
+          "time": {
+            "created": "2026-09-04T01:17:24.243Z",
+            "modified": "2026-11-26T12:25:07.442Z",
+            "0.0.0": "2026-09-04T01:17:24.599Z",
+            "0.1.0": "2026-09-05T12:58:43.078Z",
+            "0.2.0": "2026-09-06T01:06:39.961Z",
+            "0.2.1": "2026-09-07T16:35:01.037Z",
+            "0.3.0": "2026-09-07T22:59:58.854Z",
+            "0.3.1": "2026-09-24T00:09:00.693Z",
+            "0.3.2": "2026-09-29T17:23:54.567Z",
+            "0.3.3": "2026-10-20T16:15:43.740Z",
+            "0.3.4": "2026-10-21T01:40:21.610Z",
+            "0.3.5": "2026-10-23T12:09:59.500Z",
+            "0.3.6": "2026-10-25T11:30:53.392Z",
+            "0.3.7": "2026-11-23T22:40:39.188Z",
+            "0.3.8": "2026-11-26T06:15:53.328Z",
+            "0.3.9": "2026-11-26T12:25:07.116Z"
+          },
+          "bugs": {
+            "url": "https://github.com/agent-teams-ai/engineering-foundation/issues"
+          },
+          "license": "Apache-2.0",
+          "homepage": "https://github.com/agent-teams-ai/engineering-foundation#readme",
+          "repository": {
+            "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+            "type": "git",
+            "directory": "packages/document-authoring"
+          },
+          "description": "Portable deterministic documentation authoring contracts, catalog semantics, and protected materialization.",
+          "maintainers": [
+            "ilyazelenko <iliyazelenkog@gmail.com>"
+          ],
+          "readmeFilename": "README.md",
+          "_contentLength": 45093,
+          "dist": {
+            "shasum": "05963642096adb73128e2e348e8ee29a438a87f1",
+            "tarball": "https://registry.npmjs.org/@agent-teams/document-authoring/-/document-authoring-0.3.9.tgz",
+            "fileCount": 685,
+            "integrity": "sha512-a6SOuytNOoKJVW+pp51AUMhrjzTvbYvro6nUuAFqmu0l0G63xkSAnhpwlaPJbHSbSBvoIawm8z+nL8OVMFIY3A==",
+            "signatures": [
+              {
+                "sig": "MEUCIQC+SzN16LsjF31mO+bCfdkUBZXguGDHPbKTolwXM0uEVgIgIuw9pZYwzLuytIriV6r4zkf0lXEvy+NOBEmNCxEUtY4=",
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+              },
+              {
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+                "sig": "MEYCIQD5FO7ZmehnZ+04NRBKGnr+wFXpIA9sYPdGc/u7ozq1JAIhANGFokqlWVW9QeG+zftjh66sOrySr3ceVj0iQFPzGiHF"
+              }
+            ],
+            "attestations": {
+              "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.9",
+              "provenance": {
+                "predicateType": "https://slsa.dev/provenance/v1"
+              }
+            },
+            "unpackedSize": 1957021
+          },
+          "type": "module",
+          "_from": "file:/tmp/ordered-release-pack-QRyrex/qualified-package-artifacts-WkfGeV/406167656e742d7465616d732f646f63756d656e742d617574686f72696e67/agent-teams-document-authoring-0.3.9.tgz",
+          "engines": {
+            "node": "^24.18.0 || ^26.0.0",
+            "pnpm": ">=11.17.0 <12"
+          },
+          "exports": {
+            ".": {
+              "types": "./dist/index.d.ts",
+              "import": "./dist/index.js"
+            },
+            "./schemas/*": "./schemas/*",
+            "./observation": {
+              "types": "./dist/observation.d.ts",
+              "import": "./dist/observation.js"
+            },
+            "./package.json": "./package.json",
+            "./qualification": {
+              "types": "./dist/qualification/index.d.ts",
+              "import": "./dist/qualification/index.js"
+            }
+          },
+          "scripts": {
+            "test": "pnpm build && node --test tests/*.test.mjs",
+            "build": "tsc --build tsconfig.json --pretty false"
+          },
+          "version": "0.3.9",
+          "_npmUser": "GitHub Actions <npm-oidc-no-reply@github.com>",
+          "_resolved": "/tmp/ordered-release-pack-QRyrex/qualified-package-artifacts-WkfGeV/406167656e742d7465616d732f646f63756d656e742d617574686f72696e67/agent-teams-document-authoring-0.3.9.tgz",
+          "_integrity": "sha512-a6SOuytNOoKJVW+pp51AUMhrjzTvbYvro6nUuAFqmu0l0G63xkSAnhpwlaPJbHSbSBvoIawm8z+nL8OVMFIY3A==",
+          "_npmVersion": "11.19.0",
+          "directories": {},
+          "sideEffects": false,
+          "_nodeVersion": "26.11.1",
+          "dependencies": {
+            "ajv": "8.20.0",
+            "yaml": "2.9.0",
+            "@agent-teams/repository-mutation": "0.5.2"
+          },
+          "publishConfig": {
+            "access": "public",
+            "registry": "https://registry.npmjs.org/",
+            "provenance": true
+          },
+          "_hasShrinkwrap": false,
+          "devDependencies": {
+            "typescript": "7.0.2",
+            "@types/node": "24.13.3"
+          },
+          "_npmOperationalInternal": {
+            "host": "s3://npm-registry-packages-npm-production",
+            "tmp": "tmp/document-authoring_0.3.9_1795695906993_0.6917125820207883"
+          }
+        }
+      },
+      {
+        "name": "@agent-teams/docs-protocol",
+        "version": "0.7.1",
+        "role": "direct",
+        "metadataPath": "docs-protocol-0.7.1-metadata.json",
+        "metadataSha256": "sha256:34a870a950e5288de18d5852fbdac9b37112e7a629731fbea9f49cce137a875a",
+        "metadata": {
+          "_id": "@agent-teams/docs-protocol@0.7.1",
+          "_rev": "38-8bac03a58e43a56bb3e70113692f17ce",
+          "name": "@agent-teams/docs-protocol",
+          "dist-tags": {
+            "bootstrap": "0.0.0",
+            "rc": "0.1.0-rc.12",
+            "latest": "0.7.1"
+          },
+          "versions": [
+            "0.0.0",
+            "0.1.0-rc.0",
+            "0.1.0-rc.1",
+            "0.1.0-rc.2",
+            "0.1.0-rc.4",
+            "0.1.0-rc.5",
+            "0.1.0-rc.7",
+            "0.1.0-rc.8",
+            "0.1.0-rc.9",
+            "0.1.0-rc.10",
+            "0.1.0-rc.12",
+            "0.1.0",
+            "0.1.1",
+            "0.1.2",
+            "0.1.3",
+            "0.1.4",
+            "0.2.0",
+            "0.3.0",
+            "0.3.1",
+            "0.3.2",
+            "0.4.0",
+            "0.4.1",
+            "0.5.0",
+            "0.5.1",
+            "0.5.2",
+            "0.6.0",
+            "0.6.1",
+            "0.6.2",
+            "0.6.3",
+            "0.6.4",
+            "0.6.5",
+            "0.6.6",
+            "0.6.7",
+            "0.6.8",
+            "0.6.9",
+            "0.7.0",
+            "0.7.1"
+          ],
+          "time": {
+            "created": "2026-08-15T17:14:28.995Z",
+            "modified": "2026-11-29T03:42:10.075Z",
+            "0.0.0": "2026-08-15T17:14:29.280Z",
+            "0.1.0-rc.0": "2026-08-15T20:26:41.027Z",
+            "0.1.0-rc.1": "2026-08-15T21:21:07.160Z",
+            "0.1.0-rc.2": "2026-08-17T02:32:56.525Z",
+            "0.1.0-rc.4": "2026-08-17T12:34:01.586Z",
+            "0.1.0-rc.5": "2026-08-17T13:25:25.756Z",
+            "0.1.0-rc.7": "2026-08-17T17:35:06.115Z",
+            "0.1.0-rc.8": "2026-08-17T18:33:46.037Z",
+            "0.1.0-rc.9": "2026-08-17T19:03:37.776Z",
+            "0.1.0-rc.10": "2026-08-17T23:44:25.203Z",
+            "0.1.0-rc.12": "2026-08-18T03:39:36.904Z",
+            "0.1.0": "2026-08-23T02:03:09.233Z",
+            "0.1.1": "2026-08-23T14:10:52.006Z",
+            "0.1.2": "2026-08-24T15:43:14.540Z",
+            "0.1.3": "2026-08-25T21:06:33.875Z",
+            "0.1.4": "2026-08-25T22:05:42.774Z",
+            "0.2.0": "2026-08-27T23:40:54.999Z",
+            "0.3.0": "2026-08-28T12:50:08.800Z",
+            "0.3.1": "2026-08-28T14:06:47.369Z",
+            "0.3.2": "2026-08-28T16:11:20.486Z",
+            "0.4.0": "2026-08-29T16:29:17.567Z",
+            "0.4.1": "2026-08-29T18:02:56.619Z",
+            "0.5.0": "2026-09-05T12:58:59.895Z",
+            "0.5.1": "2026-09-06T01:06:57.357Z",
+            "0.5.2": "2026-09-07T16:35:13.177Z",
+            "0.6.0": "2026-09-07T23:00:21.392Z",
+            "0.6.1": "2026-09-24T00:10:11.737Z",
+            "0.6.2": "2026-09-29T17:25:27.030Z",
+            "0.6.3": "2026-10-20T16:38:38.559Z",
+            "0.6.4": "2026-10-21T01:43:48.355Z",
+            "0.6.5": "2026-10-23T12:13:31.111Z",
+            "0.6.6": "2026-10-25T11:32:26.270Z",
+            "0.6.7": "2026-11-23T22:44:00.604Z",
+            "0.6.8": "2026-11-26T06:20:20.109Z",
+            "0.6.9": "2026-11-26T12:26:37.182Z",
+            "0.7.0": "2026-11-29T01:14:12.781Z",
+            "0.7.1": "2026-11-29T03:42:09.427Z"
+          },
+          "bugs": {
+            "url": "https://github.com/agent-teams-ai/engineering-foundation/issues"
+          },
+          "license": "Apache-2.0",
+          "homepage": "https://github.com/agent-teams-ai/engineering-foundation#readme",
+          "repository": {
+            "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+            "type": "git",
+            "directory": "packages/docs-protocol"
+          },
+          "description": "Deterministic documentation authoring and agent-context protocol for any repository.",
+          "maintainers": [
+            "ilyazelenko <iliyazelenkog@gmail.com>"
+          ],
+          "readmeFilename": "README.md",
+          "_contentLength": 124069,
+          "bin": {
+            "docs-protocol": "dist/cli.js",
+            "agent-teams-docs": "dist/cli.js"
+          },
+          "dist": {
+            "shasum": "c26cfb34929dcbe07d3b80dddd91a79aaa7ec10e",
+            "tarball": "https://registry.npmjs.org/@agent-teams/docs-protocol/-/docs-protocol-0.7.1.tgz",
+            "fileCount": 357,
+            "integrity": "sha512-0cMXTDO1zUS4wQOurTbm/Nun9fEF6lVHQ8Rk/RQBSncm79UosUpUBdQhGggwmcljRU+5z/9MfQZs7OWuR7gHqg==",
+            "signatures": [
+              {
+                "sig": "MEYCIQDwAg0nB9sarZRy69vif/cNzYIEo2YVPJRCsvyRTCLTFgIhAJU69CV86K3ZhRoK2PJ4aFnXoQ/DFITe6c0DvUmsKNLk",
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+              },
+              {
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+                "sig": "MEUCIQCKYRc7IWwNsciEBAeLsaX8m10Nrl6gUs6elhX0YFIL1gIgSfx3OVeAh4bzB1B67SlT9dcBvdrOifWg7NtTdpIKhLg="
+              }
+            ],
+            "attestations": {
+              "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.1",
+              "provenance": {
+                "predicateType": "https://slsa.dev/provenance/v1"
+              }
+            },
+            "unpackedSize": 855555
+          },
+          "type": "module",
+          "_from": "file:/tmp/ordered-release-pack-TGeLad/qualified-package-artifacts-H1XeaC/406167656e742d7465616d732f646f63732d70726f746f636f6c/agent-teams-docs-protocol-0.7.1.tgz",
+          "engines": {
+            "node": "^24.18.0 || ^26.0.0",
+            "pnpm": ">=11.17.0 <12"
+          },
+          "exports": {
+            ".": {
+              "types": "./dist/index.d.ts",
+              "import": "./dist/index.js"
+            },
+            "./schemas/*": "./schemas/*",
+            "./package.json": "./package.json",
+            "./qualification": {
+              "types": "./dist/qualification/index.d.ts",
+              "import": "./dist/qualification/index.js"
+            }
+          },
+          "scripts": {
+            "test": "pnpm build && node --test tests/*.test.mjs",
+            "build": "tsc --build tsconfig.json --pretty false"
+          },
+          "version": "0.7.1",
+          "_npmUser": "GitHub Actions <npm-oidc-no-reply@github.com>",
+          "_resolved": "/tmp/ordered-release-pack-TGeLad/qualified-package-artifacts-H1XeaC/406167656e742d7465616d732f646f63732d70726f746f636f6c/agent-teams-docs-protocol-0.7.1.tgz",
+          "_integrity": "sha512-0cMXTDO1zUS4wQOurTbm/Nun9fEF6lVHQ8Rk/RQBSncm79UosUpUBdQhGggwmcljRU+5z/9MfQZs7OWuR7gHqg==",
+          "_npmVersion": "11.19.0",
+          "directories": {},
+          "sideEffects": false,
+          "_nodeVersion": "26.12.1",
+          "dependencies": {
+            "ajv": "8.20.0",
+            "yaml": "2.9.0",
+            "minisearch": "7.2.0",
+            "ajv-formats": "3.0.1",
+            "@agent-teams/document-authoring": "0.3.9",
+            "@agent-teams/repository-mutation": "0.5.2"
+          },
+          "publishConfig": {
+            "access": "public",
+            "registry": "https://registry.npmjs.org/",
+            "provenance": true
+          },
+          "_hasShrinkwrap": false,
+          "devDependencies": {
+            "typescript": "7.0.2",
+            "@types/node": "24.13.3"
+          },
+          "_npmOperationalInternal": {
+            "host": "s3://npm-registry-packages-npm-production",
+            "tmp": "tmp/docs-protocol_0.7.1_1795923729309_0.10415410568939898"
+          }
+        }
+      },
+      {
+        "name": "@agent-teams/docs-protocol-agent-teams",
+        "version": "0.10.1",
+        "role": "direct",
+        "metadataPath": "docs-protocol-agent-teams-0.10.1-metadata.json",
+        "metadataSha256": "sha256:24732b14718bb926790ffd731f0fe164402ba8aca4dfb67016212d998dad740c",
+        "metadata": {
+          "_id": "@agent-teams/docs-protocol-agent-teams@0.10.1",
+          "_rev": "39-c910a1764001e43274db33eee649968f",
+          "name": "@agent-teams/docs-protocol-agent-teams",
+          "dist-tags": {
+            "bootstrap": "0.0.0",
+            "latest": "0.10.1"
+          },
+          "versions": [
+            "0.0.0",
+            "0.1.0",
+            "0.1.1",
+            "0.1.2",
+            "0.2.0",
+            "0.2.1",
+            "0.2.2",
+            "0.2.3",
+            "0.2.4",
+            "0.2.5",
+            "0.2.6",
+            "0.2.7",
+            "0.2.8",
+            "0.2.9",
+            "0.2.10",
+            "0.2.11",
+            "0.2.12",
+            "0.2.13",
+            "0.3.0",
+            "0.3.1",
+            "0.3.2",
+            "0.4.0",
+            "0.5.0",
+            "0.5.1",
+            "0.5.2",
+            "0.5.3",
+            "0.5.4",
+            "0.5.5",
+            "0.6.0",
+            "0.6.1",
+            "0.6.2",
+            "0.7.0",
+            "0.7.1",
+            "0.8.0",
+            "0.9.0",
+            "0.9.1",
+            "0.10.0",
+            "0.10.1"
+          ],
+          "time": {
+            "created": "2026-09-04T02:16:25.095Z",
+            "modified": "2026-12-01T13:00:36.167Z",
+            "0.0.0": "2026-09-04T02:16:25.450Z",
+            "0.1.0": "2026-09-05T12:59:16.695Z",
+            "0.1.1": "2026-09-06T01:07:15.083Z",
+            "0.1.2": "2026-09-07T16:35:26.024Z",
+            "0.2.0": "2026-09-07T23:01:36.091Z",
+            "0.2.1": "2026-09-08T03:43:33.930Z",
+            "0.2.2": "2026-09-08T11:05:14.301Z",
+            "0.2.3": "2026-09-09T12:04:42.492Z",
+            "0.2.4": "2026-09-10T07:18:45.783Z",
+            "0.2.5": "2026-09-10T11:36:06.586Z",
+            "0.2.6": "2026-09-11T04:09:05.617Z",
+            "0.2.7": "2026-09-11T06:06:52.340Z",
+            "0.2.8": "2026-09-14T16:42:23.010Z",
+            "0.2.9": "2026-09-19T15:05:26.585Z",
+            "0.2.10": "2026-09-24T00:12:05.553Z",
+            "0.2.11": "2026-09-24T05:19:44.066Z",
+            "0.2.12": "2026-09-25T10:09:33.432Z",
+            "0.2.13": "2026-09-29T17:49:13.152Z",
+            "0.3.0": "2026-10-01T22:07:11.353Z",
+            "0.3.1": "2026-10-02T19:08:59.612Z",
+            "0.3.2": "2026-10-03T01:35:02.911Z",
+            "0.4.0": "2026-10-10T12:50:00.276Z",
+            "0.5.0": "2026-10-18T14:11:11.504Z",
+            "0.5.1": "2026-10-19T15:08:15.297Z",
+            "0.5.2": "2026-10-20T16:41:14.639Z",
+            "0.5.3": "2026-10-21T01:50:24.571Z",
+            "0.5.4": "2026-10-23T12:16:04.931Z",
+            "0.5.5": "2026-10-25T11:34:59.237Z",
+            "0.6.0": "2026-10-28T18:40:14.610Z",
+            "0.6.1": "2026-11-01T17:16:22.565Z",
+            "0.6.2": "2026-11-23T22:47:22.362Z",
+            "0.7.0": "2026-11-26T06:24:15.902Z",
+            "0.7.1": "2026-11-26T12:34:25.801Z",
+            "0.8.0": "2026-11-27T07:51:02.567Z",
+            "0.9.0": "2026-11-29T01:17:35.728Z",
+            "0.9.1": "2026-11-29T03:44:58.732Z",
+            "0.10.0": "2026-11-29T12:37:58.714Z",
+            "0.10.1": "2026-12-01T13:00:35.637Z"
+          },
+          "bugs": {
+            "url": "https://github.com/agent-teams-ai/engineering-foundation/issues"
+          },
+          "license": "Apache-2.0",
+          "homepage": "https://github.com/agent-teams-ai/engineering-foundation#readme",
+          "repository": {
+            "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+            "type": "git",
+            "directory": "packages/docs-protocol-agent-teams"
+          },
+          "description": "Agent Teams managed integration adapter for the portable Docs Protocol.",
+          "maintainers": [
+            "ilyazelenko <iliyazelenkog@gmail.com>"
+          ],
+          "readmeFilename": "README.md",
+          "_contentLength": 148329,
+          "bin": {
+            "agent-teams-docs-managed": "dist/cli.js"
+          },
+          "dist": {
+            "shasum": "7e608a1dcd671e336833ce393bf5010627b98e3d",
+            "tarball": "https://registry.npmjs.org/@agent-teams/docs-protocol-agent-teams/-/docs-protocol-agent-teams-0.10.1.tgz",
+            "fileCount": 582,
+            "integrity": "sha512-XmPQzQM3t7o5cn38Ty9FQhkooaugSJMGpBEeehDDJEB1GdMdzNjBeJ+abMvx2SWVI9GSZ912ZOV8qQfci7duag==",
+            "signatures": [
+              {
+                "sig": "MEUCIDqQusoqzwJgIrdKPBi6fXfChpuwjaBWTULBnXbudIdsAiEAzgTz1opAQTbbhTIjp/7Y/n9mh2HTYnb7x1KRmW7k360=",
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+              },
+              {
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+                "sig": "MEYCIQCNSQTuN1DJQk108QNOEtXBXM67uevd4IkGip6qhGInVwIhAODPkLa1SuBaFBp8hRiyLVzaE1kTuEvzMayH59HNpqui"
+              }
+            ],
+            "attestations": {
+              "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.10.1",
+              "provenance": {
+                "predicateType": "https://slsa.dev/provenance/v1"
+              }
+            },
+            "unpackedSize": 2198924
+          },
+          "type": "module",
+          "_from": "file:/tmp/ordered-release-pack-8eQXUr/qualified-package-artifacts-lwScmj/406167656e742d7465616d732f646f63732d70726f746f636f6c2d6167656e742d7465616d73/agent-teams-docs-protocol-agent-teams-0.10.1.tgz",
+          "engines": {
+            "node": "^24.18.0 || ^26.0.0",
+            "pnpm": ">=11.17.0 <12"
+          },
+          "exports": {
+            ".": {
+              "types": "./dist/index.d.ts",
+              "import": "./dist/index.js"
+            },
+            "./schemas/*": "./schemas/*",
+            "./package.json": "./package.json",
+            "./qualification": {
+              "types": "./dist/qualification/index.d.ts",
+              "import": "./dist/qualification/index.js"
+            },
+            "./assets/runtime-policy.v1.json": "./assets/runtime-policy.v1.json"
+          },
+          "scripts": {
+            "test": "pnpm build && node --test tests/*.test.mjs tests/*.test.ts tests/qualification-cohort-v3.test.mts",
+            "build": "pnpm assets:check && tsc --build tsconfig.json --pretty false",
+            "assets:check": "node scripts/generate-consumer-assets.mjs && node scripts/generate-runtime-policy.mjs",
+            "assets:generate": "node scripts/generate-consumer-assets.mjs --write && node scripts/generate-runtime-policy.mjs --write",
+            "test:restoration-lock": "pnpm build && pnpm --dir ../.. typecheck:restoration-lock && node --test tests/restoration-lock.test.mts"
+          },
+          "version": "0.10.1",
+          "_npmUser": "GitHub Actions <npm-oidc-no-reply@github.com>",
+          "_resolved": "/tmp/ordered-release-pack-8eQXUr/qualified-package-artifacts-lwScmj/406167656e742d7465616d732f646f63732d70726f746f636f6c2d6167656e742d7465616d73/agent-teams-docs-protocol-agent-teams-0.10.1.tgz",
+          "_integrity": "sha512-XmPQzQM3t7o5cn38Ty9FQhkooaugSJMGpBEeehDDJEB1GdMdzNjBeJ+abMvx2SWVI9GSZ912ZOV8qQfci7duag==",
+          "_npmVersion": "11.19.0",
+          "directories": {},
+          "sideEffects": false,
+          "_nodeVersion": "26.12.1",
+          "dependencies": {
+            "ajv": "8.20.0",
+            "yaml": "2.9.0",
+            "jsonc-parser": "3.3.1",
+            "@agent-teams/docs-protocol": "0.7.1",
+            "@agent-teams/repository-mutation": "0.5.2"
+          },
+          "publishConfig": {
+            "access": "public",
+            "registry": "https://registry.npmjs.org/",
+            "provenance": true
+          },
+          "_hasShrinkwrap": false,
+          "devDependencies": {
+            "typescript": "7.0.2",
+            "@types/node": "24.13.3"
+          },
+          "_npmOperationalInternal": {
+            "host": "s3://npm-registry-packages-npm-production",
+            "tmp": "tmp/docs-protocol-agent-teams_0.10.1_1796130035479_0.5091147596832027"
+          }
+        }
+      },
+      {
+        "name": "@agent-teams/engineering-foundation",
+        "version": "4.2.1",
+        "role": "direct",
+        "metadataPath": "engineering-foundation-4.2.1-metadata.json",
+        "metadataSha256": "sha256:b2b2089f6a99a2c2441f9e6acc0fac0f766438ee9df4482c0221de0128205be7",
+        "metadata": {
+          "_id": "@agent-teams/engineering-foundation@4.2.1",
+          "_rev": "79-979a08a5fb4af5bf03d40a0d5aa695e5",
+          "name": "@agent-teams/engineering-foundation",
+          "dist-tags": {
+            "rc": "0.17.0-rc.8",
+            "latest": "4.2.1"
+          },
+          "versions": [
+            "0.1.0",
+            "0.1.1",
+            "0.2.0",
+            "0.2.1",
+            "0.3.0",
+            "0.4.0",
+            "0.4.1",
+            "0.5.0",
+            "0.6.0",
+            "0.7.0",
+            "0.8.0",
+            "0.9.0",
+            "0.10.0",
+            "0.11.0",
+            "0.12.0",
+            "0.13.0",
+            "0.13.1",
+            "0.14.0",
+            "0.15.0",
+            "0.16.0-rc.0",
+            "0.16.0",
+            "0.16.1-rc.0",
+            "0.16.1",
+            "0.17.0-rc.0",
+            "0.17.0-rc.1",
+            "0.17.0-rc.2",
+            "0.17.0-rc.3",
+            "0.17.0-rc.4",
+            "0.17.0-rc.5",
+            "0.17.0-rc.6",
+            "0.17.0-rc.7",
+            "0.17.0-rc.8",
+            "0.17.0",
+            "0.18.0",
+            "0.19.0",
+            "0.20.0",
+            "0.21.0",
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.1.0",
+            "1.1.1",
+            "1.2.0",
+            "1.3.0",
+            "1.3.1",
+            "1.3.2",
+            "1.3.3",
+            "1.4.0",
+            "1.4.1",
+            "1.4.2",
+            "1.5.0",
+            "1.5.1",
+            "1.6.0",
+            "1.6.1",
+            "1.7.0",
+            "1.7.1",
+            "1.7.2",
+            "1.7.3",
+            "1.7.4",
+            "1.8.0",
+            "1.9.0",
+            "1.10.0",
+            "1.10.1",
+            "1.10.2",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "3.0.0",
+            "3.0.1",
+            "3.1.0",
+            "4.0.0",
+            "4.0.1",
+            "4.0.2",
+            "4.0.3",
+            "4.1.0",
+            "4.2.0",
+            "4.2.1"
+          ],
+          "time": {
+            "created": "2026-08-01T13:59:24.181Z",
+            "modified": "2026-11-29T21:06:14.320Z",
+            "0.1.0": "2026-08-01T13:59:24.445Z",
+            "0.1.1": "2026-08-01T14:49:55.229Z",
+            "0.2.0": "2026-08-01T17:41:22.996Z",
+            "0.2.1": "2026-08-01T19:09:00.334Z",
+            "0.3.0": "2026-08-01T21:12:52.478Z",
+            "0.4.0": "2026-08-02T09:47:18.465Z",
+            "0.4.1": "2026-08-02T10:06:34.334Z",
+            "0.5.0": "2026-08-03T00:57:24.601Z",
+            "0.6.0": "2026-08-04T18:47:18.942Z",
+            "0.7.0": "2026-08-04T22:42:14.385Z",
+            "0.8.0": "2026-08-08T10:05:01.372Z",
+            "0.9.0": "2026-08-08T15:09:35.306Z",
+            "0.10.0": "2026-08-10T03:59:36.965Z",
+            "0.11.0": "2026-08-11T09:31:17.126Z",
+            "0.12.0": "2026-08-12T02:56:35.820Z",
+            "0.13.0": "2026-08-12T14:51:34.467Z",
+            "0.13.1": "2026-08-12T22:02:23.501Z",
+            "0.14.0": "2026-08-13T00:58:15.951Z",
+            "0.15.0": "2026-08-13T03:57:58.715Z",
+            "0.16.0-rc.0": "2026-08-13T22:00:27.600Z",
+            "0.16.0": "2026-08-14T15:34:36.711Z",
+            "0.16.1-rc.0": "2026-08-15T12:33:43.321Z",
+            "0.16.1": "2026-08-15T14:37:10.846Z",
+            "0.17.0-rc.0": "2026-08-15T16:10:14.203Z",
+            "0.17.0-rc.1": "2026-08-17T02:32:29.381Z",
+            "0.17.0-rc.2": "2026-08-17T12:33:45.001Z",
+            "0.17.0-rc.3": "2026-08-17T13:25:01.242Z",
+            "0.17.0-rc.4": "2026-08-17T17:34:40.145Z",
+            "0.17.0-rc.5": "2026-08-17T18:33:26.027Z",
+            "0.17.0-rc.6": "2026-08-17T19:02:14.234Z",
+            "0.17.0-rc.7": "2026-08-17T23:44:04.790Z",
+            "0.17.0-rc.8": "2026-08-18T03:38:17.036Z",
+            "0.17.0": "2026-08-23T02:02:46.152Z",
+            "0.18.0": "2026-08-24T15:42:44.642Z",
+            "0.19.0": "2026-08-25T21:05:15.686Z",
+            "0.20.0": "2026-08-27T23:35:08.965Z",
+            "0.21.0": "2026-08-29T18:02:33.127Z",
+            "1.0.0": "2026-09-05T13:17:55.839Z",
+            "1.0.1": "2026-09-06T01:13:18.259Z",
+            "1.0.2": "2026-09-07T16:53:33.595Z",
+            "1.1.0": "2026-09-07T23:06:47.586Z",
+            "1.1.1": "2026-09-09T02:55:12.687Z",
+            "1.2.0": "2026-09-10T07:39:35.641Z",
+            "1.3.0": "2026-09-14T12:06:12.072Z",
+            "1.3.1": "2026-09-14T16:46:58.854Z",
+            "1.3.2": "2026-09-14T21:17:48.803Z",
+            "1.3.3": "2026-09-14T23:46:37.945Z",
+            "1.4.0": "2026-09-19T15:22:10.935Z",
+            "1.4.1": "2026-09-21T04:17:27.544Z",
+            "1.4.2": "2026-09-21T15:00:43.298Z",
+            "1.5.0": "2026-09-22T02:12:28.520Z",
+            "1.5.1": "2026-09-22T08:23:18.839Z",
+            "1.6.0": "2026-09-24T00:19:03.115Z",
+            "1.6.1": "2026-09-27T16:29:31.532Z",
+            "1.7.0": "2026-09-29T17:54:07.257Z",
+            "1.7.1": "2026-10-01T22:10:41.372Z",
+            "1.7.2": "2026-10-03T01:37:41.227Z",
+            "1.7.3": "2026-10-10T12:54:33.409Z",
+            "1.7.4": "2026-10-11T04:12:54.613Z",
+            "1.8.0": "2026-10-18T14:13:48.270Z",
+            "1.9.0": "2026-10-18T22:42:11.736Z",
+            "1.10.0": "2026-10-19T15:14:59.500Z",
+            "1.10.1": "2026-10-19T19:36:48.427Z",
+            "1.10.2": "2026-10-20T16:55:20.804Z",
+            "2.0.0": "2026-10-20T18:37:27.610Z",
+            "2.0.1": "2026-10-20T23:16:14.746Z",
+            "2.1.0": "2026-10-21T01:57:56.086Z",
+            "2.1.1": "2026-10-21T18:19:53.893Z",
+            "2.1.2": "2026-10-23T12:21:50.062Z",
+            "3.0.0": "2026-10-25T11:42:09.678Z",
+            "3.0.1": "2026-10-28T18:44:00.756Z",
+            "3.1.0": "2026-11-01T17:18:54.783Z",
+            "4.0.0": "2026-11-23T22:54:18.938Z",
+            "4.0.1": "2026-11-26T06:33:08.116Z",
+            "4.0.2": "2026-11-26T12:44:20.353Z",
+            "4.0.3": "2026-11-27T07:56:28.697Z",
+            "4.1.0": "2026-11-27T17:38:08.374Z",
+            "4.2.0": "2026-11-29T01:25:26.316Z",
+            "4.2.1": "2026-11-29T21:06:13.943Z"
+          },
+          "bugs": {
+            "url": "https://github.com/agent-teams-ai/engineering-foundation/issues"
+          },
+          "license": "Apache-2.0",
+          "homepage": "https://github.com/agent-teams-ai/engineering-foundation#readme",
+          "repository": {
+            "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+            "type": "git",
+            "directory": "packages/engineering-foundation"
+          },
+          "description": "Versioned engineering policy, tooling, and conformance for Agent Teams repositories.",
+          "maintainers": [
+            "ilyazelenko <iliyazelenkog@gmail.com>"
+          ],
+          "readmeFilename": "README.md",
+          "_contentLength": 294977,
+          "bin": {
+            "agent-teams-node-test": "dist/node-test-cli.js",
+            "agent-teams-foundation": "dist/cli.js"
+          },
+          "dist": {
+            "shasum": "7171db8a1f2c274d76e56dadb7d058a02750d6c4",
+            "tarball": "https://registry.npmjs.org/@agent-teams/engineering-foundation/-/engineering-foundation-4.2.1.tgz",
+            "fileCount": 2988,
+            "integrity": "sha512-AJzvXKOQcV5OaMNY10/K5qd0/48EpW6HnhaDA3voDbJHKXfiIyN476DAOLnxOy7Wz/5U08g8kKaA0YIdgBjZAA==",
+            "signatures": [
+              {
+                "sig": "MEUCIFz4CDsv8dAflmqeVIu+Dc8n6qxWtH18TwKjkvC5SvyQAiEA6edj5hw+qlReKQo2guezrdRSs0MIjWeyvwvA2Hm2Acw=",
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+              },
+              {
+                "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+                "sig": "MEQCIDXKBsxflucBr5w/34DwnkV7YMW/nSTZB+i2X2Wxg73pAiBlOxMultjmXUANhxAY3pR6kVOY79YmbLYdHGH83HVc0Q=="
+              }
+            ],
+            "attestations": {
+              "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.2.1",
+              "provenance": {
+                "predicateType": "https://slsa.dev/provenance/v1"
+              }
+            },
+            "unpackedSize": 5742178
+          },
+          "type": "module",
+          "_from": "file:/tmp/ordered-release-pack-dyDuOV/qualified-package-artifacts-dR5c7E/406167656e742d7465616d732f656e67696e656572696e672d666f756e646174696f6e/agent-teams-engineering-foundation-4.2.1.tgz",
+          "engines": {
+            "node": "^24.18.0 || ^26.0.0",
+            "pnpm": ">=11.17.0 <12"
+          },
+          "exports": {
+            ".": {
+              "types": "./dist/index.d.ts",
+              "import": "./dist/index.js"
+            },
+            "./ratchet": {
+              "types": "./dist/ratchet.d.ts",
+              "import": "./dist/ratchet.js"
+            },
+            "./schemas/*": "./schemas/*",
+            "./local-mode": {
+              "types": "./dist/local-mode/index.d.ts",
+              "import": "./dist/local-mode/index.js"
+            },
+            "./scaffolding": {
+              "types": "./dist/scaffolding/index.d.ts",
+              "import": "./dist/scaffolding/index.js"
+            },
+            "./package.json": "./package.json",
+            "./source-graph": {
+              "types": "./dist/source-graph.d.ts",
+              "import": "./dist/source-graph.js"
+            },
+            "./sdk-generation": {
+              "types": "./dist/sdk-generation.d.ts",
+              "import": "./dist/sdk-generation.js"
+            },
+            "./sdk-growth-authority": {
+              "types": "./dist/sdk-growth-authority.d.ts",
+              "import": "./dist/sdk-growth-authority.js"
+            },
+            "./scaffolding/qualification": {
+              "types": "./dist/scaffolding/qualification.d.ts",
+              "import": "./dist/scaffolding/qualification.js"
+            }
+          },
+          "scripts": {
+            "build": "tsc --build tsconfig.json --pretty false"
+          },
+          "version": "4.2.1",
+          "_npmUser": "GitHub Actions <npm-oidc-no-reply@github.com>",
+          "_resolved": "/tmp/ordered-release-pack-dyDuOV/qualified-package-artifacts-dR5c7E/406167656e742d7465616d732f656e67696e656572696e672d666f756e646174696f6e/agent-teams-engineering-foundation-4.2.1.tgz",
+          "_integrity": "sha512-AJzvXKOQcV5OaMNY10/K5qd0/48EpW6HnhaDA3voDbJHKXfiIyN476DAOLnxOy7Wz/5U08g8kKaA0YIdgBjZAA==",
+          "_npmVersion": "11.19.0",
+          "directories": {},
+          "sideEffects": false,
+          "_nodeVersion": "26.12.1",
+          "dependencies": {
+            "ajv": "8.20.0",
+            "yaml": "2.9.0",
+            "oxc-parser": "0.142.0",
+            "typescript": "7.0.2",
+            "@types/node": "24.13.3",
+            "ajv-formats": "3.0.1",
+            "node-or-bun": "0.2.5",
+            "jsonc-parser": "3.3.1",
+            "proper-lockfile": "4.1.2",
+            "@microsoft/tsdoc": "0.16.0",
+            "@microsoft/api-extractor-model": "7.33.10",
+            "@agent-teams/document-authoring": "0.3.9",
+            "@agent-teams/repository-mutation": "0.5.2"
+          },
+          "publishConfig": {
+            "access": "public",
+            "registry": "https://registry.npmjs.org/",
+            "provenance": true
+          },
+          "_hasShrinkwrap": false,
+          "devDependencies": {
+            "@types/proper-lockfile": "4.1.4"
+          },
+          "agentTeamsFoundation": {
+            "metadataSchemaVersion": 1,
+            "localModeProtocolVersion": 1,
+            "compatibleLocalModeProtocolVersions": [
+              1
+            ]
+          },
+          "_npmOperationalInternal": {
+            "host": "s3://npm-registry-packages-npm-production",
+            "tmp": "tmp/engineering-foundation_4.2.1_1795986373808_0.3425543009373502"
+          }
+        }
+      }
+    ]
+  },
+  "signatureAudit": {
+    "path": "governance/evidence/docs-cohorts/docs-2026-12-01-stable38/signature-audit.json",
+    "sha256": "sha256:8887a7af9e1d70af14255508a0cedc8bdc72ceb912d38be93c3c3ffec414d664",
+    "invalid": [],
+    "missing": [],
+    "scope": "Actual Central verifyInstalledPackageSignatures producer ran npm install with scripts disabled and npm audit signatures --include-attestations; exact five package entries and signed subjects validated."
+  },
+  "publishedArchives": {
+    "startedAt": "2026-12-01T20:01:58.081Z",
+    "completedAt": "2026-12-01T20:02:04.282Z",
+    "node": "v26.12.1",
+    "scope": "Actual npm pack of published coordinates with scripts disabled, archive SRI checked, exact files read without executing package code.",
+    "observations": [
+      {
+        "name": "@agent-teams/repository-mutation",
+        "version": "0.5.2",
+        "registry": "https://registry.npmjs.org/@agent-teams/repository-mutation/-/repository-mutation-0.5.2.tgz",
+        "integrity": "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
+        "archivePath": "archives/repository-mutation/agent-teams-repository-mutation-0.5.2.tgz",
+        "archiveBytes": 159623,
+        "archiveSha256": "sha256:7232f641ad670abccd1af40262c2a49aa699d3dca1eea0598523c7c316e41ceb",
+        "files": [
+          {
+            "path": "package.json",
+            "bytes": 1695,
+            "sha256": "sha256:7d4ff96ce6b4d87890a72c479d248ea31e68659a17700a9bb85644b57f45c5d0"
+          }
+        ]
+      },
+      {
+        "name": "@agent-teams/document-authoring",
+        "version": "0.3.9",
+        "registry": "https://registry.npmjs.org/@agent-teams/document-authoring/-/document-authoring-0.3.9.tgz",
+        "integrity": "sha512-a6SOuytNOoKJVW+pp51AUMhrjzTvbYvro6nUuAFqmu0l0G63xkSAnhpwlaPJbHSbSBvoIawm8z+nL8OVMFIY3A==",
+        "archivePath": "archives/document-authoring/agent-teams-document-authoring-0.3.9.tgz",
+        "archiveBytes": 355612,
+        "archiveSha256": "sha256:970859f5d0e36a1c849ad2452df9c9765d156848ae35ed8934f52a44d206212b",
+        "files": [
+          {
+            "path": "package.json",
+            "bytes": 1491,
+            "sha256": "sha256:e74a57ced5e2596240b4fab7d494bdd49c9360d21726613e96d8f429e033099d"
+          }
+        ]
+      },
+      {
+        "name": "@agent-teams/docs-protocol",
+        "version": "0.7.1",
+        "registry": "https://registry.npmjs.org/@agent-teams/docs-protocol/-/docs-protocol-0.7.1.tgz",
+        "integrity": "sha512-0cMXTDO1zUS4wQOurTbm/Nun9fEF6lVHQ8Rk/RQBSncm79UosUpUBdQhGggwmcljRU+5z/9MfQZs7OWuR7gHqg==",
+        "archivePath": "archives/docs-protocol/agent-teams-docs-protocol-0.7.1.tgz",
+        "archiveBytes": 164219,
+        "archiveSha256": "sha256:bfa5dac6a6b40c9d372d1b2eae4ffe95d2bcddaf9dad7b0a032dcd4ee6777222",
+        "files": [
+          {
+            "path": "package.json",
+            "bytes": 2073,
+            "sha256": "sha256:3a429547c3ba66b150cf511448de16a51c66a6415d77a944131a9e0aba39833b"
+          }
+        ]
+      },
+      {
+        "name": "@agent-teams/docs-protocol-agent-teams",
+        "version": "0.10.1",
+        "registry": "https://registry.npmjs.org/@agent-teams/docs-protocol-agent-teams/-/docs-protocol-agent-teams-0.10.1.tgz",
+        "integrity": "sha512-XmPQzQM3t7o5cn38Ty9FQhkooaugSJMGpBEeehDDJEB1GdMdzNjBeJ+abMvx2SWVI9GSZ912ZOV8qQfci7duag==",
+        "archivePath": "archives/docs-protocol-agent-teams/agent-teams-docs-protocol-agent-teams-0.10.1.tgz",
+        "archiveBytes": 421767,
+        "archiveSha256": "sha256:11565def4819ae7ea36c4e0699f2970367c139ac9be7871705ade2ca25cc7cdc",
+        "files": [
+          {
+            "path": "package.json",
+            "bytes": 2220,
+            "sha256": "sha256:0a5e0488c53f7473fe6969c22117c12da65a6214483287bbe519c973bb88e25a"
+          },
+          {
+            "path": "skills/docs/SKILL.md",
+            "bytes": 2094,
+            "sha256": "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5"
+          },
+          {
+            "path": "assets/docs-protocol.yml",
+            "bytes": 247,
+            "sha256": "sha256:1d4424682157e101f3ae98538a19e59ceeb2fcf8b96687f2694fec77315276ac"
+          },
+          {
+            "path": "assets/catalog.json",
+            "bytes": 922,
+            "sha256": "sha256:3ec380a1a6dd8534824ba82ff23affba993e19e9cb6b3c5e424ea9973ad686da"
+          },
+          {
+            "path": "assets/transition-catalog.json",
+            "bytes": 51997,
+            "sha256": "sha256:605fad26bd2c836e0dcf7484910ee62ac3fba7963bc05c90f8a89f813b41cb4a"
+          },
+          {
+            "path": "assets/runtime-policy.v1.json",
+            "bytes": 1622,
+            "sha256": "sha256:ad2f77e5f8c116c6106a138914d12ab45e1b5f33bd1aa8bbe7deb62fd1a8ee8f"
+          }
+        ]
+      },
+      {
+        "name": "@agent-teams/engineering-foundation",
+        "version": "4.2.1",
+        "registry": "https://registry.npmjs.org/@agent-teams/engineering-foundation/-/engineering-foundation-4.2.1.tgz",
+        "integrity": "sha512-AJzvXKOQcV5OaMNY10/K5qd0/48EpW6HnhaDA3voDbJHKXfiIyN476DAOLnxOy7Wz/5U08g8kKaA0YIdgBjZAA==",
+        "archivePath": "archives/engineering-foundation/agent-teams-engineering-foundation-4.2.1.tgz",
+        "archiveBytes": 1173139,
+        "archiveSha256": "sha256:f882743a6cefa28a9ea11eefba8892a5f95c5f268a57e64e6276718cb6219365",
+        "files": [
+          {
+            "path": "package.json",
+            "bytes": 5876,
+            "sha256": "sha256:d84f5e0b93afe4faded30884b502050ee3c1332d8111da8b32e685fa6cca4256"
+          }
+        ]
+      }
+    ]
+  },
+  "releaseObservations": [
+    {
+      "observedAt": "2026-12-01T20:00:47.721Z",
+      "api": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1",
+      "workflowRun": {
+        "id": 45816094753,
+        "name": "Release",
+        "node_id": "WFR_kwLOTnRKFM8AAAAKqtogIQ",
+        "head_branch": "main",
+        "head_sha": "da1868240b96113582b508b0c15341c477d6334b",
+        "path": ".github/workflows/release.yml",
+        "display_title": "chore(release): version packages (#480)",
+        "run_number": 449,
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "workflow_id": 323060172,
+        "check_suite_id": 123956964087,
+        "check_suite_node_id": "CS_kwDOTnRKFM8AAAAc3Gkq9w",
+        "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+        "html_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+        "pull_requests": [],
+        "created_at": "2026-11-26T12:03:24Z",
+        "updated_at": "2026-11-26T12:48:56Z",
+        "actor": {
+          "login": "777genius",
+          "id": 13103045,
+          "node_id": "MDQ6VXNlcjEzMTAzMDQ1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13103045?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/777genius",
+          "html_url": "https://github.com/777genius",
+          "followers_url": "https://api.github.com/users/777genius/followers",
+          "following_url": "https://api.github.com/users/777genius/following{/other_user}",
+          "gists_url": "https://api.github.com/users/777genius/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/777genius/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/777genius/subscriptions",
+          "organizations_url": "https://api.github.com/users/777genius/orgs",
+          "repos_url": "https://api.github.com/users/777genius/repos",
+          "events_url": "https://api.github.com/users/777genius/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/777genius/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "run_attempt": 1,
+        "referenced_workflows": [],
+        "run_started_at": "2026-11-26T12:03:24Z",
+        "triggering_actor": {
+          "login": "777genius",
+          "id": 13103045,
+          "node_id": "MDQ6VXNlcjEzMTAzMDQ1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13103045?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/777genius",
+          "html_url": "https://github.com/777genius",
+          "followers_url": "https://api.github.com/users/777genius/followers",
+          "following_url": "https://api.github.com/users/777genius/following{/other_user}",
+          "gists_url": "https://api.github.com/users/777genius/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/777genius/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/777genius/subscriptions",
+          "organizations_url": "https://api.github.com/users/777genius/orgs",
+          "repos_url": "https://api.github.com/users/777genius/repos",
+          "events_url": "https://api.github.com/users/777genius/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/777genius/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "jobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1/jobs",
+        "logs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1/logs",
+        "check_suite_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/check-suites/123956964087",
+        "artifacts_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/45816094753/artifacts",
+        "cancel_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/45816094753/cancel",
+        "rerun_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/45816094753/rerun",
+        "previous_attempt_url": null,
+        "workflow_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/workflows/323060172",
+        "head_commit": {
+          "id": "da1868240b96113582b508b0c15341c477d6334b",
+          "tree_id": "eed4eafefc46e8309b3228b164003260aca72ebc",
+          "message": "chore(release): version packages (#480)\n\nPrepare the coordinated forward-recovery publication requested by #479 after the incomplete Node 26 release.\n\nVersion Repository Mutation 0.5.2, Document Authoring 0.3.9, Docs Protocol 0.6.9, Agent Teams adapter 0.7.1, Docs MCP 0.2.12, Engineering Foundation 4.0.2 and Feature Module Standard 0.4.3 through the ordinary Changesets writer.\n\nThe generated 28-file diff changes only authorized release metadata, preserves runtime implementation and API fingerprints, and consumes the recovery Changeset. Reviewed head b7533d92735ff2c1fc840d03f2074b80d4dc2792 on 8db5a6b9e34a54edd5a6aa8fbda70823c7005191; tree eed4eafefc46e8309b3228b164003260aca72ebc.\n\nComplete native CI 45808630889/1 passed 35/35. Trusted Release 45805940648/2, the bound CodeQL evidence, final-body freshness and new commit-author-identity passed; independent final source review approves this head. GHAS retains the source-accepted neutral category receipt, not a zero-alert claim.\n\nActual merged-main validation, normal npm publication and downstream consumer adoption remain separate delivery obligations.",
+          "timestamp": "2026-11-26T12:03:19Z",
+          "author": {
+            "name": "Илия",
+            "email": "iliyazelenkog@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          }
+        },
+        "repository": {
+          "id": 1316243988,
+          "node_id": "R_kgDOTnRKFA",
+          "name": "engineering-foundation",
+          "full_name": "agent-teams-ai/engineering-foundation",
+          "private": false,
+          "owner": {
+            "login": "agent-teams-ai",
+            "id": 280712041,
+            "node_id": "O_kgDOELtTaQ",
+            "avatar_url": "https://avatars.githubusercontent.com/u/280712041?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/agent-teams-ai",
+            "html_url": "https://github.com/agent-teams-ai",
+            "followers_url": "https://api.github.com/users/agent-teams-ai/followers",
+            "following_url": "https://api.github.com/users/agent-teams-ai/following{/other_user}",
+            "gists_url": "https://api.github.com/users/agent-teams-ai/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/agent-teams-ai/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/agent-teams-ai/subscriptions",
+            "organizations_url": "https://api.github.com/users/agent-teams-ai/orgs",
+            "repos_url": "https://api.github.com/users/agent-teams-ai/repos",
+            "events_url": "https://api.github.com/users/agent-teams-ai/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/agent-teams-ai/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation",
+          "description": "Foundation for building deterministic architecture and code for AI agents",
+          "fork": false,
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation",
+          "forks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/forks",
+          "keys_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/teams",
+          "hooks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/hooks",
+          "issue_events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/events",
+          "assignees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/tags",
+          "blobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/languages",
+          "stargazers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/stargazers",
+          "contributors_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contributors",
+          "subscribers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscribers",
+          "subscription_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscription",
+          "commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/merges",
+          "archive_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/downloads",
+          "issues_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/labels{/name}",
+          "releases_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/deployments"
+        },
+        "head_repository": {
+          "id": 1316243988,
+          "node_id": "R_kgDOTnRKFA",
+          "name": "engineering-foundation",
+          "full_name": "agent-teams-ai/engineering-foundation",
+          "private": false,
+          "owner": {
+            "login": "agent-teams-ai",
+            "id": 280712041,
+            "node_id": "O_kgDOELtTaQ",
+            "avatar_url": "https://avatars.githubusercontent.com/u/280712041?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/agent-teams-ai",
+            "html_url": "https://github.com/agent-teams-ai",
+            "followers_url": "https://api.github.com/users/agent-teams-ai/followers",
+            "following_url": "https://api.github.com/users/agent-teams-ai/following{/other_user}",
+            "gists_url": "https://api.github.com/users/agent-teams-ai/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/agent-teams-ai/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/agent-teams-ai/subscriptions",
+            "organizations_url": "https://api.github.com/users/agent-teams-ai/orgs",
+            "repos_url": "https://api.github.com/users/agent-teams-ai/repos",
+            "events_url": "https://api.github.com/users/agent-teams-ai/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/agent-teams-ai/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation",
+          "description": "Foundation for building deterministic architecture and code for AI agents",
+          "fork": false,
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation",
+          "forks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/forks",
+          "keys_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/teams",
+          "hooks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/hooks",
+          "issue_events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/events",
+          "assignees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/tags",
+          "blobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/languages",
+          "stargazers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/stargazers",
+          "contributors_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contributors",
+          "subscribers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscribers",
+          "subscription_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscription",
+          "commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/merges",
+          "archive_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/downloads",
+          "issues_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/labels{/name}",
+          "releases_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/deployments"
+        }
+      },
+      "protectedMain": "964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+      "ancestry": {
+        "base": "da1868240b96113582b508b0c15341c477d6334b",
+        "head": "964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+        "status": "ahead",
+        "ahead_by": 24,
+        "behind_by": 0,
+        "merge_base_commit": {
+          "sha": "da1868240b96113582b508b0c15341c477d6334b",
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits/da1868240b96113582b508b0c15341c477d6334b",
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation/commit/da1868240b96113582b508b0c15341c477d6334b"
+        }
+      },
+      "rawRunSha256": "sha256:b2fa4a86830a9900fa109cd448a8d51f586c82ace5fc75c752067ea470521fdb",
+      "rawAncestrySha256": "sha256:ed26a789e790a2a050da63f477b78c8439dde72ead693804bfce5515511ba601"
+    },
+    {
+      "observedAt": "2026-12-01T20:00:48.296Z",
+      "api": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46220559545/attempts/1",
+      "workflowRun": {
+        "id": 46220559545,
+        "name": "Release",
+        "node_id": "WFR_kwLOTnRKFM8AAAAKwvXEuQ",
+        "head_branch": "main",
+        "head_sha": "3b9567633362e31834536c43a430389151481e5b",
+        "path": ".github/workflows/release.yml",
+        "display_title": "chore(release): version Docs packages (#498)",
+        "run_number": 466,
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "workflow_id": 323060172,
+        "check_suite_id": 125031981589,
+        "check_suite_node_id": "CS_kwDOTnRKFM8AAAAdHHyiFQ",
+        "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46220559545",
+        "html_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46220559545",
+        "pull_requests": [],
+        "created_at": "2026-11-29T03:29:08Z",
+        "updated_at": "2026-11-29T03:49:48Z",
+        "actor": {
+          "login": "777genius",
+          "id": 13103045,
+          "node_id": "MDQ6VXNlcjEzMTAzMDQ1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13103045?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/777genius",
+          "html_url": "https://github.com/777genius",
+          "followers_url": "https://api.github.com/users/777genius/followers",
+          "following_url": "https://api.github.com/users/777genius/following{/other_user}",
+          "gists_url": "https://api.github.com/users/777genius/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/777genius/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/777genius/subscriptions",
+          "organizations_url": "https://api.github.com/users/777genius/orgs",
+          "repos_url": "https://api.github.com/users/777genius/repos",
+          "events_url": "https://api.github.com/users/777genius/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/777genius/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "run_attempt": 1,
+        "referenced_workflows": [],
+        "run_started_at": "2026-11-29T03:29:08Z",
+        "triggering_actor": {
+          "login": "777genius",
+          "id": 13103045,
+          "node_id": "MDQ6VXNlcjEzMTAzMDQ1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13103045?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/777genius",
+          "html_url": "https://github.com/777genius",
+          "followers_url": "https://api.github.com/users/777genius/followers",
+          "following_url": "https://api.github.com/users/777genius/following{/other_user}",
+          "gists_url": "https://api.github.com/users/777genius/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/777genius/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/777genius/subscriptions",
+          "organizations_url": "https://api.github.com/users/777genius/orgs",
+          "repos_url": "https://api.github.com/users/777genius/repos",
+          "events_url": "https://api.github.com/users/777genius/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/777genius/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "jobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46220559545/attempts/1/jobs",
+        "logs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46220559545/attempts/1/logs",
+        "check_suite_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/check-suites/125031981589",
+        "artifacts_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46220559545/artifacts",
+        "cancel_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46220559545/cancel",
+        "rerun_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46220559545/rerun",
+        "previous_attempt_url": null,
+        "workflow_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/workflows/323060172",
+        "head_commit": {
+          "id": "3b9567633362e31834536c43a430389151481e5b",
+          "tree_id": "12f6fb14acecf10a30ca94ba0c1a38fb4cebbec5",
+          "message": "chore(release): version Docs packages (#498)\n\nVersion @agent-teams/docs-protocol to 0.7.1, @agent-teams/docs-protocol-agent-teams to 0.9.1, and @agent-teams/docs-protocol-mcp to 0.2.14 for the SDK link correction in #497.\n\nConsume the reviewed patch changeset and update only the generated package versions, changelog entries, release baseline versions and corresponding workspace lock entries.\n\nIndependent exact-head review and the complete native and CodeQL release attestation are recorded in #498. The existing Release workflow owns npm publication and installed artifact verification.",
+          "timestamp": "2026-11-29T03:29:04Z",
+          "author": {
+            "name": "Илия",
+            "email": "iliyazelenkog@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          }
+        },
+        "repository": {
+          "id": 1316243988,
+          "node_id": "R_kgDOTnRKFA",
+          "name": "engineering-foundation",
+          "full_name": "agent-teams-ai/engineering-foundation",
+          "private": false,
+          "owner": {
+            "login": "agent-teams-ai",
+            "id": 280712041,
+            "node_id": "O_kgDOELtTaQ",
+            "avatar_url": "https://avatars.githubusercontent.com/u/280712041?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/agent-teams-ai",
+            "html_url": "https://github.com/agent-teams-ai",
+            "followers_url": "https://api.github.com/users/agent-teams-ai/followers",
+            "following_url": "https://api.github.com/users/agent-teams-ai/following{/other_user}",
+            "gists_url": "https://api.github.com/users/agent-teams-ai/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/agent-teams-ai/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/agent-teams-ai/subscriptions",
+            "organizations_url": "https://api.github.com/users/agent-teams-ai/orgs",
+            "repos_url": "https://api.github.com/users/agent-teams-ai/repos",
+            "events_url": "https://api.github.com/users/agent-teams-ai/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/agent-teams-ai/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation",
+          "description": "Foundation for building deterministic architecture and code for AI agents",
+          "fork": false,
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation",
+          "forks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/forks",
+          "keys_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/teams",
+          "hooks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/hooks",
+          "issue_events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/events",
+          "assignees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/tags",
+          "blobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/languages",
+          "stargazers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/stargazers",
+          "contributors_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contributors",
+          "subscribers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscribers",
+          "subscription_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscription",
+          "commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/merges",
+          "archive_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/downloads",
+          "issues_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/labels{/name}",
+          "releases_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/deployments"
+        },
+        "head_repository": {
+          "id": 1316243988,
+          "node_id": "R_kgDOTnRKFA",
+          "name": "engineering-foundation",
+          "full_name": "agent-teams-ai/engineering-foundation",
+          "private": false,
+          "owner": {
+            "login": "agent-teams-ai",
+            "id": 280712041,
+            "node_id": "O_kgDOELtTaQ",
+            "avatar_url": "https://avatars.githubusercontent.com/u/280712041?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/agent-teams-ai",
+            "html_url": "https://github.com/agent-teams-ai",
+            "followers_url": "https://api.github.com/users/agent-teams-ai/followers",
+            "following_url": "https://api.github.com/users/agent-teams-ai/following{/other_user}",
+            "gists_url": "https://api.github.com/users/agent-teams-ai/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/agent-teams-ai/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/agent-teams-ai/subscriptions",
+            "organizations_url": "https://api.github.com/users/agent-teams-ai/orgs",
+            "repos_url": "https://api.github.com/users/agent-teams-ai/repos",
+            "events_url": "https://api.github.com/users/agent-teams-ai/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/agent-teams-ai/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation",
+          "description": "Foundation for building deterministic architecture and code for AI agents",
+          "fork": false,
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation",
+          "forks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/forks",
+          "keys_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/teams",
+          "hooks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/hooks",
+          "issue_events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/events",
+          "assignees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/tags",
+          "blobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/languages",
+          "stargazers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/stargazers",
+          "contributors_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contributors",
+          "subscribers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscribers",
+          "subscription_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscription",
+          "commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/merges",
+          "archive_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/downloads",
+          "issues_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/labels{/name}",
+          "releases_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/deployments"
+        }
+      },
+      "protectedMain": "964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+      "ancestry": {
+        "base": "3b9567633362e31834536c43a430389151481e5b",
+        "head": "964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+        "status": "ahead",
+        "ahead_by": 7,
+        "behind_by": 0,
+        "merge_base_commit": {
+          "sha": "3b9567633362e31834536c43a430389151481e5b",
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits/3b9567633362e31834536c43a430389151481e5b",
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation/commit/3b9567633362e31834536c43a430389151481e5b"
+        }
+      },
+      "rawRunSha256": "sha256:0cb21dfef9c4c5b1da61d0d4ea4021d5ae012392e929acce27c1f67cef15d6be",
+      "rawAncestrySha256": "sha256:d52aaca0097b9c9c30694da7f263b732f5f3c2b1d73ec9bd3bbbd64513977b35"
+    },
+    {
+      "observedAt": "2026-12-01T20:00:48.730Z",
+      "api": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46649638496/attempts/1",
+      "workflowRun": {
+        "id": 46649638496,
+        "name": "Release",
+        "node_id": "WFR_kwLOTnRKFM8AAAAK3Ij-YA",
+        "head_branch": "main",
+        "head_sha": "366105a55267a0bc0debec1192f4a70119200910",
+        "path": ".github/workflows/release.yml",
+        "display_title": "chore(release): version packages",
+        "run_number": 472,
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "workflow_id": 323060172,
+        "check_suite_id": 126167104064,
+        "check_suite_node_id": "CS_kwDOTnRKFM8AAAAdYCU6QA",
+        "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46649638496",
+        "html_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46649638496",
+        "pull_requests": [],
+        "created_at": "2026-12-01T12:47:23Z",
+        "updated_at": "2026-12-01T13:02:07Z",
+        "actor": {
+          "login": "777genius",
+          "id": 13103045,
+          "node_id": "MDQ6VXNlcjEzMTAzMDQ1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13103045?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/777genius",
+          "html_url": "https://github.com/777genius",
+          "followers_url": "https://api.github.com/users/777genius/followers",
+          "following_url": "https://api.github.com/users/777genius/following{/other_user}",
+          "gists_url": "https://api.github.com/users/777genius/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/777genius/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/777genius/subscriptions",
+          "organizations_url": "https://api.github.com/users/777genius/orgs",
+          "repos_url": "https://api.github.com/users/777genius/repos",
+          "events_url": "https://api.github.com/users/777genius/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/777genius/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "run_attempt": 1,
+        "referenced_workflows": [],
+        "run_started_at": "2026-12-01T12:47:23Z",
+        "triggering_actor": {
+          "login": "777genius",
+          "id": 13103045,
+          "node_id": "MDQ6VXNlcjEzMTAzMDQ1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13103045?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/777genius",
+          "html_url": "https://github.com/777genius",
+          "followers_url": "https://api.github.com/users/777genius/followers",
+          "following_url": "https://api.github.com/users/777genius/following{/other_user}",
+          "gists_url": "https://api.github.com/users/777genius/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/777genius/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/777genius/subscriptions",
+          "organizations_url": "https://api.github.com/users/777genius/orgs",
+          "repos_url": "https://api.github.com/users/777genius/repos",
+          "events_url": "https://api.github.com/users/777genius/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/777genius/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "jobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46649638496/attempts/1/jobs",
+        "logs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46649638496/attempts/1/logs",
+        "check_suite_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/check-suites/126167104064",
+        "artifacts_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46649638496/artifacts",
+        "cancel_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46649638496/cancel",
+        "rerun_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46649638496/rerun",
+        "previous_attempt_url": null,
+        "workflow_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/workflows/323060172",
+        "head_commit": {
+          "id": "366105a55267a0bc0debec1192f4a70119200910",
+          "tree_id": "82e098a774898f394ce43da84e2d0c3cb271efe8",
+          "message": "chore(release): version packages\n\n## Current release attestation checkpoint — 2026-12-01\n\n- PR #509 current head `707b066b3bec33665fe480709fa139fca87e056c`, base\nprotected main `95f314df65f58a318c770283191809b8cfffbc58`. The\nChangesets action advanced the release branch from its initial generated\ncommit to the final versioned package/changelog commit; the PR diff\nremains exactly seven expected release paths.\n- Original Release run\n[46641535522/2](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46641535522/attempts/2):\n`release` job SUCCESS; `attest-release-pr` is running its required CI\ndispatch and evidence verification.\n- Exact current-head Full CI\n[46642935264](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46642935264):\n**30/30 jobs SUCCESS** on `707b066b3bec33665fe480709fa139fca87e056c`.\nAttester-dispatched CodeQL\n[46642940053](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46642940053)\nis **3/3 SUCCESS**; commit-author identity [46643028270] is SUCCESS. The\nnew PR Feedback [46642656400] workflow run on this current head reports\n`action_required` with no jobs; it is not a required ruleset context.\nThe attester is still executing the final exact PR/main/CodeQL/CI\nsnapshot verification. No old c52580b status is transferred.\n- No npm publication or signed/provenance-verified tarball is claimed\nuntil after this PR's ordinary merge and the resulting-main release\nworkflow.\n\n---\n\nThis PR was opened by the [Changesets\nrelease](https://github.com/changesets/action) GitHub action. When\nyou're ready to do a release, you can merge this and the packages will\nbe published to npm automatically. If you're not ready to do a release\nyet, that's fine, whenever you add more changesets to main, this PR will\nbe updated.\n\n\n# Releases\n## @agent-teams/docs-protocol-agent-teams@0.10.1\n\n### Patch Changes\n\n-\n[#507](https://github.com/agent-teams-ai/engineering-foundation/pull/507)\n[`95f314d`](https://github.com/agent-teams-ai/engineering-foundation/commit/95f314df65f58a318c770283191809b8cfffbc58)\nThanks [@777genius](https://github.com/777genius)! - Retain bounded\nrate-limit observations for HTTP 403 and 429 authority refusals without\nretrying, logging arbitrary header values or weakening the existing\nprotected revision check.\n\n-\n[#507](https://github.com/agent-teams-ai/engineering-foundation/pull/507)\n[`95f314d`](https://github.com/agent-teams-ai/engineering-foundation/commit/95f314df65f58a318c770283191809b8cfffbc58)\nThanks [@777genius](https://github.com/777genius)! - Bound recovery of\nthe read-only protected Central authority branch read to one retry only\nafter an explicit finite GitHub rate-limit signal, preserving\nfail-closed denial and exact protected revision checks.",
+          "timestamp": "2026-12-01T12:47:18Z",
+          "author": {
+            "name": "Илия",
+            "email": "iliyazelenkog@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          }
+        },
+        "repository": {
+          "id": 1316243988,
+          "node_id": "R_kgDOTnRKFA",
+          "name": "engineering-foundation",
+          "full_name": "agent-teams-ai/engineering-foundation",
+          "private": false,
+          "owner": {
+            "login": "agent-teams-ai",
+            "id": 280712041,
+            "node_id": "O_kgDOELtTaQ",
+            "avatar_url": "https://avatars.githubusercontent.com/u/280712041?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/agent-teams-ai",
+            "html_url": "https://github.com/agent-teams-ai",
+            "followers_url": "https://api.github.com/users/agent-teams-ai/followers",
+            "following_url": "https://api.github.com/users/agent-teams-ai/following{/other_user}",
+            "gists_url": "https://api.github.com/users/agent-teams-ai/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/agent-teams-ai/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/agent-teams-ai/subscriptions",
+            "organizations_url": "https://api.github.com/users/agent-teams-ai/orgs",
+            "repos_url": "https://api.github.com/users/agent-teams-ai/repos",
+            "events_url": "https://api.github.com/users/agent-teams-ai/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/agent-teams-ai/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation",
+          "description": "Foundation for building deterministic architecture and code for AI agents",
+          "fork": false,
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation",
+          "forks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/forks",
+          "keys_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/teams",
+          "hooks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/hooks",
+          "issue_events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/events",
+          "assignees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/tags",
+          "blobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/languages",
+          "stargazers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/stargazers",
+          "contributors_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contributors",
+          "subscribers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscribers",
+          "subscription_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscription",
+          "commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/merges",
+          "archive_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/downloads",
+          "issues_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/labels{/name}",
+          "releases_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/deployments"
+        },
+        "head_repository": {
+          "id": 1316243988,
+          "node_id": "R_kgDOTnRKFA",
+          "name": "engineering-foundation",
+          "full_name": "agent-teams-ai/engineering-foundation",
+          "private": false,
+          "owner": {
+            "login": "agent-teams-ai",
+            "id": 280712041,
+            "node_id": "O_kgDOELtTaQ",
+            "avatar_url": "https://avatars.githubusercontent.com/u/280712041?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/agent-teams-ai",
+            "html_url": "https://github.com/agent-teams-ai",
+            "followers_url": "https://api.github.com/users/agent-teams-ai/followers",
+            "following_url": "https://api.github.com/users/agent-teams-ai/following{/other_user}",
+            "gists_url": "https://api.github.com/users/agent-teams-ai/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/agent-teams-ai/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/agent-teams-ai/subscriptions",
+            "organizations_url": "https://api.github.com/users/agent-teams-ai/orgs",
+            "repos_url": "https://api.github.com/users/agent-teams-ai/repos",
+            "events_url": "https://api.github.com/users/agent-teams-ai/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/agent-teams-ai/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation",
+          "description": "Foundation for building deterministic architecture and code for AI agents",
+          "fork": false,
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation",
+          "forks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/forks",
+          "keys_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/teams",
+          "hooks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/hooks",
+          "issue_events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/events",
+          "assignees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/tags",
+          "blobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/languages",
+          "stargazers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/stargazers",
+          "contributors_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contributors",
+          "subscribers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscribers",
+          "subscription_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscription",
+          "commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/merges",
+          "archive_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/downloads",
+          "issues_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/labels{/name}",
+          "releases_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/deployments"
+        }
+      },
+      "protectedMain": "964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+      "ancestry": {
+        "base": "366105a55267a0bc0debec1192f4a70119200910",
+        "head": "964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "merge_base_commit": {
+          "sha": "366105a55267a0bc0debec1192f4a70119200910",
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits/366105a55267a0bc0debec1192f4a70119200910",
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation/commit/366105a55267a0bc0debec1192f4a70119200910"
+        }
+      },
+      "rawRunSha256": "sha256:7c3571312f6941e96963510c1855a2d50d41fc41610aa0893d7340ce923c9ad8",
+      "rawAncestrySha256": "sha256:6ea0ba7a91d8576060e7f6ef04d4395e21ed5e983a024c01a80f6c05cb9c57f1"
+    },
+    {
+      "observedAt": "2026-12-01T20:00:49.168Z",
+      "api": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46308963892/attempts/1",
+      "workflowRun": {
+        "id": 46308963892,
+        "name": "Release",
+        "node_id": "WFR_kwLOTnRKFM8AAAAKyDq2NA",
+        "head_branch": "main",
+        "head_sha": "9d4707635b313dac9806b5fb195f048893c6ee5a",
+        "path": ".github/workflows/release.yml",
+        "display_title": "chore(release): version packages",
+        "run_number": 470,
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "workflow_id": 323060172,
+        "check_suite_id": 125266621265,
+        "check_suite_node_id": "CS_kwDOTnRKFM8AAAAdKnjzUQ",
+        "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46308963892",
+        "html_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46308963892",
+        "pull_requests": [],
+        "created_at": "2026-11-29T20:52:40Z",
+        "updated_at": "2026-11-29T21:09:31Z",
+        "actor": {
+          "login": "777genius",
+          "id": 13103045,
+          "node_id": "MDQ6VXNlcjEzMTAzMDQ1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13103045?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/777genius",
+          "html_url": "https://github.com/777genius",
+          "followers_url": "https://api.github.com/users/777genius/followers",
+          "following_url": "https://api.github.com/users/777genius/following{/other_user}",
+          "gists_url": "https://api.github.com/users/777genius/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/777genius/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/777genius/subscriptions",
+          "organizations_url": "https://api.github.com/users/777genius/orgs",
+          "repos_url": "https://api.github.com/users/777genius/repos",
+          "events_url": "https://api.github.com/users/777genius/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/777genius/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "run_attempt": 1,
+        "referenced_workflows": [],
+        "run_started_at": "2026-11-29T20:52:40Z",
+        "triggering_actor": {
+          "login": "777genius",
+          "id": 13103045,
+          "node_id": "MDQ6VXNlcjEzMTAzMDQ1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13103045?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/777genius",
+          "html_url": "https://github.com/777genius",
+          "followers_url": "https://api.github.com/users/777genius/followers",
+          "following_url": "https://api.github.com/users/777genius/following{/other_user}",
+          "gists_url": "https://api.github.com/users/777genius/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/777genius/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/777genius/subscriptions",
+          "organizations_url": "https://api.github.com/users/777genius/orgs",
+          "repos_url": "https://api.github.com/users/777genius/repos",
+          "events_url": "https://api.github.com/users/777genius/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/777genius/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "jobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46308963892/attempts/1/jobs",
+        "logs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46308963892/attempts/1/logs",
+        "check_suite_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/check-suites/125266621265",
+        "artifacts_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46308963892/artifacts",
+        "cancel_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46308963892/cancel",
+        "rerun_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/runs/46308963892/rerun",
+        "previous_attempt_url": null,
+        "workflow_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/actions/workflows/323060172",
+        "head_commit": {
+          "id": "9d4707635b313dac9806b5fb195f048893c6ee5a",
+          "tree_id": "a6385e7251a8f23668238c6b92d037a9d93e370d",
+          "message": "chore(release): version packages\n\nPromote the official Changesets-generated Engineering Foundation 4.2.1 and Feature Module Standard 0.4.7 release.\n\nPreserve the reviewed source from #503, including Foundation's exact required Node types provider and declaration-only package inspection. Consume the companion patch Changeset and retain the generated changelogs, API version baselines and canonical lock updates.\n\nRefs: agent-teams-ai/engineering-foundation#505\nSource: agent-teams-ai/engineering-foundation#503\nRelated: agent-teams-ai/agent-teams-orchestrator#111",
+          "timestamp": "2026-11-29T20:52:36Z",
+          "author": {
+            "name": "Илия",
+            "email": "iliyazelenkog@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          }
+        },
+        "repository": {
+          "id": 1316243988,
+          "node_id": "R_kgDOTnRKFA",
+          "name": "engineering-foundation",
+          "full_name": "agent-teams-ai/engineering-foundation",
+          "private": false,
+          "owner": {
+            "login": "agent-teams-ai",
+            "id": 280712041,
+            "node_id": "O_kgDOELtTaQ",
+            "avatar_url": "https://avatars.githubusercontent.com/u/280712041?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/agent-teams-ai",
+            "html_url": "https://github.com/agent-teams-ai",
+            "followers_url": "https://api.github.com/users/agent-teams-ai/followers",
+            "following_url": "https://api.github.com/users/agent-teams-ai/following{/other_user}",
+            "gists_url": "https://api.github.com/users/agent-teams-ai/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/agent-teams-ai/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/agent-teams-ai/subscriptions",
+            "organizations_url": "https://api.github.com/users/agent-teams-ai/orgs",
+            "repos_url": "https://api.github.com/users/agent-teams-ai/repos",
+            "events_url": "https://api.github.com/users/agent-teams-ai/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/agent-teams-ai/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation",
+          "description": "Foundation for building deterministic architecture and code for AI agents",
+          "fork": false,
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation",
+          "forks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/forks",
+          "keys_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/teams",
+          "hooks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/hooks",
+          "issue_events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/events",
+          "assignees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/tags",
+          "blobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/languages",
+          "stargazers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/stargazers",
+          "contributors_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contributors",
+          "subscribers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscribers",
+          "subscription_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscription",
+          "commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/merges",
+          "archive_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/downloads",
+          "issues_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/labels{/name}",
+          "releases_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/deployments"
+        },
+        "head_repository": {
+          "id": 1316243988,
+          "node_id": "R_kgDOTnRKFA",
+          "name": "engineering-foundation",
+          "full_name": "agent-teams-ai/engineering-foundation",
+          "private": false,
+          "owner": {
+            "login": "agent-teams-ai",
+            "id": 280712041,
+            "node_id": "O_kgDOELtTaQ",
+            "avatar_url": "https://avatars.githubusercontent.com/u/280712041?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/agent-teams-ai",
+            "html_url": "https://github.com/agent-teams-ai",
+            "followers_url": "https://api.github.com/users/agent-teams-ai/followers",
+            "following_url": "https://api.github.com/users/agent-teams-ai/following{/other_user}",
+            "gists_url": "https://api.github.com/users/agent-teams-ai/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/agent-teams-ai/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/agent-teams-ai/subscriptions",
+            "organizations_url": "https://api.github.com/users/agent-teams-ai/orgs",
+            "repos_url": "https://api.github.com/users/agent-teams-ai/repos",
+            "events_url": "https://api.github.com/users/agent-teams-ai/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/agent-teams-ai/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation",
+          "description": "Foundation for building deterministic architecture and code for AI agents",
+          "fork": false,
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation",
+          "forks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/forks",
+          "keys_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/teams",
+          "hooks_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/hooks",
+          "issue_events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/events",
+          "assignees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/tags",
+          "blobs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/languages",
+          "stargazers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/stargazers",
+          "contributors_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contributors",
+          "subscribers_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscribers",
+          "subscription_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/subscription",
+          "commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/merges",
+          "archive_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/downloads",
+          "issues_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/labels{/name}",
+          "releases_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/deployments"
+        }
+      },
+      "protectedMain": "964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+      "ancestry": {
+        "base": "9d4707635b313dac9806b5fb195f048893c6ee5a",
+        "head": "964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+        "status": "ahead",
+        "ahead_by": 3,
+        "behind_by": 0,
+        "merge_base_commit": {
+          "sha": "9d4707635b313dac9806b5fb195f048893c6ee5a",
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits/9d4707635b313dac9806b5fb195f048893c6ee5a",
+          "html_url": "https://github.com/agent-teams-ai/engineering-foundation/commit/9d4707635b313dac9806b5fb195f048893c6ee5a"
+        }
+      },
+      "rawRunSha256": "sha256:925edca4062494a5b731115b11c906dc5bf4544c9299ed9f0532f730dbe299a3",
+      "rawAncestrySha256": "sha256:a22fee63fa2da8192a59966cb118ca706be26e69e303a5e034d6ae4aa5ad571e"
+    }
+  ],
+  "producerProtectedMain": {
+    "observedAt": "2026-12-01T20:02:26.703Z",
+    "data": {
+      "name": "main",
+      "commit": {
+        "sha": "964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+        "node_id": "C_kwDOTnRKFNoAKDk2NDM2NmZjZjEwZmFmYzhlM2MxNWQyNGIxZDI0YmY2NjkzYjhiMWY",
+        "commit": {
+          "author": {
+            "name": "Илия",
+            "email": "iliyazelenkog@gmail.com",
+            "date": "2026-12-01T19:16:35Z"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com",
+            "date": "2026-12-01T19:16:35Z"
+          },
+          "message": "feat(docs): add optional hybrid search companion (#504)\n\nAdd consumer-owned QMD hybrid documentation search with explicit fast fallback, bounded current-source validation and explicit refresh.\n\nQualify the installed lifecycle on Linux x64, macOS ARM64/Intel and Windows fast-only. Add isolated documentation-procedure verification and the bounded bilingual search and refresh studies.\n\nIndependent technical reviewers approved companion correctness and benchmark/procedure behavior on head 79635b766d95f00e1ffa9ff4a56d1b34a13a941f against base 366105a55267a0bc0debec1192f4a70119200910. Full native CI: 35/35 PASS; companion E2E: 4/4 platforms PASS; benchmark: 4/4 engines PASS; refresh: 3/3 engines PASS; Doc Detective: 2/2 jobs PASS.\n\nRetain the optional activation, AGPL external-command boundary and documented platform/path limitations. No public protocol, MCP, production dependency or package-version change.",
+          "tree": {
+            "sha": "c2364dc8956dcb4c7f86b5bcb09fcc94cb7a8b91",
+            "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/trees/c2364dc8956dcb4c7f86b5bcb09fcc94cb7a8b91"
+          },
+          "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/git/commits/964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+          "comment_count": 0,
+          "verification": {
+            "verified": true,
+            "reason": "valid",
+            "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDx0TCRC1aQ7uu5UhlAAAXmUQAJc+mvjEUVd2WPvaQ1W5CYLN\nmUnSG34nEmueKM5ObNkmY4RhFh9lg5KfpFpXSAYn+qaRqI6TqEEEOS5A9w14zd/R\nIQErWUlNkPrrDl1joN6psZnlyrSWrW8MVVmGgp7iTHARlSOatApuKGNA/0vZHpAK\nhi70OxOVcXF5852K28elidtgZSjTRVJ7AxRH8WdA9gvYAnoVfiddlb3i0YDDBI5j\n6es2sbm2au3HmbE5QEx4w+FMvhnvrGIE6+KpkSBZ7NvDXqdw+lruds/tGk6rys3F\nLYiM9b2CnGwLMj5w7gmZ59niLCEb6xbDTEsFbiuSd9SLgAoM6gl0Y8bHJ5saz+Zf\neTGkQoekHizpLJb1z5DF8pXoKZePi0VfefgymuT+FBPANEi9K6CLOuwBVikXngW4\nTO4wFVHjTfaIZrw0dz3RjegloQIVZXeoS1O+JTHVQcnPBq1nRy8G1fBrGF7bwhrS\nbnXzu/lHyU5LkdWPC5Kyhfm7h4z6+L0cv8qNe1bMJUCF9zp0Pjgx1cVKEg3ZWVGx\nm7AmBdOBDSTmjd8QtMj5HYQsC0ik+kZ1HytwETD7e16xOkY7t3Q2UKzkEvRqcakB\nje7pOmxxhVavWsz+0zO44cRITQGiAUqQ3Z087fhgJVlehdJTd6uGhdA3B1uctct9\nF3DrpYlwslu3Di4COvrA\n=pJoZ\n-----END PGP SIGNATURE-----\n",
+            "payload": "tree c2364dc8956dcb4c7f86b5bcb09fcc94cb7a8b91\nparent 366105a55267a0bc0debec1192f4a70119200910\nauthor Илия <iliyazelenkog@gmail.com> 1796152595 +0200\ncommitter GitHub <noreply@github.com> 1796152595 +0200\n\nfeat(docs): add optional hybrid search companion (#504)\n\nAdd consumer-owned QMD hybrid documentation search with explicit fast fallback, bounded current-source validation and explicit refresh.\n\nQualify the installed lifecycle on Linux x64, macOS ARM64/Intel and Windows fast-only. Add isolated documentation-procedure verification and the bounded bilingual search and refresh studies.\n\nIndependent technical reviewers approved companion correctness and benchmark/procedure behavior on head 79635b766d95f00e1ffa9ff4a56d1b34a13a941f against base 366105a55267a0bc0debec1192f4a70119200910. Full native CI: 35/35 PASS; companion E2E: 4/4 platforms PASS; benchmark: 4/4 engines PASS; refresh: 3/3 engines PASS; Doc Detective: 2/2 jobs PASS.\n\nRetain the optional activation, AGPL external-command boundary and documented platform/path limitations. No public protocol, MCP, production dependency or package-version change.",
+            "verified_at": "2026-12-01T19:16:36Z"
+          }
+        },
+        "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits/964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+        "html_url": "https://github.com/agent-teams-ai/engineering-foundation/commit/964366fcf10fafc8e3c15d24b1d24bf6693b8b1f",
+        "comments_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits/964366fcf10fafc8e3c15d24b1d24bf6693b8b1f/comments",
+        "author": {
+          "login": "777genius",
+          "id": 13103045,
+          "node_id": "MDQ6VXNlcjEzMTAzMDQ1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13103045?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/777genius",
+          "html_url": "https://github.com/777genius",
+          "followers_url": "https://api.github.com/users/777genius/followers",
+          "following_url": "https://api.github.com/users/777genius/following{/other_user}",
+          "gists_url": "https://api.github.com/users/777genius/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/777genius/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/777genius/subscriptions",
+          "organizations_url": "https://api.github.com/users/777genius/orgs",
+          "repos_url": "https://api.github.com/users/777genius/repos",
+          "events_url": "https://api.github.com/users/777genius/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/777genius/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "committer": {
+          "login": "web-flow",
+          "id": 19864447,
+          "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+          "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/web-flow",
+          "html_url": "https://github.com/web-flow",
+          "followers_url": "https://api.github.com/users/web-flow/followers",
+          "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+          "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+          "organizations_url": "https://api.github.com/users/web-flow/orgs",
+          "repos_url": "https://api.github.com/users/web-flow/repos",
+          "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/web-flow/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "parents": [
+          {
+            "sha": "366105a55267a0bc0debec1192f4a70119200910",
+            "url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/commits/366105a55267a0bc0debec1192f4a70119200910",
+            "html_url": "https://github.com/agent-teams-ai/engineering-foundation/commit/366105a55267a0bc0debec1192f4a70119200910"
+          }
+        ]
+      },
+      "_links": {
+        "self": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches/main",
+        "html": "https://github.com/agent-teams-ai/engineering-foundation/tree/main"
+      },
+      "protected": true,
+      "protection": {
+        "enabled": false,
+        "required_status_checks": {
+          "enforcement_level": "off",
+          "contexts": [],
+          "checks": []
+        }
+      },
+      "protection_url": "https://api.github.com/repos/agent-teams-ai/engineering-foundation/branches/main/protection"
+    }
+  },
+  "canonicalClosure": {
+    "startedAt": "2026-12-01T19:59:58.346Z",
+    "completedAt": "2026-12-01T20:00:10.639Z",
+    "node": "v26.12.1",
+    "sourceRevision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+    "entrypoint": "scripts/verify-docs-cohort-evidence.mjs#resolvePublishedRuntimeClosure",
+    "scope": "Actual local canonical closure resolution. Reuses the separately completed real signature audit; no hosted qualification or consumer target lock.",
+    "observations": [
+      {
+        "program": "/workspace/scratch/351b51129548/ef-h1-inputs/node-v26.12.1-linux-x64/bin/node",
+        "args": [
+          "/workspace/scratch/351b51129548/ef-h1-inputs/pnpm-toolchain/node_modules/pnpm/bin/pnpm.cjs",
+          "--version"
+        ],
+        "startedAt": "2026-12-01T19:59:58.352Z",
+        "completedAt": "2026-12-01T19:59:58.602Z",
+        "stdoutSha256": "sha256:6784d6c924df1c8341f9f841f5b5b20c37255de3d34f923baebc0a557d5d5201",
+        "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "program": "/workspace/scratch/351b51129548/ef-h1-inputs/node-v26.12.1-linux-x64/bin/node",
+        "args": [
+          "/workspace/scratch/351b51129548/ef-h1-inputs/pnpm-toolchain/node_modules/pnpm/bin/pnpm.cjs",
+          "install",
+          "--dir",
+          "/tmp/docs-cohort-runtime-closure-xx2kuI",
+          "--lockfile-only",
+          "--ignore-scripts",
+          "--ignore-pnpmfile",
+          "--ignore-workspace"
+        ],
+        "startedAt": "2026-12-01T19:59:58.603Z",
+        "completedAt": "2026-12-01T20:00:10.606Z",
+        "stdoutSha256": "sha256:79ac375376b861b1916152bb963d1486a4dc4c6a43848f290e9b771efb5366b9",
+        "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "authority": {
+      "schema_version": 2,
+      "domain": "agent-teams.docs-runtime-closure/v2",
+      "package_manager": "pnpm@11.20.0",
+      "lockfile_version": "9.0",
+      "package_count": 90,
+      "projection_path": "governance/docs-runtime-closures/sha256-84522bc4ffb87c9230884dd0d80375794977d37feb2a553d27a93636b0d607dc.json",
+      "digest": "sha256:84522bc4ffb87c9230884dd0d80375794977d37feb2a553d27a93636b0d607dc"
+    }
+  },
+  "runtimePolicy": {
+    "path": "assets/runtime-policy.v1.json",
+    "sha256": "sha256:ad2f77e5f8c116c6106a138914d12ab45e1b5f33bd1aa8bbe7deb62fd1a8ee8f",
+    "value": {
+      "schemaVersion": 1,
+      "policyId": "agent-teams.docs-protocol-current-policy",
+      "policyVersion": "3.2.0",
+      "sourceDigest": "sha256:92bf299e57a5bcf90cdf3e4c17c8dd0d3ca2c3f7c6d2d43d38db75ab188fe4cc",
+      "productionDefault": {
+        "id": "node-26-production-default",
+        "status": "production-default",
+        "nodeMajor": 26,
+        "engine": "^26.12.1",
+        "qualificationVersion": "26.12.1",
+        "default": true,
+        "cutoverAuthorized": true
+      },
+      "compatibilityLane": {
+        "id": "node-24-compatibility",
+        "status": "compatibility-lane",
+        "nodeMajor": 24,
+        "engine": "^24.22.3",
+        "qualificationVersion": "24.22.3",
+        "default": false,
+        "cutoverAuthorized": false
+      },
+      "managedCandidate": {
+        "selected": false,
+        "cohortSchema": 3,
+        "consumerIntegrationProfile": 4,
+        "managedState": 3,
+        "qualificationReceipt": 1,
+        "runtimeLane": "node-26-managed-qualified",
+        "status": "candidate-unqualified"
+      },
+      "managedRuntime": {
+        "status": "candidate-unqualified",
+        "lanes": {
+          "node-24-production-default": {
+            "node": ">=24.22.3 <25",
+            "qualificationRuntime": {
+              "nodeVersion": "24.22.3",
+              "pnpmVersion": "11.20.0",
+              "platform": "linux",
+              "architecture": "x64"
+            },
+            "default": false
+          },
+          "node-26-managed-qualified": {
+            "node": ">=26.12.1 <27",
+            "qualificationRuntime": {
+              "nodeVersion": "26.12.1",
+              "pnpmVersion": "11.24.0",
+              "platform": "linux",
+              "architecture": "x64"
+            },
+            "default": true
+          }
+        },
+        "pnpm": ">=11.17.0 <12"
+      }
+    }
+  },
+  "limitations": [
+    "Local captures and pure owner validation are preparatory only.",
+    "No hosted trusted-validation run, consumer qualification, CANARY, target lock or managed activation is claimed."
+  ]
+}

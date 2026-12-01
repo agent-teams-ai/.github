@@ -1,0 +1,39 @@
+{
+  "evidenceClass": "preparatory-published-cohort-candidate",
+  "qualified": false,
+  "assembledAt": "2026-12-01T20:05:23.190Z",
+  "source": {
+    "repository": "agent-teams-ai/.github",
+    "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+    "tree": "470d0867396ea24c13fd46a992039f7ead6ad911",
+    "registryBlob": "da9e7b345fb93821e730ca59074c8113ac23f883"
+  },
+  "cohortId": "docs-2026-12-01-stable38",
+  "state": "PUBLISHED_UNQUALIFIED",
+  "candidateInputPath": "governance/evidence/docs-cohorts/docs-2026-12-01-stable38/candidate-input.json",
+  "candidateInputDigest": "sha256:cd3c7d8ac9dd31e7bb5970f5744a0370123a2d82841553a3f3b2d031fb1ed763",
+  "recordDigest": "sha256:fc4456676c4eec3884718684c45b807544850c5ee5c747f994a7f180af69c1d5",
+  "initialEventDigest": "sha256:197edc2bc5f636fb0668e5f09e9c4caf2535cf4ee493fc8c2c2f35046d740462",
+  "latestActualPublication": "2026-12-01T13:00:35.637Z",
+  "runtimeClosure": {
+    "schema_version": 2,
+    "domain": "agent-teams.docs-runtime-closure/v2",
+    "package_manager": "pnpm@11.20.0",
+    "lockfile_version": "9.0",
+    "package_count": 90,
+    "projection_path": "governance/docs-runtime-closures/sha256-84522bc4ffb87c9230884dd0d80375794977d37feb2a553d27a93636b0d607dc.json",
+    "digest": "sha256:84522bc4ffb87c9230884dd0d80375794977d37feb2a553d27a93636b0d607dc",
+    "exactSourceSha256": "sha256:84522bc4ffb87c9230884dd0d80375794977d37feb2a553d27a93636b0d607dc",
+    "resolutionPerformedDuringAssembly": true
+  },
+  "verificationScope": {
+    "freshSignatureAuditExecuted": true,
+    "freshPublishedArchivesIntegrityChecked": true,
+    "freshSourceProvenanceCapturesChecked": true,
+    "freshRuntimeClosureResolved": true,
+    "ownerSchemaLifecycleDigestAppendOnlyChecksPassed": true,
+    "hostedTrustedQualificationCompleted": false,
+    "consumerCanaryExecuted": false
+  },
+  "scope": "New EF-only inert data candidate built from actual published five-package inputs and the existing canonical closure v2 owner. It remains PUBLISHED_UNQUALIFIED. Only a real completed full-mode hosted A1 trusted-validation may support a later VERIFIED/QUALIFIED append; B checks, protected-main delivery, source-bound EF target successor, live policy selection, physical H1/H2/H3 and CANARY remain separate."
+}
