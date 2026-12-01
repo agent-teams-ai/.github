@@ -472,7 +472,17 @@ await test("unbound preparation cannot execute; the installer permits only all r
   assert.throws(() =>
     requireInstallationBinding({ ...binding, changes: binding.changes.slice(1) }),
   );
+  assert.equal(binding.changes.length, 8);
+  assert.throws(() =>
+    requireInstallationBinding({
+      ...binding,
+      changes: binding.changes.filter(
+        (image) => image.path !== "scripts/docs-cohort-policy.test.mjs",
+      ),
+    }),
+  );
   const fixture = installerFixture();
+  assert.equal(fixture.files.length, 9);
   assert.equal(assertInstaller(fixture, sourceSHA, binding), headSHA);
   for (const field of ["draft", "id", "number", "commits"] as const) {
     const wrong = mapping(structuredClone(pull()));
@@ -500,6 +510,7 @@ await test("unbound preparation cannot execute; the installer permits only all r
     ADR_PATH,
     "scripts/docs-b304-policy-transition.ts",
     ".github/workflows/docs-admission-evidence.yml",
+    "scripts/docs-cohort-policy.test.mjs",
   ]) {
     const next = [...fixture.head.entries.values()].map((entry) =>
       entry.path === path ? leaf(path, Buffer.from("unreviewed")) : entry,
@@ -1125,7 +1136,7 @@ async function publisherFixture(directory: string) {
     await mkdir(join(destination, ".."), { recursive: true });
     await copyFile(join(original, path), destination);
   }
-  const commit = (message: string) => {
+  const commit = (message: string, allowEmpty = false) => {
     runGit("add", "--all");
     runGit(
       "-c",
@@ -1136,12 +1147,14 @@ async function publisherFixture(directory: string) {
       "commit.gpgsign=false",
       "commit",
       "--quiet",
+      ...(allowEmpty ? ["--allow-empty"] : []),
       "-m",
       message,
     );
     return runGit("rev-parse", "HEAD").toString().trim();
   };
-  const immutableSHA = commit("Isolated source verification fixture");
+  // Hosted CI already has these exact committed bytes; only this source snapshot may be empty.
+  const immutableSHA = commit("Isolated source verification fixture", true);
   const reviewedBase = "f27d420a5908b9f38d9fad1e42928be532baa588";
   runGit("checkout", "--quiet", "--detach", reviewedBase);
   const beforeTree = readTree(reviewedBase);

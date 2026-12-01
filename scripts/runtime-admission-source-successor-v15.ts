@@ -35,6 +35,7 @@ export const CORRECTION_PATHS: readonly string[] = Object.freeze([
   "scripts/fixtures/docs-b304-policy-transition/orch-skipped-provider-20261201.json.gz",
   ".github/workflows/docs-admission-evidence.yml",
   "scripts/docs-admission-workflow.test.mjs",
+  "scripts/docs-cohort-policy.test.mjs",
 ]);
 export const FIXED_INSTALLER_PATHS: readonly string[] = Object.freeze([
   ADR_PATH,

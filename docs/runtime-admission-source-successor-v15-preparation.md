@@ -17,12 +17,12 @@ profile is refused.
 ## Closed installation
 
 After #501 merges and V14's predecessors are restored, the exact installer has
-eight paths: the B304 source/test, new retained skipped-run capture, evidence
-workflow and its test; two V15 documents; and the canonical V15 caller. Those
+nine paths: the B304 source/test, new retained skipped-run capture, evidence
+workflow and its two affected tests; two V15 documents; and the canonical V15 caller. Those
 paths are enumerated in `CORRECTION_PATHS` and `INSTALL_PATHS`. No wildcard,
 rename, removal or other changed leaf is admitted.
 
-The first installer commit contains the seven reviewed fixed images. Bind the
+The first installer commit contains the eight reviewed fixed images. Bind the
 actual PR number/ID, branch, protected base SHA, first commit SHA and every exact
 before/after blob and size in the source. Keep the existing preparation lineage
 with f27d420a as an ancestor for bootstrap proof. Once source S exists, a second

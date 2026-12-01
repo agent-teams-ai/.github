@@ -1,5 +1,16 @@
 import assert from "node:assert/strict";
-import { glob, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import {
+  glob,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve as resolvePath } from "node:path";
 import { run } from "node:test";
@@ -10,6 +21,30 @@ import { runQualityCommand } from "./quality-process.ts";
 const repository = fileURLToPath(new URL("../", import.meta.url));
 export const FROZEN_SUCCESSOR_TEST = "scripts/check-docs-source-successor-v1.test.mts";
 export const HISTORICAL_INSTALL_REVISION = "5abed741aff64506d0e9f87f76541a4e93af7e4a";
+export const FROZEN_V14_TEST = "scripts/runtime-admission-source-successor-v14.test.ts";
+export const FROZEN_V14_REVISION = "eaeac7c457c11460c0158f75e503116a0a4eb025";
+export const FROZEN_V14_TREE = "1c5cfbf0c3c5f48ab29bbd0056a23dfdc188f3bc";
+export const FROZEN_V14_TEST_BLOB = "213187f9d23a252d802347ba0be25d6e88cce230";
+// The qualified V14 SOURCE_INPUTS roster plus its read-only provider helper.
+// Bind current borrowed helpers too, before routing their retained tests away.
+export const FROZEN_V14_INPUTS = Object.freeze([
+  "scripts/runtime-admission-source-successor-v14.ts",
+  FROZEN_V14_TEST,
+  "scripts/runtime-admission-source-successor-v14-target.ts",
+  "scripts/runtime-admission-source-successor-v7-owners.ts",
+  "scripts/runtime-admission-source-successor-v7-owners.test.ts",
+  "scripts/runtime-admission-source-successor-v7-target.ts",
+  "scripts/runtime-admission-source-successor-v14-target.test.ts",
+  ".github/workflows/runtime-admission-source-successor-v14.yml",
+  "tsconfig.runtime-admission-source-successor-v14.json",
+  "scripts/runtime-admission-source-successor-v14-provider.ts",
+]);
+const frozenV14DependencyControls = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  ".npmrc",
+];
 export const GOVERNANCE_TEST_TIMEOUT_MS = 600_000;
 const featureTest = "tools/feature-module-standard/check.test.mjs";
 const scriptTest = /^scripts\/(?:[^/]+\/)*[^/]+\.test\.(?:mjs|mts|ts)$/u;
@@ -40,12 +75,14 @@ export async function discoverGovernanceTests(root = repository): Promise<string
 export function partitionGovernanceTests(files: readonly string[]): {
   current: string[];
   historical: string[];
+  frozenV14: string[];
 } {
   assert.equal(new Set(files).size, files.length, "Governance test census contains duplicates");
   assert.ok(
     files.includes(FROZEN_SUCCESSOR_TEST),
     "Frozen source-successor test is missing from the complete census",
   );
+  assert.ok(files.includes(FROZEN_V14_TEST), "Frozen V14 test is missing from the complete census");
   assert.ok(
     files.includes(featureTest),
     "Feature Module Standard test is missing from the complete census",
@@ -55,8 +92,9 @@ export function partitionGovernanceTests(files: readonly string[]): {
     "Unexpected governance test path",
   );
   return {
-    current: files.filter((file) => file !== FROZEN_SUCCESSOR_TEST),
+    current: files.filter((file) => file !== FROZEN_SUCCESSOR_TEST && file !== FROZEN_V14_TEST),
     historical: [FROZEN_SUCCESSOR_TEST],
+    frozenV14: [FROZEN_V14_TEST],
   };
 }
 
@@ -79,6 +117,76 @@ export async function createHistoricalTestCwd(
       await mkdir(dirname(target), { recursive: true });
       await writeFile(target, await readFile(join(root, path)));
     }
+    return { cwd, cleanup };
+  } catch (error) {
+    await cleanup();
+    throw error;
+  }
+}
+
+/** The qualified V14 test binds HEAD and import-relative files to its finite source.
+ * Run its exact bytes once in that whole historical checkout, never patch its fixtures. */
+export async function createFrozenV14TestCheckout(
+  root = repository,
+): Promise<{ cwd: string; cleanup: () => Promise<void> }> {
+  const source = await realpath(root);
+  const git = async (args: string[], cwd?: string): Promise<string> =>
+    (await runQualityCommand({ command: "git", args, cwd: cwd ?? source })).stdout;
+  assert.equal(
+    (await git(["rev-parse", `${FROZEN_V14_REVISION}^{tree}`])).trim(),
+    FROZEN_V14_TREE,
+    "Frozen V14 source tree must match its qualified revision",
+  );
+  assert.equal(
+    (await git(["rev-parse", `${FROZEN_V14_REVISION}:${FROZEN_V14_TEST}`])).trim(),
+    FROZEN_V14_TEST_BLOB,
+    "Frozen V14 test identity changed",
+  );
+  const originalTest = Buffer.from(
+    await git(["show", `${FROZEN_V14_REVISION}:${FROZEN_V14_TEST}`]),
+  );
+  for (const path of FROZEN_V14_INPUTS) {
+    const expected =
+      path === FROZEN_V14_TEST
+        ? originalTest
+        : Buffer.from(await git(["show", `${FROZEN_V14_REVISION}:${path}`]));
+    assert.deepEqual(
+      await readFile(join(source, path)),
+      expected,
+      "Current V14 input must retain the exact qualified bytes: " + path,
+    );
+  }
+  for (const path of frozenV14DependencyControls) {
+    assert.deepEqual(
+      await readFile(join(source, path)),
+      Buffer.from(await git(["show", `${FROZEN_V14_REVISION}:${path}`])),
+      "Frozen V14 dependency control differs from the current installation: " + path,
+    );
+  }
+  const dependencies = await realpath(join(source, "node_modules"));
+  assert.ok((await lstat(dependencies)).isDirectory(), "Installed dependencies must exist");
+  const cwd = await mkdtemp(join(await realpath(tmpdir()), "central-frozen-v14-test-"));
+  const cleanup = () => rm(cwd, { recursive: true, force: true });
+  try {
+    // A local shared clone retains complete Git history without changing the
+    // current checkout or registering mutable worktree metadata in its repository.
+    await git(["clone", "--shared", "--no-checkout", "--", source, cwd]);
+    await git(["checkout", "--detach", FROZEN_V14_REVISION], cwd);
+    assert.equal((await git(["rev-parse", "HEAD"], cwd)).trim(), FROZEN_V14_REVISION);
+    assert.equal((await git(["rev-parse", "HEAD^{tree}"], cwd)).trim(), FROZEN_V14_TREE);
+    assert.deepEqual(await readFile(join(cwd, FROZEN_V14_TEST)), originalTest);
+    // The installed dependency graph is shared only after its complete owning
+    // controls above match; the historical test and production source stay intact.
+    const linkedDependencies = join(cwd, "node_modules");
+    await mkdir(linkedDependencies);
+    for (const entry of await readdir(dependencies)) {
+      await symlink(join(dependencies, entry), join(linkedDependencies, entry));
+    }
+    assert.equal(
+      (await git(["status", "--porcelain=v1", "--untracked-files=all"], cwd)).trim(),
+      "",
+      "Historical V14 checkout must remain clean",
+    );
     return { cwd, cleanup };
   } catch (error) {
     await cleanup();
@@ -153,18 +261,29 @@ export async function runGovernanceTests(): Promise<void> {
     signal,
   );
   const historical = await createHistoricalTestCwd();
+  let historicalPassed: boolean;
   try {
-    const historicalPassed = await runGovernanceTestBatch(
+    historicalPassed = await runGovernanceTestBatch(
       partition.historical.map((file) => join(repository, file)),
       historical.cwd,
       signal,
     );
-    assert.ok(
-      currentPassed && historicalPassed,
-      "Governance tests failed; both current and frozen partitions were executed",
-    );
   } finally {
     await historical.cleanup();
+  }
+  const frozenV14 = await createFrozenV14TestCheckout();
+  try {
+    const frozenV14Passed = await runGovernanceTestBatch(
+      partition.frozenV14.map((file) => join(frozenV14.cwd, file)),
+      frozenV14.cwd,
+      signal,
+    );
+    assert.ok(
+      currentPassed && historicalPassed && frozenV14Passed,
+      "Governance tests failed; current, frozen V1 and frozen V14 partitions were executed",
+    );
+  } finally {
+    await frozenV14.cleanup();
   }
 }
 
