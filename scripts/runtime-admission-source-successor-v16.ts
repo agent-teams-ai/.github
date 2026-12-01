@@ -8,18 +8,20 @@ import { fileURLToPath } from "node:url";
 
 import {
   assertExactReviewedBinding,
+  assertTargetCommitParents,
   requireTargetBinding,
   type BoundFiniteTarget,
-} from "./runtime-admission-source-successor-v14-target.ts";
+} from "./runtime-admission-source-successor-v16-target.ts";
 import type { AdmissionV1Snapshot } from "./runtime-admission-source-successor-v7-owners.ts";
 
-// Reuse the unchanged exact PR501 binding; V16 changes only source identity and
-// the observed main-maintainer protection profile. Frozen owners stay byte-exact.
+// Bind the exact ordinary current-main merge of the same reviewed PR501 images.
+// Frozen V14 binding and all historical owner inputs remain byte-exact.
 // Fails closed at module evaluation if no actual exact finite target is bound.
 const finiteBinding = requireTargetBinding();
 export const TARGET = finiteBinding.target;
 export const TARGET_TUPLE = finiteBinding.tuple;
 export const TARGET_COMMITS = finiteBinding.commits;
+export const TARGET_COMMIT_PARENTS = finiteBinding.commitParents;
 export const FINITE_TARGET_PATHS: readonly string[] = Object.freeze(
   TARGET_TUPLE.map(([path]) => path),
 );
@@ -178,6 +180,7 @@ export const FROZEN_SOURCE_IMAGES = Object.freeze([
 export const SOURCE_INPUTS = Object.freeze([
   "scripts/runtime-admission-source-successor-v16.ts",
   "scripts/runtime-admission-source-successor-v16.test.ts",
+  "scripts/runtime-admission-source-successor-v16-target.ts",
   "scripts/runtime-admission-source-successor-v14-target.ts",
   "scripts/runtime-admission-source-successor-v7-owners.ts",
   "scripts/runtime-admission-source-successor-v7-owners.test.ts",
@@ -1002,6 +1005,17 @@ export async function preflightBootstrap(
   assertFrozenSourceInputs(tree);
   for (const ancestor of [PREVIOUS_SOURCE_SHA, TARGET.headSHA]) {
     git("merge-base", "--is-ancestor", ancestor, sourceSHA);
+  }
+  for (const commit of TARGET_COMMIT_PARENTS) {
+    const parents = git("show", "--no-patch", "--format=%P", commit.sha)
+      .toString()
+      .trim()
+      .split(" ");
+    assert.deepEqual(
+      parents,
+      commit.parents,
+      "Local finite commit parents differ from the reviewed census",
+    );
   }
   await assertLocalSource(tree, root);
   for (const path of BOOTSTRAP_INPUTS) {
@@ -2102,6 +2116,9 @@ export async function collectSourceEvidence(
       arrayPages(api, `${repositoryRoot}/pulls?state=open&base=main`),
     ]);
     const commitIdentity = assertCommitIdentity(pull, commits.flat(), openPulls.flat());
+    if (input.mode === "push") {
+      assertTargetCommitParents(commits.flat());
+    }
     if (input.mode === "canary") {
       const resolved = await resolveExecutionTarget(api, unresolved);
       assert.ok(
@@ -2171,6 +2188,7 @@ export async function collectSourceEvidence(
       TARGET_COMMITS,
       "Finite source commit identities changed",
     );
+    assertTargetCommitParents(commits);
   }
   const [baseManifest, baseLock, headManifest, headLock] = await Promise.all([
     readVerifiedDocument(api, baseTree, input.targetBaseSHA, "package.json"),

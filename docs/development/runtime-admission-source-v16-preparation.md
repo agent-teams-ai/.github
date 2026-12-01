@@ -11,12 +11,32 @@ qualification under the previous main protection profile. The subsequent V14
 positive canary refused the changed live rules; its recorded failure remains.
 The V14 source ref, lock, files and historical results are unchanged.
 
-V16 reuses the unchanged V14 target, target tests and read-only provider helper.
-It remains restricted to Central PR #501, provider ID `5586040706`, branch
-`fix/docs-b304-policy-orchestrator-v6-v14-20261201`, exact base
-`6621fe57f25f4fbb44afb81733b6edaba2495832` and exact head
-`f27d420a5908b9f38d9fad1e42928be532baa588`. The source-owned binding retains
-both complete Git trees, the one-commit census and all 35 regular-file tuples.
+The protected main contributor-identity and CI-selection documentation advanced to
+`5a6f97e4caac1bf16ef6360298ed0047be10ece5`, tree
+`2cbbb76f2f7781b940b421492a2025300e124ce3`. Earlier preparation
+`98346ba103cf5790ddcb2fdd4bccd74f7fbd1ecb` remains historical evidence for its
+old base and cannot qualify this current main.
+
+V16 preserves the V14 target, target tests and read-only provider helper
+byte-for-byte. Its separate exact binding remains restricted to Central PR
+#501, provider ID `5586040706`, branch
+`fix/docs-b304-policy-orchestrator-v6-v14-20261201`. The current-base candidate is
+the observed provider merge commit `77bdf8a39a80c1b090e3f3bfaf82efc0fe58f4db`, tree
+`31b06a06fc377bac2ad369d18ddf83a4c6cd59a5`, on the protected base above.
+Its ordered parents are the original reviewed head
+`f27d420a5908b9f38d9fad1e42928be532baa588` and `5a6f97e4`; the retained original
+commit still has parent `6621fe57f25f4fbb44afb81733b6edaba2495832`.
+No existing commit or contributor identity is rewritten. The complete PR census
+contains precisely those two commits, with exactly the original 35 file tuples.
+All five current contributor-identity and CI-selection documents are carried
+from main: `AGENTS.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`,
+`docs/ci-cd-practices.md` and `docs/engineering-quality-standard.md`.
+
+The new binding accepts only that full value. Local bootstrap and the genuine
+provider collector check the complete ordered parent census; omitted, extra,
+reordered or substituted parents fail closed. Before a defining publication,
+the live PR must actually be Ready at this exact head on this exact current
+protected base. A prepared local commit is not a provider observation.
 `governance/docs-b304-policy-transition.json` still has four null grant slots.
 No new policy selection, executable target or consumer authority is added.
 
@@ -66,6 +86,10 @@ base, head and trees before the defining push. Run the actual defining workflow
 and retain its current-attempt qualify, source and publisher results.
 
 Create fresh V16 canary PRs and canonical wrappers pinned to that defining SHA.
+Their base trees must preserve the five current main documents. The old inert
+packet `fc1c32dc617caac483291a807346da13f8e59e15` and its four materialized trees
+belong to the previous base/source; retain them as historical data. Generate a
+new packet from the actual final source exports and current protected base.
 The positive canary must preserve the independently fixed README image and exact
 two-commit/two-file structure. Runtime-negative and admission-negative canaries
 must reach real frozen owner refusals. An environment, review-profile or queue

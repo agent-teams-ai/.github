@@ -57,6 +57,7 @@ import {
   SOURCE_WORKFLOW,
   TARGET,
   TARGET_TUPLE,
+  TARGET_COMMIT_PARENTS,
   targetPullSnapshot,
 } from "./runtime-admission-source-successor-v16.ts";
 import type {
@@ -65,7 +66,11 @@ import type {
   ProtectedExecutor,
   SourceVerificationContext,
 } from "./runtime-admission-source-successor-v16.ts";
-import { REQUIRED_ATOMIC_PATHS } from "./runtime-admission-source-successor-v14-target.ts";
+import {
+  assertTargetCommitParents,
+  REQUIRED_ATOMIC_PATHS,
+} from "./runtime-admission-source-successor-v16-target.ts";
+import { requireTargetBinding as requirePredecessorBinding } from "./runtime-admission-source-successor-v14-target.ts";
 import {
   OrdinarySourceOwnersRefused,
   checkOrdinarySourceOwners,
@@ -669,6 +674,11 @@ function collectorFixture(
       const actor = { id: 13103045, type: "User", login: "777genius" };
       return {
         sha: revision,
+        parents: git("show", "--no-patch", "--format=%P", revision)
+          .toString()
+          .trim()
+          .split(" ")
+          .map((sha) => ({ sha })),
         author: actor,
         committer: actor,
         commit: {
@@ -2237,6 +2247,7 @@ void test("the full central test route reaches the actual dedicated strict succe
   ) as unknown;
   const files = [
     "scripts/runtime-admission-source-successor-v16.ts",
+    "scripts/runtime-admission-source-successor-v16-target.ts",
     "scripts/runtime-admission-source-successor-v16.test.ts",
     "scripts/runtime-admission-source-successor-v14-target.ts",
     "scripts/runtime-admission-source-successor-v7-owners.ts",
@@ -2288,6 +2299,7 @@ void test("the full central test route reaches the actual dedicated strict succe
       .filter(
         (path) =>
           path.includes("/scripts/runtime-admission-source-successor-v16.") ||
+          path.includes("/scripts/runtime-admission-source-successor-v16-target.") ||
           path.includes("/scripts/runtime-admission-source-successor-v14-target.") ||
           path.includes("/scripts/runtime-admission-source-successor-v14-provider.") ||
           path.includes("/scripts/runtime-admission-source-successor-v7-owners.") ||
@@ -2565,7 +2577,7 @@ void test("finite collection rejects a substituted commit even with complete cou
     const expected =
       mapping(fixture.state.commits[index]).sha === TARGET.headSHA
         ? /Incomplete or mismatched current-head commit evidence/u
-        : /Finite source commit identities changed/u;
+        : /Finite source complete commit parents changed/u;
     Object.assign(mapping(fixture.state.commits[index]), { sha: "f".repeat(40) });
     await assert.rejects(
       collectSourceEvidence(fixture.api, executorFromEnvironment(fixture.env)),
@@ -2909,6 +2921,7 @@ void test("owner-only main profile never applies to new or predecessor immutable
 void test("v16 binding rejects incomplete coordinates, missing policy inputs and active authority", () => {
   const fixture = {
     target: { ...TARGET },
+    commitParents: structuredClone(TARGET_COMMIT_PARENTS),
     tuple: TARGET_TUPLE.map(([path, before, after]): [string, string | null, string] => [
       path,
       before,
@@ -2973,7 +2986,7 @@ void test("v16 unbound typed binding fails during module loading before hosted e
     "utf8",
   );
   const binding = await readFile(
-    new URL("./runtime-admission-source-successor-v14-target.ts", import.meta.url),
+    new URL("./runtime-admission-source-successor-v16-target.ts", import.meta.url),
     "utf8",
   );
   const unboundBinding = binding.replace(
@@ -2988,8 +3001,14 @@ export const TARGET: BoundFiniteTarget | null = null;
     const path = join(directory, "runtime-admission-source-successor-v16.ts");
     await writeFile(path, source);
     await writeFile(
-      join(directory, "runtime-admission-source-successor-v14-target.ts"),
+      join(directory, "runtime-admission-source-successor-v16-target.ts"),
       unboundBinding,
+    );
+    await writeFile(
+      join(directory, "runtime-admission-source-successor-v14-target.ts"),
+      await readFile(
+        new URL("./runtime-admission-source-successor-v14-target.ts", import.meta.url),
+      ),
     );
     await writeFile(join(directory, "package.json"), '{"type":"module"}\n');
     for (const mode of ["preflight", "bootstrap", "qualify", "source", "publish"]) {
@@ -3005,7 +3024,7 @@ export const TARGET: BoundFiniteTarget | null = null;
           await import(${JSON.stringify(pathToFileURL(path).href)});
           throw new Error("UNBOUND_SOURCE_ACCEPTED");
         } catch (error) {
-          if (!(error instanceof Error) || !error.message.includes("Composite v14 target is unbound")) throw error;
+          if (!(error instanceof Error) || !error.message.includes("Composite v16 target is unbound")) throw error;
           process.stdout.write("unbound-before-effects:PASS\\n");
         }
       `,
@@ -3850,4 +3869,92 @@ void test("an admitted carrier remains tied to live target and source on final r
   fixture.state.pull.head.ref = CANARY_REFS[0]!.slice("refs/heads/".length);
   fixture.state.source = "f".repeat(40);
   await assert.rejects(bound.recheck(), /source|moved/iu);
+});
+
+void test("current-main binding preserves the exact historical target and its complete merge ancestry", () => {
+  const predecessor = requirePredecessorBinding();
+  assert.equal(predecessor.target.headSHA, "f27d420a5908b9f38d9fad1e42928be532baa588");
+  assert.equal(predecessor.target.commits, 1);
+  assert.equal(TARGET.commits, 2);
+  assert.deepEqual(TARGET_TUPLE, predecessor.tuple);
+  assert.throws(() => assertTargetBinding(predecessor), /complete commit\/parent census/u);
+  assert.equal(TARGET_COMMIT_PARENTS.length, TARGET.commits);
+  for (const commit of TARGET_COMMIT_PARENTS) {
+    const actual = git("show", "--no-patch", "--format=%P", commit.sha)
+      .toString()
+      .trim()
+      .split(" ");
+    assert.deepEqual(actual, commit.parents);
+  }
+  assert.deepEqual(TARGET_COMMIT_PARENTS[0]!.parents, [predecessor.target.headSHA, TARGET.baseSHA]);
+});
+
+void test("complete finite parent census rejects dropped, added, reordered and rebound merge edges", () => {
+  const rows = TARGET_COMMIT_PARENTS.map((entry) => ({
+    sha: entry.sha,
+    parents: entry.parents.map((sha) => ({ sha })),
+  }));
+  assert.doesNotThrow(() => assertTargetCommitParents(rows));
+  assert.doesNotThrow(() => assertTargetCommitParents(rows.toReversed()));
+  const merge = rows[0]!,
+    retained = rows[1]!;
+  for (const values of [
+    [],
+    [merge],
+    [merge, retained, retained],
+    [{ ...merge, parents: merge.parents.slice(1) }, retained],
+    [{ ...merge, parents: merge.parents.toReversed() }, retained],
+    [{ ...merge, parents: [...merge.parents, { sha: "a".repeat(40) }] }, retained],
+    [{ ...merge, parents: [{ sha: "a".repeat(40) }, merge.parents[1]] }, retained],
+    [{ ...merge, parents: undefined }, retained],
+    [merge, { ...retained, parents: [{ sha: TARGET.baseSHA }] }],
+    [{ ...merge, sha: "a".repeat(40) }, retained],
+  ]) {
+    assert.throws(() => assertTargetCommitParents(values), /finite|parent/iu);
+  }
+});
+
+void test("current-base merge preserves all five protected guidance documents and only the 35 reviewed changes", () => {
+  const predecessor = requirePredecessorBinding();
+  const carried = filesBetween(predecessor.target.headSHA, TARGET.headSHA);
+  assert.deepEqual(
+    carried.map((file) => file.filename),
+    [
+      "AGENTS.md",
+      "CONTRIBUTING.md",
+      "GOVERNANCE.md",
+      "docs/ci-cd-practices.md",
+      "docs/engineering-quality-standard.md",
+    ],
+  );
+  for (const { filename, sha } of carried) {
+    assert.equal(git("rev-parse", `${TARGET.baseSHA}:${filename}`).toString().trim(), sha);
+  }
+  assert.equal(filesBetween(TARGET.baseSHA, TARGET.headSHA).length, 35);
+  assert.equal(
+    git("rev-list", "--count", `${TARGET.headSHA}..${TARGET.baseSHA}`).toString().trim(),
+    "0",
+  );
+});
+
+void test("live parent drift fails publication without leaving a successful finite status", async () => {
+  const f = collectorFixture();
+  const merge = mapping(f.state.commits.at(-1));
+  merge.parents = arrayValues(merge.parents).toReversed();
+  const posted: { head: string; state: string }[] = [];
+  const api: GitHubStatusApi = {
+    ...f.api,
+    postStatus: async (head, value) => {
+      posted.push({ head, state: value.state });
+      return {};
+    },
+  };
+  await assert.rejects(
+    publishSourceSuccessor(api, executorFromEnvironment(f.env)),
+    /Finite source complete commit parents changed/u,
+  );
+  assert.deepEqual(posted, [
+    { head: TARGET.headSHA, state: "pending" },
+    { head: TARGET.headSHA, state: "failure" },
+  ]);
 });
