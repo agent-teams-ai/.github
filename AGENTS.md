@@ -93,6 +93,8 @@ adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
 
+For PR reviewer assignment and agent self-review, follow the [review assignment policy](GOVERNANCE.md#pull-request-review-assignment).
+
 For owner PR merges, follow the [authorship policy](GOVERNANCE.md#commit-and-pull-request-authorship).
 ChatGPT agents without `gh` may use the connected GitHub plugin through the
 [plugin merge route](GOVERNANCE.md#github-plugin-merge-route); missing CLI or

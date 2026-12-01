@@ -39,6 +39,7 @@ Do not claim qualification from the configuration checker alone.
 - State compatibility, migration, security, and rollback impact when applicable.
 - Do not mix generated churn or unrelated refactors into the change.
 - Resolve review conversations before merge.
+- Do not request or assign reviewers without the user's explicit instruction; perform and document full agent self-review, fix actionable findings, and preserve all independent-approval and branch-protection requirements under the [organization review assignment policy](GOVERNANCE.md#pull-request-review-assignment).
 
 For an executable-specification change, identify the repository-owned schema or
 contract and its version, positive and negative fixtures, and the exact command
