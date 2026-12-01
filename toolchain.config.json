@@ -2,7 +2,11 @@
   "schemaVersion": 1,
   "profile": "typescript-node",
   "typecheck": {
-    "projects": ["tsconfig.tooling.json", "tsconfig.runtime-admission-source-successor-v14.json"]
+    "projects": [
+      "tsconfig.tooling.json",
+      "tsconfig.runtime-admission-source-successor-v14.json",
+      "tsconfig.runtime-admission-source-successor-v16.json"
+    ]
   },
   "lint": {
     "config": "oxlint.json",
@@ -55,6 +59,8 @@
       "scripts/runtime-admission-source-successor-v14-target.ts",
       "scripts/runtime-admission-source-successor-v14.test.ts",
       "scripts/runtime-admission-source-successor-v14.ts",
+      "scripts/runtime-admission-source-successor-v16.test.ts",
+      "scripts/runtime-admission-source-successor-v16.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
@@ -190,6 +196,8 @@
       "scripts/runtime-admission-source-successor-v14-target.ts",
       "scripts/runtime-admission-source-successor-v14.test.ts",
       "scripts/runtime-admission-source-successor-v14.ts",
+      "scripts/runtime-admission-source-successor-v16.test.ts",
+      "scripts/runtime-admission-source-successor-v16.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
