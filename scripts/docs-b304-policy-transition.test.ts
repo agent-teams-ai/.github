@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import test from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -1741,4 +1743,325 @@ void test("ORCH read-only adapters admit its exact managed paths but no Nightly 
   );
   await assert.rejects(readB304SourceCommit("agent-teams-ai/foreign", HEAD, f.read));
   assert.equal(f.calls.length, prior);
+});
+
+// Actual provider data; the future Central authority remains a synthetic unit input.
+function capturedOrchestrator() {
+  const capture = parse(
+    gunzipSync(
+      readFileSync(
+        new URL(
+          "./fixtures/docs-b304-policy-transition/orch-skipped-provider-20261201.json.gz",
+          import.meta.url,
+        ),
+      ),
+    ),
+  );
+  const f = fixture("orch"),
+    proof = object(capture["proof"]),
+    source = object(proof["source"]),
+    push = object(object(proof["executions"])["dedicated_push"]);
+  Object.assign(f.proof, structuredClone(proof));
+  f.native.checks = structuredClone(rows(proof["checks"]).map(object));
+  f.native.run = structuredClone(object(push["run"]));
+  f.native.attempt = structuredClone(object(push["attempt"]));
+  f.native.jobs = structuredClone(rows(push["jobs"]).map(object));
+  const provider = new Map<
+    number,
+    { run: PolicyMapping; attempt: PolicyMapping; jobs: PolicyMapping[] }
+  >([[Number(f.native.run["id"]), f.native]]);
+  for (const row of rows(capture["nondefault_pushes"]).map(object)) {
+    const run = object(row["normal"]),
+      jobs = object(row["jobs"]);
+    assert.equal(jobs["total_count"], rows(jobs["jobs"]).length);
+    provider.set(Number(run["id"]), {
+      run: structuredClone(run),
+      attempt: structuredClone(object(row["attempt"])),
+      jobs: structuredClone(rows(jobs["jobs"]).map(object)),
+    });
+  }
+  f.head = string(source["source_head"]);
+  f.state.sourceHead = f.head;
+  f.state.now = "2026-12-01T20:00:00Z";
+  f.input = { ...f.input, asOf: f.state.now };
+  Object.assign(f.record, {
+    incident: structuredClone(source),
+    valid_from: "2026-12-01T00:00:00Z",
+    expires_at: "2026-12-02T00:00:00Z",
+  });
+  f.sourceFiles.clear();
+  f.allSourceFiles.clear();
+  for (const file of rows(capture["source_files"]).map(object)) {
+    const path = string(file["path"]),
+      bytes = Buffer.from(string(file["content"]));
+    assert.equal(blob(bytes), file["sha"]);
+    const historical = rows(capture["historical_source_files"])
+      .map(object)
+      .find((entry) => entry["path"] === path);
+    assert.ok(historical);
+    assert.equal(historical["sha"], file["sha"]);
+    assert.equal(historical["content"], file["content"]);
+    f.sourceFiles.set(path, bytes);
+    f.allSourceFiles.set(path, bytes);
+  }
+  f.logs.clear();
+  for (const row of rows(capture["logs"]).map(object))
+    f.logs.set(Number(row["job_id"]), Buffer.from(string(row["content"])));
+  const observed = async (event: string, id: number) => {
+    f.state.calls.push(event + ":" + id);
+    await f.state.during(event + ":" + id);
+    const value = provider.get(id);
+    assert.ok(value);
+    return value;
+  };
+  Object.assign(f.adapters, {
+    getWorkflowRun: async (_repo: string, id: number) =>
+      structuredClone((await observed("run", id)).run),
+    getWorkflowRunAttempt: async (_repo: string, id: number, attempt: number) => {
+      const value = await observed("attempt", id);
+      assert.equal(attempt, value.attempt["run_attempt"]);
+      return structuredClone(value.attempt);
+    },
+    getWorkflowJobs: async (_repo: string, id: number, attempt: number) => {
+      const value = await observed("jobs", id);
+      assert.equal(attempt, value.run["run_attempt"]);
+      return structuredClone(value.jobs);
+    },
+    getCommit: async (repository: string, revision: string) => {
+      assert.equal(repository, f.repository);
+      assert.equal(revision, f.head);
+      return { sha: f.head, tree: { sha: source["source_tree"] } };
+    },
+  });
+  f.sync();
+  const skipped = provider.get(46464473085);
+  assert.ok(skipped);
+  return { f, capture, provider, skipped };
+}
+type CapturedOrchestrator = ReturnType<typeof capturedOrchestrator>;
+
+void test("actual ORCH full384 census retains two non-executing pushes and the one original failure", async () => {
+  const { f, capture } = capturedOrchestrator();
+  assert.deepEqual(
+    rows(capture["check_pages"]).map((page) => object(page)["count"]),
+    [100, 100, 100, 84],
+  );
+  assert.equal(f.native.checks.length, 384);
+  const bytes = encode(f.proof);
+  assert.equal(bytes.length, 1822825);
+  assert.ok(bytes.length > 1024 * 1024 && bytes.length < 2 * 1024 * 1024);
+  const original = structuredClone(f.native.checks),
+    archived = await staging(f, "archive").run();
+  assert.equal(object(archived["verification"])["classification"], "incident_archived");
+  assert.equal(archived["capability_created"], false);
+  const activated = await staging(f).run();
+  assert.equal(object(activated["verification"])["classification"], "authorization_staged");
+  assert.equal(activated["capability_created"], false);
+  const { capability, pending } = await verified(f);
+  assert.equal(pending.semantics, "unverified");
+  assert.equal(pending.qualification, "unverified");
+  await capability.verify(f.entry, f.head, f.adapters);
+  const final = await capability.finalize({ recovery_pending: [pending] }, f.execution);
+  assert.equal(rows(final.evidence["recovery_pending"])[0], pending);
+  assert.deepEqual(f.native.checks, original);
+  assert.deepEqual(rows(f.proof["checks"]), original);
+  assert.equal(f.native.run["conclusion"], "failure");
+  for (const id of [46464473085, 46467718801]) {
+    assert.ok(f.state.calls.filter((event) => event === "run:" + id).length >= 3);
+    assert.ok(f.state.calls.includes("attempt:" + id));
+    assert.ok(f.state.calls.includes("jobs:" + id));
+  }
+});
+
+for (const [label, change] of [
+  [
+    "default branch",
+    ({ skipped }) => {
+      skipped.run["head_branch"] = "main";
+    },
+  ],
+  [
+    "wrong event",
+    ({ skipped }) => {
+      skipped.run["event"] = "pull_request";
+    },
+  ],
+  [
+    "failed run",
+    ({ skipped }) => {
+      skipped.run["conclusion"] = "failure";
+    },
+  ],
+  [
+    "incomplete run",
+    ({ skipped }) => {
+      skipped.run["status"] = "in_progress";
+    },
+  ],
+  [
+    "new attempt",
+    ({ skipped }) => {
+      skipped.run["run_attempt"] = 2;
+    },
+  ],
+  [
+    "foreign head",
+    ({ skipped }) => {
+      skipped.run["head_sha"] = HEAD;
+    },
+  ],
+  [
+    "foreign repository",
+    ({ skipped }) => {
+      object(skipped.run["repository"])["id"] = 1;
+    },
+  ],
+  [
+    "foreign head repository",
+    ({ skipped }) => {
+      object(skipped.run["head_repository"])["id"] = 1;
+    },
+  ],
+  [
+    "wrong workflow",
+    ({ skipped }) => {
+      skipped.run["workflow_id"] = 1;
+    },
+  ],
+  [
+    "different path",
+    ({ skipped }) => {
+      skipped.run["path"] = ".github/workflows/ci.yml";
+    },
+  ],
+  [
+    "attempt drift",
+    ({ skipped }) => {
+      skipped.attempt["head_branch"] = "another-branch";
+    },
+  ],
+  [
+    "failed attempt",
+    ({ skipped }) => {
+      skipped.attempt["conclusion"] = "failure";
+    },
+  ],
+  [
+    "missing job",
+    ({ skipped }) => {
+      skipped.jobs.pop();
+    },
+  ],
+  [
+    "failed job",
+    ({ skipped }) => {
+      object(skipped.jobs[0])["conclusion"] = "failure";
+    },
+  ],
+  [
+    "duplicate job role",
+    ({ skipped }) => {
+      object(skipped.jobs[0])["name"] = object(skipped.jobs[1])["name"];
+    },
+  ],
+  [
+    "executed step",
+    ({ skipped }) => {
+      object(skipped.jobs[0])["steps"] = [
+        { name: "Executed", number: 1, status: "completed", conclusion: "success" },
+      ];
+    },
+  ],
+  [
+    "job/check mismatch",
+    ({ skipped }) => {
+      object(skipped.jobs[0])["id"] = 999999999;
+    },
+  ],
+  [
+    "failed check",
+    ({ f }) => {
+      for (const checks of [f.native.checks, rows(f.proof["checks"]).map(object)]) {
+        const row = checks.find((entry) => entry["id"] === 142009274476);
+        assert.ok(row);
+        row["conclusion"] = "failure";
+      }
+      f.sync();
+    },
+  ],
+  [
+    "missing check role",
+    ({ f }) => {
+      f.native.checks = f.native.checks.filter((row) => row["id"] !== 142009274476);
+      f.proof["checks"] = structuredClone(f.native.checks);
+      f.sync();
+    },
+  ],
+  [
+    "duplicate check role",
+    ({ f }) => {
+      const row = f.native.checks.find((value) => value["id"] === 142009274476);
+      assert.ok(row);
+      row["name"] = "docs-protocol / trusted-structural";
+      f.proof["checks"] = structuredClone(f.native.checks);
+      f.sync();
+    },
+  ],
+  [
+    "prior failed check in same run",
+    ({ f }) => {
+      const row = f.native.checks.find((value) => value["id"] === 142009274476);
+      assert.ok(row);
+      f.native.checks.push({
+        ...row,
+        id: 900000000001,
+        conclusion: "failure",
+        html_url:
+          "https://github.com/agent-teams-ai/agent-teams-orchestrator/actions/runs/46464473085/job/900000000001",
+      });
+      f.proof["checks"] = structuredClone(f.native.checks);
+      f.sync();
+    },
+  ],
+] satisfies readonly [string, (value: CapturedOrchestrator) => void][]) {
+  void test("non-executing push refuses " + label, async () => {
+    const captured = capturedOrchestrator();
+    change(captured);
+    await assert.rejects(verified(captured.f), (error: unknown) => {
+      assert.ok(error instanceof Error);
+      assert.doesNotMatch(error.message, /inactive|expired|proof fields/u);
+      assert.match(
+        error.message,
+        /non-default|non-executing|original checks|attempt|role|jobs|job|push|run/u,
+      );
+      return true;
+    });
+  });
+}
+for (const kind of ["run", "attempt", "jobs", "census", "source-head"] as const) {
+  void test("final recheck retains non-executing push " + kind + " evidence", async () => {
+    const { f, skipped } = capturedOrchestrator(),
+      { capability, pending } = await verified(f);
+    await capability.verify(f.entry, f.head, f.adapters);
+    f.state.during = async (event) => {
+      if (event !== "permission") return;
+      if (kind === "run") skipped.run["run_attempt"] = 2;
+      if (kind === "attempt") skipped.attempt["head_branch"] = "main";
+      if (kind === "jobs") object(skipped.jobs[0])["conclusion"] = "failure";
+      if (kind === "census")
+        f.native.checks.push({ ...object(f.native.checks[0]), id: 900000000002 });
+      if (kind === "source-head") f.state.sourceHead = HEAD;
+    };
+    await assert.rejects(capability.finalize({ recovery_pending: [pending] }, f.execution));
+  });
+}
+void test("proof alone has a bounded two-MiB budget while authority remains one MiB", async () => {
+  const { f } = capturedOrchestrator(),
+    archive = staging(f, "archive"),
+    tooLarge = Buffer.concat([Buffer.alloc(2 * 1024 * 1024, 0x20), encode(f.proof)]);
+  archive.state.candidate = tooLarge;
+  archive.state.stagedHead.set(B304_POLICY_PROOF_PATHS.orch, tooLarge);
+  await assert.rejects(archive.run(), /bounded|size|large/u);
+  f.base.set(AUTHORITY, Buffer.concat([Buffer.alloc(1024 * 1024, 0x20), encode(f.authority)]));
+  await assert.rejects(f.owner.prepare(f.input), /bounded|size|large/u);
 });
