@@ -1217,7 +1217,7 @@ function combinedV3RolloutFixtures() {
   };
 }
 
-test("authorizes EF stable37 and Orchestrator v3 through the actual pinned consumer gate", () => {
+test("authorizes EF stable37 and Orchestrator v3 through the current gate implementation used by the pinned workflow", () => {
   const fixture = combinedV3RolloutFixtures();
   const efAuthorization = authorizeConsumerGate(fixture.efInput);
   assert.equal(efAuthorization.repositoryId, fixture.efRepository.id);

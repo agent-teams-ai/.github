@@ -1332,7 +1332,7 @@ export function validateDocsGovernanceReferences(
     if (count > 1) {
       assert(
         stateById.get(targetId) === "RECOMMENDED",
-        "A parallel organization-owned rollout wave requires a RECOMMENDED Cohort.",
+        "Parallel organization-owned rollouts to the same Cohort require a RECOMMENDED Cohort.",
       );
     }
   }

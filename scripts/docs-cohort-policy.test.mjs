@@ -3536,7 +3536,7 @@ test("permits desired/observed staging only across an explicit migration edge", 
       validateDocsGovernanceReferences(staged, exceptions, unauthorized, securityPolicy, {
         asOf: "2026-08-19T04:00:00Z",
       }),
-    /parallel organization-owned rollout wave requires a RECOMMENDED Cohort/u,
+    /Parallel organization-owned rollouts to the same Cohort require a RECOMMENDED Cohort/u,
   );
 
   // A distinct qualified target has its own canary budget, not a fleet-wide lock.
@@ -3691,7 +3691,7 @@ test("allows a parallel rollout wave only after the target is RECOMMENDED", () =
       validateDocsGovernanceReferences(canaryOnly, exceptions, policy, securityPolicy, {
         asOf: canary.effective_at,
       }),
-    /parallel organization-owned rollout wave requires a RECOMMENDED Cohort/u,
+    /Parallel organization-owned rollouts to the same Cohort require a RECOMMENDED Cohort/u,
   );
 });
 
