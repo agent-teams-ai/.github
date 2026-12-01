@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { setTimeout as delay } from "node:timers/promises";
 import type { GitHubReadApi } from "./runtime-admission-source-successor-v4.ts";
 import {
   array,
@@ -32,9 +31,10 @@ const defaultWait: EvidenceWait = {
   budgetMs: 300_000,
   intervalMs: 5_000,
   now: () => performance.now(),
-  delay: async (milliseconds) => {
-    await delay(milliseconds);
-  },
+  delay: (milliseconds) =>
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, milliseconds);
+    }),
 };
 export class NativeEvidenceRefused extends Error {
   readonly kind: "not-terminal" | "semantic-refusal" | "infrastructure-failure";
