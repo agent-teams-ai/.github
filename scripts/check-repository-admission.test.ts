@@ -597,6 +597,82 @@ void test("coverage v5 accepts the exact newer LMU graph with all standalone com
   }
 });
 
+void test("coverage v5 recognizes the exact Universal SDK graph without admitting mixed releases or qualification", async () => {
+  const { files, source } = await modernFixture();
+  const manifest = manifestFrom(files);
+  const devDependencies = {
+    "@agent-teams/engineering-foundation": "4.2.1",
+    "@agent-teams/feature-module-standard": "0.4.7",
+    "stack-toolchain": "0.4.0",
+  };
+  const acceptedManifest = { ...manifest, devDependencies };
+  files.set("package.json", json(acceptedManifest));
+  const accepted = await checkRepositoryAdmission(source);
+  assert.deepEqual(accepted.issues, []);
+  assert.equal(accepted.status, "configured_not_qualified");
+  assert.ok(accepted.inspected_paths.includes("tsconfig.quality.json"));
+  files.set(
+    "package.json",
+    json({
+      ...acceptedManifest,
+      scripts: {
+        ...manifest.scripts,
+        typecheck: "stack-toolchain compile --project tsconfig.quality.json",
+      },
+    }),
+  );
+  assert.deepEqual((await checkRepositoryAdmission(source)).issues, []);
+
+  for (const [name, version] of [
+    ["@agent-teams/engineering-foundation", "4.0.2"],
+    ["@agent-teams/engineering-foundation", "4.0.3"],
+    ["@agent-teams/engineering-foundation", "4.2.2"],
+    ["@agent-teams/engineering-foundation", "^4.2.1"],
+    ["@agent-teams/feature-module-standard", "0.4.3"],
+    ["@agent-teams/feature-module-standard", "0.4.4"],
+    ["@agent-teams/feature-module-standard", "0.4.8"],
+    ["@agent-teams/feature-module-standard", "^0.4.7"],
+    ["stack-toolchain", "0.3.1"],
+    ["stack-toolchain", "0.4.1"],
+    ["stack-toolchain", "^0.4.0"],
+  ] as const) {
+    files.set(
+      "package.json",
+      json({ ...acceptedManifest, devDependencies: { ...devDependencies, [name]: version } }),
+    );
+    const rejected = await checkRepositoryAdmission(source);
+    assert.equal(rejected.status, "incomplete", `${name}@${version}`);
+    assert.ok(
+      rejected.issues.some((entry) => entry.message.includes("reviewed Foundation")),
+      `${name}@${version}`,
+    );
+  }
+
+  for (const field of ["dependencies", "optionalDependencies", "peerDependencies"]) {
+    for (const [name, version] of Object.entries(devDependencies)) {
+      files.set("package.json", json({ ...acceptedManifest, [field]: { [name]: version } }));
+      const rejected = await checkRepositoryAdmission(source);
+      assert.equal(rejected.status, "incomplete", `${field}.${name}`);
+      const diagnostic = name === "stack-toolchain" ? "pinned Stack" : "development";
+      assert.ok(
+        rejected.issues.some((entry) => entry.message.includes(diagnostic)),
+        `${field}.${name}`,
+      );
+    }
+  }
+
+  files.set("package.json", json(acceptedManifest));
+  files.set(
+    "foundation.config.yaml",
+    json({ ...fixtureDocument(files, "foundation.config.yaml"), schemaVersion: 2 }),
+  );
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((entry) =>
+      entry.message.includes("reviewed Foundation"),
+    ),
+  );
+});
+
 void test("coverage v5 requires the reviewed development graph and effective native compiler route", async () => {
   for (const [name, version] of [
     ["@agent-teams/engineering-foundation", "4.0.1"],
