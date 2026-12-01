@@ -13,6 +13,10 @@ automatically inherit those artifacts or required checks.
 For every assigned task, follow the [task-scope boundary](docs/engineering-quality-standard.md#task-scope-and-obvious-corrections).
 A plan or open decision does not assign additional work to an agent.
 
+For CI work, follow the mandatory
+[change selection and project boundaries](docs/engineering-quality-standard.md#ci-selection-and-project-boundaries)
+rule and the [implementation guide](docs/ci-cd-practices.md#applying-change-selection).
+
 For cross-repository planning, read the [Foundation-first ecosystem vision](docs/architecture/ecosystem-vision.md)
 first. Preserve its library-first direction, owner boundaries, and separate
 qualification and adoption gates.
