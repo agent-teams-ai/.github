@@ -458,6 +458,20 @@ Mark planned work honestly; a plan is not an installable package. Repository
 agent instructions must route to this guidance explicitly; placing a file in
 the organization `.github` repository does not automatically load it elsewhere.
 
+### Universal SDK engineering
+
+Owner direction, 2026-12-01: every organization-owned SDK must follow the
+[Universal SDK engineering standard](universal-sdk-standard.md). It routes
+embedded libraries, service clients and native bindings through the reusable
+development mechanisms and practical authoring guide owned by Engineering
+Foundation. Select the applicable profiles, prove useful behavior from installed
+artifacts, and keep language/target support and consumer adoption explicit.
+Foundation remains development-only; the standard does not impose a common
+runtime, generator or business API. SDK repository instructions and contributor
+navigation must link the standard and their actual adoption record. Preserve
+existing owner contracts and pins; reconcile missing adoption in assigned SDK
+work rather than claiming automatic fleet conformance.
+
 ## Clean Architecture and ownership
 
 - Put invariants and policy with their semantic owner. Application use cases
@@ -678,6 +692,7 @@ opens a PR with `gh` before a failed-run rerun/current-input attestation.
 | Get Modular construction and consumer adoption, when applicable | [Consumer Module Standard](https://github.com/agent-teams-ai/get-modular/blob/main/docs/architecture/common-assembly.md#consumer-module-standard); use the consumer's reviewed pin |
 | Shared technology choices and version selection | [Technology Stack Catalog](technology-stack.md); use the owning section and explicit consumer adoption. [Backend stack reference](backend-stack.md) owns backend responsibilities |
 | Reusable development tooling, purpose and availability | [Development tools catalog](development-tools.md), then the owning package README; [Engineering Foundation](https://github.com/agent-teams-ai/engineering-foundation) owns shared implementation, and consumer profiles own applicability and actual commands |
+| SDK authoring, generation, language support and installed behavior | [Universal SDK engineering standard](universal-sdk-standard.md), then the Foundation authoring guide and the SDK owner's selected profile and evidence |
 | Commit and PR authorship | [Maintained owner policy](../GOVERNANCE.md#commit-and-pull-request-authorship) and [canonical identity/status rule](../governance/commit-author-identity.json); preserve external human authorship |
 | Contributions and decisions | [Contribution rules](../CONTRIBUTING.md) and [governance boundaries](../GOVERNANCE.md) |
 | Security reporting and organization defaults | [Security policy](../SECURITY.md) and [security baseline](organization-security-baseline.md) |
