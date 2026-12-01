@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "classification": "READ_ONLY_PLAN_REQUIRES_FRESH_CAPTURE",
+  "repository": "agent-teams-ai/agent-teams-orchestrator",
+  "repository_id": 1310245598,
+  "expected_source_head": "88e3d6081055b3d16b0369197729adab2fa2867d",
+  "expected_source_tree": "539571f60c2576af3ba427d8220923bc592f5637",
+  "source_reads": [
+    "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator",
+    "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/branches/main",
+    "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/commits/88e3d6081055b3d16b0369197729adab2fa2867d",
+    "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/git/trees/539571f60c2576af3ba427d8220923bc592f5637?recursive=1"
+  ],
+  "census": {
+    "url_template": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/commits/88e3d6081055b3d16b0369197729adab2fa2867d/check-runs?filter=all&per_page=100&page={page}",
+    "max_pages": 32,
+    "max_checks": 3200,
+    "retained_pages": [
+      {
+        "page": 1,
+        "total_count": 384,
+        "count": 100
+      },
+      {
+        "page": 2,
+        "total_count": 384,
+        "count": 100
+      },
+      {
+        "page": 3,
+        "total_count": 384,
+        "count": 100
+      },
+      {
+        "page": 4,
+        "total_count": 384,
+        "count": 84
+      }
+    ],
+    "retain_all_raw_records": true
+  },
+  "executions": [
+    {
+      "run_id": 46206647550,
+      "run_attempt": 1,
+      "retained_branch": "main",
+      "retained_conclusion": "failure",
+      "normal_url": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/actions/runs/46206647550",
+      "attempt_url": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/actions/runs/46206647550/attempts/1",
+      "jobs_url": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/actions/runs/46206647550/attempts/1/jobs?per_page=100&page=1",
+      "require_complete_jobs": true,
+      "final_recheck": [
+        "normal",
+        "attempt",
+        "jobs"
+      ]
+    },
+    {
+      "run_id": 46464473085,
+      "run_attempt": 1,
+      "retained_branch": "docs/cross-product-decision-closure-20261130",
+      "retained_conclusion": "skipped",
+      "normal_url": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/actions/runs/46464473085",
+      "attempt_url": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/actions/runs/46464473085/attempts/1",
+      "jobs_url": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/actions/runs/46464473085/attempts/1/jobs?per_page=100&page=1",
+      "require_complete_jobs": true,
+      "final_recheck": [
+        "normal",
+        "attempt",
+        "jobs"
+      ]
+    },
+    {
+      "run_id": 46467718801,
+      "run_attempt": 1,
+      "retained_branch": "docs/agentfield-research-follow-through-2026-11-30",
+      "retained_conclusion": "skipped",
+      "normal_url": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/actions/runs/46467718801",
+      "attempt_url": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/actions/runs/46467718801/attempts/1",
+      "jobs_url": "https://api.github.com/repos/agent-teams-ai/agent-teams-orchestrator/actions/runs/46467718801/attempts/1/jobs?per_page=100&page=1",
+      "require_complete_jobs": true,
+      "final_recheck": [
+        "normal",
+        "attempt",
+        "jobs"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "tool": "github.fetch_workflow_job_logs",
+      "repo_full_name": "agent-teams-ai/agent-teams-orchestrator",
+      "job_id": 141170776727,
+      "raw_utf8_no_terminal_sanitization": true
+    },
+    {
+      "tool": "github.fetch_workflow_job_logs",
+      "repo_full_name": "agent-teams-ai/agent-teams-orchestrator",
+      "job_id": 141170932322,
+      "raw_utf8_no_terminal_sanitization": true
+    },
+    {
+      "tool": "github.fetch_workflow_job_logs",
+      "repo_full_name": "agent-teams-ai/agent-teams-orchestrator",
+      "job_id": 141171063058,
+      "raw_utf8_no_terminal_sanitization": true
+    }
+  ],
+  "source_files": [
+    {
+      "path": ".github/workflows/docs-protocol.yml",
+      "git_blob": "7ebfa3fdad403362a46bf0ad0968bf1304a560fa"
+    },
+    {
+      "path": "architecture/foundation/docs-consumer-integration.json",
+      "git_blob": "7e894509034b4b95358c82540145727e21f75a20"
+    },
+    {
+      "path": "architecture/foundation/docs-protocol-managed-state.json",
+      "git_blob": "c00951134077c0097c7efa32cb50b1e4daba96ed"
+    }
+  ],
+  "historical_admitted_revision": "c8f4fff01cb4df6abc1247a74ab744bee57950ae",
+  "central_original": {
+    "revision": "57e3f5b91a9a0699b50d3553009b13112e0b1823",
+    "files": [
+      "governance/docs-protocol-policy-v2.json",
+      "governance/docs-qualified-cohorts.json"
+    ]
+  },
+  "runner_schemas": {
+    "revision": "b30455e32cf5d54ade6d8301637701347e4ce57c",
+    "files": [
+      "governance/docs-protocol-policy-v2.schema.json",
+      "governance/docs-qualified-cohorts.schema.json"
+    ]
+  },
+  "final_recheck": [
+    "source main",
+    "all complete check pages",
+    "all three normal/attempt/jobs responses",
+    "current whole Central before-policy",
+    "current registry and exceptions",
+    "installed proof/verifier ancestors"
+  ],
+  "remote_mutations": []
+}
