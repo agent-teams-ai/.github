@@ -1,6 +1,13 @@
 /** The reviewed first installer commit precedes source S; only the second commit embeds S. */
-export interface InstallationImage { readonly blob: string; readonly size: number }
-export interface InstallationChange { readonly path: string; readonly before: InstallationImage | null; readonly after: InstallationImage }
+export interface InstallationImage {
+  readonly blob: string;
+  readonly size: number;
+}
+export interface InstallationChange {
+  readonly path: string;
+  readonly before: InstallationImage | null;
+  readonly after: InstallationImage;
+}
 export interface InstallationBinding {
   readonly pullRequest: number;
   readonly pullId: number;
