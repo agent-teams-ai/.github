@@ -555,10 +555,10 @@ function assertBypassObservation(
     );
   }
 }
-export const OWNER_PR_BYPASS = Object.freeze({
+export const OWNER_MAIN_BYPASS = Object.freeze({
   actor_id: 13103045,
   actor_type: "User",
-  bypass_mode: "pull_request",
+  bypass_mode: "always",
 } as const);
 
 function assertMainBypassObservation(
@@ -569,14 +569,12 @@ function assertMainBypassObservation(
     visibility === "public_read" || visibility === "owner_full",
     "Unknown protection observation mode",
   );
-  let ownerGrant = false;
   if (visibility === "owner_full" || Object.hasOwn(rule, "bypass_actors")) {
-    assert.ok(Array.isArray(rule.bypass_actors), "Missing or malformed main bypass actors");
-    const actors = array(rule.bypass_actors);
-    if (actors.length > 0) {
-      assert.deepEqual(actors, [OWNER_PR_BYPASS], "Unapproved main bypass actor or mode");
-      ownerGrant = true;
-    }
+    assert.deepEqual(
+      rule.bypass_actors,
+      [OWNER_MAIN_BYPASS],
+      "Main bypass must retain the exact sole owner grant",
+    );
   }
   if (visibility === "owner_full" || Object.hasOwn(rule, "current_user_can_bypass")) {
     // These are response enum values, not configured bypass_mode values.
@@ -584,7 +582,7 @@ function assertMainBypassObservation(
     // remain a non-bypass observer even if a private actor list is disclosed.
     assert.equal(
       rule.current_user_can_bypass,
-      visibility === "owner_full" && ownerGrant ? "pull_requests_only" : "never",
+      visibility === "owner_full" ? "always" : "never",
       "Unexpected observed reader bypass or missing private observation",
     );
   }
@@ -691,7 +689,11 @@ export function assertMainProtection(
     );
     assert.deepEqual(
       object(rule.conditions).ref_name,
-      { exclude: [], include: ["~DEFAULT_BRANCH"] },
+      {
+        exclude: [],
+        include:
+          expectedId === 19979783 ? ["~DEFAULT_BRANCH", "refs/heads/main"] : ["~DEFAULT_BRANCH"],
+      },
       "Required main scope drift",
     );
     assertMainBypassObservation(rule, visibility);
@@ -710,8 +712,14 @@ export function assertMainProtection(
       "pull_request",
       "required_linear_history",
       "required_status_checks",
+      "update",
     ],
     "Main protection rule set drift",
+  );
+  assert.deepEqual(
+    mainRules.find((rule) => rule.type === "update"),
+    { type: "update" },
+    "Main must retain the owner-only update restriction",
   );
   assert.deepEqual(
     identityRules.map((rule) => rule.type),

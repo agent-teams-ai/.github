@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - prep/runtime-admission-v14-current-base-20261201-rerun
+      - prep/runtime-admission-v14-owner-main-20261201
 
 permissions:
   contents: read

@@ -30,7 +30,7 @@ import {
   assertMainProtection,
   assertTargetBinding,
   assertPreviousSourceProtection,
-  OWNER_PR_BYPASS,
+  OWNER_MAIN_BYPASS,
   assertSourceTuple,
   assertFrozenSourceInputs,
   assertStagingProtection,
@@ -445,24 +445,26 @@ function statusRule(names: readonly string[]) {
     },
   };
 }
-function protection() {
+function protection(hosted = false) {
   const common = {
     source: TARGET.repository,
     source_type: "Repository",
     target: "branch",
     enforcement: "active",
     conditions: { ref_name: { exclude: [], include: ["~DEFAULT_BRANCH"] } },
-    bypass_actors: [],
-    current_user_can_bypass: "never",
+    bypass_actors: [{ actor_id: 13103045, actor_type: "User", bypass_mode: "always" }] as unknown[],
+    current_user_can_bypass: hosted ? "never" : "always",
   };
   return {
     main: {
       ...common,
       id: 19979783,
+      conditions: { ref_name: { exclude: [], include: ["~DEFAULT_BRANCH", "refs/heads/main"] } },
       rules: [
         { type: "deletion" },
         { type: "non_fast_forward" },
         { type: "required_linear_history" },
+        { type: "update" },
         statusRule(contexts),
         {
           type: "pull_request",
@@ -538,6 +540,7 @@ function collectorFixture(
     previousProtected: boolean;
     previousLock: ReturnType<typeof stagingLock>;
     main: ReturnType<typeof protection>["main"];
+    identity: ReturnType<typeof protection>["identity"];
     runAttempt: number;
     fork: boolean;
     files: Changed[];
@@ -612,7 +615,8 @@ function collectorFixture(
     source: sourceSHA,
     sourceProtected: true,
     lock: stagingLock(),
-    main: protection().main,
+    main: protection(true).main,
+    identity: protection(true).identity,
     runAttempt: 2,
     fork: false,
     files,
@@ -747,7 +751,7 @@ function collectorFixture(
         return structuredClone(state.main);
       }
       if (path === "/rulesets/24363205") {
-        return protection().identity;
+        return structuredClone(state.identity);
       }
       if (path.startsWith(`/pulls/${state.pull.number}/files?`)) {
         return state.files;
@@ -2005,8 +2009,8 @@ void test("main-only cutover preserves identity and cannot retire the predecesso
     withoutStatuses(original.main.rules),
   );
   assert.deepEqual(retired.main.conditions, original.main.conditions);
-  assert.deepEqual(retired.main.bypass_actors, []);
-  assert.deepEqual(retired.identity.bypass_actors, []);
+  assert.deepEqual(retired.main.bypass_actors, original.main.bypass_actors);
+  assert.deepEqual(retired.identity.bypass_actors, original.identity.bypass_actors);
   assert.throws(
     () => planProtectionTransition(added.main, added.identity, "add"),
     /Add requires|already/iu,
@@ -2621,64 +2625,49 @@ void test("restoration reinstates all three predecessors before removing tempora
   );
 });
 
-function ownerProtection(mainGrant = true, identityGrant = true) {
-  const value = protection();
-  for (const [rule, grant] of [
-    [value.main, mainGrant],
-    [value.identity, identityGrant],
-  ] as const) {
-    if (grant) {
-      Object.assign(rule, {
-        bypass_actors: [structuredClone(OWNER_PR_BYPASS)],
-        current_user_can_bypass: "pull_requests_only",
-      });
-    }
-  }
-  return value;
-}
-
-void test("owner PR profile accepts staged defaults and the exact two-rule owner shape without mutation", () => {
-  assert.deepEqual(OWNER_PR_BYPASS, {
+void test("owner-only main profile binds the exact live pair and preserves update restrictions", () => {
+  assert.deepEqual(OWNER_MAIN_BYPASS, {
     actor_id: 13103045,
     actor_type: "User",
-    bypass_mode: "pull_request",
+    bypass_mode: "always",
   });
-  for (const mainGrant of [false, true]) {
-    for (const identityGrant of [false, true]) {
-      const value = ownerProtection(mainGrant, identityGrant);
-      const before = structuredClone(value);
-      assertMainProtection(value.main, value.identity, "owner_full");
-      assert.deepEqual(value, before);
-      const bridge = planProtectionTransition(value.main, value.identity, "add");
-      assert.deepEqual(bridge.identity, value.identity);
-      assert.deepEqual(bridge.main.bypass_actors, value.main.bypass_actors);
-      assert.deepEqual(bridge.main.conditions, value.main.conditions);
-      assert.equal(bridge.main.current_user_can_bypass, value.main.current_user_can_bypass);
-    }
-  }
+  const value = protection();
+  const before = structuredClone(value);
+  assertMainProtection(value.main, value.identity, "owner_full");
+  assert.deepEqual(value, before);
+  const bridge = planProtectionTransition(value.main, value.identity, "add");
+  assert.deepEqual(bridge.identity, value.identity);
+  assert.deepEqual(bridge.main.bypass_actors, value.main.bypass_actors);
+  assert.deepEqual(bridge.main.conditions, value.main.conditions);
+  assert.equal(bridge.main.current_user_can_bypass, value.main.current_user_can_bypass);
+  assert.deepEqual(
+    withoutStatuses(arrayValues(bridge.main.rules)),
+    withoutStatuses(value.main.rules),
+  );
 });
 
-void test("owner PR profile rejects other users, roles, modes, extra grants and malformed actor lists", () => {
+void test("owner-only main profile rejects other users, roles, modes, extra grants and malformed actor lists", () => {
   for (const actors of [
     undefined,
     null,
     {},
-    OWNER_PR_BYPASS,
-    [{ ...OWNER_PR_BYPASS, actor_id: 1 }],
-    [{ ...OWNER_PR_BYPASS, actor_id: "13103045" }],
-    [{ ...OWNER_PR_BYPASS, actor_type: "Team" }],
-    [{ ...OWNER_PR_BYPASS, actor_type: "OrganizationAdmin" }],
-    [{ ...OWNER_PR_BYPASS, actor_type: "RepositoryRole" }],
-    [{ ...OWNER_PR_BYPASS, actor_type: "Integration" }],
-    [{ ...OWNER_PR_BYPASS, bypass_mode: "always" }],
-    [{ ...OWNER_PR_BYPASS, bypass_mode: "exempt" }],
+    [],
+    OWNER_MAIN_BYPASS,
+    [{ ...OWNER_MAIN_BYPASS, actor_id: 1 }],
+    [{ ...OWNER_MAIN_BYPASS, actor_id: "13103045" }],
+    [{ ...OWNER_MAIN_BYPASS, actor_type: "Team" }],
+    [{ ...OWNER_MAIN_BYPASS, actor_type: "OrganizationAdmin" }],
+    [{ ...OWNER_MAIN_BYPASS, actor_type: "RepositoryRole" }],
+    [{ ...OWNER_MAIN_BYPASS, actor_type: "Integration" }],
+    [{ ...OWNER_MAIN_BYPASS, bypass_mode: "pull_request" }],
+    [{ ...OWNER_MAIN_BYPASS, bypass_mode: "exempt" }],
     [{ actor_id: 13103045, actor_type: "User" }],
-    [{ ...OWNER_PR_BYPASS, extra: true }],
-    [OWNER_PR_BYPASS, OWNER_PR_BYPASS],
-    [OWNER_PR_BYPASS, { ...OWNER_PR_BYPASS, actor_id: 1 }],
+    [{ ...OWNER_MAIN_BYPASS, extra: true }],
+    [OWNER_MAIN_BYPASS, OWNER_MAIN_BYPASS],
+    [OWNER_MAIN_BYPASS, { ...OWNER_MAIN_BYPASS, actor_id: 1 }],
   ]) {
     for (const key of ["main", "identity"] as const) {
-      const value = ownerProtection();
+      const value = protection();
       Object.assign(value[key], { bypass_actors: actors });
       assert.throws(() => assertMainProtection(value.main, value.identity, "owner_full"));
       Object.assign(value.main, { current_user_can_bypass: "never" });
@@ -2688,7 +2677,7 @@ void test("owner PR profile rejects other users, roles, modes, extra grants and 
   }
 });
 
-void test("owner PR profile is confined to exact Central main rule IDs, source and branch scope", () => {
+void test("owner-only main profile is confined to exact Central main rule IDs, source and branch scope", () => {
   for (const key of ["main", "identity"] as const) {
     for (const delta of [
       { id: 1 },
@@ -2700,14 +2689,71 @@ void test("owner PR profile is confined to exact Central main rule IDs, source a
       { conditions: { ref_name: { include: ["~DEFAULT_BRANCH"], exclude: ["refs/heads/main"] } } },
       { rules: [] },
     ]) {
-      const value = ownerProtection();
+      const value = protection();
       Object.assign(value[key], delta);
       assert.throws(() => assertMainProtection(value.main, value.identity));
     }
   }
 });
 
-void test("owner PR profile preserves required issuers, contexts and PR constraints", () => {
+void test("owner-only main profile refuses lost update restrictions and mismatched branch scopes", () => {
+  for (const update of [
+    undefined,
+    { type: "update", parameters: { update_allows_fetch_and_merge: true } },
+    { type: "update", extra: true },
+  ]) {
+    const value = protection();
+    const rules: unknown[] = value.main.rules.filter((rule) => rule.type !== "update");
+    if (update !== undefined) {
+      rules.push(update);
+    }
+    Object.assign(value.main, { rules });
+    assert.throws(() => assertMainProtection(value.main, value.identity));
+  }
+  for (const [key, includes] of [
+    ["main", ["~DEFAULT_BRANCH"]],
+    ["main", ["refs/heads/main"]],
+    ["main", ["~DEFAULT_BRANCH", "refs/heads/main", "refs/heads/release"]],
+    ["identity", ["~DEFAULT_BRANCH", "refs/heads/main"]],
+    ["identity", ["refs/heads/main"]],
+  ] as const) {
+    const value = protection();
+    Object.assign(value[key], { conditions: { ref_name: { include: includes, exclude: [] } } });
+    assert.throws(() => assertMainProtection(value.main, value.identity), /scope/u);
+  }
+  const value = protection();
+  Object.assign(value.identity, { rules: [...value.identity.rules, { type: "update" }] });
+  assert.throws(() => assertMainProtection(value.main, value.identity), /Identity protection/u);
+});
+
+void test("hosted finite and canary collection rechecks the current owner-only pair", async () => {
+  for (const canary of [false, true]) {
+    const makeFixture = () => collectorFixture(canary, undefined, canary);
+    for (const changeProtection of [
+      (state: ReturnType<typeof makeFixture>["state"]) => {
+        state.main.rules = state.main.rules.filter((rule) => rule.type !== "update");
+      },
+      (state: ReturnType<typeof makeFixture>["state"]) => {
+        state.identity.bypass_actors = [];
+      },
+      (state: ReturnType<typeof makeFixture>["state"]) => {
+        state.main.bypass_actors.push({ ...OWNER_MAIN_BYPASS, actor_id: 1 });
+      },
+      (state: ReturnType<typeof makeFixture>["state"]) => {
+        state.identity.current_user_can_bypass = "always";
+      },
+    ]) {
+      const fixture = makeFixture();
+      const input = executorFromEnvironment(fixture.env, canary ? canaryEvent(fixture) : undefined);
+      const bound = await collectSourceEvidence(fixture.api, input);
+      changeProtection(fixture.state);
+      await assert.rejects(bound.recheck(), /protection|bypass|reader/iu);
+      await assert.rejects(collectSourceEvidence(fixture.api, input));
+    }
+  }
+});
+
+void test("owner-only main profile preserves required issuers, contexts and PR constraints", () => {
   for (const key of ["main", "identity"] as const) {
     for (const delta of [
       { strict_required_status_checks_policy: false },
@@ -2716,7 +2762,7 @@ void test("owner PR profile preserves required issuers, contexts and PR constrai
       { required_status_checks: [{ context: "check", integration_id: 1 }] },
       { required_status_checks: [{ context: "unowned", integration_id: 15368 }] },
     ]) {
-      const value = ownerProtection();
+      const value = protection();
       const status = value[key].rules.find((rule) => rule.type === "required_status_checks");
       assert.ok(status);
       Object.assign(mapping(status.parameters), delta);
@@ -2730,7 +2776,7 @@ void test("owner PR profile preserves required issuers, contexts and PR constrai
     { require_extra_approval_for_unattributed_changes: false },
     { required_approving_review_count: 1 },
   ]) {
-    const value = ownerProtection();
+    const value = protection();
     const pullRule = value.main.rules.find((rule) => rule.type === "pull_request");
     assert.ok(pullRule);
     Object.assign(mapping(pullRule.parameters), delta);
@@ -2738,13 +2784,20 @@ void test("owner PR profile preserves required issuers, contexts and PR constrai
   }
 });
 
-void test("owner PR profile uses actual reader enums and never grants hosted Actions bypass", () => {
-  for (const current of ["always", "exempt", "pull_request", "never", undefined, null]) {
-    const value = ownerProtection();
+void test("owner-only main profile uses actual reader enums and never grants hosted Actions bypass", () => {
+  for (const current of [
+    "pull_requests_only",
+    "exempt",
+    "pull_request",
+    "never",
+    undefined,
+    null,
+  ]) {
+    const value = protection();
     Object.assign(value.main, { current_user_can_bypass: current });
     assert.throws(() => assertMainProtection(value.main, value.identity, "owner_full"));
   }
-  const publicValue = ownerProtection();
+  const publicValue = protection();
   Object.assign(publicValue.main, { current_user_can_bypass: "never" });
   Object.assign(publicValue.identity, { current_user_can_bypass: "never" });
   assertMainProtection(publicValue.main, publicValue.identity, "public_read");
@@ -2766,7 +2819,7 @@ void test("owner PR profile uses actual reader enums and never grants hosted Act
   assert.throws(() => assertMainProtection(inconsistent.main, inconsistent.identity));
 });
 
-void test("owner PR profile never applies to new or predecessor immutable source locks", () => {
+void test("owner-only main profile never applies to new or predecessor immutable source locks", () => {
   const prior = {
     ...stagingLock(),
     id: 28123607,
@@ -2778,7 +2831,7 @@ void test("owner PR profile never applies to new or predecessor immutable source
       for (const original of [stagingLock(), prior]) {
         const changed = {
           ...structuredClone(original),
-          bypass_actors: [structuredClone(OWNER_PR_BYPASS)],
+          bypass_actors: [structuredClone(OWNER_MAIN_BYPASS)],
           current_user_can_bypass: current,
         };
         const check =
@@ -2995,7 +3048,7 @@ void test("the finite atomic tuple preserves the existing admission V1 workflow 
 });
 
 void test("temporary finite exchange requires complete three-predecessor readback and preserves owner grants", () => {
-  const original = ownerProtection();
+  const original = protection();
   let current = { main: mapping(original.main), identity: mapping(original.identity) };
   for (const phase of ["add", "retire", "restore", "remove"] as const) {
     const next = planProtectionTransition(current.main, current.identity, phase);
@@ -3655,7 +3708,12 @@ void test("publisher refuses an ordinary data carrier in every protection phase 
       "governance/evidence/docs-cohorts/unreviewed-carrier.json",
       true,
     );
-    Object.assign(fixture.state.main, structuredClone(current.main));
+    Object.assign(fixture.state.main, structuredClone(current.main), {
+      current_user_can_bypass: "never",
+    });
+    Object.assign(fixture.state.identity, structuredClone(current.identity), {
+      current_user_can_bypass: "never",
+    });
     const input = executorFromEnvironment(fixture.env, canaryEvent(fixture));
     let jobReads = 0;
     const posted = ["preexisting-success"];
