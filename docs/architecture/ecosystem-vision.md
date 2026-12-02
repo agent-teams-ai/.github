@@ -112,14 +112,16 @@ of selected targets and consumer adoption remain separate evidence.
 
 ## Management and shared administration
 
-Owner decision, 2026-12-02: adopt an open-source Agent Teams Management layer
-between the commercial Platform and the independent Orchestrator/Runtime
-products. Use repositories grouped by semantic responsibility, not one
-repository per feature or a catch-all shared-modules repository. The proposed
-repository name is `agent-teams-management`; Product Authority is a capability
-of that layer, not a mandatory additional service or repository. This is an
-accepted product direction, not yet an accepted tactical context map, public
-API, package identity, deployment topology, or authorization to implement.
+Owner decision, 2026-12-02: adopt an open-source, product-neutral Management
+foundation for common administration and authority. Agent Teams managed and
+standalone compositions are intended consumers, not mandatory dependencies.
+Use repositories grouped by semantic responsibility, not one repository per
+feature or a catch-all shared-modules repository. The public
+[Management repository](https://github.com/agent-teams-ai/agent-teams-management)
+now contains the initial architecture; Product Authority is a capability,
+not a mandatory additional service or repository. This is an accepted
+product direction, not yet an accepted tactical context map, public API,
+package identity, deployment topology, or authorization to implement.
 
 - Platform is the commercial hosted product: customer/commercial relationship,
   subscription and entitlement policy, billing/payment integration, managed
