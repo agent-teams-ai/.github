@@ -1,0 +1,20 @@
+name: Runtime and Admission Source Canary V17
+on:
+  push:
+    branches:
+      - qualification/runtime-admission-positive-v17
+      - qualification/runtime-admission-runtime-negative-v17
+      - qualification/runtime-admission-admission-negative-v17
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+  statuses: write
+jobs:
+  source:
+    uses: agent-teams-ai/.github/.github/workflows/runtime-admission-source-successor-v17.yml@4f647a2f4df6fe54628fc8b9241692e54d6695e2
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      statuses: write

@@ -440,3 +440,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     JSON.stringify(await verifyDocsAdmissionChange({ policy, exceptions, inventory, execution })),
   );
 }
+
+// Disposable V17 admission-owner refusal canary; no executable behavior changes.
