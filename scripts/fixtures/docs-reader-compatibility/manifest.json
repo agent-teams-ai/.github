@@ -1,0 +1,136 @@
+{
+  "repository": "agent-teams-ai/.github",
+  "source_data_only": true,
+  "files": [
+    {
+      "name": "historical-policy",
+      "file": "historical-policy.json.gz",
+      "revision": "d17901e6975fdb4388b1f75cad901e7f448aebbe",
+      "tree": "51fce4e05abef6958c8b0d0f6a239530773cd2c1",
+      "path": "governance/docs-protocol-policy-v2.json",
+      "git_blob": "2d60b967eb37185a6f85c84c031950dc73458e34",
+      "bytes": 33067,
+      "sha256": "6d323a29e2c37396ef4de46521e478a9a4eb5434ea11c3c7c6d23c4b1a01def1"
+    },
+    {
+      "name": "historical-registry",
+      "file": "historical-registry.json.gz",
+      "revision": "d17901e6975fdb4388b1f75cad901e7f448aebbe",
+      "tree": "51fce4e05abef6958c8b0d0f6a239530773cd2c1",
+      "path": "governance/docs-qualified-cohorts.json",
+      "git_blob": "5618159309435248c8ab677a70585d989c3fb12d",
+      "bytes": 607193,
+      "sha256": "442d6aaddc870ce6bea0c95674b0b1752c5b94c55d918e775b34f78f6fba2f49"
+    },
+    {
+      "name": "current-policy",
+      "file": "current-policy.json.gz",
+      "revision": "5a6f97e4caac1bf16ef6360298ed0047be10ece5",
+      "tree": "2cbbb76f2f7781b940b421492a2025300e124ce3",
+      "path": "governance/docs-protocol-policy-v2.json",
+      "git_blob": "01009b53b088bfaef1b0b7caab2f6fa1051e5473",
+      "bytes": 33085,
+      "sha256": "a35e970b1ed2373edbb562a7495c4bc7f2e9fc86c8ed5c38a95575ef01594965"
+    },
+    {
+      "name": "current-registry",
+      "file": "current-registry.json.gz",
+      "revision": "5a6f97e4caac1bf16ef6360298ed0047be10ece5",
+      "tree": "2cbbb76f2f7781b940b421492a2025300e124ce3",
+      "path": "governance/docs-qualified-cohorts.json",
+      "git_blob": "da9e7b345fb93821e730ca59074c8113ac23f883",
+      "bytes": 720759,
+      "sha256": "f4883e18ff0ae153e95d1fd072ed544c693a9cd92f723a77be9c0a692243a1a1"
+    },
+    {
+      "name": "stable38-registry",
+      "file": "stable38-registry.json.gz",
+      "revision": "dd3a8a7df424f89e0e2eaf41ff86d7f10f9875d3",
+      "tree": "0de9de71230f9a642d3d8fe8e0cc8660cd892ed1",
+      "path": "governance/docs-qualified-cohorts.json",
+      "git_blob": "e65862cc13b4f7cad3a05ab222593e73b54bd4cf",
+      "bytes": 734184,
+      "sha256": "45c14d5c85d7006a4ca56015c1a0a01388b50a29a11a494597f85041ce8f9ae8"
+    },
+    {
+      "name": "predecessor-policy-schema",
+      "file": "predecessor-policy-schema.json.gz",
+      "revision": "757122cb08ed15aba6c9eef1b1f655b77d1ac54b",
+      "tree": "1d604391bc1368c5ec69da32afaf22edc9069774",
+      "path": "governance/docs-protocol-policy-v2.schema.json",
+      "git_blob": "d45b368c2967f6347236b978971c6c0545f60b10",
+      "bytes": 16818,
+      "sha256": "eb87fda58fc4f600a4a241a3d979a0692ee09fde8d028b2542baf767fd4725f2"
+    },
+    {
+      "name": "predecessor-registry-schema",
+      "file": "predecessor-registry-schema.json.gz",
+      "revision": "757122cb08ed15aba6c9eef1b1f655b77d1ac54b",
+      "tree": "1d604391bc1368c5ec69da32afaf22edc9069774",
+      "path": "governance/docs-qualified-cohorts.schema.json",
+      "git_blob": "99ead31926964965e9061d5f3097f1beef1c31e8",
+      "bytes": 22510,
+      "sha256": "64fcd7a51966fa4302a9add4e3b4e6c00d30e88f6ba9a100ad450134d174df4d"
+    },
+    {
+      "name": "b304-policy-schema",
+      "file": "b304-policy-schema.json.gz",
+      "revision": "b30455e32cf5d54ade6d8301637701347e4ce57c",
+      "tree": "fc03ef8138564a86d06820059fcab6d5bb92b885",
+      "path": "governance/docs-protocol-policy-v2.schema.json",
+      "git_blob": "d45b368c2967f6347236b978971c6c0545f60b10",
+      "bytes": 16818,
+      "sha256": "eb87fda58fc4f600a4a241a3d979a0692ee09fde8d028b2542baf767fd4725f2"
+    },
+    {
+      "name": "b304-registry-schema",
+      "file": "b304-registry-schema.json.gz",
+      "revision": "b30455e32cf5d54ade6d8301637701347e4ce57c",
+      "tree": "fc03ef8138564a86d06820059fcab6d5bb92b885",
+      "path": "governance/docs-qualified-cohorts.schema.json",
+      "git_blob": "99ead31926964965e9061d5f3097f1beef1c31e8",
+      "bytes": 22510,
+      "sha256": "64fcd7a51966fa4302a9add4e3b4e6c00d30e88f6ba9a100ad450134d174df4d"
+    },
+    {
+      "name": "runtime-v3-policy-schema",
+      "file": "runtime-v3-policy-schema.json.gz",
+      "revision": "1abb3d62e359b93920360b664bbcc43975954ca1",
+      "tree": "b28a3308e175a608d5d6a281e2dc6d633975d110",
+      "path": "governance/docs-protocol-policy-v2.schema.json",
+      "git_blob": "b5423e69812a42db5b509a04456fafc1cf04c18f",
+      "bytes": 20970,
+      "sha256": "126ca5860db1b2e8d43b4d8582ba40f60d6499b96ce38c2d1f350ee9110c46ef"
+    },
+    {
+      "name": "runtime-v3-registry-schema",
+      "file": "runtime-v3-registry-schema.json.gz",
+      "revision": "1abb3d62e359b93920360b664bbcc43975954ca1",
+      "tree": "b28a3308e175a608d5d6a281e2dc6d633975d110",
+      "path": "governance/docs-qualified-cohorts.schema.json",
+      "git_blob": "4ff09c8d88b01798dc1aa650a8e92a33d3b83e8d",
+      "bytes": 30303,
+      "sha256": "de8fa946051ecc45fba5305dfddc41f03bf7584eb9806f71686c396b652080f1"
+    },
+    {
+      "name": "current-reader-policy-schema",
+      "file": "current-reader-policy-schema.json.gz",
+      "revision": "3312954a5cb94624917bb59810ffa4731ea5bfa6",
+      "tree": "38613dc461ffa62f97137bf6eab269ed8c28cd6d",
+      "path": "governance/docs-protocol-policy-v2.schema.json",
+      "git_blob": "b5423e69812a42db5b509a04456fafc1cf04c18f",
+      "bytes": 20970,
+      "sha256": "126ca5860db1b2e8d43b4d8582ba40f60d6499b96ce38c2d1f350ee9110c46ef"
+    },
+    {
+      "name": "current-reader-registry-schema",
+      "file": "current-reader-registry-schema.json.gz",
+      "revision": "3312954a5cb94624917bb59810ffa4731ea5bfa6",
+      "tree": "38613dc461ffa62f97137bf6eab269ed8c28cd6d",
+      "path": "governance/docs-qualified-cohorts.schema.json",
+      "git_blob": "d28a003c629e493f0e361842da071dda77b8b7f6",
+      "bytes": 31354,
+      "sha256": "e7a71c01dba7966f87cafb4cc4f893d113d17cc754e702d20f17903196205939"
+    }
+  ]
+}

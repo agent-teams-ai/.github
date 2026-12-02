@@ -516,6 +516,31 @@ for (const [label, mutate] of Object.entries(mutations)) {
 }
 
 for (const [label, files] of [
+  [
+    "reader compatibility owner",
+    [{ filename: "scripts/docs-reader-compatibility.ts", status: "modified" }],
+  ],
+  ["reader schema validator", [{ filename: "scripts/governance-schema.ts", status: "modified" }]],
+  [
+    "reader owner renamed away",
+    [
+      {
+        filename: "scripts/other.ts",
+        previous_filename: "scripts/docs-reader-compatibility.ts",
+        status: "renamed",
+      },
+    ],
+  ],
+  [
+    "reader schema validator renamed into",
+    [
+      {
+        filename: "scripts/governance-schema.ts",
+        previous_filename: "scripts/other.ts",
+        status: "renamed",
+      },
+    ],
+  ],
   ["finite policy owner", [{ filename: B304_POLICY_OWNER_PATH, status: "modified" }]],
   ["finite policy types", [{ filename: B304_POLICY_TYPES_PATH, status: "modified" }]],
   [

@@ -70,7 +70,10 @@
       "scripts/docs-b304-policy-types.ts",
       "scripts/docs-b304-policy-transition.ts",
       "scripts/docs-b304-policy-fixtures.ts",
-      "scripts/docs-b304-policy-transition.test.ts"
+      "scripts/docs-b304-policy-transition.test.ts",
+      "scripts/docs-reader-compatibility.ts",
+      "scripts/docs-reader-compatibility.test.ts",
+      "scripts/docs-reader-compatibility-cli.test.ts"
     ],
     "compilerManifest": "stack-toolchain/toolchain-manifest.json"
   },
