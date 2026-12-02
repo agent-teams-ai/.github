@@ -164,18 +164,37 @@ separate claims; do not fabricate a qualified repository record.
 
 ### Coverage v5 and the current Stack adapter
 
-The bounded current adapter recognizes either exact development graph below
+The bounded current adapter recognizes each exact development graph below
 with root Foundation schema 3 and quality source-coverage schema 5:
 
 | Engineering Foundation | Feature Module Standard tooling | Stack Toolchain |
 | --- | --- | --- |
 | `4.0.2` | `0.4.3` | `0.3.1` |
 | `4.0.3` | `0.4.4` | `0.4.0` |
+| `4.2.1` | `0.4.7` | `0.4.0` |
 
 The retained legacy configuration and reviewed Stack 0.1.1 contract remain
 unchanged.
 Unknown releases, mixed graphs and duplicate runtime declarations fail closed;
 this recognition does not upgrade Central's own installed tooling.
+
+The Universal SDK graph was inspected on 2026-12-01 using the published npm
+archives, with every downloaded archive checked against its registry SHA-512
+integrity value. Compared with the retained `4.0.3`/`0.4.4`/`0.4.0` graph,
+Foundation's root schema 3, coverage schema 5 and admission-relevant CLI,
+configuration and source-coverage implementation are byte-identical. FMS's
+runtime, schemas and topology projector are byte-identical; only its package
+manifest and changelog changed. Stack remains `0.4.0`; its manifest selects
+TypeScript `7.0.2`, and its Node/base and type-aware presets retain strict
+checking. Foundation `4.2.1` also declares TypeScript `7.0.2`. This bounded
+comparison supports configuration recognition, not a claim that all SDK
+capabilities or an adopting repository have been qualified.
+
+| Inspected published archive | SHA-256 of downloaded archive |
+| --- | --- |
+| [Engineering Foundation `4.2.1`](https://registry.npmjs.org/@agent-teams/engineering-foundation/4.2.1) | `f882743a6cefa28a9ea11eefba8892a5f95c5f268a57e64e6276718cb6219365` |
+| [Feature Module Standard `0.4.7`](https://registry.npmjs.org/@agent-teams/feature-module-standard/0.4.7) | `1d923ff2774b2ce0efaa06e5cb7d7eed4687743980884e59453674b4b2e0298a` |
+| [Stack Toolchain `0.4.0`](https://registry.npmjs.org/stack-toolchain/0.4.0) | `862cb1e051a521d6e0e9c96d1211dd9d9f1e49e6403bc1bbc2697c8ed1f17c4d` |
 
 Coverage v5 names `topologyPath` and `toolchainConfigPath`. Its topology schema 1
 contains explicit bounded root inventories and `derivedFrom` entries. Every
