@@ -288,9 +288,9 @@ Success is deliberately **configured_not_qualified**. It proves the supported
 configuration is present and wired at the inspected bytes. It does not prove
 full FMS semantic conformance, installed package integrity, real source coverage,
 Docs Protocol admission, executable-specification registration, hosted workflow
-availability/success or remote required-check enforcement. Follow the existing
-Docs admission contract below and the owning qualification ledgers for those
-separate claims; do not fabricate a qualified repository record.
+availability/success or remote required-check enforcement. Select the appropriate
+Docs mode below; managed adoption follows its admission contract and owning
+qualification ledgers. Do not fabricate a qualified repository record.
 
 ### Accepted identity policy and runtime publication
 
@@ -347,9 +347,28 @@ repositories, truncated trees, unsafe blob modes, content identity mismatches or
 movement during a configuration observation fail the audit. A local fixture
 cannot establish that a real credential sees the complete private inventory.
 
+## Docs Protocol modes
+
+For ordinary repository documentation, use the
+[portable Docs Protocol](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/open-source-docs-protocol.md)
+with a repository-owned profile and checks in the existing native CI route.
+Choose an exact compatible, artifact-qualified package version, retain package
+provenance and the native lockfile, and exercise the actual documented workflow
+with appropriate positive and rejecting cases. The portable route does not
+require a per-repository Cohort admission or waiting for the single central
+`RECOMMENDED` version. Each repository owns its compatible update.
+
+Use the managed organization mode below where centralized policy enforcement
+and admission evidence are required. Existing managed consumers retain their
+current bindings and mandatory checks until the owner qualifies a replacement
+and explicitly migrates them. Choosing portable mode for a new repository does
+not remove its other bootstrap, identity or engineering requirements, and this
+document does not change executable policy or required-check settings.
+
 ## Admission contract
 
-The repository owner must:
+This contract applies to managed organization admission. It is separate from
+the portable repository-local documentation route above. The repository owner must:
 
 1. select the current `RECOMMENDED` Qualified Cohort from
    `governance/docs-qualified-cohorts.json`, never an independent npm tag;
