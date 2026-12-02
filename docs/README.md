@@ -14,6 +14,10 @@ Start with the [agent instructions](../AGENTS.md). This index routes organizatio
 | Verify CI, delivery or publication | [Engineering quality adoption](engineering-quality.md), [CI/CD practices](ci-cd-practices.md), [npm trusted publishing](npm-trusted-publishing.md), [security baseline](organization-security-baseline.md) |
 | Inspect documentation or runtime admission policy | [Decision index](decisions/README.md), [current Docs mapping](governance/docs-gen3-current-policy-mapping.md), [quality source successor state](governance/quality-source-successor-current-state.md), [registry recovery](docs-b304-registry-recovery.md), [portable runtime authority](node26-portable-authority-r322.md) |
 
+## External engineering references
+
+- [Shared competitor and technology research](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/README.md), including the [source-pinned Paradev implementation review](https://github.com/agent-teams-ai/engineering-research/blob/bac02d07ee3bce3a0b4b2efd318ce0510c9597e7/docs/competitors/competitor-watchlist.md#paradev-targeted-source-audit-2026-12-02) (PD-01–PD-18). Read the applicable owner route when planning Runtime, Orchestrator, Platform, Management, Frontend/UI or shared foundations. External examples are advisory, not a selected stack, new policy, adoption mandate or qualification; check current owner evidence and counterexamples first.
+
 ## Document organization
 
 - [Architecture](architecture/): cross-repository design direction and versioned standards.
