@@ -329,7 +329,7 @@ export function assertFrozenMetadataTest(
   assert.equal(blob, allowed.get(relative), "Frozen metadata test bytes changed");
 }
 
-async function runFrozenMetadataTestBatch(
+export async function runFrozenMetadataTestBatch(
   relative: string,
   cwd: string,
   manager: HistoricalManagerInstallation,
@@ -358,6 +358,12 @@ async function runFrozenMetadataTestBatch(
     ",AbortSignal.timeout(" +
     remaining +
     ")));";
+  // A physical CLI file avoids forwarding the eval driver's source to test workers.
+  const driverPath = join(
+    manager.directory,
+    "metadata-runner-" + createHash("sha256").update(relative).digest("hex") + ".mjs",
+  );
+  await writeFile(driverPath, driver, { flag: "wx" });
   const environment: Record<string, string> = {};
   for (const [name, value] of Object.entries(process.env)) {
     if (typeof value === "string") {
@@ -368,7 +374,7 @@ async function runFrozenMetadataTestBatch(
   try {
     const result = await runQualityCommand({
       command: process.execPath,
-      args: ["--input-type=module", "--eval", driver],
+      args: [driverPath],
       cwd,
       environment,
       signal,
@@ -386,6 +392,7 @@ async function runFrozenMetadataTestBatch(
     process.stderr.write(output.stderr);
     return false;
   } finally {
+    await rm(driverPath, { force: true });
     await manager.verify();
     signal.throwIfAborted();
   }

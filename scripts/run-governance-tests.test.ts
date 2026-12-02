@@ -265,11 +265,18 @@ void test(
     );
     await mkdir(join(f.root, "current"));
     await mkdir(join(f.root, "historical"));
-    const source = `import assert from "node:assert/strict"; import { runGovernanceTestBatch } from ${JSON.stringify(pathToFileURL(join(repository, "scripts/run-governance-tests.ts")).href)};
+    await mkdir(join(f.root, "manager"));
+    const frozenBlob = createHash("sha1")
+      .update("blob " + (await readFile(join(f.root, "frozen.test.mts"))).length + "\0")
+      .update(await readFile(join(f.root, "frozen.test.mts")))
+      .digest("hex");
+    const source = `import assert from "node:assert/strict"; import { runGovernanceTestBatch, runFrozenMetadataTestBatch } from ${JSON.stringify(pathToFileURL(join(repository, "scripts/run-governance-tests.ts")).href)};
 const signal = AbortSignal.timeout(10_000);
 assert.equal(await runGovernanceTestBatch(${JSON.stringify([join(f.root, "first.test.mjs"), join(f.root, "second.test.ts")])}, ${JSON.stringify(join(f.root, "current"))}, signal), true);
 assert.equal(await runGovernanceTestBatch(${JSON.stringify([join(f.root, "frozen.test.mts")])}, ${JSON.stringify(join(f.root, "historical"))}, signal), true);
-assert.equal(await runGovernanceTestBatch(${JSON.stringify([join(f.root, "failure.test.ts")])}, ${JSON.stringify(f.root)}, signal), false);`;
+assert.equal(await runGovernanceTestBatch(${JSON.stringify([join(f.root, "failure.test.ts")])}, ${JSON.stringify(f.root)}, signal), false);
+const manager = { directory: ${JSON.stringify(join(f.root, "manager"))}, bin: ${JSON.stringify(join(f.root, "manager"))}, verify: () => Promise.resolve(), cleanup: () => Promise.resolve() };
+assert.equal(await runFrozenMetadataTestBatch("frozen.test.mts", ${JSON.stringify(f.root)}, manager, new Map([["frozen.test.mts", ${JSON.stringify(frozenBlob)}]]), signal, Date.now() + 10_000), true);`;
     await f.put("driver.mjs", source);
     // Model an ordinary CLI launch with an exact synthetic environment. Production
     // leaves its environment intact and rejects recursive Node test-worker calls.
@@ -294,6 +301,8 @@ assert.equal(await runGovernanceTestBatch(${JSON.stringify([join(f.root, "failur
       await readFile(join(f.root, "historical/visits"), "utf8"),
       "historical:original-import\n",
     );
+    assert.equal(await readFile(join(f.root, "visits"), "utf8"), "historical:original-import\n");
+    assert.deepEqual(await readdir(join(f.root, "manager")), []);
     assert.match(result.stdout, /not ok.*actual rejecting test/u);
   },
 );
