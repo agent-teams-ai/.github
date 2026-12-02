@@ -17,13 +17,13 @@ Unknown live commit, PR, run, lock and approval coordinates are explicitly `null
 |---|---|
 | Repository | `agent-teams-ai/.github` |
 | Preparation publication branch | `prep/runtime-admission-v16-canaries-20261201` |
-| Publication parent and source candidate S | `98346ba103cf5790ddcb2fdd4bccd74f7fbd1ecb` |
-| Source candidate tree | `e89b38bc8855d42a8784233ab33edb5989ea8e60` |
-| Main/base | `6621fe57f25f4fbb44afb81733b6edaba2495832` |
-| Base tree | `470d0867396ea24c13fd46a992039f7ead6ad911` |
-| Last base observation | `2026-12-01T21:40:42Z`, still exactly the prepared base |
-| All three seed trees | `70552d397dcb99ebc1ceb5391d14d33ce14b1416` |
-| Source-derived wrapper blob | `ea02611db45ed9f5a74e3135c28649d8feb5890c`, 592 bytes |
+| Actual source candidate S | `3fd009bcff8378fa9529d3e8f7f1c2f58a4664d8` |
+| Source candidate tree | `3f813da0e933318023de7da039533be556c3d9f2` |
+| Main/base | `5a6f97e4caac1bf16ef6360298ed0047be10ece5` |
+| Base tree | `2cbbb76f2f7781b940b421492a2025300e124ce3` |
+| Original packet base observation | `2026-12-01T23:57:30.839Z`; fresh guards remain required |
+| All three seed trees | `1780d53e45f303a5e8161ae80fa93f47d57ffdb1` |
+| Source-derived wrapper blob | `1cf42495087994af07f399760ff7a37ef09280cd`, 592 bytes |
 | Frozen inert README blob | `8fab0ed05920ea95432379c3055236f40c51f252`, 9178 bytes |
 
 The actual V16 exports determine the source/workflow identities, three canary
@@ -32,9 +32,9 @@ verbatim because the source binds that exact image.
 
 | Case | Final tree | Changed files | Expected live source result |
 |---|---|---:|---|
-| Positive | `61c2f9b7203356f14594dcc51e089273df64b3dc` | 2 | Success |
-| Runtime negative | `d88717979241dc2c8f8e14dd53379e0bd592d4a2` | 3 | Failure from retained runtime V4 owner |
-| Admission negative | `9ef8de448238bdaefbe42c2f23fe40f7b2c93d2a` | 3 | Failure from retained runtime V4 and admission V1 owners |
+| Positive | `296ee16a8ff7ad2c5b9acddca60389a01b889ee9` | 2 | Success |
+| Runtime negative | `db7e660c039570d9b9668836bad13b757ece9db9` | 3 | Failure from retained runtime V4 owner |
+| Admission negative | `f27d521c1cd151d4b8387f157fcb690868129ba0` | 3 | Failure from retained runtime V4 and admission V1 owners |
 
 Each case has exactly two planned commits. Every seed changes README only; the
 final commit adds the wrapper and, for a negative, one inert protected-file
@@ -45,7 +45,7 @@ Admission-negative appends only the V16 comment, leaving original code intact.
 
 `canary-preparation.json` is self-contained. It contains the index, all three
 complete request manifests, original observations, a fresh main observation,
-verification results, and the exact base64 bytes of **11 original logical files**.
+verification results, and the exact base64 bytes of **36 retained logical files**.
 The four repository payloads are mapped through `payload_files` to those logical
 files. Each logical file records its byte count, Git blob SHA, SHA-256 and mode.
 
@@ -56,8 +56,8 @@ contain `null` where real server-created SHAs are still required; substitute onl
 actual observed identities at the appropriate live step.
 
 The original source-preparation run
-[46747145884, attempt 1](https://github.com/agent-teams-ai/.github/actions/runs/46747145884)
-passed on Node 24.21.0 and 26.11.1 at exact S: 6,377 current plus 9 frozen tests
+[46773316944, attempt 1](https://github.com/agent-teams-ai/.github/actions/runs/46773316944)
+passed on Node 24.21.0 and 26.11.1 at exact S: 6,381 current plus 9 frozen tests
 per lane, with zero failures, cancellations or skips. That result establishes
 preparation quality only. Offline validation also checked the canonical wrapper,
 full base/seed/final Git trees, every blob, the exact changed-path census and inert
@@ -87,3 +87,35 @@ all other non-status rules, the separate identity rule and immutable source
 locks. Do not restore the retired main update rule or use an owner-bypass merge.
 The real target still needs its required human/team approval before ordinary
 merge; this package provides none.
+
+## Current publication and preserved evidence
+
+This ordinary successor updates only the two inert data files, parented by the
+previous publication `fc1c32dc617caac483291a807346da13f8e59e15`. The publication
+branch is a data transport, not the defining source; every live proposal pins S.
+The finite target is current PR501 head
+`77bdf8a39a80c1b090e3f3bfaf82efc0fe58f4db` on the recorded base.
+
+The original reviewed offline packet has SHA-256
+`ee1a5a0e8f1b30e9f73607beff9ebea63ae6527765fbc0ca57d3fb4a6fc94556`.
+Its bytes, manifests, source observations, exact administrative proposals,
+independent tree review and handoff are embedded unchanged. The source generators
+are excluded. The original handoff/index were frozen before the terminal CI;
+their wait/not-asserted wording records that time. The separate `preparation_ci`
+and retained original-run summary report the later verified SUCCESS. Neither
+rewrites an observation or creates immutable source authority.
+
+The actual source's ten inputs, all 22 frozen owner images and seven bootstrap
+controls were verified. Complete Git-native reconstruction agrees on the
+468-leaf base/seed and 469-leaf final trees. All five current main identity and
+CI-selection documents remain exact. Original preparation jobs `143092225626`
+(Node26.11.1) and `143092226219` (Node24.21.0) passed all 26 provider steps and
+the complete suites above, issuer15368/owner9919. All live authority/canary IDs
+remain null.
+
+The retained proposals preserve main ruleset19979783 through **5 → 6 → 3 → 6 → 5**
+contexts and preserve every non-context field and separate identity24363205.
+After genuine source/canary/blocking evidence, current-head Team20957627 approval
+is required before finite retirement or ordinary PR501 merge. Verify resulting
+main and restore all three predecessor contexts before removing V16. The later
+V15 installation is separate. This packet requests no reviewers or approval.
