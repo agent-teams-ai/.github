@@ -6,7 +6,7 @@ export interface DocsManagedRuntime {
   readonly pnpm: ">=11.17.0 <12";
   readonly qualificationRuntime: Readonly<{
     nodeVersion: "26.11.1" | "26.12.1";
-    pnpmVersion: "11.20.0";
+    pnpmVersion: "11.20.0" | "11.24.0";
     platform: "linux";
     architecture: "x64";
   }>;
@@ -37,6 +37,18 @@ const PATCHED_RUNTIME: DocsManagedRuntime = Object.freeze({
   }),
 });
 
+const OFFLINE_POLICY_RUNTIME: DocsManagedRuntime = Object.freeze({
+  selectedLane: "node-26-managed-qualified",
+  node: ">=26.12.1 <27",
+  pnpm: ">=11.17.0 <12",
+  qualificationRuntime: Object.freeze({
+    nodeVersion: "26.12.1",
+    pnpmVersion: "11.24.0",
+    platform: "linux",
+    architecture: "x64",
+  }),
+});
+
 /** Select only an explicit published-policy identity; runtime ranges are not selectors. */
 export function docsCohortV3Runtime(identity: unknown): DocsManagedRuntime {
   assert.ok(
@@ -62,8 +74,32 @@ export function docsCohortV3Runtime(identity: unknown): DocsManagedRuntime {
       return DOCS_COHORT_V3_RETAINED_RUNTIME;
     case "3.1.0":
       return PATCHED_RUNTIME;
+    case "3.2.0":
+      return OFFLINE_POLICY_RUNTIME;
     default:
       throw new Error("Cohort v3 policy identity version is not admitted.");
+  }
+}
+
+/** The canonical closure resolver is separate from this physical qualification selection. */
+export function docsQualificationPnpmVersion(
+  qualificationProfile: unknown,
+  selectedPolicyIdentity?: unknown,
+): "11.18.0" | "11.20.0" | "11.24.0" {
+  switch (qualificationProfile) {
+    case "none":
+    case "legacy":
+    case "cohort-v2":
+      assert.equal(
+        selectedPolicyIdentity,
+        undefined,
+        "Historical qualification cannot carry a generation 3 runtime selector.",
+      );
+      return qualificationProfile === "cohort-v2" ? "11.20.0" : "11.18.0";
+    case "cohort-v3":
+      return docsCohortV3Runtime(selectedPolicyIdentity).qualificationRuntime.pnpmVersion;
+    default:
+      throw new Error("Qualification profile has no admitted pnpm runtime.");
   }
 }
 

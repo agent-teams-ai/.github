@@ -23,6 +23,7 @@ jobs:
       workflow-file-path: ${{ steps.authority.outputs.workflow-file-path }}
       qualification-profile: ${{ steps.authorization.outputs.qualification-profile }}
       qualification-node-version: ${{ steps.authorization.outputs.qualification-node-version }}
+      qualification-pnpm-version: ${{ steps.authorization.outputs.qualification-pnpm-version }}
     env:
       TRUSTED_GOVERNANCE_ROOT: ${{ github.workspace }}/.trusted/governance
       AUTHORIZATION_PATH: ${{ github.workspace }}/.trusted/docs-gate-authorization.json
@@ -241,7 +242,7 @@ jobs:
           needs.trusted-authorize.outputs.qualification-profile == 'cohort-v3'
         uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
         with:
-          version: 11.20.0
+          version: ${{ needs.trusted-authorize.outputs.qualification-pnpm-version }}
           run_install: false
       - name: Set up Node for trusted qualification tooling
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0

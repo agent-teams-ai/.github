@@ -211,12 +211,43 @@ waiver and does not weaken immutable action-reference enforcement.
 
 ## Commit and pull request authorship
 
+### Contributor identity and agent environments
+
+Human contributors use their own configured Git name and email. Agents working
+for them preserve that person's attribution, including the original author of
+imported contributions and the actual committer. These identities may differ.
+Do not replace another contributor's identity with `777genius` or the owner's
+name/email merely because the repository belongs to this organization.
+
+The ChatGPT web setup workaround is for new work explicitly performed on behalf
+of the owner. Apply the owner identity recipe below only after confirming both
+the authenticated GitHub account `777genius` and the task's authorization to
+publish that owner's work. Use repository-local configuration when configuration
+is needed; never change global Git identity or rewrite existing contributor
+commits to satisfy this recipe.
+
+An agent can identify ChatGPT web from explicit execution-context information.
+The model name, a workspace path, `CODEX_HOME`, or missing `gh` alone does not
+establish that environment or the human actor. ChatGPT sessions belonging to
+other contributors use those contributors' identities. When context is unclear,
+preserve a valid existing identity and resolve missing actor information before
+publishing instead of guessing the owner's identity.
+
+This clarification does not change the identity checker: external human
+contributions retain their own attribution, while source commits attributed to
+the owner still satisfy the owner-specific requirements below in every tool.
+It does not grant repository access, replace required review, or exempt an
+agent from branch protection and CI.
+
+### Owner-generated commits
+
 The maintained owner requirement is defined once in
 [`governance/commit-author-identity.json`](governance/commit-author-identity.json).
-Organization automation generates proposed changes with the canonical local owner
-Git name/email. The human owner opens owner release PRs after inspecting the
-exact generated diff, head SHA and base SHA. An author-email merge flag cannot
-transfer PR authorship. Bot PRs must be replaced by a human-opened PR; rewriting
+Automation explicitly operating on behalf of `777genius` generates proposed
+changes with the canonical local owner Git name/email. The human owner opens
+owner release PRs after inspecting the exact generated diff, head SHA and base
+SHA. An author-email merge flag cannot transfer PR authorship. Bot PRs must be
+replaced by a human-opened PR; rewriting
 an external human contribution as the owner is forbidden. Known Bot/GitHub
 and known Codex/OpenAI source commit authors are rejected. Owner source commits
 require both raw author and committer to use the exact email
@@ -283,17 +314,18 @@ The canonical default payload requires the exact head status from GitHub Actions
 integration `15368`, on `~DEFAULT_BRANCH`, active and without bypass actors.
 The [native owner delivery route](docs/engineering-quality.md#documentation-merge-timing-native-owner-route-2026-11-25-utc)
 has completed Central v4 source, policy, installation and permanent-enforcement
-prerequisites. The ten owner grants and actual early-merge qualification were
-deferred by the owner on 2026-11-26. At the connector observation
-`2026-11-26T13:20:50Z`, those target rulesets remained active with empty bypass
-lists and `current_user_can_bypass: never` for that reader; the
-[dated evidence](governance/evidence/docs-source-successor/runtime-admission-source-successor-v4-permanent-owner-delivery-20261126.md)
-distinguishes completed work, observed no-grant state and the deferred steps.
-Current delivery uses the ordinary protected merge route.
+prerequisites. The ten owner PR-only grants were subsequently installed on
+2026-11-26; the [installation and practical merge report](governance/evidence/docs-source-successor/native-owner-grants-20261126.md)
+records their exact scope, owner readbacks and the separate Central early-merge
+qualification. The [earlier deferred-delivery snapshot](governance/evidence/docs-source-successor/runtime-admission-source-successor-v4-permanent-owner-delivery-20261126.md)
+retains its dated no-grant observation; it is not the current installation state.
+Use the ordinary protected route or the installed owner PR-only route within
+the assigned scope, after a fresh actor, ruleset, source and review check.
+The PR-only grant does not permit a direct push to protected main.
 
 The compatible canonical policy and qualified immutable v4 source accept only
 the declared optional owner PR-only profile; acceptance does not install it.
-Any later use first requires actual installation, owner-full readback and
+Use requires actual installation, fresh owner-full readback and the applicable
 qualification. Default onboarding and immutable source locks retain their
 no-bypass requirements. Use remains limited to explicitly assigned, reviewed
 documentation and wider delivery scope explicitly authorized by the owner;

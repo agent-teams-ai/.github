@@ -1,0 +1,39 @@
+{
+  "evidenceClass": "preparatory-published-cohort-candidate",
+  "qualified": false,
+  "assembledAt": "2026-11-29T17:56:09.757Z",
+  "source": {
+    "repository": "agent-teams-ai/.github",
+    "revision": "3312954a5cb94624917bb59810ffa4731ea5bfa6",
+    "tree": "38613dc461ffa62f97137bf6eab269ed8c28cd6d",
+    "registryBlob": "66601bb84c13ceedac731123ded4acd17e665924"
+  },
+  "cohortId": "docs-2026-11-29-stable37",
+  "state": "PUBLISHED_UNQUALIFIED",
+  "candidateInputPath": "governance/evidence/docs-cohorts/docs-2026-11-29-stable37/candidate-input.json",
+  "candidateInputDigest": "sha256:f85fda7152f46f85b9a904ec0be8692f5d2e815a6bc6d5105c261097b62dd8ed",
+  "recordDigest": "sha256:fa6937ad34db0433252e7ba259fb80549b12dd6cdfbfa5f6828681dac1a0d430",
+  "initialEventDigest": "sha256:ce04cb300dd2670b4dd78225844834799d9a8430684560c7f7bdd41d6717e2d4",
+  "latestActualPublication": "2026-11-27T07:56:28.697Z",
+  "runtimeClosure": {
+    "schema_version": 2,
+    "domain": "agent-teams.docs-runtime-closure/v2",
+    "package_manager": "pnpm@11.20.0",
+    "lockfile_version": "9.0",
+    "package_count": 88,
+    "projection_path": "governance/docs-runtime-closures/sha256-7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475.json",
+    "digest": "sha256:7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475",
+    "exactSourceSha256": "sha256:7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475",
+    "resolutionPerformedDuringAssembly": false
+  },
+  "verificationScope": {
+    "publishedAdapterIntegrityAndAssetBytesMatched": true,
+    "ownerSchemaLifecycleDigestAppendOnlyChecksPassed": true,
+    "freshSignatureAuditExecuted": false,
+    "freshSourceProvenanceVerificationExecuted": false,
+    "freshRuntimeClosureResolved": false,
+    "hostedTrustedQualificationCompleted": false,
+    "consumerCanaryExecuted": false
+  },
+  "scope": "New EF-only data proposal retaining the accepted stable35 M tuple and existing closure while selecting the actual repaired Central main R. Full unchanged base-owned A1 live verification must validate this new record. VERIFIED and QUALIFIED require its real completed hosted evidence; B checks, merged-main delivery, enrollment, consumer adoption and CANARY remain separate."
+}

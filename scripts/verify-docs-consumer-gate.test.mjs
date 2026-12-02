@@ -10,7 +10,10 @@ import { Script, createContext } from "node:vm";
 
 import { parseDocument, stringify as stringifyYaml } from "yaml";
 import { verifyDocsCohortV2SupportingEvidence } from "./verify-docs-cohort-v2-receipt.mjs";
-import { docsQualificationNodeVersion } from "./docs-managed-runtime-policy.ts";
+import {
+  docsQualificationNodeVersion,
+  docsQualificationPnpmVersion,
+} from "./docs-managed-runtime-policy.ts";
 
 import {
   cohortEventDigest,
@@ -691,10 +694,11 @@ function cohortV2Fixture() {
 function cohortV3Fixture(policyVersion = "3.0.0") {
   const input = cohortV2Fixture();
   const runtime = structuredClone(DOCS_COHORT_V3_CURRENT_RUNTIME);
-  if (policyVersion === "3.1.0") {
+  if (["3.1.0", "3.2.0"].includes(policyVersion)) {
     runtime.node = ">=26.12.1 <27";
     runtime.qualificationRuntime.nodeVersion = "26.12.1";
   }
+  if (policyVersion === "3.2.0") runtime.qualificationRuntime.pnpmVersion = "11.24.0";
   const record = input.registry.cohorts.at(-1);
   // A generation3 target is a successor, never a fictitious first record without rollback.
   const origin = structuredClone(record);
@@ -952,9 +956,10 @@ test("authorizes Cohort v2 only through its explicit selected generation authori
   );
 });
 
-for (const [policyVersion, expectedNode] of [
-  ["3.0.0", "26.11.1"],
-  ["3.1.0", "26.12.1"],
+for (const [policyVersion, expectedNode, expectedPnpm] of [
+  ["3.0.0", "26.11.1", "11.20.0"],
+  ["3.1.0", "26.12.1", "11.20.0"],
+  ["3.2.0", "26.12.1", "11.24.0"],
 ]) {
   test(`authorizes synthetic policy ${policyVersion} with its selected runtime and exact managed state`, () => {
     const input = cohortV3Fixture(policyVersion);
@@ -968,7 +973,14 @@ for (const [policyVersion, expectedNode] of [
       expectedNode,
     );
     assert.equal(authorization.qualificationProfile, "cohort-v3");
-    assert.equal(authorization.qualificationPackageManager, "pnpm@11.20.0");
+    assert.equal(authorization.qualificationPackageManager, `pnpm@${expectedPnpm}`);
+    assert.equal(
+      docsQualificationPnpmVersion(
+        authorization.qualificationProfile,
+        authorization.qualificationAuthority.policyIdentity,
+      ),
+      expectedPnpm,
+    );
     assert.equal(authorization.expectedPackages.length, 5);
     assert.deepEqual(authorization.qualificationAuthority.qualificationReceipt, {
       namespace: "docs-protocol-cohort-v3-qualification-receipt/v1",
@@ -1372,15 +1384,52 @@ test("receipt CLI accepts an authorized RECOMMENDED non-canary without weakening
   await assert.rejects(() => run(), /installed package bytes changed after trusted verification/u);
 });
 
-for (const [policyVersion, nodeRange, nodeVersion] of [
-  ["3.0.0", ">=26.0.0 <27", "26.11.1"],
-  ["3.1.0", ">=26.12.1 <27", "26.12.1"],
+for (const [policyVersion, nodeRange, nodeVersion, pnpmVersion] of [
+  ["3.0.0", ">=26.0.0 <27", "26.11.1", "11.20.0"],
+  ["3.1.0", ">=26.12.1 <27", "26.12.1", "11.20.0"],
+  ["3.2.0", ">=26.12.1 <27", "26.12.1", "11.24.0"],
 ]) {
   test(`closed synthetic policy ${policyVersion} receipt CLI admits exact fields and rejects targeted drift`, async (t) => {
     // Synthetic closed DocsAgent receipt fixture; public-package proof remains a later E2E.
     const root = await mkdtemp(join(tmpdir(), "docs-generation3-consumer-receipt-"));
     t.after(() => rm(root, { recursive: true, force: true }));
     const input = cohortV3Fixture(policyVersion);
+    if (policyVersion === "3.1.0") {
+      // Retain the synthetic qualification fixture, with the actual closure's
+      // two optional locators whose locale and ordinal key order differs.
+      const actualClosure = JSON.parse(
+        await readFile(
+          new URL(
+            "../governance/docs-runtime-closures/sha256-7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475.json",
+            import.meta.url,
+          ),
+          "utf8",
+        ),
+      );
+      const lock = cohortV2Lock();
+      const names = ["@typescript/typescript-linux-arm64", "@typescript/typescript-linux-arm"];
+      for (const name of names) {
+        const locator = `${name}@7.0.2`;
+        lock.packages[locator] = actualClosure.pnpmLock.packages[locator];
+        lock.snapshots[locator] = actualClosure.pnpmLock.snapshots[locator];
+      }
+      lock.snapshots["@agent-teams/engineering-foundation@1.0.0-rc.1"].optionalDependencies =
+        Object.fromEntries(names.map((name) => [name, "7.0.2"]));
+      const record = input.registry.cohorts.at(-1);
+      const closure = docsRuntimeClosureV2Evidence(lock, record.packages);
+      record.runtime_closure = closure.authority;
+      record.record_digest = cohortRecordDigest(record);
+      const path = "architecture/foundation/docs-consumer-integration.json";
+      const profile = JSON.parse(input.files[path]);
+      profile.cohort.recordDigest = record.record_digest;
+      profile.cohort.runtime.runtimeClosure.digest = closure.authority.digest;
+      input.files[path] = `${JSON.stringify(profile)}\n`;
+      input.files["architecture/foundation/docs-protocol-managed-state.json"] = `${JSON.stringify(
+        canonicalManagedProjection(profile, profile.cohort, profile.repository),
+      )}\n`;
+      input.files["pnpm-lock.yaml"] = stringifyYaml(lock);
+      input.runtimeClosureSources = { [closure.authority.projection_path]: closure.source };
+    }
     const authorization = authorizeConsumerGate(input);
     assert.deepEqual(
       authorization.qualificationAuthority.registryRecord,
@@ -1409,10 +1458,22 @@ for (const [policyVersion, nodeRange, nodeVersion] of [
     const authorizationPath = join(root, "authorization.json");
     const evidencePath = join(root, "install-evidence.json");
     const receiptPath = join(root, "receipt.json");
+    const authorizationCanonical = (value) => {
+      if (Array.isArray(value)) {
+        return `[${value.map(authorizationCanonical).join(",")}]`;
+      }
+      if (value !== null && typeof value === "object") {
+        return `{${Object.entries(value)
+          .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+          .map(([key, entry]) => `${JSON.stringify(key)}:${authorizationCanonical(entry)}`)
+          .join(",")}}`;
+      }
+      return JSON.stringify(value);
+    };
     const installEvidence = {
       schemaVersion: 1,
       authorizationDigest: digest(
-        canonical({
+        authorizationCanonical({
           domain: "agent-teams.docs-consumer-gate-authorization/v1",
           body: authorization,
         }),
@@ -1421,7 +1482,7 @@ for (const [policyVersion, nodeRange, nodeVersion] of [
     };
     const writeAuthorization = async (value = authorization) => {
       const authorizationDigest = digest(
-        canonical({
+        authorizationCanonical({
           domain: "agent-teams.docs-consumer-gate-authorization/v1",
           body: value,
         }),
@@ -1473,7 +1534,7 @@ for (const [policyVersion, nodeRange, nodeVersion] of [
         pnpm: DOCS_COHORT_V3_CURRENT_RUNTIME.pnpm,
         qualificationRuntime: {
           nodeVersion,
-          pnpmVersion: "11.20.0",
+          pnpmVersion,
           platform: "linux",
           architecture: "x64",
         },
@@ -1504,6 +1565,44 @@ for (const [policyVersion, nodeRange, nodeVersion] of [
     await writeAuthorization();
     await writeReceipt();
     const execute = promisify(execFile);
+    const preparedInstall = join(root, "prepared-install");
+    const prepare = () =>
+      execute(
+        process.execPath,
+        [new URL("./verify-docs-consumer-gate.mjs", import.meta.url).pathname, "prepare-install"],
+        {
+          env: {
+            ...process.env,
+            AUTHORIZATION_PATH: authorizationPath,
+            TRUSTED_INSTALL_ROOT: preparedInstall,
+          },
+        },
+      );
+    const prepared = await prepare();
+    assert.equal(prepared.stderr, "");
+    const preparedManifest = JSON.parse(
+      await readFile(join(preparedInstall, "package.json"), "utf8"),
+    );
+    assert.equal(preparedManifest.packageManager, `pnpm@${pnpmVersion}`);
+    assert.equal(Object.keys(preparedManifest.devDependencies).length, 3);
+    assert.deepEqual(
+      parseYamlStrict(
+        await readFile(join(preparedInstall, "pnpm-lock.yaml"), "utf8"),
+        "prepared lock",
+        1024 * 1024,
+      ),
+      authorization.expectedRuntimeClosureLock,
+    );
+    const wrongManager = structuredClone(authorization);
+    wrongManager.qualificationPackageManager =
+      pnpmVersion === "11.24.0" ? "pnpm@11.20.0" : "pnpm@11.24.0";
+    await writeAuthorization(wrongManager);
+    await assert.rejects(prepare, /qualification pnpm does not match its explicit profile/u);
+    assert.deepEqual(
+      JSON.parse(await readFile(join(preparedInstall, "package.json"), "utf8")),
+      preparedManifest,
+    );
+    await writeAuthorization();
     const run = (callerSha = authorization.callerSha) =>
       execute(
         process.execPath,
@@ -1524,6 +1623,26 @@ for (const [policyVersion, nodeRange, nodeVersion] of [
         ],
         { env: { ...process.env, GITHUB_RUN_ID: "123", GITHUB_RUN_ATTEMPT: "1" } },
       );
+    if (policyVersion === "3.1.0") {
+      // The real authorizer's reader must accept this same digest before the
+      // separate receipt CLI binds it; no test-only hash substitutes for it.
+      const writerBoundary = await execute(
+        process.execPath,
+        [new URL("./verify-docs-consumer-gate.mjs", import.meta.url).pathname, "verify-checkout"],
+        {
+          env: {
+            ...process.env,
+            AUTHORIZATION_PATH: authorizationPath,
+            CONSUMER_CHECKOUT: consumer,
+            CALLER_REPOSITORY_ID: String(authorization.repositoryId),
+            GITHUB_REPOSITORY: authorization.repository,
+            GITHUB_SHA: authorization.callerSha,
+          },
+        },
+      );
+      assert.equal(writerBoundary.stderr, "");
+      assert.match(writerBoundary.stdout, /centrally authorized immutable caller snapshot/u);
+    }
     const passed = await run();
     assert.equal(passed.stderr, "");
     assert.match(
@@ -1531,6 +1650,25 @@ for (const [policyVersion, nodeRange, nodeVersion] of [
       /Cohort generation 3 authorized consumer qualification receipt is bound/u,
     );
     assert.match(passed.stdout, /central CANARY remains unsatisfied/u);
+    if (policyVersion === "3.1.0") {
+      const localeDigest = digest(
+        canonical({
+          domain: "agent-teams.docs-consumer-gate-authorization/v1",
+          body: authorization,
+        }),
+      );
+      assert.notEqual(localeDigest, installEvidence.authorizationDigest);
+      await writeFile(
+        authorizationPath,
+        canonical({ authorization, authorizationDigest: localeDigest }),
+      );
+      await writeFile(
+        evidencePath,
+        canonical({ ...installEvidence, authorizationDigest: localeDigest }),
+      );
+      await assert.rejects(() => run(), /Cohort central authorization is not exact/u);
+      await writeAuthorization();
+    }
     const verifiedReceipt = JSON.parse(await readFile(receiptPath, "utf8"));
     assert.deepEqual(Object.keys(verifiedReceipt.runtime).toSorted(), [
       "node",
@@ -1596,6 +1734,10 @@ for (const [policyVersion, nodeRange, nodeVersion] of [
 
     const runtimeForgery = structuredClone(body);
     runtimeForgery.runtime.qualificationRuntime.pnpmVersion = "11.20.1";
+    await writeReceipt(runtimeForgery);
+    await assert.rejects(() => run(), /runtime/iu);
+    runtimeForgery.runtime.qualificationRuntime.pnpmVersion =
+      pnpmVersion === "11.24.0" ? "11.20.0" : "11.24.0";
     await writeReceipt(runtimeForgery);
     await assert.rejects(() => run(), /runtime/iu);
 
@@ -1939,247 +2081,276 @@ test("trusted v3 runner binds profile, lock, install evidence, and adapter bytes
   }
 });
 
-test("generation3 runner passes closed Foundation overload evidence and rejects a mixed authorization", async () => {
-  const root = await mkdtemp(join(tmpdir(), "docs-generation3-runner-"));
-  const envKeys = [
-    "AUTHORIZATION_PATH",
-    "CONSUMER_CHECKOUT",
-    "TRUSTED_INSTALL_ROOT",
-    "INSTALL_EVIDENCE_PATH",
-    "QUALIFICATION_RECEIPT",
-  ];
-  const priorEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
-  try {
-    const consumer = join(root, "consumer");
-    const install = join(root, "install");
-    const evidencePath = join(root, "install-evidence.json");
-    const authorizationPath = join(root, "authorization.json");
-    const receiptPath = join(root, "receipt.json");
-    const input = cohortV3Fixture();
-    const authorization = authorizeConsumerGate(input);
-    await mkdir(join(consumer, "architecture", "foundation"), { recursive: true });
-    await Promise.all([
-      writeFile(
-        join(consumer, "architecture/foundation/docs-consumer-integration.json"),
-        input.files["architecture/foundation/docs-consumer-integration.json"],
-      ),
-      writeFile(join(consumer, "pnpm-lock.yaml"), input.files["pnpm-lock.yaml"]),
-    ]);
-    const installedRoots = new Map();
-    for (const expected of authorization.expectedPackages) {
-      const packageRoot = join(install, "node_modules", ...expected.name.split("/"));
-      await mkdir(packageRoot, { recursive: true });
-      await writeFile(
-        join(packageRoot, "package.json"),
-        JSON.stringify({
-          name: expected.name,
-          version: expected.version,
-          ...(expected.name === "@agent-teams/docs-protocol-agent-teams"
-            ? { exports: { "./qualification": { import: "./dist/qualification/index.js" } } }
-            : {}),
+for (const [policyVersion, nodeRange, nodeVersion, pnpmVersion] of [
+  ["3.0.0", ">=26.0.0 <27", "26.11.1", "11.20.0"],
+  ["3.1.0", ">=26.12.1 <27", "26.12.1", "11.20.0"],
+  ["3.2.0", ">=26.12.1 <27", "26.12.1", "11.24.0"],
+]) {
+  test(`generation3 policy ${policyVersion} runner passes closed Foundation overload evidence and rejects a mixed authorization`, async () => {
+    const root = await mkdtemp(join(tmpdir(), "docs-generation3-runner-"));
+    const envKeys = [
+      "AUTHORIZATION_PATH",
+      "CONSUMER_CHECKOUT",
+      "TRUSTED_INSTALL_ROOT",
+      "INSTALL_EVIDENCE_PATH",
+      "QUALIFICATION_RECEIPT",
+    ];
+    const priorEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
+    try {
+      const consumer = join(root, "consumer");
+      const install = join(root, "install");
+      const evidencePath = join(root, "install-evidence.json");
+      const authorizationPath = join(root, "authorization.json");
+      const receiptPath = join(root, "receipt.json");
+      const input = cohortV3Fixture(policyVersion);
+      const authorization = authorizeConsumerGate(input);
+      await mkdir(join(consumer, "architecture", "foundation"), { recursive: true });
+      await Promise.all([
+        writeFile(
+          join(consumer, "architecture/foundation/docs-consumer-integration.json"),
+          input.files["architecture/foundation/docs-consumer-integration.json"],
+        ),
+        writeFile(join(consumer, "pnpm-lock.yaml"), input.files["pnpm-lock.yaml"]),
+      ]);
+      const installedRoots = new Map();
+      for (const expected of authorization.expectedPackages) {
+        const packageRoot = join(install, "node_modules", ...expected.name.split("/"));
+        await mkdir(packageRoot, { recursive: true });
+        await writeFile(
+          join(packageRoot, "package.json"),
+          JSON.stringify({
+            name: expected.name,
+            version: expected.version,
+            ...(expected.name === "@agent-teams/docs-protocol-agent-teams"
+              ? { exports: { "./qualification": { import: "./dist/qualification/index.js" } } }
+              : {}),
+          }),
+        );
+        installedRoots.set(expected.name, packageRoot);
+      }
+      const adapterRoot = installedRoots.get("@agent-teams/docs-protocol-agent-teams");
+      await mkdir(join(adapterRoot, "dist", "qualification"), { recursive: true });
+      await writeFile(join(adapterRoot, "dist", "qualification", "index.js"), "export {};\n");
+      const trustedLockBytes = Buffer.from(stringifyYaml(authorization.expectedRuntimeClosureLock));
+      await writeFile(join(install, "pnpm-lock.yaml"), trustedLockBytes);
+      const installedPackages = [];
+      for (const expected of authorization.expectedPackages) {
+        installedPackages.push({
+          ...expected,
+          treeDigest: await installedTreeDigest(installedRoots.get(expected.name)),
+        });
+      }
+      const authorizationDigest = digest(
+        canonical({
+          domain: "agent-teams.docs-consumer-gate-authorization/v1",
+          body: authorization,
         }),
       );
-      installedRoots.set(expected.name, packageRoot);
-    }
-    const adapterRoot = installedRoots.get("@agent-teams/docs-protocol-agent-teams");
-    await mkdir(join(adapterRoot, "dist", "qualification"), { recursive: true });
-    await writeFile(join(adapterRoot, "dist", "qualification", "index.js"), "export {};\n");
-    const trustedLockBytes = Buffer.from(stringifyYaml(authorization.expectedRuntimeClosureLock));
-    await writeFile(join(install, "pnpm-lock.yaml"), trustedLockBytes);
-    const installedPackages = [];
-    for (const expected of authorization.expectedPackages) {
-      installedPackages.push({
-        ...expected,
-        treeDigest: await installedTreeDigest(installedRoots.get(expected.name)),
-      });
-    }
-    const authorizationDigest = digest(
-      canonical({
-        domain: "agent-teams.docs-consumer-gate-authorization/v1",
-        body: authorization,
-      }),
-    );
-    const installEvidence = { schemaVersion: 1, authorizationDigest, packages: installedPackages };
-    const writeInstallEvidence = (value = installEvidence) =>
-      writeFile(evidencePath, `${canonical(value)}\n`);
-    await Promise.all([
-      writeFile(authorizationPath, `${canonical({ authorization, authorizationDigest })}\n`),
-      writeInstallEvidence(),
-    ]);
-    Object.assign(process.env, {
-      AUTHORIZATION_PATH: authorizationPath,
-      CONSUMER_CHECKOUT: consumer,
-      TRUSTED_INSTALL_ROOT: install,
-      INSTALL_EVIDENCE_PATH: evidencePath,
-      QUALIFICATION_RECEIPT: receiptPath,
-    });
-    let imports = 0;
-    let request;
-    const importModule = async () => {
-      imports += 1;
-      return {
-        // Deterministic fixture producer only; this is not package proof.
-        runDocsProtocolQualificationV3: (value) => {
-          request = value;
-          assert.deepEqual(Object.keys(value.evidence.runtime).toSorted(), [
-            "node",
-            "pnpm",
-            "qualificationRuntime",
-            "runtimeClosureDigest",
-            "selectedLane",
-          ]);
-          assert.equal("observedHostRuntime" in value.evidence.runtime, false);
-          return {
-            schemaVersion: 1,
-            cohortAdmissible: true,
-            runtime: {
-              selectedLane: "node-26-managed-qualified",
-              node: ">=26.0.0 <27",
-              pnpm: ">=11.17.0 <12",
-              qualificationRuntime: {
-                nodeVersion: "26.11.1",
-                pnpmVersion: "11.20.0",
-                platform: "linux",
-                architecture: "x64",
-              },
-              runtimeClosure: {
-                domain: "agent-teams.docs-runtime-closure/v2",
-                digest: authorization.expectedRuntimeClosure.digest,
-              },
-            },
-            receiptDigest: `sha256:${"c".repeat(64)}`,
-          };
-        },
+      const installEvidence = {
+        schemaVersion: 1,
+        authorizationDigest,
+        packages: installedPackages,
       };
-    };
-    const fixtureHost = Object.freeze({
-      // Deterministic Host adapter fixture; product execution uses its read-only host policy.
-      async readQualificationRuntime() {
+      const writeInstallEvidence = (value = installEvidence) =>
+        writeFile(evidencePath, `${canonical(value)}\n`);
+      await Promise.all([
+        writeFile(authorizationPath, `${canonical({ authorization, authorizationDigest })}\n`),
+        writeInstallEvidence(),
+      ]);
+      Object.assign(process.env, {
+        AUTHORIZATION_PATH: authorizationPath,
+        CONSUMER_CHECKOUT: consumer,
+        TRUSTED_INSTALL_ROOT: install,
+        INSTALL_EVIDENCE_PATH: evidencePath,
+        QUALIFICATION_RECEIPT: receiptPath,
+      });
+      let imports = 0;
+      let request;
+      const importModule = async () => {
+        imports += 1;
         return {
-          nodeVersion: "26.11.1",
-          pnpmVersion: "11.20.0",
-          platform: "linux",
-          architecture: "x64",
+          // Deterministic fixture producer only; this is not package proof.
+          runDocsProtocolQualificationV3: (value) => {
+            request = value;
+            assert.deepEqual(Object.keys(value.evidence.runtime).toSorted(), [
+              "node",
+              "pnpm",
+              "qualificationRuntime",
+              "runtimeClosureDigest",
+              "selectedLane",
+            ]);
+            assert.equal("observedHostRuntime" in value.evidence.runtime, false);
+            return {
+              schemaVersion: 1,
+              cohortAdmissible: true,
+              runtime: {
+                selectedLane: "node-26-managed-qualified",
+                node: nodeRange,
+                pnpm: ">=11.17.0 <12",
+                qualificationRuntime: {
+                  nodeVersion,
+                  pnpmVersion,
+                  platform: "linux",
+                  architecture: "x64",
+                },
+                runtimeClosure: {
+                  domain: "agent-teams.docs-runtime-closure/v2",
+                  digest: authorization.expectedRuntimeClosure.digest,
+                },
+              },
+              receiptDigest: `sha256:${"c".repeat(64)}`,
+            };
+          },
         };
-      },
-    });
-    await runQualificationV3Command({ importModule, host: fixtureHost });
-    assert.equal(imports, 1);
-    const profile = JSON.parse(
-      input.files["architecture/foundation/docs-consumer-integration.json"],
-    );
-    assert.deepEqual(request, {
-      profile,
-      evidence: {
-        cohort: {
-          cohortId: profile.cohort.cohortId,
-          recordDigest: profile.cohort.recordDigest,
-          qualificationEventDigest: profile.cohort.qualificationEventDigest,
-          candidateDigest: profile.cohort.candidateDigest,
-        },
-        packages: Object.fromEntries(
-          [
-            ["repositoryMutation", "@agent-teams/repository-mutation"],
-            ["documentAuthoring", "@agent-teams/document-authoring"],
-            ["docsProtocol", "@agent-teams/docs-protocol"],
-            ["docsProtocolAgentTeams", "@agent-teams/docs-protocol-agent-teams"],
-            ["engineeringFoundation", "@agent-teams/engineering-foundation"],
-          ].map(([key, name]) => {
-            const expected = authorization.expectedPackages.find((entry) => entry.name === name);
-            return [key, { version: expected.version, integrity: expected.integrity }];
-          }),
-        ),
-        schemas: {
-          consumerIntegration: 4,
-          managedState: 3,
-          qualificationReceipt: 1,
-          docsProtocol: 1,
-        },
-        policy: {
-          id: "agent-teams.docs-protocol-current-policy",
-          version: "3.0.0",
-          sourceDigest: `sha256:${"b".repeat(64)}`,
-        },
-        runtime: {
-          selectedLane: "node-26-managed-qualified",
-          node: ">=26.0.0 <27",
-          pnpm: ">=11.17.0 <12",
-          qualificationRuntime: {
-            nodeVersion: "26.11.1",
-            pnpmVersion: "11.20.0",
+      };
+      const fixtureHost = Object.freeze({
+        // Deterministic Host adapter fixture; product execution uses its read-only host policy.
+        async readQualificationRuntime() {
+          return {
+            nodeVersion,
+            pnpmVersion,
             platform: "linux",
             architecture: "x64",
-          },
-          runtimeClosureDigest: authorization.expectedRuntimeClosure.digest,
+          };
         },
-      },
-      lockfileBytes: trustedLockBytes,
-    });
-    const writtenReceipt = JSON.parse(await readFile(receiptPath, "utf8"));
-    assert.equal("observedHostRuntime" in writtenReceipt.runtime, false);
-    assert.deepEqual(writtenReceipt.runtime.qualificationRuntime, {
-      nodeVersion: "26.11.1",
-      pnpmVersion: "11.20.0",
-      platform: "linux",
-      architecture: "x64",
-    });
+      });
+      await runQualificationV3Command({ importModule, host: fixtureHost });
+      assert.equal(imports, 1);
+      const profile = JSON.parse(
+        input.files["architecture/foundation/docs-consumer-integration.json"],
+      );
+      assert.deepEqual(request, {
+        profile,
+        evidence: {
+          cohort: {
+            cohortId: profile.cohort.cohortId,
+            recordDigest: profile.cohort.recordDigest,
+            qualificationEventDigest: profile.cohort.qualificationEventDigest,
+            candidateDigest: profile.cohort.candidateDigest,
+          },
+          packages: Object.fromEntries(
+            [
+              ["repositoryMutation", "@agent-teams/repository-mutation"],
+              ["documentAuthoring", "@agent-teams/document-authoring"],
+              ["docsProtocol", "@agent-teams/docs-protocol"],
+              ["docsProtocolAgentTeams", "@agent-teams/docs-protocol-agent-teams"],
+              ["engineeringFoundation", "@agent-teams/engineering-foundation"],
+            ].map(([key, name]) => {
+              const expected = authorization.expectedPackages.find((entry) => entry.name === name);
+              return [key, { version: expected.version, integrity: expected.integrity }];
+            }),
+          ),
+          schemas: {
+            consumerIntegration: 4,
+            managedState: 3,
+            qualificationReceipt: 1,
+            docsProtocol: 1,
+          },
+          policy: {
+            id: "agent-teams.docs-protocol-current-policy",
+            version: policyVersion,
+            sourceDigest: `sha256:${"b".repeat(64)}`,
+          },
+          runtime: {
+            selectedLane: "node-26-managed-qualified",
+            node: nodeRange,
+            pnpm: ">=11.17.0 <12",
+            qualificationRuntime: {
+              nodeVersion,
+              pnpmVersion,
+              platform: "linux",
+              architecture: "x64",
+            },
+            runtimeClosureDigest: authorization.expectedRuntimeClosure.digest,
+          },
+        },
+        lockfileBytes: trustedLockBytes,
+      });
+      const writtenReceipt = JSON.parse(await readFile(receiptPath, "utf8"));
+      assert.equal("observedHostRuntime" in writtenReceipt.runtime, false);
+      assert.deepEqual(writtenReceipt.runtime.qualificationRuntime, {
+        nodeVersion,
+        pnpmVersion,
+        platform: "linux",
+        architecture: "x64",
+      });
 
-    const mixedAuthorization = structuredClone(authorization);
-    mixedAuthorization.qualificationProfile = "cohort-v2";
-    const mixedDigest = digest(
-      canonical({
-        domain: "agent-teams.docs-consumer-gate-authorization/v1",
-        body: mixedAuthorization,
-      }),
-    );
-    await writeFile(
-      authorizationPath,
-      `${canonical({ authorization: mixedAuthorization, authorizationDigest: mixedDigest })}\n`,
-    );
-    await assert.rejects(
-      () => runQualificationV3Command({ importModule, host: fixtureHost }),
-      /one explicit Cohort v2 or generation3 authorization/u,
-    );
-    assert.equal(imports, 1);
+      const mixedAuthorization = structuredClone(authorization);
+      mixedAuthorization.qualificationProfile = "cohort-v2";
+      const mixedDigest = digest(
+        canonical({
+          domain: "agent-teams.docs-consumer-gate-authorization/v1",
+          body: mixedAuthorization,
+        }),
+      );
+      await writeFile(
+        authorizationPath,
+        `${canonical({ authorization: mixedAuthorization, authorizationDigest: mixedDigest })}\n`,
+      );
+      await assert.rejects(
+        () => runQualificationV3Command({ importModule, host: fixtureHost }),
+        /one explicit Cohort v2 or generation3 authorization/u,
+      );
+      assert.equal(imports, 1);
 
-    const wrongHost = Object.freeze({
-      async readQualificationRuntime() {
-        return {
-          nodeVersion: "26.11.1",
-          pnpmVersion: "11.20.1",
-          platform: "linux",
-          architecture: "x64",
-        };
-      },
-    });
-    await writeFile(authorizationPath, `${canonical({ authorization, authorizationDigest })}\n`);
-    await assert.rejects(
-      () => runQualificationV3Command({ importModule, host: wrongHost }),
-      /Observed host differs from evidence\.runtime\.qualificationRuntime/u,
-    );
-    assert.equal(imports, 1);
+      const wrongManager = structuredClone(authorization);
+      wrongManager.qualificationPackageManager =
+        pnpmVersion === "11.24.0" ? "pnpm@11.20.0" : "pnpm@11.24.0";
+      const wrongManagerDigest = digest(
+        canonical({
+          domain: "agent-teams.docs-consumer-gate-authorization/v1",
+          body: wrongManager,
+        }),
+      );
+      await writeFile(
+        authorizationPath,
+        `${canonical({ authorization: wrongManager, authorizationDigest: wrongManagerDigest })}\n`,
+      );
+      await assert.rejects(
+        () => runQualificationV3Command({ importModule, host: fixtureHost }),
+        /one explicit Cohort v2 or generation3 authorization/u,
+      );
+      assert.equal(imports, 1);
 
-    const unavailableHost = Object.freeze({
-      async readQualificationRuntime() {
-        throw new Error("physical host runtime observation failed");
-      },
-    });
-    await assert.rejects(
-      () => runQualificationV3Command({ importModule, host: unavailableHost }),
-      /physical host runtime observation failed/u,
-    );
-    assert.equal(imports, 1);
-  } finally {
-    for (const key of envKeys) {
-      if (priorEnv[key] === undefined) {
-        delete process.env[key];
-      } else {
-        process.env[key] = priorEnv[key];
+      const wrongHost = Object.freeze({
+        async readQualificationRuntime() {
+          return {
+            nodeVersion,
+            pnpmVersion: pnpmVersion === "11.24.0" ? "11.20.0" : "11.24.0",
+            platform: "linux",
+            architecture: "x64",
+          };
+        },
+      });
+      await writeFile(authorizationPath, `${canonical({ authorization, authorizationDigest })}\n`);
+      await assert.rejects(
+        () => runQualificationV3Command({ importModule, host: wrongHost }),
+        /Observed host differs from evidence\.runtime\.qualificationRuntime/u,
+      );
+      assert.equal(imports, 1);
+
+      const unavailableHost = Object.freeze({
+        async readQualificationRuntime() {
+          throw new Error("physical host runtime observation failed");
+        },
+      });
+      await assert.rejects(
+        () => runQualificationV3Command({ importModule, host: unavailableHost }),
+        /physical host runtime observation failed/u,
+      );
+      assert.equal(imports, 1);
+    } finally {
+      for (const key of envKeys) {
+        if (priorEnv[key] === undefined) {
+          delete process.env[key];
+        } else {
+          process.env[key] = priorEnv[key];
+        }
       }
+      await rm(root, { recursive: true, force: true });
     }
-    await rm(root, { recursive: true, force: true });
-  }
-});
+  });
+}
 
 test("authorizes only exact consumer pnpm versions in the qualified runtime range", () => {
   for (const packageManager of ["pnpm@11.17.0", "pnpm@11.24.0", "pnpm@11.999999.999999"]) {
@@ -2813,6 +2984,19 @@ test("isolates exact Cohort qualification from the untrusted semantic gate", asy
     "needs.trusted-authorize.outputs.qualification-profile != 'cohort-v2' && needs.trusted-authorize.outputs.qualification-profile != 'cohort-v3'",
   );
   assert.equal(managedPnpm.if.replace(/\s+/gu, " "), managedDispatch);
+  assert.equal(legacyPnpm.with.version, "11.18.0");
+  assert.equal(
+    managedPnpm.with.version,
+    "${{ needs.trusted-authorize.outputs.qualification-pnpm-version }}",
+  );
+  assert.equal(
+    authorize.outputs["qualification-pnpm-version"],
+    "${{ steps.authorization.outputs.qualification-pnpm-version }}",
+  );
+  assert.ok(
+    qualification.steps.indexOf(managedPnpm) <
+      qualification.steps.findIndex((step) => step.run?.includes("pnpm install")),
+  );
   for (const command of ["run-qualification-v3", "verify-docs-cohort-v2-receipt.mjs"]) {
     const step = qualification.steps.find((entry) => entry.run?.includes(command));
     assert.ok(step, `${command} must remain on the managed qualification route`);
@@ -3055,9 +3239,10 @@ function generation3RolloutPair(policyVersion = "3.0.0") {
   return { source, target, row, origin };
 }
 
-for (const [policyVersion, expectedNode] of [
-  ["3.0.0", "26.11.1"],
-  ["3.1.0", "26.12.1"],
+for (const [policyVersion, expectedNode, expectedPnpm] of [
+  ["3.0.0", "26.11.1", "11.20.0"],
+  ["3.1.0", "26.12.1", "11.20.0"],
+  ["3.2.0", "26.12.1", "11.24.0"],
 ]) {
   test(`pending policy ${policyVersion} rollout and rollback retain the actual selected runtime`, () => {
     const { source, target, row, origin } = generation3RolloutPair(policyVersion);
@@ -3072,6 +3257,17 @@ for (const [policyVersion, expectedNode] of [
         generation === 3 ? expectedNode : "24.21.0",
       );
       assert.equal(result.qualificationAuthority.registryRecord.cohort_generation, generation);
+      assert.equal(
+        result.qualificationPackageManager,
+        `pnpm@${generation === 3 ? expectedPnpm : "11.20.0"}`,
+      );
+      assert.equal(
+        docsQualificationPnpmVersion(
+          result.qualificationProfile,
+          result.qualificationAuthority.policyIdentity,
+        ),
+        generation === 3 ? expectedPnpm : "11.20.0",
+      );
       assert.equal(
         result.qualificationAuthority.schemas.consumer_integration,
         generation === 3 ? 4 : 3,

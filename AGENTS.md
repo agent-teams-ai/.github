@@ -1,5 +1,7 @@
 # Agent Navigation
 
+Use the [documentation map](docs/README.md) to select the applicable organization policy, standard or evidence.
+
 This repository owns organization-wide defaults and immutable shared
 architecture standards. It does not own product-specific architecture.
 
@@ -11,9 +13,20 @@ automatically inherit those artifacts or required checks.
 For every assigned task, follow the [task-scope boundary](docs/engineering-quality-standard.md#task-scope-and-obvious-corrections).
 A plan or open decision does not assign additional work to an agent.
 
+For CI work, follow the mandatory
+[change selection and project boundaries](docs/engineering-quality-standard.md#ci-selection-and-project-boundaries)
+rule and the [implementation guide](docs/ci-cd-practices.md#applying-change-selection).
+
 For cross-repository planning, read the [Foundation-first ecosystem vision](docs/architecture/ecosystem-vision.md)
 first. Preserve its library-first direction, owner boundaries, and separate
 qualification and adoption gates.
+
+For first public/durable contracts or long-term evolution work, use the
+[first-contract acceptance route](docs/architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change)
+and its dated research. Check existing coverage before claiming an omission;
+put the applicable acceptance case in the owning plan, with executed evidence
+separate from planned validation. Do not create another shared manager or gate
+without a demonstrated missing mechanism and its existing owner review.
 
 For runtime, native/AOT, Wasm or cross-language architecture choices, read
 [Native and AOT readiness](docs/engineering-quality-standard.md#native-and-aot-readiness)
@@ -32,10 +45,13 @@ Before choosing or duplicating reusable development tooling, read the
 [development tools catalog](docs/development-tools.md) and follow its link to
 the owning guide. Check availability and repository adoption before using a tool.
 
-Before choosing backend technologies, read the
-[backend stack reference](docs/backend-stack.md). Apply the target repository's
-explicit adoption and existing decisions; do not install the entire stack or
-change pins merely because a reference exists.
+Before choosing or updating shared technologies, read the
+[Technology Stack Catalog](docs/technology-stack.md) and its owning section.
+Check the newest eligible release in its approved channel, reuse existing
+qualification evidence, and pin the tested version. For backend choices,
+also read the [backend stack reference](docs/backend-stack.md).
+Apply the target repository's explicit adoption and existing decisions;
+do not install the entire stack or change unrelated pins.
 
 For feature-module architecture:
 
@@ -80,6 +96,11 @@ Apply it with this repository's instructions, accepted decisions and local
 adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
+
+Preserve the actual contributor's Git identity and existing authorship. Do not
+configure another contributor as the repository owner. Follow
+[contributor identity and agent environments](GOVERNANCE.md#contributor-identity-and-agent-environments)
+before applying any owner-specific identity recipe.
 
 For owner PR merges, follow the [authorship policy](GOVERNANCE.md#commit-and-pull-request-authorship).
 ChatGPT agents without `gh` may use the connected GitHub plugin through the
