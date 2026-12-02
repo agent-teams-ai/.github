@@ -2804,3 +2804,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     ),
   );
 }
+
+// Unmerged V18 control: Docs executable authority changes must be refused.
