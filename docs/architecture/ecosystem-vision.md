@@ -92,9 +92,11 @@ use only the relevant capabilities.
 | [Live Module Updates](https://github.com/agent-teams-ai/live-module-updates) | Proposed independently reusable complete update operation and supported replacement profiles | Product hosts supply narrow authority/state/execution primitives; reuse existing resource mechanisms, no second canonical authority |
 | [Agent Runtime](https://github.com/agent-teams-ai/agent-runtime) v3 | Provider-neutral technical execution, sessions, operations, effects, custody, capacity and provider access | Embeddable libraries and qualified runtime hosts; not Team/Task/Run business coordination |
 | [Orchestrator](https://github.com/agent-teams-ai/agent-teams-orchestrator) | Headless collaboration, Teams, Tasks, Runs, business policy and coordination | Standalone, managed and other SDK/API consumers; no commercial Platform requirement in standalone |
-| Agent Teams Management (planned open-source owner; working repository name `agent-teams-management`) | Common product administration and authority for managed and standalone deployments; see [Management boundary](#management-and-shared-administration) | Reusable modules, contracts and optional host composition; exact ownership migration requires owning successor decisions |
+| [Management](https://github.com/agent-teams-ai/agent-teams-management) | Product-neutral common administration and authority mechanisms; see [Management boundary](#management-and-shared-administration) | Reusable domain modules, contracts, SDK and optional administration UI for independent products; exact product ownership migration requires owning successor decisions |
 | [Platform](https://github.com/agent-teams-ai/agent-teams-platform) | Managed tenancy, product authority, commercial access, placement and installation intent | Managed integration through owner contracts; not another Orchestrator or Runtime |
-| Future web, desktop, mobile and CLI products | User experience, presentation, client-owned state and supported extension UI adapters | Public SDKs/ports; shell and rendering choices cannot own business state or force backend framework dependencies |
+| [UI Foundation](https://github.com/agent-teams-ai/ui-foundation) | Independent neutral UI primitives, accessibility, headless interaction and compatible presentation adapters | Selective independent library consumption; no product backend or brand dependency |
+| [Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend) | Product-owned Web/Desktop/Mobile clients, shared feature UI and client state | Public owner SDKs and optional Management/UI Foundation modules; never owns backend authority or requires private Platform dependencies |
+| Agent Teams product distribution (proposed) | Compatible release assembly, packaging, self-hosted setup, upgrades and product E2E | Reuses the common Frontend and published owner artifacts; exact repository/name open; CLI ownership unchanged |
 
 Other products, including ReviewRouter, agent tools, developer tooling and
 independent external applications, are possible consumers of the shared
@@ -162,6 +164,29 @@ record the dependency and resolve the owning decision before implementing that
 overlapping slice; independent accepted work may proceed. Verify reuse and
 dependency direction during review, using existing architecture/CI gates
 where applicable rather than inventing a parallel governance system.
+
+### Selected frontend and neutral foundation owners (2026-12-02)
+
+Both public repository boundaries are now materialized as documentation-only
+checkpoints. [UI Foundation architecture](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/architecture/vision.md)
+owns neutral UI research, independent of Management and Agent Teams.
+[Frontend architecture](https://github.com/agent-teams-ai/agent-teams-frontend/blob/main/docs/architecture/vision.md)
+owns the Agent Teams product clients and shared presentation. Management
+owns product-neutral administration and optional functional admin UI;
+it may consume UI Foundation but never Frontend. Backend owners publish
+their own contracts and remain headless. Platform composes the shared open
+frontend with commercial-only contributions; a self-hosted distribution
+packages the same Web source/artifact and compatible backends, not another
+frontend. Web, Desktop and Mobile are client targets independent of
+deployment profile. Preserve existing CLI ownership.
+
+The exact renderer, package graph, release/installation owner and
+cross-renderer compatibility remain research. Follow the owners'
+[UI Foundation research](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/research/ui-foundation-plan.md),
+[Frontend research](https://github.com/agent-teams-ai/agent-teams-frontend/blob/main/docs/research/frontend-plan.md)
+and [Management authority proposal](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/authority-and-product-boundary.md).
+No production admission, framework selection, accepted ADR replacement or
+managed Docs Protocol qualification follows from the documentation checkpoint.
 
 ### Shared administration frontend and research backlog
 
