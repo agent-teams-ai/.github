@@ -13,6 +13,10 @@ automatically inherit those artifacts or required checks.
 For every assigned task, follow the [task-scope boundary](docs/engineering-quality-standard.md#task-scope-and-obvious-corrections).
 A plan or open decision does not assign additional work to an agent.
 
+For CI work, follow the mandatory
+[change selection and project boundaries](docs/engineering-quality-standard.md#ci-selection-and-project-boundaries)
+rule and the [implementation guide](docs/ci-cd-practices.md#applying-change-selection).
+
 For cross-repository planning, read the [Foundation-first ecosystem vision](docs/architecture/ecosystem-vision.md)
 first. Preserve its library-first direction, owner boundaries, and separate
 qualification and adoption gates.
@@ -92,6 +96,11 @@ Apply it with this repository's instructions, accepted decisions and local
 adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
+
+Preserve the actual contributor's Git identity and existing authorship. Do not
+configure another contributor as the repository owner. Follow
+[contributor identity and agent environments](GOVERNANCE.md#contributor-identity-and-agent-environments)
+before applying any owner-specific identity recipe.
 
 For owner PR merges, follow the [authorship policy](GOVERNANCE.md#commit-and-pull-request-authorship).
 ChatGPT agents without `gh` may use the connected GitHub plugin through the
