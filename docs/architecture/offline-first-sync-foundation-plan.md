@@ -1,6 +1,15 @@
 # Offline-first / local-first architecture and synchronization foundation
 
 Status: proposed owner direction and design, 2026-11-27. Documentation only.
+Status refreshed on 2026-12-02: [Sync Foundation](https://github.com/agent-teams-ai/sync-foundation)
+now exists and owns implementation. Follow its
+[initial implementation plan](https://github.com/agent-teams-ai/sync-foundation/blob/main/docs/plans/initial-implementation-plan.md)
+and [qualification guide](https://github.com/agent-teams-ai/sync-foundation/blob/main/docs/integration/qualification.md)
+for current scope, commands and evidence. The owner reports a private TEST
+candidate; publication and product adoption remain separate. The research,
+engine alternatives and estimates below retain their original proposal date;
+they do not supersede the implementation owner's accepted decisions.
+
 This is not an accepted product ADR, immutable FMS/CMS successor, package
 admission, implementation authorization, version pin or qualification receipt.
 Product owner requested readiness now for backend and frontend, reusable
@@ -113,10 +122,12 @@ PostgreSQL dependency in their portable core.
 
 ## 4. Candidate library: one repository, independent entries
 
-Proposed repository: `agent-teams-ai/sync-foundation` (not created).
-Owner now prefers an independent repository early. Bootstrap documentation and
-admission there when repository creation and organization prerequisites permit;
+The independent [Sync Foundation repository](https://github.com/agent-teams-ai/sync-foundation)
+is now the implementation owner. Its [BOOTSTRAP](https://github.com/agent-teams-ai/sync-foundation/blob/main/BOOTSTRAP.md)
+and qualification guide own current repository and package readiness;
 no production package admission follows merely from creating the repository.
+The candidate entry map below is the original design proposal, not a second
+implementation plan or a claim that every entry has been selected.
 Qualify two independently composed representative hosts before extracting
 portable abstractions; verify existing owner boundaries. A standalone repo is
 justified by reusable mechanics and independent release/adapter dependencies.

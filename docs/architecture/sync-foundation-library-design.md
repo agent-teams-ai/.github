@@ -2,6 +2,13 @@
 
 Status: proposed design refinement, 2026-11-27. Companion to the
 [offline-first foundation plan](offline-first-sync-foundation-plan.md).
+Status refreshed on 2026-12-02: [Sync Foundation](https://github.com/agent-teams-ai/sync-foundation)
+now owns the implementation and its
+[qualification guide](https://github.com/agent-teams-ai/sync-foundation/blob/main/docs/integration/qualification.md)
+records the actual commands, artifacts and limits. This document retains the
+original research alternatives and estimates; it is not the current delivery
+plan, evidence of a published release or automatic product adoption.
+
 Owner direction: architecture must be ready from the first durable feature,
 including backend, frontend, web, desktop, mobile and independent hosts.
 Prefer one independent library repository, powerful self-hosted open-source
@@ -175,10 +182,11 @@ React, Electron, SQL drivers or framework runtime.
 
 ## 4. Repository and package topology
 
-Owner now favors an independent repository early. Proposed repository:
-`agent-teams-ai/sync-foundation`. Create a documentation/admission bootstrap
-when the organization repository-creation capability and required Foundation
-bootstrap route are available; this does not admit production packages.
+The independent [Sync Foundation repository](https://github.com/agent-teams-ai/sync-foundation)
+now exists. Follow its [BOOTSTRAP](https://github.com/agent-teams-ai/sync-foundation/blob/main/BOOTSTRAP.md)
+and [implementation plan](https://github.com/agent-teams-ai/sync-foundation/blob/main/docs/plans/initial-implementation-plan.md)
+for the actual package layout and delivery scope. Repository creation does not
+admit production packages. The layout below remains an illustrative proposal.
 Use existing [organization vision](ecosystem-vision.md), repository admission,
 FMS, applicable CMS, engineering tooling and version catalog. Default proposed
 license Apache-2.0 subject to owner/license check. No runtime dependency on
@@ -427,12 +435,10 @@ Self-review passes of this refinement (not independent approval):
   speculative runtime core or seven empty packages; A+B size preserved,
   remaining adapters and native profiles optional.
 
-Next concrete action: initialize the independent repository via the approved
-organization admission route; link this exact reviewed proposal and parent
-PR, keep only one canonical source of policy and library design. This PR
-can be reviewed before repository exists. Separate repo takes ownership of
-detailed library plan/evidence on adoption; organization guide links it
-rather than duplicating it. Product owners incorporate readiness in their
-existing feature decisions now without waiting for library implementation.
+Continue the [implementation owner's current plan](https://github.com/agent-teams-ai/sync-foundation/blob/main/docs/plans/initial-implementation-plan.md)
+and inspect its native qualification evidence before adopting an artifact.
+Keep detailed library delivery and evidence there, with this proposal as dated
+research and decision context. Product owners incorporate applicable readiness
+in their existing feature decisions without waiting for unrelated library work.
 No creation of repository, runtime code, E2E, release, merge or independent
 approval is claimed in this design refinement.
