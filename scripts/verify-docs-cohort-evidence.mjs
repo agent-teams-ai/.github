@@ -18,7 +18,12 @@ import {
   validateDocsQualifiedCohorts,
 } from "./docs-cohort-policy.mjs";
 import { loadJson } from "./governance-policy.mjs";
-import { POLICY_PATH, verifyRecoveryIncident } from "./docs-legacy-admission-recovery.mjs";
+import {
+  POLICY_PATH,
+  REGISTRY_PATH,
+  verifyRecoveryIncident,
+} from "./docs-legacy-admission-recovery.mjs";
+import { verifyDocsReaderCompatibility } from "./docs-reader-compatibility.ts";
 import { PLATFORM_RECOVERY } from "./docs-platform-admission-recovery.mjs";
 import { isB304RegistryIncidentSource, requireB304Pending } from "./docs-b304-registry-incident.ts";
 import { isB304PolicyTransitionSource } from "./docs-b304-policy-transition.ts";
@@ -1139,6 +1144,20 @@ export async function verifyAdmissionRevision(
 export function createAdmissionEvidenceAdapters(overrides = {}) {
   const adapters = {
     currentTime: async () => new Date().toISOString().replace(/\.\d{3}Z$/u, "Z"),
+    getGitCommit: async (repository, revision) => {
+      const { stdout } = await command("gh", [
+        "api",
+        `repos/${repository}/git/commits/${revision}`,
+      ]);
+      return JSON.parse(stdout);
+    },
+    getGitTree: async (repository, tree) => {
+      const { stdout } = await command("gh", [
+        "api",
+        `repos/${repository}/git/trees/${tree}?recursive=1`,
+      ]);
+      return JSON.parse(stdout);
+    },
     getRepository: async (repository) => {
       const { stdout } = await command("gh", ["api", `repos/${repository}`]);
       return JSON.parse(stdout);
@@ -1971,19 +1990,38 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const registry = await loadJson(registryPath);
   const schema = await loadJson(schemaPath);
   if (admissionPolicyPath !== undefined) {
-    const verified = await verifyDocsAdmissionEvidence(
-      await loadJson(admissionPolicyPath),
-      registry,
-      schema,
-      { requireCredential: true },
+    const policy = await loadJson(admissionPolicyPath);
+    const readerCompatibility = await verifyDocsReaderCompatibility(
+      {
+        basePolicy: await loadJson(POLICY_PATH),
+        policy,
+        baseRegistry: await loadJson(REGISTRY_PATH),
+        registry,
+        policySchema: await loadJson("governance/docs-protocol-policy-v2.schema.json"),
+        registrySchema: schema,
+      },
+      createAdmissionEvidenceAdapters(),
     );
-    console.log(JSON.stringify(verified));
+    const verified = await verifyDocsAdmissionEvidence(policy, registry, schema, {
+      requireCredential: true,
+    });
+    console.log(JSON.stringify({ ...verified, reader_compatibility: readerCompatibility }));
   } else if (changedFrom !== undefined) {
-    const changed = await verifyChangedDocsCohortEvidence(
-      await loadJson(changedFrom),
-      registry,
-      schema,
+    const previous = await loadJson(changedFrom);
+    const policy = await loadJson(POLICY_PATH);
+    const readerCompatibility = await verifyDocsReaderCompatibility(
+      {
+        basePolicy: policy,
+        policy,
+        baseRegistry: previous,
+        registry,
+        policySchema: await loadJson("governance/docs-protocol-policy-v2.schema.json"),
+        registrySchema: schema,
+      },
+      createAdmissionEvidenceAdapters(),
     );
+    const changed = await verifyChangedDocsCohortEvidence(previous, registry, schema);
+    console.log(JSON.stringify({ reader_compatibility: readerCompatibility }));
     console.log(
       `Qualified Docs Cohort live evidence verified for ${changed.length} changed Cohort(s).`,
     );

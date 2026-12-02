@@ -14,7 +14,11 @@ import {
   validateDocsGovernanceReferences,
   validateDocsProtocolExceptions,
 } from "./docs-cohort-policy.mjs";
-import { verifyDocsAdmissionEvidence } from "./verify-docs-cohort-evidence.mjs";
+import {
+  createAdmissionEvidenceAdapters,
+  verifyDocsAdmissionEvidence,
+} from "./verify-docs-cohort-evidence.mjs";
+import { verifyDocsReaderCompatibility } from "./docs-reader-compatibility.ts";
 import {
   POLICY_PATH,
   REGISTRY_PATH,
@@ -473,7 +477,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     policy && exceptions && inventory && execution,
     "Trusted admission verification requires materialized policy, exceptions, inventory and execution paths.",
   );
-  console.log(
-    JSON.stringify(await verifyDocsAdmissionChange({ policy, exceptions, inventory, execution })),
+  // This publication preflight is global even when live admission later scopes
+  // its current evidence to a changed row. Run it before the final owner rereads.
+  const registry = await loadJson(REGISTRY_PATH);
+  const readerCompatibility = await verifyDocsReaderCompatibility(
+    {
+      basePolicy: await loadJson(POLICY_PATH),
+      policy: await loadJson(policy),
+      baseRegistry: registry,
+      registry,
+      policySchema: await loadJson("governance/docs-protocol-policy-v2.schema.json"),
+      registrySchema: await loadJson("governance/docs-qualified-cohorts.schema.json"),
+    },
+    createAdmissionEvidenceAdapters(),
   );
+  const report = await verifyDocsAdmissionChange({ policy, exceptions, inventory, execution });
+  console.log(JSON.stringify({ ...report, reader_compatibility: readerCompatibility }));
 }

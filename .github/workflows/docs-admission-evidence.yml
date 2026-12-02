@@ -61,6 +61,8 @@ jobs:
               "scripts/docs-b304-policy-transition.ts",
               "scripts/docs-b304-policy-types.ts",
               "scripts/docs-managed-runtime-policy.ts",
+              "scripts/docs-reader-compatibility.ts",
+              "scripts/governance-schema.ts",
               "scripts/verify-docs-cohort-evidence.mjs",
               "scripts/docs-cohort-policy.mjs",
               "scripts/governance-policy.mjs"
@@ -87,7 +89,8 @@ jobs:
             const protectedDocsExecutable = new Set([
               "scripts/docs-b304-registry-incident.ts", "scripts/docs-b304-recovery-staging.ts",
               "scripts/docs-b304-policy-transition.ts", "scripts/docs-b304-policy-types.ts",
-              "scripts/docs-managed-runtime-policy.ts"
+              "scripts/docs-managed-runtime-policy.ts", "scripts/docs-reader-compatibility.ts",
+              "scripts/governance-schema.ts"
             ]);
             if (changed.some((file) => allPaths(file).some((entry) => protectedDocsExecutable.has(entry)))) {
               core.setFailed("Protected Docs executable source changes require a separately qualified source transition before any no-op or data mode.");
