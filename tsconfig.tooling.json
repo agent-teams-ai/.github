@@ -62,6 +62,9 @@
     "scripts/runtime-admission-source-successor-v14-provider.ts",
     "scripts/runtime-admission-source-successor-v16.ts",
     "scripts/runtime-admission-source-successor-v16-target.ts",
-    "scripts/runtime-admission-source-successor-v16.test.ts"
+    "scripts/runtime-admission-source-successor-v16.test.ts",
+    "scripts/runtime-admission-source-successor-v17.ts",
+    "scripts/runtime-admission-source-successor-v17-target.ts",
+    "scripts/runtime-admission-source-successor-v17.test.ts"
   ]
 }

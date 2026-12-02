@@ -5,7 +5,8 @@
     "projects": [
       "tsconfig.tooling.json",
       "tsconfig.runtime-admission-source-successor-v14.json",
-      "tsconfig.runtime-admission-source-successor-v16.json"
+      "tsconfig.runtime-admission-source-successor-v16.json",
+      "tsconfig.runtime-admission-source-successor-v17.json"
     ]
   },
   "lint": {
@@ -62,6 +63,9 @@
       "scripts/runtime-admission-source-successor-v16-target.ts",
       "scripts/runtime-admission-source-successor-v16.test.ts",
       "scripts/runtime-admission-source-successor-v16.ts",
+      "scripts/runtime-admission-source-successor-v17-target.ts",
+      "scripts/runtime-admission-source-successor-v17.test.ts",
+      "scripts/runtime-admission-source-successor-v17.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
@@ -200,6 +204,9 @@
       "scripts/runtime-admission-source-successor-v16-target.ts",
       "scripts/runtime-admission-source-successor-v16.test.ts",
       "scripts/runtime-admission-source-successor-v16.ts",
+      "scripts/runtime-admission-source-successor-v17-target.ts",
+      "scripts/runtime-admission-source-successor-v17.test.ts",
+      "scripts/runtime-admission-source-successor-v17.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
