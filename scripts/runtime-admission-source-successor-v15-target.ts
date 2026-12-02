@@ -1,4 +1,4 @@
-/** The reviewed first installer commit precedes source S; only the second commit embeds S. */
+/** Preserve the two original installer commits; the third repairs only its caller. */
 export interface InstallationImage {
   readonly blob: string;
   readonly size: number;
@@ -14,6 +14,8 @@ export interface InstallationBinding {
   readonly headRef: string;
   readonly baseSHA: string;
   readonly firstCommitSHA: string;
+  readonly retainedCallerCommitSHA: string;
+  readonly retainedCallerSourceSHA: string;
   readonly changes: readonly InstallationChange[];
 }
 // Populate only from an actual reviewed post-#501 installer PR, never guessed.
@@ -23,6 +25,8 @@ export const INSTALLATION_BINDING: InstallationBinding | null = {
   headRef: "fix/runtime-admission-owner-main-v15-20261202",
   baseSHA: "d807964e546c04a54174b01cd274336fcbfca960",
   firstCommitSHA: "8e78f9292c7a370ca66256c6c8d79f0a76e89d6c",
+  retainedCallerCommitSHA: "a5c2c269c9eb67fb958423ee434593be4d104910",
+  retainedCallerSourceSHA: "7a9a6797f9dbb33a313e4e6b9d4558bf376655b3",
   changes: [
     {
       path: "scripts/docs-b304-policy-transition.ts",

@@ -24,6 +24,8 @@ import {
 import {
   array,
   assertCallerWorkflow,
+  assertCallerRepair,
+  assertInstallerCommitChain,
   assertInstaller,
   assertMainProtection,
   assertSourceLock,
@@ -396,18 +398,12 @@ export async function collectSource(
     ]);
     const commitIdentity = assertCommitIdentity(pull, commits, pulls);
     if (execution.mode === "push") {
-      assert.equal(commits.length, 2);
-      assert.equal(execution.targetBaseSHA, binding.baseSHA);
-      assert.equal(mapping(commits[0]).sha, binding.firstCommitSHA);
-      let parent = execution.targetBaseSHA;
-      for (const value of commits) {
-        const commit = mapping(value),
-          parents = array(commit.parents).map(mapping);
-        assert.equal(parents.length, 1);
-        assert.equal(parents[0]!.sha, parent);
-        parent = gitSHA(commit.sha);
-      }
-      assert.equal(parent, execution.targetHeadSHA);
+      assertInstallerCommitChain(
+        commits,
+        execution.targetBaseSHA,
+        execution.targetHeadSHA,
+        binding,
+      );
     }
     first ??= {
       pull: pullRaw,
@@ -416,7 +412,8 @@ export async function collectSource(
       authority: { main, identity, commitIdentity },
     };
     return JSON.stringify({
-      pull: targetPullSnapshot(pull, false),
+      // Comment activity changes updated_at without changing source authority.
+      pull: targetPullSnapshot({ ...pull, updated_at: undefined }, false),
       repository: [
         mapping(repositoryRaw).id,
         mapping(repositoryRaw).default_branch,
@@ -497,6 +494,14 @@ export async function collectSource(
   };
   if (execution.mode === "push") {
     assertInstaller(installer, execution.sourceSHA, binding);
+    const retained = await tree(api, binding.retainedCallerCommitSHA);
+    const oldCaller = await readVerifiedDocument(
+      api,
+      retained,
+      binding.retainedCallerCommitSHA,
+      CALLER_WORKFLOW,
+    );
+    assertCallerRepair(retained, head, oldCaller.bytes, execution.sourceSHA, binding);
   }
   const recheck = async (): Promise<void> => {
     assert.equal(

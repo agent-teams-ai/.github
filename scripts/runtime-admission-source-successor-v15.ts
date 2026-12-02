@@ -14,7 +14,8 @@ import {
 
 export const REPOSITORY = "agent-teams-ai/.github";
 export const REPOSITORY_ID = 1316243981;
-export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v15";
+export const SOURCE_REF =
+  "refs/heads/governance/runtime-admission-source-successor-v15-recovery-20261203";
 export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v15.yml";
 export const SOURCE_CONTEXT = "runtime-admission-source-successor-v15";
 export const PREDECESSOR_CONTEXT = "runtime-admission-source-successor-v4";
@@ -292,6 +293,8 @@ export function requireInstallationBinding(
   positive(binding.pullId);
   gitSHA(binding.baseSHA);
   gitSHA(binding.firstCommitSHA);
+  gitSHA(binding.retainedCallerCommitSHA);
+  gitSHA(binding.retainedCallerSourceSHA);
   assert.notEqual(binding.baseSHA, binding.firstCommitSHA);
   assert.ok(/^fix\/runtime-admission-owner-main-v15-[a-z0-9-]+$/u.test(binding.headRef));
   assert.deepEqual(
@@ -360,6 +363,51 @@ const sameEntry = (left: unknown, right: unknown): boolean => {
   }
   return ["path", "mode", "type", "sha"].every((key) => mapping(left)[key] === mapping(right)[key]);
 };
+/** The retained immutable installer may advance only its canonical caller pin. */
+export function assertInstallerCommitChain(
+  commits: readonly unknown[],
+  baseSHA: string,
+  headSHA: string,
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): void {
+  const binding = requireInstallationBinding(input);
+  assert.equal(commits.length, 3);
+  assert.equal(baseSHA, binding.baseSHA);
+  assert.equal(mapping(commits[0]).sha, binding.firstCommitSHA);
+  assert.equal(mapping(commits[1]).sha, binding.retainedCallerCommitSHA);
+  let parent = baseSHA;
+  for (const value of commits) {
+    const commit = mapping(value),
+      parents = array(commit.parents).map(mapping);
+    assert.equal(parents.length, 1);
+    assert.equal(parents[0]!.sha, parent);
+    parent = gitSHA(commit.sha);
+  }
+  assert.equal(parent, headSHA);
+}
+
+export function assertCallerRepair(
+  retainedTree: CompleteTree,
+  head: CompleteTree,
+  retainedBytes: Buffer,
+  sourceSHA: string,
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): void {
+  const binding = requireInstallationBinding(input);
+  assert.equal(retainedTree.revision, binding.retainedCallerCommitSHA);
+  assertCallerWorkflow(retainedBytes, binding.retainedCallerSourceSHA);
+  assert.equal(retainedTree.entries.get(CALLER_WORKFLOW)?.sha, blobSHA(retainedBytes));
+  assert.equal(head.entries.get(CALLER_WORKFLOW)?.sha, blobSHA(callerWorkflowBytes(sourceSHA)));
+  for (const path of new Set([...retainedTree.entries.keys(), ...head.entries.keys()])) {
+    const before = retainedTree.entries.get(path),
+      after = head.entries.get(path);
+    if (before?.type === "tree" || after?.type === "tree") {
+      assert.equal(before?.type, after?.type, "Caller repair replaces a directory");
+    } else if (path !== CALLER_WORKFLOW) {
+      assert.ok(sameEntry(before, after), `Caller repair changes another leaf: ${path}`);
+    }
+  }
+}
 /** Exact reviewed fixed blobs plus a canonical caller generated from actual source S. */
 export function assertInstaller(
   snapshot: InstallationSnapshot,
@@ -377,7 +425,7 @@ export function assertInstaller(
   assert.equal(pull.number, binding.pullRequest);
   assert.equal(pull.id, binding.pullId);
   assert.equal(headRef.ref, binding.headRef);
-  assert.equal(pull.commits, 2);
+  assert.equal(pull.commits, 3);
   assert.equal(pull.changed_files, INSTALLER_PATHS.length);
   assert.equal(baseRef.sha, binding.baseSHA);
   const repository = mapping(snapshot.repository),

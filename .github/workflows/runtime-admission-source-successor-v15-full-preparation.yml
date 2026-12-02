@@ -4,7 +4,7 @@ name: Runtime Admission V15 Full Preparation
 on:
   push:
     branches:
-      - prep/runtime-admission-owner-main-v15-20261201
+      - prep/runtime-admission-owner-main-v15-recovery-20261203
 
 permissions:
   contents: read

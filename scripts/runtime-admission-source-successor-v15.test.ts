@@ -19,6 +19,8 @@ import {
   array,
   mapping,
   assertMainProtection,
+  assertCallerRepair,
+  assertInstallerCommitChain,
   assertSourceLock,
   planProtectionTransition,
   OWNER,
@@ -91,6 +93,8 @@ const binding: InstallationBinding = {
   headRef: "fix/runtime-admission-owner-main-v15-test",
   baseSHA,
   firstCommitSHA: "d".repeat(40),
+  retainedCallerCommitSHA: "e".repeat(40),
+  retainedCallerSourceSHA: "f".repeat(40),
   changes: fixed.map((image) => ({
     path: image.path,
     before:
@@ -440,7 +444,7 @@ const pull = () => ({
   merged: false,
   draft: false,
   changed_files: INSTALLER_PATHS.length,
-  commits: 2,
+  commits: 3,
   user: actor,
   base: { ref: "main", sha: baseSHA, repo: repository },
   head: { ref: binding.headRef, sha: headSHA, repo: repository },
@@ -466,6 +470,51 @@ function installerFixture(): InstallationSnapshot {
     callerBytes: caller,
   };
 }
+await test("recovery preserves both original commits and repairs only the canonical caller", () => {
+  const commits = [
+    { sha: binding.firstCommitSHA, parents: [{ sha: baseSHA }] },
+    { sha: binding.retainedCallerCommitSHA, parents: [{ sha: binding.firstCommitSHA }] },
+    { sha: headSHA, parents: [{ sha: binding.retainedCallerCommitSHA }] },
+  ];
+  assertInstallerCommitChain(commits, baseSHA, headSHA, binding);
+  for (const changed of [
+    commits.slice(0, 2),
+    [...commits, { sha: sourceSHA, parents: [{ sha: headSHA }] }],
+    [commits[0], { ...commits[1], sha: sourceSHA }, commits[2]],
+    [commits[0], commits[1], { ...commits[2], parents: [{ sha: baseSHA }] }],
+    [commits[0], commits[1], { ...commits[2], parents: [{ sha: baseSHA }, { sha: sourceSHA }] }],
+  ]) {
+    assert.throws(() => assertInstallerCommitChain(changed, baseSHA, headSHA, binding));
+  }
+  const head = installerFixture().head;
+  const oldCaller = callerWorkflowBytes(binding.retainedCallerSourceSHA);
+  const retained = verified(
+    rawTree(
+      [...head.entries.values()].map((entry) =>
+        entry.path === CALLER_WORKFLOW ? leaf(CALLER_WORKFLOW, oldCaller) : entry,
+      ),
+    ),
+    binding.retainedCallerCommitSHA,
+  );
+  assertCallerRepair(retained, head, oldCaller, sourceSHA, binding);
+  assert.throws(() =>
+    assertCallerRepair({ ...retained, revision: baseSHA }, head, oldCaller, sourceSHA, binding),
+  );
+  assert.throws(() =>
+    assertCallerRepair(retained, head, Buffer.from("unbound caller"), sourceSHA, binding),
+  );
+  for (const entry of [
+    leaf("README.md", Buffer.from("unrelated change")),
+    leaf("scripts/hidden.ts", Buffer.from("extra executable")),
+    leaf(CALLER_WORKFLOW, Buffer.from("noncanonical caller")),
+  ]) {
+    const entries = new Map(head.entries);
+    entries.set(entry.path, entry);
+    assert.throws(() =>
+      assertCallerRepair(retained, { ...head, entries }, oldCaller, sourceSHA, binding),
+    );
+  }
+});
 await test("unbound preparation cannot execute; the installer permits only all reviewed images", () => {
   assert.throws(() => requireInstallationBinding(null));
   assert.equal(requireInstallationBinding(binding), binding);
@@ -955,6 +1004,29 @@ await test("native queue waits honestly for the same original attempt and times 
   assert.equal(tick, 1);
   assert.equal(native.run.run_attempt, 1);
 });
+await test("native run and attempt creation times remain separate endpoint observations", async () => {
+  const native = nativeFixture();
+  let attemptCreatedAt = "2026-12-01T00:00:01Z";
+  const api: GitHubReadApi = {
+    get: async (path) => {
+      const value = await native.api.get(path);
+      return path.endsWith("/attempts/1")
+        ? { ...mapping(value), created_at: attemptCreatedAt }
+        : value;
+    },
+  };
+  const proof = await verifyNativeEvidence(api, evidenceTarget, instantWait);
+  assert.ok(proof.snapshot.includes(String(native.run.created_at)));
+  assert.ok(proof.snapshot.includes(attemptCreatedAt));
+  await proof.recheck();
+  attemptCreatedAt = "2026-12-01T00:00:02Z";
+  await assert.rejects(proof.recheck, /changed after evaluation/u);
+  attemptCreatedAt = "2026-12-01T00:00:01Z";
+  native.run.created_at = "2026-12-01T00:00:03Z";
+  await assert.rejects(proof.recheck, /changed after evaluation/u);
+  native.run.created_at = "invalid";
+  await assert.rejects(proof.recheck);
+});
 await test("a later native green cannot hide an original semantic refusal", async () => {
   const native = nativeFixture();
   const later = { ...structuredClone(native.run), id: 1001 };
@@ -1140,9 +1212,9 @@ async function publisherFixture(directory: string) {
     runGit("add", "--all");
     runGit(
       "-c",
-      "user.name=Fixture User",
+      "user.name=iliya",
       "-c",
-      "user.email=fixture@example.test",
+      "user.email=iliyazelenkog@gmail.com",
       "-c",
       "commit.gpgsign=false",
       "commit",
@@ -1457,6 +1529,39 @@ await test("collector and publisher bind the actual clean source, both semantic 
   );
   assert.ok(fixture.native.calls.some((path) => path.includes("/runs?")));
   assert.ok(fixture.native.calls.some((path) => path.includes("/runs/1000/attempts/1/jobs?")));
+
+  await t.test("PR comment timestamps do not invalidate unchanged target bindings", async () => {
+    const targetPath = `repos/${REPOSITORY}/pulls/${fixture.execution.pullRequest}`,
+      target = mapping(await fixture.api.get(targetPath));
+    let updatedAt = "2026-12-02T19:25:25Z";
+    let changed: Record<string, unknown> = {};
+    const api: GitHubReadApi = {
+      get: async (path) => {
+        const value = await fixture.api.get(path);
+        return path === targetPath
+          ? { ...mapping(value), updated_at: updatedAt, ...changed }
+          : value;
+      },
+    };
+    const collected = await collectSource(api, fixture.execution, fixture.binding);
+    updatedAt = "2026-12-02T19:51:59Z";
+    await collected.recheck();
+    for (const change of [
+      { id: Number(target.id) + 1 },
+      { state: "closed" },
+      { draft: true },
+      { base: { ...mapping(target.base), sha: headSHA } },
+      { base: { ...mapping(target.base), ref: "different-base" } },
+      { head: { ...mapping(target.head), sha: baseSHA } },
+      { head: { ...mapping(target.head), ref: "different-head" } },
+      { user: { ...actor, id: 987 } },
+    ]) {
+      changed = change;
+      await assert.rejects(collected.recheck);
+    }
+    changed = {};
+    await collected.recheck();
+  });
 
   await t.test("source-job digest mismatch fails before success", async () => {
     fixture.states.length = 0;

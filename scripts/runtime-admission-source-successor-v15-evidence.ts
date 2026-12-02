@@ -93,7 +93,6 @@ const identity = (run: Mapping): object => ({
   path: run.path,
   event: run.event,
   attempt: run.run_attempt,
-  created: run.created_at,
   head: run.head_sha,
   branch: run.head_branch,
   pull: run.pull_requests,
@@ -204,6 +203,10 @@ async function observation(
     );
     observed.push({
       run: identity(current),
+      // GitHub's run and attempt endpoints report distinct creation times.
+      // Retain and recheck each observation without treating them as one identity.
+      runCreatedAt: current.created_at,
+      attemptCreatedAt: attempt.created_at,
       conclusion: current.conclusion,
       job: {
         id: job.id,

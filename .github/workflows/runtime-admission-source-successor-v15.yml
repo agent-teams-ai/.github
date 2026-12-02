@@ -4,7 +4,7 @@ name: Qualified Runtime and Admission Source Successor V15
 on:
   push:
     branches:
-      - governance/runtime-admission-source-successor-v15
+      - governance/runtime-admission-source-successor-v15-recovery-20261203
   workflow_call:
 
 permissions:
