@@ -31,6 +31,20 @@ Do not claim qualification from the configuration checker alone.
    [prompt documentation delivery](docs/ci-cd-practices.md#prompt-delivery-for-authorized-documentation);
    a direct main push is available only when active repository rules permit it.
 
+## Commit Identity
+
+Use your own Git name and email. To associate commits with your GitHub account,
+use an email attached to that account or its GitHub-provided noreply address.
+Owner-attributed source commits still require the exact identity from the
+[owner policy](GOVERNANCE.md#owner-generated-commits).
+Do not copy the repository owner's identity. Preserve the original author of
+existing contributions; the author and the person applying a commit may differ.
+
+Agents working for a contributor follow the same attribution rule. The
+[ChatGPT environment and owner identity guidance](GOVERNANCE.md#contributor-identity-and-agent-environments)
+is scoped to the actual authenticated person and authorized work, not every
+user of an AI tool. Repository access, required reviews and CI still apply.
+
 ## Pull Requests
 
 - Keep one coherent concern per pull request.
