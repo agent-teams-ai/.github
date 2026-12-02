@@ -31,6 +31,9 @@ test("complete quality scope rejects a missing isolated runtime contract", () =>
   assert.throws(() => assertRuntimeToolAdoption(undefined), assert.AssertionError);
 });
 for (const [name, mutate] of Object.entries({
+  "retired isolated package manager": (value) => {
+    value.packageManager = "pnpm@11.18.0";
+  },
   "ranged isolated Renovate pin": (value) => {
     value.devDependencies.renovate = "^44.24.2";
   },
@@ -72,7 +75,7 @@ test("actual tracked source census distinguishes tooling, tests, and authority d
 test("actual derived tooling paths exactly match Oxlint debug selection", async () => {
   const census = assertQualityAdoption(accepted);
   const paths = deriveLintPaths(census, accepted.profile);
-  assert.equal(paths.length, 71);
+  assert.equal(paths.length, 76);
   for (const source of [
     "scripts/runtime-admission-source-successor-v14-target.ts",
     "scripts/runtime-admission-source-successor-v14-target.test.ts",
@@ -90,6 +93,14 @@ test("actual derived tooling paths exactly match Oxlint debug selection", async 
     "scripts/runtime-admission-source-successor-v15-evidence.ts",
   ]) {
     assert.ok(paths.includes(source), "Missing V15 source from effective native lint: " + source);
+  }
+  for (const source of [
+    "scripts/runtime-admission-source-successor-v18.ts",
+    "scripts/runtime-admission-source-successor-v18.test.ts",
+    "scripts/runtime-admission-source-successor-v18-provider.ts",
+    "scripts/runtime-admission-source-successor-v18-target.ts",
+  ]) {
+    assert.ok(paths.includes(source), "Missing V18 source from effective native lint: " + source);
   }
   for (const retained of [
     "scripts/docs-quality-source-successor-v2.ts",
@@ -484,6 +495,24 @@ const mutations = {
   },
   "the previous Node 24 default": (value) => {
     value.nodeVersion = "24.21.0\n";
+  },
+  "a retired root package manager": (value) => {
+    value.manifest.packageManager = "pnpm@11.18.0";
+  },
+  "an affected package-manager engine range": (value) => {
+    value.manifest.engines.pnpm = ">=11.17.0 <12";
+  },
+  "a retired profile package manager": (value) => {
+    value.profile.toolchain.pnpm = "11.18.0";
+  },
+  "an affected bootstrap with a patched version input": (value) => {
+    value.workflow = value.workflow.replace(
+      "73e46992e05b19abd31f2f3c20e0e7370d762115",
+      "008330803749db0355799c700092d9a85fd074e9",
+    );
+  },
+  "a patched bootstrap that downgrades its runtime": (value) => {
+    value.workflow = value.workflow.replace("version: 11.28.10", "version: 11.18.0");
   },
   "a Node 24 profile toolchain": (value) => {
     value.profile.toolchain.node = "24.21.0";

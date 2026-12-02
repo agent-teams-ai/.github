@@ -1,7 +1,10 @@
 {
   "schemaVersion": "consumer-quality-profile-v1",
   "status": "active-foundation",
-  "languages": ["javascript", "typescript"],
+  "languages": [
+    "javascript",
+    "typescript"
+  ],
   "sourceRoots": {
     "tooling": [
       "scripts/**/*.mjs",
@@ -24,12 +27,17 @@
   },
   "lint": {
     "configPath": "oxlint.json",
-    "includedRoles": ["tooling"],
-    "includedExtensions": [".mts", ".ts"]
+    "includedRoles": [
+      "tooling"
+    ],
+    "includedExtensions": [
+      ".mts",
+      ".ts"
+    ]
   },
   "toolchain": {
     "node": "26.11.1",
-    "pnpm": "11.18.0",
+    "pnpm": "11.28.10",
     "package": "stack-toolchain",
     "configPath": "toolchain.config.json",
     "dependencyPath": "devDependencies.stack-toolchain"
@@ -90,7 +98,12 @@
       "scripts/runtime-admission-source-successor-v15.test.ts",
       "scripts/runtime-admission-source-successor-v15-provider.ts",
       "scripts/runtime-admission-source-successor-v15-target.ts",
-      "scripts/runtime-admission-source-successor-v15-evidence.ts"
+      "scripts/runtime-admission-source-successor-v15-evidence.ts",
+      "scripts/runtime-admission-source-successor-v18.ts",
+      "scripts/runtime-admission-source-successor-v18.test.ts",
+      "scripts/runtime-admission-source-successor-v18-provider.ts",
+      "scripts/runtime-admission-source-successor-v18-target.ts",
+      "scripts/runtime-admission-v18-format-preparation.ts"
     ],
     "compilerManifest": "stack-toolchain/toolchain-manifest.json"
   },

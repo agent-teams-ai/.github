@@ -151,6 +151,11 @@ export function deriveFormatPaths(trackedPaths) {
       ".github/workflows/runtime-admission-source-successor-v15.yml",
       ".github/workflows/runtime-admission-source-successor-v15-full-preparation.yml",
       "docs/runtime-admission-source-successor-v15-preparation.md",
+      "tsconfig.runtime-admission-source-successor-v18.json",
+      ".github/workflows/runtime-admission-source-successor-v18.yml",
+      ".github/workflows/runtime-admission-source-successor-v18-full-preparation.yml",
+      "docs/decisions/runtime-admission-source-successor-v18.md",
+      "governance/evidence/docs-source-successor/runtime-admission-source-successor-v18-installation.md",
     ]),
   ].toSorted((left, right) =>
     String(left) < String(right) ? -1 : String(left) > String(right) ? 1 : 0,
@@ -178,6 +183,15 @@ function assertWorkflow(workflowText) {
   const workflow = parseYaml(workflowText);
   const steps = workflow?.jobs?.check?.steps;
   assert.ok(Array.isArray(steps), "CI check job steps are missing");
+  const packageManagers = steps.filter((step) => step?.uses?.startsWith("pnpm/action-setup@"));
+  assert.deepEqual(
+    packageManagers,
+    [{
+      uses: "pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115",
+      with: { version: "11.28.10" },
+    }],
+    "CI must retain the reviewed patched package-manager bootstrap and runtime",
+  );
   assert.equal(
     steps.filter((step) => step?.with?.["node-version-file"] === ".node-version").length,
     1,
@@ -319,7 +333,7 @@ export function assertRuntimeToolAdoption(renovateTool) {
       name: "central-renovate-validation",
       version: "0.0.0",
       private: true,
-      packageManager: "pnpm@11.18.0",
+      packageManager: "pnpm@11.28.10",
       engines: {
         node: ">=24.18.0 <25",
       },
@@ -370,6 +384,8 @@ export function assertQualityAdoption({
     "Foundation dependency must use the exact released pin",
   );
   assert.equal(manifest.type, "module", "TypeScript tooling must keep the ESM package contract");
+  assert.equal(manifest.packageManager, "pnpm@11.28.10", "Use the exact reviewed package manager");
+  assert.equal(manifest.engines?.pnpm, ">=11.28.10 <12", "Do not admit an affected package manager");
   assert.equal(manifest.devDependencies?.renovate, undefined, "Renovate must remain isolated");
   assert.deepEqual(
     workspacePolicy.packages,
@@ -456,7 +472,7 @@ export function assertQualityAdoption({
       },
       toolchain: {
         node: "26.11.1",
-        pnpm: "11.18.0",
+        pnpm: "11.28.10",
         package: "stack-toolchain",
         configPath: "toolchain.config.json",
         dependencyPath: "devDependencies.stack-toolchain",
@@ -518,6 +534,10 @@ export function assertQualityAdoption({
           "scripts/runtime-admission-source-successor-v15-provider.ts",
           "scripts/runtime-admission-source-successor-v15-target.ts",
           "scripts/runtime-admission-source-successor-v15-evidence.ts",
+          "scripts/runtime-admission-source-successor-v18.ts",
+          "scripts/runtime-admission-source-successor-v18.test.ts",
+          "scripts/runtime-admission-source-successor-v18-provider.ts",
+          "scripts/runtime-admission-source-successor-v18-target.ts",
         ],
         compilerManifest: "stack-toolchain/toolchain-manifest.json",
       },
@@ -624,6 +644,10 @@ export function assertQualityAdoption({
         "scripts/runtime-admission-source-successor-v15-provider.ts",
         "scripts/runtime-admission-source-successor-v15-target.ts",
         "scripts/runtime-admission-source-successor-v15-evidence.ts",
+        "scripts/runtime-admission-source-successor-v18.ts",
+        "scripts/runtime-admission-source-successor-v18.test.ts",
+        "scripts/runtime-admission-source-successor-v18-provider.ts",
+        "scripts/runtime-admission-source-successor-v18-target.ts",
       ],
     },
     "strict compiler scope and settings must stay exact",
@@ -845,6 +869,7 @@ export function assertQualityAdoption({
           "tsconfig.tooling.json",
           "tsconfig.runtime-admission-source-successor-v14.json",
           "tsconfig.runtime-admission-source-successor-v15.json",
+          "tsconfig.runtime-admission-source-successor-v18.json",
         ],
       },
       lint: { config: "oxlint.json", paths: deriveLintPaths(census, profile) },

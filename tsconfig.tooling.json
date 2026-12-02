@@ -10,7 +10,9 @@
     "erasableSyntaxOnly": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "scripts/qualification-input-proof.mts",
@@ -64,6 +66,11 @@
     "scripts/runtime-admission-source-successor-v15.test.ts",
     "scripts/runtime-admission-source-successor-v15-provider.ts",
     "scripts/runtime-admission-source-successor-v15-target.ts",
-    "scripts/runtime-admission-source-successor-v15-evidence.ts"
+    "scripts/runtime-admission-source-successor-v15-evidence.ts",
+    "scripts/runtime-admission-source-successor-v18.ts",
+    "scripts/runtime-admission-source-successor-v18.test.ts",
+    "scripts/runtime-admission-source-successor-v18-provider.ts",
+    "scripts/runtime-admission-source-successor-v18-target.ts",
+    "scripts/runtime-admission-v18-format-preparation.ts"
   ]
 }

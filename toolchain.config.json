@@ -5,7 +5,8 @@
     "projects": [
       "tsconfig.tooling.json",
       "tsconfig.runtime-admission-source-successor-v14.json",
-      "tsconfig.runtime-admission-source-successor-v15.json"
+      "tsconfig.runtime-admission-source-successor-v15.json",
+      "tsconfig.runtime-admission-source-successor-v18.json"
     ]
   },
   "lint": {
@@ -64,6 +65,10 @@
       "scripts/runtime-admission-source-successor-v15-target.ts",
       "scripts/runtime-admission-source-successor-v15.test.ts",
       "scripts/runtime-admission-source-successor-v15.ts",
+      "scripts/runtime-admission-source-successor-v18-provider.ts",
+      "scripts/runtime-admission-source-successor-v18-target.ts",
+      "scripts/runtime-admission-source-successor-v18.test.ts",
+      "scripts/runtime-admission-source-successor-v18.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
@@ -71,6 +76,7 @@
       "scripts/runtime-admission-source-successor-v7-owners.test.ts",
       "scripts/runtime-admission-source-successor-v7-owners.ts",
       "scripts/runtime-admission-source-successor-v7-target.ts",
+      "scripts/runtime-admission-v18-format-preparation.ts",
       "scripts/validate-governance.mjs",
       "scripts/validate-renovate-abi.probe.ts",
       "scripts/validate-renovate.test.ts",
@@ -90,6 +96,9 @@
       ".github/workflows/docs-protocol-check.yml",
       ".github/workflows/runtime-admission-source-successor-v15-full-preparation.yml",
       ".github/workflows/runtime-admission-source-successor-v15.yml",
+      ".github/workflows/runtime-admission-source-successor-v18-full-preparation.yml",
+      ".github/workflows/runtime-admission-source-successor-v18.yml",
+      "docs/decisions/runtime-admission-source-successor-v18.md",
       "docs/development/docs-b304-policy-transition-wip.md",
       "docs/engineering-quality-profile.json",
       "docs/engineering-quality-source-policy.yaml",
@@ -100,6 +109,7 @@
       "governance/docs-b304-policy-transition.json",
       "governance/docs-b304-registry-recovery.json",
       "governance/docs-protocol-policy-v2.schema.json",
+      "governance/evidence/docs-source-successor/runtime-admission-source-successor-v18-installation.md",
       "oxlint.json",
       "package.json",
       "pnpm-workspace.yaml",
@@ -207,6 +217,10 @@
       "scripts/runtime-admission-source-successor-v15-target.ts",
       "scripts/runtime-admission-source-successor-v15.test.ts",
       "scripts/runtime-admission-source-successor-v15.ts",
+      "scripts/runtime-admission-source-successor-v18-provider.ts",
+      "scripts/runtime-admission-source-successor-v18-target.ts",
+      "scripts/runtime-admission-source-successor-v18.test.ts",
+      "scripts/runtime-admission-source-successor-v18.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
@@ -214,6 +228,7 @@
       "scripts/runtime-admission-source-successor-v7-owners.test.ts",
       "scripts/runtime-admission-source-successor-v7-owners.ts",
       "scripts/runtime-admission-source-successor-v7-target.ts",
+      "scripts/runtime-admission-v18-format-preparation.ts",
       "scripts/validate-governance.mjs",
       "scripts/validate-renovate-abi.probe.ts",
       "scripts/validate-renovate.test.ts",
@@ -231,6 +246,7 @@
       "tools/feature-module-standard/check.test.mjs",
       "tsconfig.json",
       "tsconfig.runtime-admission-source-successor-v15.json",
+      "tsconfig.runtime-admission-source-successor-v18.json",
       "tsconfig.tooling.json"
     ]
   }

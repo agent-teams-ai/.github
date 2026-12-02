@@ -25,7 +25,7 @@ No repository protection or required-check setting changes with this workflow.
 
 ## Explicit installation and runtime ownership
 
-Use Node `26.11.1` and pnpm `11.18.0` for the default tooling lane, or select
+Use Node `26.11.1` and pnpm `11.28.10` for the default tooling lane, or select
 Node `24.21.0` for the compatibility lane. Bootstrap each fresh checkout in
 this order before running checks:
 
