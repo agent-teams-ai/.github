@@ -2,9 +2,12 @@
   "name": "central-renovate-validation",
   "version": "0.0.0",
   "private": true,
-  "packageManager": "pnpm@11.28.10",
-  "engines": {
-    "node": ">=24.18.0 <25"
+  "scripts": {
+    "build:native": "node -e \"if (process.version !== 'v24.21.0') throw Error('Renovate runtime mismatch')\" && pnpm rebuild re2",
+    "validate": "node ../../scripts/validate-renovate.ts"
+  },
+  "devDependencies": {
+    "renovate": "44.24.2"
   },
   "devEngines": {
     "runtime": {
@@ -13,11 +16,8 @@
       "onFail": "download"
     }
   },
-  "scripts": {
-    "build:native": "node -e \"if (process.version !== 'v24.21.0') throw Error('Renovate runtime mismatch')\" && pnpm rebuild re2",
-    "validate": "node ../../scripts/validate-renovate.ts"
+  "engines": {
+    "node": ">=24.18.0 <25"
   },
-  "devDependencies": {
-    "renovate": "44.24.2"
-  }
+  "packageManager": "pnpm@11.28.10"
 }

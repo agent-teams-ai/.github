@@ -75,7 +75,7 @@ test("actual tracked source census distinguishes tooling, tests, and authority d
 test("actual derived tooling paths exactly match Oxlint debug selection", async () => {
   const census = assertQualityAdoption(accepted);
   const paths = deriveLintPaths(census, accepted.profile);
-  assert.equal(paths.length, 76);
+  assert.equal(paths.length, 77);
   for (const source of [
     "scripts/runtime-admission-source-successor-v14-target.ts",
     "scripts/runtime-admission-source-successor-v14-target.test.ts",
@@ -98,7 +98,9 @@ test("actual derived tooling paths exactly match Oxlint debug selection", async 
     "scripts/runtime-admission-source-successor-v18.ts",
     "scripts/runtime-admission-source-successor-v18.test.ts",
     "scripts/runtime-admission-source-successor-v18-provider.ts",
+    "scripts/runtime-admission-source-successor-v18-evidence.ts",
     "scripts/runtime-admission-source-successor-v18-target.ts",
+    "scripts/runtime-admission-v18-format-preparation.ts",
   ]) {
     assert.ok(paths.includes(source), "Missing V18 source from effective native lint: " + source);
   }

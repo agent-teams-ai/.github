@@ -1,8 +1,10 @@
 # Runtime and admission source successor V18
 
-Status: unbound security and provider-correctness proposal. No V18 installer PR,
-source SHA, immutable lock, source qualification, canary result or protected
-installation is asserted by this document.
+Status: proposed security and provider-correctness transition, not an installed
+or immutable accepted ADR. Draft installer PR #519 has original first commit
+`b4fe5e60d65de77c1710435399eee83d1fa8dfb0`; its correction is being prepared.
+The source-owned installation binding remains null. No qualified V18 source,
+immutable V18 lock, V18 canary result or protected installation is asserted.
 
 ## Why a distinct successor is necessary
 
@@ -14,9 +16,10 @@ installation. V15 already uses the reviewed action-setup bootstrap at
 pnpm 11.18.0.
 
 The maintainer advisory GHSA-vhr2-359g-qgjm identifies pnpm versions
->=11.5.3 <11.28.5 as affected. V18 selects the separately verified published
-pnpm 11.28.10 artifact for V18 source and the enumerated native workflows, including the
-isolated Renovate manager. This version fact does not prove exploitation or
+`>=11.5.3 <11.28.5` as affected. V18 selects the separately verified published
+pnpm 11.28.10 artifact within the approved pnpm 11 channel for V18 source and
+the enumerated native workflows, including the isolated Renovate manager. The
+newer major 12 is not adopted. This version fact does not prove exploitation or
 invalidate every historical result. The original self-installer warning did
 not identify a unique advisory.
 
@@ -29,6 +32,17 @@ HTTP 403 with x-ratelimit-remaining=0 and an explicit reset time. These failures
 remain failures. V18 corrects the observed metadata comparison and bounded
 read transport behavior without replaying or rewriting either result.
 
+The separate V15Recovery source
+`4b9b90cf54e7f03ce225055e8a5525bab68920bc` subsequently passed original source
+preparation [46982101559](https://github.com/agent-teams-ai/.github/actions/runs/46982101559)
+on Node 24/26, defining qualification
+[46984702830](https://github.com/agent-teams-ai/.github/actions/runs/46984702830)
+(all three jobs), and positive PR #518 run
+[46986381439](https://github.com/agent-teams-ai/.github/actions/runs/46986381439)
+(all three jobs). Those are historical functional results, not V18 evidence or
+proof of installation. That source still uses pnpm 11.18.0, within the affected
+range above; its successful results do not close the package-manager finding.
+
 Primary references:
 
 - https://github.com/pnpm/pnpm/security/advisories/GHSA-vhr2-359g-qgjm
@@ -38,8 +52,16 @@ Primary references:
 
 ## Closed installer scope
 
-The source enumerates exactly 21 first-commit paths and one second-commit
-canonical caller. It admits no configurable path allowlist.
+The installer must contain exactly three linear commits. Its original first
+commit `b4fe5e60d65de77c1710435399eee83d1fa8dfb0` retains the initial 21-path
+image. The second corrective commit changes only
+`scripts/docs-cohort-authority-evolution-v8.test.mjs`, this decision and the V18
+installation record: cumulative scope is 22 fixed paths. The exact observed
+corrective SHA must be bound in the source after that commit exists; no future
+SHA is guessed here. The third commit adds only the canonical V18 caller from
+the actual qualified source SHA, producing 23 total paths. Full-tree comparison
+must prove the caller is its sole change. No caller is generated before that
+qualified source exists, and there is no configurable path allowlist.
 
 The first commit contains the six previously reviewed B304 correction paths:
 the transition implementation and tests, the immutable skipped-provider gzip
@@ -55,9 +77,10 @@ Dependency graphs, lockfiles, workspace configuration, .npmrc, allowed build
 policy, Node pins, all prior source modules and their historical receipts
 remain exact. Current main retains its own strict/lint/format census.
 Source preparation additionally covers the retained source generations and
-the four V18 admission TypeScript files and the source-only formatter helper
-in both the ordinary and dedicated strict projects. Its three source coverage images must not be copied over main's separately
-reviewed coverage images. The historical V4/V14 replay runner and its tests
+six maintained V18 TypeScript files, including the V18-owned native-evidence
+helper and the source-only formatter helper, in both the ordinary and dedicated
+strict projects. Its three source coverage images must not be copied over
+main's separately reviewed coverage images. The historical V4/V14 replay runner and its tests
 remain source-only: the current main tree contains neither retained test, so
 its native runner and test file are unchanged.
 
@@ -116,9 +139,13 @@ remains a visible failure, not successful evidence.
 Ordinary source evaluation calls the preserved V15 pure semantic function,
 which calls the frozen V4 owner with the original evidence. It does not invoke
 a V15 workflow, provider CLI, preflight, installer or package manager. The
-unchanged V15 native-evidence parser independently requires genuine original
-run, attempt, decisive job and materialization evidence. Both owners must
-accept; neither substitutes for the other or for V18 source qualification.
+V18-owned native-evidence helper carries the timestamp correction qualified
+by V15Recovery `4b9b90cf54e7f03ce225055e8a5525bab68920bc`. Endpoint
+`run.created_at` and `attempt.created_at` are separately bound observations,
+not an assumed equal timestamp. Original run/attempt identity, decisive job,
+materialization and final evidence rereads remain mandatory. Frozen V15 source
+stays byte-exact. Both semantic and native-evidence owners must accept; neither
+substitutes for the other or for V18 source qualification.
 
 ## Preparation and installation order
 
@@ -127,7 +154,7 @@ produce reviewed postimages and a patch. Maintained capture and formatting
 logic lives in scripts/runtime-admission-v18-format-preparation.ts, with precise
 unknown-input validation and both owning strict projects covering it. The
 workflow completes the ordinary Stack strict typecheck before invoking either
-helper mode. Its closed preparation census is 28 source paths and three
+helper mode. Its closed preparation census is 29 source paths and three
 separate main-specific inputs; this adds no installer path. It uses the exact installed
 stack-toolchain 0.1.1 formatter dependency, oxfmt 0.74.0, and the same fixed
 package preset. That toolchain version exposes only format:check, so the
@@ -143,30 +170,46 @@ one frozen V4 and one frozen V14. The unchanged observed main census has
 test-case results. No retained case is removed or relabelled; the real verified
 historical manager is scoped only to separate frozen V4/V14 metadata tests.
 
-1. Review the complete first 21 images against fresh actual main. Publish the
-   actual first commit and real Draft installer PR through ordinary Git.
-2. Bind that observed PR, base, first commit and closed before/after image
-   census in a distinct V18 source preparation. No synthetic identities are
-   permitted.
-3. Complete the pinned Node 26.11.1 and Node 24.21.0 full preparation using
-   pnpm 11.28.10, including all retained and new tests and strict projects.
-4. Generate the second canonical caller from the actual qualified preparation
-   source SHA. Confirm the real Ready PR has exactly two linear commits and
-   22 paths; let its genuine original checks finish.
-5. Verify a dedicated no-bypass immutable V18 source lock with an owner-visible
-   full read. The lock may be prepared earlier; its defining ref must not be
-   pushed before the final Ready tuple and required original results exist.
-6. Push the actual source to that defining ref and audit the genuine hosted
-   source qualification. Then use new original positive, runtime-negative and
-   admission-negative canaries, without substituting retries or historical
-   outcomes.
+1. Retain and review the original 21-path first image at
+   `b4fe5e60d65de77c1710435399eee83d1fa8dfb0` and its actual Draft PR #519.
+   Original native Node 24/26 runs
+   [46984501525](https://github.com/agent-teams-ai/.github/actions/runs/46984501525)
+   and [46984501651](https://github.com/agent-teams-ai/.github/actions/runs/46984501651)
+   each failed one stale test expectation: V8 still expected pnpm 11.18.0 after
+   the workflow selected 11.28.10. Retain these failures; do not call them passes.
+2. Create the bounded corrective second commit above and bind the actual
+   two-commit prefix, fresh base, PR and cumulative 22-path before/after images
+   in the distinct V18 source. Preserve every other first-image path,
+   dependency graph, lockfiles and prior source images. No synthetic identity
+   or additional installer path is permitted.
+3. Complete pinned Node 26.11.1 and Node 24.21.0 full preparation with pnpm
+   11.28.10, including all retained and new tests, six maintained V18 TypeScript
+   files in strict/lint/source coverage, and the 29 source-format paths plus
+   three main-specific inputs. The 77-source/70-main test-file censuses stay
+   unchanged. Focused corrective checks are not full qualification.
+4. Generate the third canonical caller only from the actual qualified source
+   SHA. Verify the real Ready PR has exactly those three linear commits,
+   cumulative 23 paths and a caller-only third full-tree delta; complete its
+   genuine original required checks on that exact head.
+5. Verify the dedicated no-bypass immutable V18 source lock with an owner-visible
+   full read. Its defining ref is published only after the final Ready tuple
+   and required original results exist. Audit original hosted defining-source
+   qualification and new original positive, runtime-negative and
+   admission-negative controls. Historical passes and later attempts cannot
+   replace those controls; negative canary PRs are never merged.
+6. Only after the actual positive and both owner-specific negative controls,
+   and explicit Required/blocking proof, use the existing bounded V15-equivalent
+   owner transition: five required contexts to six by adding V18, then four
+   under its qualified equivalent owner, then six by restoring V4 and native
+   evidence, then five by permanent V4 retirement. Preserve authority V1,
+   `check`, `trusted-validation`, separate commit identity and every review and
+   thread-resolution setting throughout. Restore V4/native evidence before
+   permanent V4 retirement. Fresh full owner readbacks and source-enforced
+   phase checks must bind each transition. Ordinary protected merge and exact
+   resulting-main evidence remain required.
 
-This document authorizes no protection mutation. The local transition helper
-only proposes adding V18 alongside all five current required contexts or
-rolling back that addition. Both the V4 and native-evidence owners, authority
-evolution, check, trusted-validation and commit identity remain required.
-Independent review and thread-resolution protections are unchanged. Any
-eventual owner-equivalent protected transition requires its separate accepted
-procedure, complete current evidence and owner-visible readback. It must not
-be improvised by removing a failing check. Ordinary protected merge and exact
-resulting-main verification remain later steps.
+The earlier add-only procedure was an unbound proposal, not an accepted immutable
+ADR. The planned bounded transition above replaces that proposal explicitly;
+it does not relabel an old refusal as success or waive a required check. Source
+V18 and these documents propose the procedure; they do not mutate actual
+settings or authorize self-approval. No new authority waiver is introduced.

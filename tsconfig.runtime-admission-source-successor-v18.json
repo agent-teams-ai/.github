@@ -4,6 +4,7 @@
     "scripts/runtime-admission-source-successor-v18.ts",
     "scripts/runtime-admission-source-successor-v18.test.ts",
     "scripts/runtime-admission-source-successor-v18-provider.ts",
+    "scripts/runtime-admission-source-successor-v18-evidence.ts",
     "scripts/runtime-admission-source-successor-v18-target.ts",
     "scripts/runtime-admission-v18-format-preparation.ts"
   ]

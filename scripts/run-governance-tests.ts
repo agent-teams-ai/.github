@@ -54,7 +54,6 @@ const workflows = [
   ".github/workflows/docs-source-successor-v1.yml",
 ];
 
-
 export const FROZEN_V4_TEST = "scripts/runtime-admission-source-successor-v4.test.ts";
 export const FROZEN_V4_TEST_BLOB = "41947395c12cffa9282fe24e36928cd491f48f90";
 export const HISTORICAL_PNPM_VERSION = "11.18.0";
@@ -72,14 +71,19 @@ export interface HistoricalManagerArtifact {
 export const HISTORICAL_MANAGER_ARTIFACT: HistoricalManagerArtifact | null = Object.freeze({
   bytes: 8771179,
   sha256: "29c35ca8d2a287988fdee3e0f36e07d9b93783f567b579b7fd5b798a4563dd81",
-  integrity: "sha512-M9g8d9qC9J+6g2klxvG4QRgewxMrZwY5vQEvcHX1x89jTF+HAUfBmq50ePrAHfCdiJLogEVIlu3SPumzN1dWPA==",
+  integrity:
+    "sha512-M9g8d9qC9J+6g2klxvG4QRgewxMrZwY5vQEvcHX1x89jTF+HAUfBmq50ePrAHfCdiJLogEVIlu3SPumzN1dWPA==",
 });
 
 function requireHistoricalManagerArtifact(
   selected: HistoricalManagerArtifact | null = HISTORICAL_MANAGER_ARTIFACT,
 ): HistoricalManagerArtifact {
   assert.ok(selected !== null, "Historical metadata manager artifact is not verified");
-  assert.ok(Number.isSafeInteger(selected.bytes) && selected.bytes > 0 && selected.bytes <= 16 * 1024 * 1024);
+  assert.ok(
+    Number.isSafeInteger(selected.bytes) &&
+      selected.bytes > 0 &&
+      selected.bytes <= 16 * 1024 * 1024,
+  );
   assert.match(selected.sha256, /^[0-9a-f]{64}$/u);
   assert.match(selected.integrity, /^sha512-[A-Za-z0-9+/]{86}==$/u);
   return selected;
@@ -91,24 +95,43 @@ export function assertHistoricalManagerArchive(
 ): void {
   const verified = requireHistoricalManagerArtifact(selected);
   assert.equal(bytes.length, verified.bytes, "Historical manager archive size drift");
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), verified.sha256, "Historical manager archive hash drift");
-  assert.equal("sha512-" + createHash("sha512").update(bytes).digest("base64"), verified.integrity, "Historical manager archive integrity drift");
+  assert.equal(
+    createHash("sha256").update(bytes).digest("hex"),
+    verified.sha256,
+    "Historical manager archive hash drift",
+  );
+  assert.equal(
+    "sha512-" + createHash("sha512").update(bytes).digest("base64"),
+    verified.integrity,
+    "Historical manager archive integrity drift",
+  );
 }
 
-export function assertHistoricalArchiveCensus(names: readonly string[], details: readonly string[]): void {
+export function assertHistoricalArchiveCensus(
+  names: readonly string[],
+  details: readonly string[],
+): void {
   assert.ok(names.length > 0 && names.length <= 10_000);
-  assert.equal(new Set(names).size, names.length, "Historical manager archive has duplicate members");
+  assert.equal(
+    new Set(names).size,
+    names.length,
+    "Historical manager archive has duplicate members",
+  );
   assert.equal(details.length, names.length, "Historical manager archive listing is incomplete");
   for (const [index, name] of names.entries()) {
     const normalized = name.endsWith("/") ? name.slice(0, -1) : name;
     assert.ok(
-      (normalized.startsWith("package/") || (normalized === "package" && details[index]![0] === "d")) &&
+      (normalized.startsWith("package/") ||
+        (normalized === "package" && details[index]![0] === "d")) &&
         !normalized.includes("\\") &&
         !/[\0\r\n]/u.test(normalized) &&
         normalized.split("/").every((part) => part !== "" && part !== "." && part !== ".."),
       "Historical manager archive has an unbound path",
     );
-    assert.ok(["-", "d"].includes(details[index]![0]!), "Historical manager archive must contain only regular files and directories");
+    assert.ok(
+      ["-", "d"].includes(details[index]![0]!),
+      "Historical manager archive must contain only regular files and directories",
+    );
   }
   assert.ok(names.includes("package/package.json") && names.includes("package/bin/pnpm.mjs"));
 }
@@ -127,7 +150,11 @@ export function remainingMetadataBudget(
 ): number {
   assert.ok(Number.isSafeInteger(now) && now >= 0, "Invalid metadata replay clock");
   assert.ok(Number.isSafeInteger(deadline) && deadline > now, "Metadata replay budget expired");
-  assert.ok(Number.isSafeInteger(commandLimit) && commandLimit > 0 && commandLimit <= GOVERNANCE_TEST_TIMEOUT_MS);
+  assert.ok(
+    Number.isSafeInteger(commandLimit) &&
+      commandLimit > 0 &&
+      commandLimit <= GOVERNANCE_TEST_TIMEOUT_MS,
+  );
   return Math.min(commandLimit, deadline - now);
 }
 
@@ -140,33 +167,54 @@ function replayCommandBudget(budget: ReplayBudget | undefined): {
   signal?: AbortSignal;
   timeoutMs?: number;
 } {
-  if (budget === undefined) return {};
+  if (budget === undefined) {
+    return {};
+  }
   budget.signal.throwIfAborted();
   return { signal: budget.signal, timeoutMs: remainingMetadataBudget(budget.deadline) };
 }
 
 /** Fetch/extract exact reviewed bytes without starting either package manager. */
-export async function createHistoricalMetadataManager(signal: AbortSignal, deadline: number): Promise<HistoricalManagerInstallation> {
-  const budget = (): number => { signal.throwIfAborted(); return remainingMetadataBudget(deadline); };
+export async function createHistoricalMetadataManager(
+  signal: AbortSignal,
+  deadline: number,
+): Promise<HistoricalManagerInstallation> {
+  const budget = (): number => {
+    signal.throwIfAborted();
+    return remainingMetadataBudget(deadline);
+  };
   budget();
   const selected = requireHistoricalManagerArtifact();
-  const directory = await mkdtemp(join(await realpath(tmpdir()), "central-historical-pnpm-metadata-"));
+  const directory = await mkdtemp(
+    join(await realpath(tmpdir()), "central-historical-pnpm-metadata-"),
+  );
   const cleanup = () => rm(directory, { recursive: true, force: true });
   try {
-    const response = await fetch(historicalManagerUrl, { redirect: "error", signal: AbortSignal.any([signal, AbortSignal.timeout(budget())]) });
+    const response = await fetch(historicalManagerUrl, {
+      redirect: "error",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(budget())]),
+    });
     assert.ok(response.ok, "Historical metadata archive fetch failed: HTTP " + response.status);
     const declared = response.headers.get("content-length");
-    if (declared !== null) assert.equal(Number(declared), selected.bytes);
+    if (declared !== null) {
+      assert.equal(Number(declared), selected.bytes);
+    }
     assert.ok(response.body !== null, "Historical manager archive has no response body");
-    const reader = response.body.getReader(), chunks: Buffer[] = [];
+    const reader = response.body.getReader(),
+      chunks: Buffer[] = [];
     let received = 0;
     try {
       for (;;) {
         budget();
         const next = await reader.read();
-        if (next.done) break;
+        if (next.done) {
+          break;
+        }
         received += next.value.byteLength;
-        assert.ok(received <= selected.bytes, "Historical manager archive exceeds its exact byte bound");
+        assert.ok(
+          received <= selected.bytes,
+          "Historical manager archive exceeds its exact byte bound",
+        );
         chunks.push(Buffer.from(next.value));
       }
     } finally {
@@ -180,18 +228,35 @@ export async function createHistoricalMetadataManager(signal: AbortSignal, deadl
     const list = async (verbose: boolean): Promise<string[]> => {
       const result = await runQualityCommand({
         command: "tar",
-        args: ["--list", ...(verbose ? ["--verbose"] : []), "--gzip", "--file", archive, "--quoting-style=literal"],
+        args: [
+          "--list",
+          ...(verbose ? ["--verbose"] : []),
+          "--gzip",
+          "--file",
+          archive,
+          "--quoting-style=literal",
+        ],
         cwd: directory,
         signal,
         timeoutMs: budget(),
       });
       return result.stdout.trimEnd().split("\n");
     };
-    const names = await list(false), details = await list(true);
+    const names = await list(false),
+      details = await list(true);
     assertHistoricalArchiveCensus(names, details);
     await runQualityCommand({
       command: "tar",
-      args: ["--extract", "--gzip", "--file", archive, "--directory", directory, "--no-same-owner", "--no-same-permissions"],
+      args: [
+        "--extract",
+        "--gzip",
+        "--file",
+        archive,
+        "--directory",
+        directory,
+        "--no-same-owner",
+        "--no-same-permissions",
+      ],
       cwd: directory,
       signal,
       timeoutMs: budget(),
@@ -199,18 +264,27 @@ export async function createHistoricalMetadataManager(signal: AbortSignal, deadl
     const installed: { path: string; bytes: number; sha256: string }[] = [];
     for (const [index, path] of names.entries()) {
       budget();
-      const local = join(directory, path), info = await lstat(local);
+      const local = join(directory, path),
+        info = await lstat(local);
       assert.ok(!info.isSymbolicLink());
       if (details[index]![0] === "d") {
         assert.ok(info.isDirectory());
       } else {
         assert.ok(info.isFile());
         const content = await readFile(local);
-        installed.push({ path, bytes: content.length, sha256: createHash("sha256").update(content).digest("hex") });
+        installed.push({
+          path,
+          bytes: content.length,
+          sha256: createHash("sha256").update(content).digest("hex"),
+        });
       }
     }
-    const packageValue: unknown = JSON.parse(await readFile(join(directory, "package/package.json"), "utf8"));
-    assert.ok(packageValue !== null && typeof packageValue === "object" && "version" in packageValue);
+    const packageValue: unknown = JSON.parse(
+      await readFile(join(directory, "package/package.json"), "utf8"),
+    );
+    assert.ok(
+      packageValue !== null && typeof packageValue === "object" && "version" in packageValue,
+    );
     assert.equal(packageValue.version, HISTORICAL_PNPM_VERSION);
     const bin = join(directory, "bin");
     await mkdir(bin);
@@ -221,11 +295,16 @@ export async function createHistoricalMetadataManager(signal: AbortSignal, deadl
       assertHistoricalManagerArchive(await readFile(archive), selected);
       for (const image of installed) {
         budget();
-        const local = join(directory, image.path), info = await lstat(local);
+        const local = join(directory, image.path),
+          info = await lstat(local);
         assert.ok(info.isFile() && !info.isSymbolicLink(), "Historical manager file type drift");
         const content = await readFile(local);
         assert.equal(content.length, image.bytes, "Historical manager file size drift");
-        assert.equal(createHash("sha256").update(content).digest("hex"), image.sha256, "Historical manager file hash drift");
+        assert.equal(
+          createHash("sha256").update(content).digest("hex"),
+          image.sha256,
+          "Historical manager file hash drift",
+        );
       }
       assert.equal(await realpath(join(bin, "pnpm")), join(directory, "package/bin/pnpm.mjs"));
     };
@@ -243,7 +322,10 @@ export function assertFrozenMetadataTest(
   allowed: ReadonlyMap<string, string>,
 ): void {
   assert.ok(allowed.has(relative), "Only an exact retained test may use the historical manager");
-  const blob = createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
+  const blob = createHash("sha1")
+    .update("blob " + bytes.length + "\0")
+    .update(bytes)
+    .digest("hex");
   assert.equal(blob, allowed.get(relative), "Frozen metadata test bytes changed");
 }
 
@@ -260,15 +342,27 @@ async function runFrozenMetadataTestBatch(
   assertFrozenMetadataTest(relative, await readFile(file), allowed);
   await manager.verify();
   const remaining = deadline - Date.now();
-  assert.ok(Number.isSafeInteger(remaining) && remaining > 0, "Frozen metadata test budget expired");
+  assert.ok(
+    Number.isSafeInteger(remaining) && remaining > 0,
+    "Frozen metadata test budget expired",
+  );
   const driver =
     "import assert from 'node:assert/strict';" +
-    "import { runGovernanceTestBatch } from " + JSON.stringify(import.meta.url) + ";" +
-    "assert.ok(await runGovernanceTestBatch(" + JSON.stringify([file]) + "," +
-    JSON.stringify(cwd) + ",AbortSignal.timeout(" + remaining + ")));";
+    "import { runGovernanceTestBatch } from " +
+    JSON.stringify(import.meta.url) +
+    ";" +
+    "assert.ok(await runGovernanceTestBatch(" +
+    JSON.stringify([file]) +
+    "," +
+    JSON.stringify(cwd) +
+    ",AbortSignal.timeout(" +
+    remaining +
+    ")));";
   const environment: Record<string, string> = {};
   for (const [name, value] of Object.entries(process.env)) {
-    if (typeof value === "string") environment[name] = value;
+    if (typeof value === "string") {
+      environment[name] = value;
+    }
   }
   environment.PATH = manager.bin + ":" + (process.env.PATH ?? "");
   try {
@@ -285,7 +379,9 @@ async function runFrozenMetadataTestBatch(
     return true;
   } catch (error) {
     const output = getQualityCommandOutput(error);
-    if (output === null) throw error;
+    if (output === null) {
+      throw error;
+    }
     process.stdout.write(output.stdout);
     process.stderr.write(output.stderr);
     return false;
@@ -336,7 +432,10 @@ export function partitionGovernanceTests(files: readonly string[]): {
     "Unexpected governance test path",
   );
   return {
-    current: files.filter((file) => file !== FROZEN_SUCCESSOR_TEST && file !== FROZEN_V14_TEST && file !== FROZEN_V4_TEST),
+    current: files.filter(
+      (file) =>
+        file !== FROZEN_SUCCESSOR_TEST && file !== FROZEN_V14_TEST && file !== FROZEN_V4_TEST,
+    ),
     historical: [FROZEN_SUCCESSOR_TEST],
     frozenV4: [FROZEN_V4_TEST],
     frozenV14: [FROZEN_V14_TEST],
@@ -379,7 +478,9 @@ export function assertFrozenV14DependencyControl(
   current: Buffer,
   historical: Buffer,
 ): void {
-  if (current.equals(historical)) return;
+  if (current.equals(historical)) {
+    return;
+  }
   const label = "Frozen V14 dependency control differs from the current installation: " + path;
   assert.equal(path, "package.json", label);
   const original = historical.toString("utf8");
@@ -402,7 +503,14 @@ export async function createFrozenV14TestCheckout(
   replayCommandBudget(budget);
   const source = await realpath(root);
   const git = async (args: string[], cwd?: string): Promise<string> =>
-    (await runQualityCommand({ command: "git", args, cwd: cwd ?? source, ...replayCommandBudget(budget) })).stdout;
+    (
+      await runQualityCommand({
+        command: "git",
+        args,
+        cwd: cwd ?? source,
+        ...replayCommandBudget(budget),
+      })
+    ).stdout;
   assert.equal(
     (await git(["rev-parse", `${FROZEN_V14_REVISION}^{tree}`])).trim(),
     FROZEN_V14_TREE,
@@ -549,14 +657,27 @@ export async function runGovernanceTests(): Promise<void> {
   }
   const manager = await createHistoricalMetadataManager(signal, deadline);
   try {
-    const allowed = new Map([[FROZEN_V4_TEST, FROZEN_V4_TEST_BLOB], [FROZEN_V14_TEST, FROZEN_V14_TEST_BLOB]]);
+    const allowed = new Map([
+      [FROZEN_V4_TEST, FROZEN_V4_TEST_BLOB],
+      [FROZEN_V14_TEST, FROZEN_V14_TEST_BLOB],
+    ]);
     const frozenV4Passed = await runFrozenMetadataTestBatch(
-      partition.frozenV4[0]!, repository, manager, allowed, signal, deadline,
+      partition.frozenV4[0]!,
+      repository,
+      manager,
+      allowed,
+      signal,
+      deadline,
     );
     const frozenV14 = await createFrozenV14TestCheckout(repository, { signal, deadline });
     try {
       const frozenV14Passed = await runFrozenMetadataTestBatch(
-        partition.frozenV14[0]!, frozenV14.cwd, manager, allowed, signal, deadline,
+        partition.frozenV14[0]!,
+        frozenV14.cwd,
+        manager,
+        allowed,
+        signal,
+        deadline,
       );
       assert.ok(
         currentPassed && historicalPassed && frozenV4Passed && frozenV14Passed,

@@ -63,6 +63,7 @@ export const SECURITY_INSTALLER_PATHS: readonly string[] = Object.freeze([
   ".github/workflows/ci.yml",
   ".github/workflows/node24-compatibility.yml",
   ".github/workflows/docs-cohort-authority-evolution-v8.yml",
+  "scripts/docs-cohort-authority-evolution-v8.test.mjs",
   ".github/workflows/organization-inventory-drift.yml",
   ".github/workflows/docs-fleet-audit.yml",
   ".github/workflows/repository-admission-check.yml",
@@ -87,6 +88,7 @@ export const SOURCE_INPUTS: readonly string[] = Object.freeze([
   "scripts/runtime-admission-source-successor-v18.ts",
   "scripts/runtime-admission-source-successor-v18-target.ts",
   "scripts/runtime-admission-source-successor-v18-provider.ts",
+  "scripts/runtime-admission-source-successor-v18-evidence.ts",
   "scripts/runtime-admission-source-successor-v18.test.ts",
   "scripts/runtime-admission-v18-format-preparation.ts",
   "tsconfig.runtime-admission-source-successor-v18.json",
@@ -97,17 +99,47 @@ export const PREPARATION_PREDECESSOR_SHA = "7a9a6797f9dbb33a313e4e6b9d4558bf3766
 export const EVIDENCE_WORKFLOW_BLOB = "b86459dddde58b4a55d55e329811b09fb8234ee0";
 export const FROZEN_PREDECESSOR_IMAGES: readonly (readonly [string, string])[] = Object.freeze([
   ["scripts/runtime-admission-source-successor-v15.ts", "ba7fcae9006dc4143f2c2dec11b232ee4aaaa4d7"],
-  ["scripts/runtime-admission-source-successor-v15-provider.ts", "adf60430b6464c123dfc987bea8b97a9e4966978"],
-  ["scripts/runtime-admission-source-successor-v15-target.ts", "6093007e7fd9e494bb8e381f05c3291beea928ae"],
-  ["scripts/runtime-admission-source-successor-v15.test.ts", "768193a8b8cc0e9407bbea6a5178b2f06eaf15eb"],
-  [".github/workflows/runtime-admission-source-successor-v15.yml", "d72fe6ac2c29c9bebac5ad2445e4004ac1503add"],
-  [".github/workflows/runtime-admission-source-successor-v15-full-preparation.yml", "a9e51da449fe07a959c2df95ddf82ebfebc337d4"],
-  ["docs/decisions/runtime-admission-source-successor-v15.md", "00b8bdcbb171b2847c3b65897744c5573e16e50e"],
-  ["governance/evidence/docs-source-successor/runtime-admission-source-successor-v15-installation.md", "91da8d681bf623a425a5ded1857ae975a7e63a7d"],
-  ["scripts/runtime-admission-source-successor-v15-evidence.ts", "6839bd8d75b280ab94095d17db1689040fbfaa22"],
-  ["tsconfig.runtime-admission-source-successor-v15.json", "f9d4ddc5ba9eed0f6c31c8c21e344c54717ec1f4"],
+  [
+    "scripts/runtime-admission-source-successor-v15-provider.ts",
+    "adf60430b6464c123dfc987bea8b97a9e4966978",
+  ],
+  [
+    "scripts/runtime-admission-source-successor-v15-target.ts",
+    "6093007e7fd9e494bb8e381f05c3291beea928ae",
+  ],
+  [
+    "scripts/runtime-admission-source-successor-v15.test.ts",
+    "768193a8b8cc0e9407bbea6a5178b2f06eaf15eb",
+  ],
+  [
+    ".github/workflows/runtime-admission-source-successor-v15.yml",
+    "d72fe6ac2c29c9bebac5ad2445e4004ac1503add",
+  ],
+  [
+    ".github/workflows/runtime-admission-source-successor-v15-full-preparation.yml",
+    "a9e51da449fe07a959c2df95ddf82ebfebc337d4",
+  ],
+  [
+    "docs/decisions/runtime-admission-source-successor-v15.md",
+    "00b8bdcbb171b2847c3b65897744c5573e16e50e",
+  ],
+  [
+    "governance/evidence/docs-source-successor/runtime-admission-source-successor-v15-installation.md",
+    "91da8d681bf623a425a5ded1857ae975a7e63a7d",
+  ],
+  [
+    "scripts/runtime-admission-source-successor-v15-evidence.ts",
+    "6839bd8d75b280ab94095d17db1689040fbfaa22",
+  ],
+  [
+    "tsconfig.runtime-admission-source-successor-v15.json",
+    "f9d4ddc5ba9eed0f6c31c8c21e344c54717ec1f4",
+  ],
   ["scripts/runtime-admission-source-successor-v14.ts", "d891e4d6599b9bce986293a6e2db7940b3ab653c"],
-  ["scripts/runtime-admission-source-successor-v14-target.ts", "6a35d372a1a2b4937d73b68b6757cbe4080daccc"],
+  [
+    "scripts/runtime-admission-source-successor-v14-target.ts",
+    "6a35d372a1a2b4937d73b68b6757cbe4080daccc",
+  ],
 ]);
 export const CANARY_WORKFLOW = ".github/workflows/runtime-admission-source-v18-canary.yml";
 export const CANARY_REFS = Object.freeze([
@@ -143,11 +175,22 @@ export function positive(value: unknown): number {
 /** Preserve frozen validation and every authorizing field; updated_at is observation only. */
 export function authorizingPullSnapshot(raw: unknown): string {
   targetPullSnapshot(raw, false);
-  const pull = mapping(raw), base = mapping(pull.base), head = mapping(pull.head);
+  const pull = mapping(raw),
+    base = mapping(pull.base),
+    head = mapping(pull.head);
   return JSON.stringify([
-    pull.id, pull.number, pull.state, pull.merged, pull.draft,
-    base.sha, head.sha, base.ref, head.ref,
-    pull.changed_files, pull.commits, pull.user,
+    pull.id,
+    pull.number,
+    pull.state,
+    pull.merged,
+    pull.draft,
+    base.sha,
+    head.sha,
+    base.ref,
+    head.ref,
+    pull.changed_files,
+    pull.commits,
+    pull.user,
   ]);
 }
 export const blobSHA = (bytes: Buffer): string =>
@@ -227,10 +270,12 @@ export function assertMainProtection(
     allowed = [
       [...retained, PREDECESSOR_CONTEXT, EVIDENCE_CONTEXT],
       [...retained, PREDECESSOR_CONTEXT, EVIDENCE_CONTEXT, SOURCE_CONTEXT],
+      [...retained, SOURCE_CONTEXT],
+      [...retained, EVIDENCE_CONTEXT, SOURCE_CONTEXT],
     ];
   assert.ok(
     allowed.some((value) => JSON.stringify(sorted(value)) === JSON.stringify(actual)),
-    "V18 preparation cannot retire the predecessor or native-evidence required owners",
+    "Only the complete V4/evidence/V18 exchange is admitted",
   );
   assert.deepEqual(contexts(identityRules), ["commit-author-identity"]);
   assert.deepEqual(mainRules.find((rule) => rule.type === "pull_request")!.parameters, {
@@ -255,29 +300,47 @@ export function assertMainProtection(
   });
 }
 
-/** Add-only preparation or rollback; this grants no retirement of a current owner. */
+/** Bounded equivalent-owner proposal: add, bridge, restore, then retire V4 only. */
 export function planProtectionTransition(
   mainRaw: unknown,
   identityRaw: unknown,
-  phase: "add" | "remove",
+  phase: "add" | "bridge" | "restore" | "retire" | "remove",
 ) {
   assertMainProtection(mainRaw, identityRaw);
-  assert.ok(["add", "remove"].includes(phase));
+  assert.ok(["add", "bridge", "restore", "retire", "remove"].includes(phase));
   const main = structuredClone(mapping(mainRaw)),
     identity = structuredClone(mapping(identityRaw));
-  const parameters = mapping(array(main.rules).map(mapping)
-    .find((rule) => rule.type === "required_status_checks")!.parameters);
+  const parameters = mapping(
+    array(main.rules)
+      .map(mapping)
+      .find((rule) => rule.type === "required_status_checks")!.parameters,
+  );
   const checks = array(parameters.required_status_checks).map(mapping);
   const has = (context: string) => checks.some((check) => check.context === context);
-  assert.ok(has(PREDECESSOR_CONTEXT) && has(EVIDENCE_CONTEXT), "Both current owners must remain");
+  const previous = has(PREDECESSOR_CONTEXT),
+    evidence = has(EVIDENCE_CONTEXT),
+    next = has(SOURCE_CONTEXT);
   if (phase === "add") {
-    assert.ok(!has(SOURCE_CONTEXT));
+    assert.ok(previous && evidence && !next);
     checks.push({ context: SOURCE_CONTEXT, integration_id: 15368 });
+  } else if (phase === "restore") {
+    assert.ok(next && !previous);
+    checks.push({ context: PREDECESSOR_CONTEXT, integration_id: 15368 });
+    if (!evidence) {
+      checks.push({ context: EVIDENCE_CONTEXT, integration_id: 15368 });
+    }
   } else {
-    assert.ok(has(SOURCE_CONTEXT));
+    assert.ok(previous && evidence && next, "Both retained owners must remain before retirement");
   }
   parameters.required_status_checks = checks.filter((check) =>
-    phase === "remove" ? check.context !== SOURCE_CONTEXT : true);
+    phase === "bridge"
+      ? ![PREDECESSOR_CONTEXT, EVIDENCE_CONTEXT].includes(String(check.context))
+      : phase === "retire"
+        ? check.context !== PREDECESSOR_CONTEXT
+        : phase === "remove"
+          ? check.context !== SOURCE_CONTEXT
+          : true,
+  );
   assertMainProtection(main, identity);
   return { phase, installation: "proposal-only-not-hosted-proof", main, identity };
 }
@@ -336,6 +399,7 @@ export function requireInstallationBinding(
   positive(binding.pullId);
   gitSHA(binding.baseSHA);
   gitSHA(binding.firstCommitSHA);
+  gitSHA(binding.correctionCommitSHA);
   assert.notEqual(binding.baseSHA, binding.firstCommitSHA);
   assert.ok(/^fix\/runtime-admission-owner-main-v18-[a-z0-9-]+$/u.test(binding.headRef));
   assert.deepEqual(
@@ -404,6 +468,49 @@ const sameEntry = (left: unknown, right: unknown): boolean => {
   }
   return ["path", "mode", "type", "sha"].every((key) => mapping(left)[key] === mapping(right)[key]);
 };
+/** Preserve the two reviewed commits and permit only one final canonical caller. */
+export function assertInstallerCommitChain(
+  commits: readonly unknown[],
+  baseSHA: string,
+  headSHA: string,
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): void {
+  const binding = requireInstallationBinding(input);
+  assert.equal(commits.length, 3);
+  assert.equal(baseSHA, binding.baseSHA);
+  assert.equal(mapping(commits[0]).sha, binding.firstCommitSHA);
+  assert.equal(mapping(commits[1]).sha, binding.correctionCommitSHA);
+  let parent = baseSHA;
+  for (const value of commits) {
+    const commit = mapping(value),
+      parents = array(commit.parents).map(mapping);
+    assert.equal(parents.length, 1);
+    assert.equal(parents[0]!.sha, parent);
+    parent = gitSHA(commit.sha);
+  }
+  assert.equal(parent, headSHA);
+}
+
+export function assertCallerAddition(
+  prefix: CompleteTree,
+  head: CompleteTree,
+  sourceSHA: string,
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): void {
+  const binding = requireInstallationBinding(input);
+  assert.equal(prefix.revision, binding.correctionCommitSHA);
+  assert.equal(prefix.entries.has(CALLER_WORKFLOW), false);
+  assert.equal(head.entries.get(CALLER_WORKFLOW)?.sha, blobSHA(callerWorkflowBytes(sourceSHA)));
+  for (const path of new Set([...prefix.entries.keys(), ...head.entries.keys()])) {
+    const before = prefix.entries.get(path),
+      after = head.entries.get(path);
+    if (before?.type === "tree" || after?.type === "tree") {
+      assert.equal(before?.type, after?.type, "Caller addition replaces a directory");
+    } else if (path !== CALLER_WORKFLOW) {
+      assert.ok(sameEntry(before, after), `Caller addition changes another leaf: ${path}`);
+    }
+  }
+}
 /** Exact reviewed fixed blobs plus a canonical caller generated from actual source S. */
 export function assertInstaller(
   snapshot: InstallationSnapshot,
@@ -421,7 +528,7 @@ export function assertInstaller(
   assert.equal(pull.number, binding.pullRequest);
   assert.equal(pull.id, binding.pullId);
   assert.equal(headRef.ref, binding.headRef);
-  assert.equal(pull.commits, 2);
+  assert.equal(pull.commits, 3);
   assert.equal(pull.changed_files, INSTALLER_PATHS.length);
   assert.equal(baseRef.sha, binding.baseSHA);
   const repository = mapping(snapshot.repository),
@@ -523,7 +630,6 @@ export async function checkOrdinarySource(
   }
   return checkFrozenV15(raw, baseManifest, baseLock, sourceSHA);
 }
-
 
 /** The predecessor is a distinct immutable source, never relabelled as V18. */
 export function assertPreservedV15Protection(
@@ -629,7 +735,9 @@ export async function preflightBootstrap(
         ...(size === "-" ? {} : { size: Number(size) }),
       };
     });
-  const treeSHA = git("rev-parse", sourceSHA + "^{tree}").toString().trim();
+  const treeSHA = git("rev-parse", sourceSHA + "^{tree}")
+    .toString()
+    .trim();
   const tree = {
     ...parseCompleteTree({ sha: treeSHA, truncated: false, tree: rawEntries }, treeSHA),
     revision: sourceSHA,

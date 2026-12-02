@@ -55,6 +55,8 @@ import {
   callerWorkflowBytes,
   assertCallerWorkflow,
   assertInstaller,
+  assertInstallerCommitChain,
+  assertCallerAddition,
   blobSHA,
   checkOrdinarySource,
   type InstallationSnapshot,
@@ -78,7 +80,7 @@ import {
   EVIDENCE_WORKFLOW_BLOB,
   type EvidenceTarget,
   type EvidenceWait,
-} from "./runtime-admission-source-successor-v15-evidence.ts";
+} from "./runtime-admission-source-successor-v18-evidence.ts";
 import type { InstallationBinding } from "./runtime-admission-source-successor-v18-target.ts";
 import { BOOTSTRAP_INPUTS } from "./runtime-admission-source-successor-v14.ts";
 
@@ -86,12 +88,15 @@ void test("formatter capture validates unknown provider bytes against the exact 
   const bytes = Buffer.from("Isolated formatter input bytes\n");
   const expected = { path: "docs/fixture.json", blob: blobSHA(bytes), bytes: bytes.length };
   const valid = {
-    sha: expected.blob, size: expected.bytes, encoding: "base64",
+    sha: expected.blob,
+    size: expected.bytes,
+    encoding: "base64",
     content: bytes.toString("base64"),
   };
   assert.deepEqual(validateCapturedMainBlob(valid, expected), bytes);
   for (const invalid of [
-    null, [],
+    null,
+    [],
     { ...valid, sha: "0".repeat(40) },
     { ...valid, size: expected.bytes + 1 },
     { ...valid, encoding: "utf-8" },
@@ -106,7 +111,8 @@ void test("formatter report refuses unsuccessful or differently owned command re
   const valid = { command: "format:check", status: "passed", exitCode: 0 };
   assert.equal(assertFormatGateReport(valid).exitCode, 0);
   for (const invalid of [
-    null, [],
+    null,
+    [],
     { ...valid, command: "typecheck" },
     { ...valid, status: "failed" },
     { ...valid, exitCode: 1 },
@@ -118,37 +124,53 @@ void test("formatter report refuses unsuccessful or differently owned command re
 
 void test("formatter source closure includes its strict helper without extending installer scope", () => {
   const helper = "scripts/runtime-admission-v18-format-preparation.ts";
-  assert.equal(FORMAT_SOURCE_PATHS.length, 28);
-  assert.equal(new Set(FORMAT_SOURCE_PATHS).size, 28);
+  assert.equal(FORMAT_SOURCE_PATHS.length, 29);
+  assert.equal(new Set(FORMAT_SOURCE_PATHS).size, 29);
   assert.ok(FORMAT_SOURCE_PATHS.includes(helper));
   assert.ok(SOURCE_INPUTS.includes(helper));
   assert.ok(SOURCE_INPUTS.every((path) => FORMAT_SOURCE_PATHS.includes(path)));
   assert.equal(MAIN_FORMAT_IMAGES.length, 3);
   assert.equal(new Set(MAIN_FORMAT_IMAGES.map((image) => image.path)).size, 3);
-  assert.deepEqual(MAIN_FORMAT_IMAGES.map((image) => image.path), SOURCE_COVERAGE_PATHS);
+  assert.deepEqual(
+    MAIN_FORMAT_IMAGES.map((image) => image.path),
+    SOURCE_COVERAGE_PATHS,
+  );
   assert.ok(!FIXED_INSTALLER_PATHS.includes(helper));
-  assert.equal(FIXED_INSTALLER_PATHS.length, 21);
-  assert.equal(INSTALLER_PATHS.length, 22);
+  assert.equal(FIXED_INSTALLER_PATHS.length, 22);
+  assert.equal(INSTALLER_PATHS.length, 23);
   assert.ok(FORMAT_SOURCE_PATHS.every((path) => !path.includes("source-successor-v15")));
 });
 
 void test("formatter helper runs only after the real owning strict typecheck", async () => {
-  const bytes = await readFile(new URL(
-    "../.github/workflows/runtime-admission-source-successor-v18-full-preparation.yml",
-    import.meta.url,
-  ), "utf8");
+  const bytes = await readFile(
+    new URL(
+      "../.github/workflows/runtime-admission-source-successor-v18-full-preparation.yml",
+      import.meta.url,
+    ),
+    "utf8",
+  );
   const raw: unknown = parseYaml(bytes);
   const workflow = mapping(raw);
   assert.deepEqual(mapping(workflow.permissions), { contents: "read" });
-  const jobs = mapping(workflow.jobs), format = mapping(jobs.format), native = mapping(jobs.native);
-  assert.equal(format.if, "github.ref == 'refs/heads/prep/runtime-admission-security-v18-format-20261202'");
-  assert.equal(native.if, "github.ref == 'refs/heads/prep/runtime-admission-security-v18-20261202'");
+  const jobs = mapping(workflow.jobs),
+    format = mapping(jobs.format),
+    native = mapping(jobs.native);
+  assert.equal(
+    format.if,
+    "github.ref == 'refs/heads/prep/runtime-admission-security-v18-format-20261202'",
+  );
+  assert.equal(
+    native.if,
+    "github.ref == 'refs/heads/prep/runtime-admission-security-v18-20261202'",
+  );
   const steps = array(format.steps).map(mapping);
   const compile = steps.findIndex((step) => step.run === "pnpm quality:typecheck");
-  const capture = steps.findIndex((step) =>
-    step.run === "node scripts/runtime-admission-v18-format-preparation.ts capture");
-  const write = steps.findIndex((step) =>
-    step.run === "node scripts/runtime-admission-v18-format-preparation.ts format");
+  const capture = steps.findIndex(
+    (step) => step.run === "node scripts/runtime-admission-v18-format-preparation.ts capture",
+  );
+  const write = steps.findIndex(
+    (step) => step.run === "node scripts/runtime-admission-v18-format-preparation.ts format",
+  );
   assert.ok(compile >= 0 && capture > compile && write > capture);
   for (const index of [compile, capture, write]) {
     assert.equal(steps[index]?.["continue-on-error"], undefined);
@@ -157,8 +179,9 @@ void test("formatter helper runs only after the real owning strict typecheck", a
   assert.deepEqual(Object.keys(mapping(steps[capture]?.env)), ["READ_TOKEN"]);
   assert.equal(steps[write]?.env, undefined);
   assert.ok(!bytes.includes("node --input-type=module"));
-  const toolingRaw: unknown = JSON.parse(await readFile(
-    new URL("../tsconfig.tooling.json", import.meta.url), "utf8"));
+  const toolingRaw: unknown = JSON.parse(
+    await readFile(new URL("../tsconfig.tooling.json", import.meta.url), "utf8"),
+  );
   const tooling = mapping(toolingRaw);
   assert.equal(mapping(tooling.compilerOptions).strict, true);
   assert.ok(array(tooling.include).includes("scripts/runtime-admission-v18-format-preparation.ts"));
@@ -193,6 +216,7 @@ const binding: InstallationBinding = {
   headRef: "fix/runtime-admission-owner-main-v18-test",
   baseSHA,
   firstCommitSHA: "d".repeat(40),
+  correctionCommitSHA: "e".repeat(40),
   changes: fixed.map((image) => ({
     path: image.path,
     before:
@@ -415,7 +439,7 @@ await test("real team approval and owner-restricted review dismissal cannot be w
   previous.dismissal_restriction = { enabled: false, allowed_actors: [] };
   assert.throws(() => assertMainProtection(main, identity), "superseded owner-main profile");
 });
-await test("V18 preparation adds or rolls back its own context without retiring either current owner", () => {
+await test("V18 finite exchange retains authority and restores native evidence before permanent V4 retirement", () => {
   const { main, identity } = protections();
   const add = planProtectionTransition(main, identity, "add");
   assert.equal(contexts(add.main).length, 6);
@@ -426,13 +450,31 @@ await test("V18 preparation adds or rolls back its own context without retiring 
   assert.deepEqual(removed.identity, identity);
   assert.throws(() => planProtectionTransition(main, identity, "remove"));
   assert.throws(() => planProtectionTransition(add.main, add.identity, "add"));
-  for (const context of [PREDECESSOR_CONTEXT, EVIDENCE_CONTEXT]) {
+  for (const context of [EVIDENCE_CONTEXT]) {
     const reduced = structuredClone(add.main);
-    statusParameters(reduced).required_status_checks =
-      array(statusParameters(reduced).required_status_checks).map(mapping)
-        .filter((check) => check.context !== context);
+    statusParameters(reduced).required_status_checks = array(
+      statusParameters(reduced).required_status_checks,
+    )
+      .map(mapping)
+      .filter((check) => check.context !== context);
     assert.throws(() => assertMainProtection(reduced, identity));
   }
+  assert.throws(() => planProtectionTransition(main, identity, "bridge"));
+  assert.throws(() => planProtectionTransition(main, identity, "retire"));
+  const bridge = planProtectionTransition(add.main, add.identity, "bridge");
+  assert.equal(contexts(bridge.main).length, 4);
+  assert.ok(!contexts(bridge.main).includes(PREDECESSOR_CONTEXT));
+  assert.ok(!contexts(bridge.main).includes(EVIDENCE_CONTEXT));
+  assert.throws(() => planProtectionTransition(bridge.main, bridge.identity, "retire"));
+  assert.throws(() => planProtectionTransition(bridge.main, bridge.identity, "remove"));
+  const restored = planProtectionTransition(bridge.main, bridge.identity, "restore");
+  assert.equal(contexts(restored.main).length, 6);
+  const retired = planProtectionTransition(restored.main, restored.identity, "retire");
+  assert.equal(contexts(retired.main).length, 5);
+  assert.ok(contexts(retired.main).includes(EVIDENCE_CONTEXT));
+  assert.ok(contexts(retired.main).includes(SOURCE_CONTEXT));
+  assert.ok(!contexts(retired.main).includes(PREDECESSOR_CONTEXT));
+  assert.deepEqual(retired.identity, identity);
   const omitChecks = (raw: unknown) => {
     const value = structuredClone(mapping(raw));
     statusParameters(value).required_status_checks = [];
@@ -538,7 +580,7 @@ const pull = () => ({
   merged: false,
   draft: false,
   changed_files: INSTALLER_PATHS.length,
-  commits: 2,
+  commits: 3,
   user: actor,
   base: { ref: "main", sha: baseSHA, repo: repository },
   head: { ref: binding.headRef, sha: headSHA, repo: repository },
@@ -564,13 +606,56 @@ function installerFixture(): InstallationSnapshot {
     callerBytes: caller,
   };
 }
+await test("the installer preserves its reviewed correction and permits only the final canonical caller", () => {
+  const commits = [
+    { sha: binding.firstCommitSHA, parents: [{ sha: baseSHA }] },
+    { sha: binding.correctionCommitSHA, parents: [{ sha: binding.firstCommitSHA }] },
+    { sha: headSHA, parents: [{ sha: binding.correctionCommitSHA }] },
+  ];
+  assertInstallerCommitChain(commits, baseSHA, headSHA, binding);
+  for (const changed of [
+    commits.slice(0, 2),
+    [...commits, { sha: sourceSHA, parents: [{ sha: headSHA }] }],
+    [commits[0], { ...commits[1], sha: sourceSHA }, commits[2]],
+    [commits[0], commits[1], { ...commits[2], parents: [{ sha: baseSHA }] }],
+    [commits[0], commits[1], { ...commits[2], parents: [{ sha: baseSHA }, { sha: sourceSHA }] }],
+  ]) {
+    assert.throws(() => assertInstallerCommitChain(changed, baseSHA, headSHA, binding));
+  }
+  const head = installerFixture().head;
+  const prefix = verified(
+    rawTree([...head.entries.values()].filter((entry) => entry.path !== CALLER_WORKFLOW)),
+    binding.correctionCommitSHA,
+  );
+  assertCallerAddition(prefix, head, sourceSHA, binding);
+  assert.throws(() =>
+    assertCallerAddition({ ...prefix, revision: baseSHA }, head, sourceSHA, binding),
+  );
+  assert.throws(() =>
+    assertCallerAddition(
+      { ...head, revision: binding.correctionCommitSHA },
+      head,
+      sourceSHA,
+      binding,
+    ),
+  );
+  for (const entry of [
+    leaf("README.md", Buffer.from("unrelated change")),
+    leaf("scripts/hidden.ts", Buffer.from("extra executable")),
+    leaf(CALLER_WORKFLOW, Buffer.from("noncanonical caller")),
+  ]) {
+    const entries = new Map(head.entries);
+    entries.set(entry.path, entry);
+    assert.throws(() => assertCallerAddition(prefix, { ...head, entries }, sourceSHA, binding));
+  }
+});
 await test("unbound preparation cannot execute; the installer permits only all reviewed images", () => {
   assert.throws(() => requireInstallationBinding(null));
   assert.equal(requireInstallationBinding(binding), binding);
   assert.throws(() =>
     requireInstallationBinding({ ...binding, changes: binding.changes.slice(1) }),
   );
-  assert.equal(binding.changes.length, 8);
+  assert.equal(binding.changes.length, 22);
   assert.throws(() =>
     requireInstallationBinding({
       ...binding,
@@ -580,7 +665,7 @@ await test("unbound preparation cannot execute; the installer permits only all r
     }),
   );
   const fixture = installerFixture();
-  assert.equal(fixture.files.length, 9);
+  assert.equal(fixture.files.length, 23);
   assert.equal(assertInstaller(fixture, sourceSHA, binding), headSHA);
   for (const field of ["draft", "id", "number", "commits"] as const) {
     const wrong = mapping(structuredClone(pull()));
@@ -633,24 +718,40 @@ await test("unbound preparation cannot execute; the installer permits only all r
 });
 await test("security bootstrap accepts only the exact qualified manager, never a bootstrap downgrade", () => {
   assertPackageManagerVersion("11.28.10");
-  for (const value of ["11.7.0", "11.18.0", "11.20.0", "11.24.0", "11.25.0", "11.28.5", "11.28.10\n", "12.0.0"]) {
+  for (const value of [
+    "11.7.0",
+    "11.18.0",
+    "11.20.0",
+    "11.24.0",
+    "11.25.0",
+    "11.28.5",
+    "11.28.10\n",
+    "12.0.0",
+  ]) {
     assert.throws(() => assertPackageManagerVersion(value));
   }
 });
 
 await test("security bootstrap binds changed manifests and every retained install control to reviewed images", () => {
-  const before = new Map(BOOTSTRAP_INPUTS.map((path) => [
-    path, fixed.find((image) => image.path === path)?.before ?? Buffer.from("Retained " + path + "\n"),
-  ]));
+  const before = new Map(
+    BOOTSTRAP_INPUTS.map((path) => [
+      path,
+      fixed.find((image) => image.path === path)?.before ?? Buffer.from("Retained " + path + "\n"),
+    ]),
+  );
   const leaves = BOOTSTRAP_INPUTS.map((path) =>
-    leaf(path, fixed.find((image) => image.path === path)?.after ?? before.get(path)!));
+    leaf(path, fixed.find((image) => image.path === path)?.after ?? before.get(path)!),
+  );
   const tree = verified(rawTree(leaves), sourceSHA);
   assertBootstrapInputs(tree, before, binding);
   for (const path of BOOTSTRAP_INPUTS) {
-    const changed = verified(rawTree([
-      ...leaves.filter((entry) => entry.path !== path),
-      leaf(path, Buffer.from("Changed bootstrap input\n")),
-    ]), sourceSHA);
+    const changed = verified(
+      rawTree([
+        ...leaves.filter((entry) => entry.path !== path),
+        leaf(path, Buffer.from("Changed bootstrap input\n")),
+      ]),
+      sourceSHA,
+    );
     assert.throws(() => assertBootstrapInputs(changed, before, binding), path);
   }
   const missing = new Map(before);
@@ -659,13 +760,19 @@ await test("security bootstrap binds changed manifests and every retained instal
   const driftedBase = new Map(before);
   driftedBase.set("package.json", Buffer.from("Unreviewed base manifest\n"));
   assert.throws(() => assertBootstrapInputs(tree, driftedBase, binding));
-  assert.throws(() => assertBootstrapInputs(
-    verified(rawTree([...leaves, leaf(".pnpmfile.cjs", Buffer.from("Inert forbidden hook\n"))]), sourceSHA),
-    before, binding,
-  ));
-  assert.equal(SECURITY_INSTALLER_PATHS.length, 13);
-  assert.equal(FIXED_INSTALLER_PATHS.length, 21);
-  assert.equal(INSTALLER_PATHS.length, 22);
+  assert.throws(() =>
+    assertBootstrapInputs(
+      verified(
+        rawTree([...leaves, leaf(".pnpmfile.cjs", Buffer.from("Inert forbidden hook\n"))]),
+        sourceSHA,
+      ),
+      before,
+      binding,
+    ),
+  );
+  assert.equal(SECURITY_INSTALLER_PATHS.length, 14);
+  assert.equal(FIXED_INSTALLER_PATHS.length, 22);
+  assert.equal(INSTALLER_PATHS.length, 23);
   assert.deepEqual(SOURCE_COVERAGE_PATHS, [
     "docs/engineering-quality-profile.json",
     "scripts/check-quality-scope.mjs",
@@ -674,10 +781,15 @@ await test("security bootstrap binds changed manifests and every retained instal
   const extra = structuredClone(binding);
   const unauthorized = {
     path: "pnpm-lock.yaml",
-    before: { blob: blobSHA(before.get("pnpm-lock.yaml")!), size: before.get("pnpm-lock.yaml")!.length },
+    before: {
+      blob: blobSHA(before.get("pnpm-lock.yaml")!),
+      size: before.get("pnpm-lock.yaml")!.length,
+    },
     after: { blob: "e".repeat(40), size: 10 },
   };
-  assert.throws(() => requireInstallationBinding({ ...extra, changes: [...extra.changes, unauthorized] }));
+  assert.throws(() =>
+    requireInstallationBinding({ ...extra, changes: [...extra.changes, unauthorized] }),
+  );
 });
 
 await test("PR authorizing projection ignores only metadata progress timestamps and preserves all decision fields", () => {
@@ -688,39 +800,77 @@ await test("PR authorizing projection ignores only metadata progress timestamps 
   assert.equal(authorizingPullSnapshot(actual), fingerprint);
   assert.equal(original.updated_at, "2026-12-02T19:25:25Z");
   const mutations: ((value: Record<string, unknown>) => void)[] = [
-    (value) => { value.id = binding.pullId + 1; },
-    (value) => { value.number = binding.pullRequest + 1; },
-    (value) => { value.state = "closed"; },
-    (value) => { value.merged = true; },
-    (value) => { value.draft = true; },
-    (value) => { mapping(value.base).sha = sourceSHA; },
-    (value) => { mapping(value.head).sha = sourceSHA; },
-    (value) => { mapping(value.base).ref = "other"; },
-    (value) => { mapping(value.head).ref = "another-head"; },
-    (value) => { value.changed_files = INSTALLER_PATHS.length + 1; },
-    (value) => { value.commits = 3; },
-    (value) => { mapping(value.user).id = 42; },
-    (value) => { mapping(value.user).login = "another-person"; },
-    (value) => { mapping(value.user).type = "Bot"; },
-    (value) => { mapping(mapping(value.head).repo).id = 42; },
+    (value) => {
+      value.id = binding.pullId + 1;
+    },
+    (value) => {
+      value.number = binding.pullRequest + 1;
+    },
+    (value) => {
+      value.state = "closed";
+    },
+    (value) => {
+      value.merged = true;
+    },
+    (value) => {
+      value.draft = true;
+    },
+    (value) => {
+      mapping(value.base).sha = sourceSHA;
+    },
+    (value) => {
+      mapping(value.head).sha = sourceSHA;
+    },
+    (value) => {
+      mapping(value.base).ref = "other";
+    },
+    (value) => {
+      mapping(value.head).ref = "another-head";
+    },
+    (value) => {
+      value.changed_files = INSTALLER_PATHS.length + 1;
+    },
+    (value) => {
+      value.commits = 4;
+    },
+    (value) => {
+      mapping(value.user).id = 42;
+    },
+    (value) => {
+      mapping(value.user).login = "another-person";
+    },
+    (value) => {
+      mapping(value.user).type = "Bot";
+    },
+    (value) => {
+      mapping(mapping(value.head).repo).id = 42;
+    },
   ];
   for (const mutate of mutations) {
     const changed = structuredClone(original);
     mutate(changed);
     let different = false;
-    try { different = authorizingPullSnapshot(changed) !== fingerprint; }
-    catch { different = true; }
+    try {
+      different = authorizingPullSnapshot(changed) !== fingerprint;
+    } catch {
+      different = true;
+    }
     assert.ok(different, "An authorizing-field mutation cannot be metadata-only");
   }
-  assert.deepEqual(
-    JSON.parse(fingerprint) as unknown,
-    [
-      original.id, original.number, original.state, original.merged, original.draft,
-      mapping(original.base).sha, mapping(original.head).sha,
-      mapping(original.base).ref, mapping(original.head).ref,
-      original.changed_files, original.commits, original.user,
-    ],
-  );
+  assert.deepEqual(JSON.parse(fingerprint) as unknown, [
+    original.id,
+    original.number,
+    original.state,
+    original.merged,
+    original.draft,
+    mapping(original.base).sha,
+    mapping(original.head).sha,
+    mapping(original.base).ref,
+    mapping(original.head).ref,
+    original.changed_files,
+    original.commits,
+    original.user,
+  ]);
 });
 
 await test("caller is exact, inputless and pinned to the real source SHA", () => {
@@ -826,6 +976,7 @@ await test("ordinary evaluation really delegates unmodified evidence through pre
     "scripts/compiler-floor.ts",
     "scripts/check-repository-admission.ts",
     "scripts/runtime-admission-source-successor-v18-provider.ts",
+    "scripts/runtime-admission-source-successor-v18-evidence.ts",
     CALLER_WORKFLOW,
   ]) {
     const changed = ordinaryFixture(path);
@@ -912,6 +1063,7 @@ await test("ordinary PRs preserve an installed canonical caller and every presen
     ADR_PATH,
     EVIDENCE_PATH,
     "scripts/runtime-admission-source-successor-v18-provider.ts",
+    "scripts/runtime-admission-source-successor-v18-evidence.ts",
     "scripts/runtime-admission-source-successor-v18-target.ts",
   ]) {
     const changed = leaf(
@@ -1032,11 +1184,17 @@ await test("execution resolves only the real bound PR and rejects invented event
 });
 await test("execution preserves frozen mode-specific workflow refs and actual pull-target coordinates", async () => {
   const sourceApi: GitHubReadApi = { get: async () => pull() };
-  await assert.rejects(() => executionFromEnvironment(
-    sourceApi,
-    { ...environment(), SOURCE_WORKFLOW_REF: REPOSITORY + "/" + SOURCE_WORKFLOW + "@" + sourceSHA },
-    pushEvent(), binding,
-  ));
+  await assert.rejects(() =>
+    executionFromEnvironment(
+      sourceApi,
+      {
+        ...environment(),
+        SOURCE_WORKFLOW_REF: REPOSITORY + "/" + SOURCE_WORKFLOW + "@" + sourceSHA,
+      },
+      pushEvent(),
+      binding,
+    ),
+  );
   const ordinary = {
     ...environment("pull_request_target"),
     SOURCE_WORKFLOW_REF: REPOSITORY + "/" + SOURCE_WORKFLOW + "@" + sourceSHA,
@@ -1046,7 +1204,10 @@ await test("execution preserves frozen mode-specific workflow refs and actual pu
     GITHUB_WORKFLOW_REF: REPOSITORY + "/" + CALLER_WORKFLOW + "@refs/heads/main",
   };
   const event = { repository, pull_request: pull() };
-  assert.equal((await executionFromEnvironment(sourceApi, ordinary, event, binding)).mode, "reusable");
+  assert.equal(
+    (await executionFromEnvironment(sourceApi, ordinary, event, binding)).mode,
+    "reusable",
+  );
   for (const mutation of [
     { GITHUB_REF: "refs/heads/another-base" },
     { GITHUB_SHA: headSHA },
@@ -1054,13 +1215,15 @@ await test("execution preserves frozen mode-specific workflow refs and actual pu
     { SOURCE_WORKFLOW_REF: REPOSITORY + "/" + SOURCE_WORKFLOW + "@" + SOURCE_REF },
     { SOURCE_WORKFLOW_REF: REPOSITORY + "/" + SOURCE_WORKFLOW + "@" + headSHA },
   ]) {
-    await assert.rejects(() => executionFromEnvironment(sourceApi, { ...ordinary, ...mutation }, event, binding));
+    await assert.rejects(() =>
+      executionFromEnvironment(sourceApi, { ...ordinary, ...mutation }, event, binding),
+    );
   }
   const ref = CANARY_REFS[0]!;
   const actualPull = pull();
   actualPull.head.ref = ref.slice("refs/heads/".length);
   const api: GitHubReadApi = {
-    get: async (path) => path.includes("?state=open") ? [actualPull] : actualPull,
+    get: async (path) => (path.includes("?state=open") ? [actualPull] : actualPull),
   };
   const canary = {
     ...environment(),
@@ -1072,10 +1235,17 @@ await test("execution preserves frozen mode-specific workflow refs and actual pu
   };
   const canaryEvent = { ...pushEvent(), ref, after: headSHA };
   assert.equal((await executionFromEnvironment(api, canary, canaryEvent, binding)).mode, "canary");
-  await assert.rejects(() => executionFromEnvironment(api, {
-    ...canary,
-    SOURCE_WORKFLOW_REF: REPOSITORY + "/" + SOURCE_WORKFLOW + "@" + SOURCE_REF,
-  }, canaryEvent, binding));
+  await assert.rejects(() =>
+    executionFromEnvironment(
+      api,
+      {
+        ...canary,
+        SOURCE_WORKFLOW_REF: REPOSITORY + "/" + SOURCE_WORKFLOW + "@" + SOURCE_REF,
+      },
+      canaryEvent,
+      binding,
+    ),
+  );
 });
 
 const evidenceTarget: EvidenceTarget = {
@@ -1173,6 +1343,29 @@ await test("native owner requires the actual original run, attempt, job and deci
     Object.assign(native.run, oldRun);
     Object.assign(native.job, oldJob);
   }
+});
+await test("V18 native endpoint timestamps remain separately bound observations", async () => {
+  const native = nativeFixture();
+  let attemptCreatedAt = "2026-12-01T00:00:01Z";
+  const api: GitHubReadApi = {
+    get: async (path) => {
+      const value = await native.api.get(path);
+      return path.endsWith("/attempts/1")
+        ? { ...mapping(value), created_at: attemptCreatedAt }
+        : value;
+    },
+  };
+  const proof = await verifyNativeEvidence(api, evidenceTarget, instantWait);
+  assert.ok(proof.snapshot.includes(String(native.run.created_at)));
+  assert.ok(proof.snapshot.includes(attemptCreatedAt));
+  await proof.recheck();
+  attemptCreatedAt = "2026-12-01T00:00:02Z";
+  await assert.rejects(proof.recheck, /changed after evaluation/u);
+  attemptCreatedAt = "2026-12-01T00:00:01Z";
+  native.run.created_at = "2026-12-01T00:00:03Z";
+  await assert.rejects(proof.recheck, /changed after evaluation/u);
+  native.run.created_at = "invalid";
+  await assert.rejects(proof.recheck);
 });
 await test("native queue waits honestly for the same original attempt and times out distinctly", async () => {
   const native = nativeFixture();
@@ -1339,7 +1532,10 @@ await test("provider refusal exposes only public rate-limit diagnostics", async 
   );
   assert.equal(fixture.calls.length, 4);
   assert.deepEqual(fixture.waits, [60_000, 60_000, 60_000]);
-  assert.doesNotMatch(fixture.diagnostics.join("\n"), /isolated-unit-token|must-not-log|Authorization/u);
+  assert.doesNotMatch(
+    fixture.diagnostics.join("\n"),
+    /isolated-unit-token|must-not-log|Authorization/u,
+  );
 });
 
 function isPublisherModule(value: unknown): value is { publishSource: typeof publishSource } {
@@ -1375,11 +1571,16 @@ await test("V18 keeps every immutable V15 and borrowed owner image without subst
     ]);
     assert.throws(() => assertPreservedSourceInputs(verified(modified, sourceSHA)), path);
   }
-  const lock = fixtureSourceLock(28593616, "refs/heads/governance/runtime-admission-source-successor-v15");
+  const lock = fixtureSourceLock(
+    28593616,
+    "refs/heads/governance/runtime-admission-source-successor-v15",
+  );
   assert.equal(assertPreservedV15Protection([lock]), 28593616);
   assert.throws(() => assertPreservedV15Protection([{ ...lock, id: 28593617 }]));
   assert.throws(() => assertPreservedV15Protection([{ ...lock, bypass_actors: [OWNER] }]));
-  assert.throws(() => assertPreservedV15Protection([{ ...lock, current_user_can_bypass: "always" }]));
+  assert.throws(() =>
+    assertPreservedV15Protection([{ ...lock, current_user_can_bypass: "always" }]),
+  );
 });
 
 /** A real clean Git checkout exercises assertLocalSource without a production test hook. */
@@ -1401,9 +1602,9 @@ async function publisherFixture(directory: string) {
     runGit("add", "--all");
     runGit(
       "-c",
-      "user.name=Fixture User",
+      "user.name=iliya",
       "-c",
-      "user.email=fixture@example.test",
+      "user.email=iliyazelenkog@gmail.com",
       "-c",
       "commit.gpgsign=false",
       "commit",
@@ -1425,6 +1626,7 @@ async function publisherFixture(directory: string) {
     await writeFile(join(directory, path), bytes);
   }
   const firstCommitSHA = commit("Isolated exact fixed installer images");
+  const correctionCommitSHA = commit("Isolated reviewed installer correction", true);
   await writeFile(join(directory, CALLER_WORKFLOW), callerWorkflowBytes(immutableSHA));
   const installedBase = commit("Isolated canonical immutable caller");
   const ordinaryBytes = Buffer.from("Isolated ordinary README and canonical canary\n");
@@ -1474,6 +1676,7 @@ async function publisherFixture(directory: string) {
     ...binding,
     baseSHA: reviewedBase,
     firstCommitSHA,
+    correctionCommitSHA,
     changes: FIXED_INSTALLER_PATHS.map((path) => {
       const old = beforeTree.tree.find((entry) => entry.path === path),
         installed = base.tree.find((entry) => entry.path === path);
@@ -1550,7 +1753,10 @@ async function publisherFixture(directory: string) {
     [identity.id, identity],
     [123, fixtureSourceLock(123, SOURCE_REF)],
     [28123607, fixtureSourceLock(28123607, previousRef)],
-    [28593616, fixtureSourceLock(28593616, "refs/heads/governance/runtime-admission-source-successor-v15")],
+    [
+      28593616,
+      fixtureSourceLock(28593616, "refs/heads/governance/runtime-admission-source-successor-v15"),
+    ],
   ]);
   const ownJobs = ["qualify", "source"].map((name, index) => ({
     id: 3000 + index,
@@ -1621,7 +1827,10 @@ async function publisherFixture(directory: string) {
           commit: { sha: "72fa7a8af02e9ba7904c912f0bbb457254381002" },
         };
       }
-      if (route === "/branches/" + encodeURIComponent("governance/runtime-admission-source-successor-v15")) {
+      if (
+        route ===
+        "/branches/" + encodeURIComponent("governance/runtime-admission-source-successor-v15")
+      ) {
         return {
           name: "governance/runtime-admission-source-successor-v15",
           protected: true,
@@ -1731,60 +1940,93 @@ await test("collector and publisher bind the actual clean source, both semantic 
   assert.ok(fixture.native.calls.some((path) => path.includes("/runs?")));
   assert.ok(fixture.native.calls.some((path) => path.includes("/runs/1000/attempts/1/jobs?")));
 
-  await t.test("metadata-only progress retains the exact decision, while authorizing drift still fails", async () => {
-    const pullRecord = mapping(fixture.actualPull);
-    const oldUpdated = pullRecord.updated_at;
-    pullRecord.updated_at = "2026-12-02T19:51:59Z";
-    await bound.recheck();
-    assert.equal(bound.observations.latestPRUpdatedAt, "2026-12-02T19:51:59Z");
-    const recollected = await collectSource(fixture.api, fixture.execution, fixture.binding);
-    const sameDecision = await verifySourceDecision(fixture.api, recollected, instantWait);
-    assert.equal(sameDecision.digest, decision.digest);
-    const mutations: ((value: Record<string, unknown>) => void)[] = [
-      (value) => { value.id = fixture.actualPull.id + 1; },
-      (value) => { value.number = fixture.actualPull.number + 1; },
-      (value) => { value.state = "closed"; },
-      (value) => { value.merged = true; },
-      (value) => { value.draft = true; },
-      (value) => { mapping(value.head).sha = headSHA; },
-      (value) => { mapping(value.base).sha = baseSHA; },
-      (value) => { mapping(value.head).ref = "another-head"; },
-      (value) => { value.commits = 2; },
-      (value) => { value.changed_files = 3; },
-      (value) => { mapping(value.user).id = 42; },
-      (value) => { mapping(value.user).type = "Bot"; },
-    ];
-    for (const mutate of mutations) {
-      const before = structuredClone(pullRecord);
-      mutate(pullRecord);
+  await t.test(
+    "metadata-only progress retains the exact decision, while authorizing drift still fails",
+    async () => {
+      const pullRecord = mapping(fixture.actualPull);
+      const oldUpdated = pullRecord.updated_at;
+      pullRecord.updated_at = "2026-12-02T19:51:59Z";
+      await bound.recheck();
+      assert.equal(bound.observations.latestPRUpdatedAt, "2026-12-02T19:51:59Z");
+      const recollected = await collectSource(fixture.api, fixture.execution, fixture.binding);
+      const sameDecision = await verifySourceDecision(fixture.api, recollected, instantWait);
+      assert.equal(sameDecision.digest, decision.digest);
+      const mutations: ((value: Record<string, unknown>) => void)[] = [
+        (value) => {
+          value.id = fixture.actualPull.id + 1;
+        },
+        (value) => {
+          value.number = fixture.actualPull.number + 1;
+        },
+        (value) => {
+          value.state = "closed";
+        },
+        (value) => {
+          value.merged = true;
+        },
+        (value) => {
+          value.draft = true;
+        },
+        (value) => {
+          mapping(value.head).sha = headSHA;
+        },
+        (value) => {
+          mapping(value.base).sha = baseSHA;
+        },
+        (value) => {
+          mapping(value.head).ref = "another-head";
+        },
+        (value) => {
+          value.commits = 2;
+        },
+        (value) => {
+          value.changed_files = 3;
+        },
+        (value) => {
+          mapping(value.user).id = 42;
+        },
+        (value) => {
+          mapping(value.user).type = "Bot";
+        },
+      ];
+      for (const mutate of mutations) {
+        const before = structuredClone(pullRecord);
+        mutate(pullRecord);
+        await assert.rejects(bound.recheck);
+        Object.assign(pullRecord, before);
+      }
+      pullRecord.updated_at = oldUpdated;
+    },
+  );
+  await t.test(
+    "main identity profiles and the complete source-lock census remain live guards",
+    async () => {
+      const originals = [structuredClone(fixture.main), structuredClone(fixture.identity)];
+      statusParameters(fixture.main).strict_required_status_checks_policy = false;
       await assert.rejects(bound.recheck);
-      Object.assign(pullRecord, before);
-    }
-    pullRecord.updated_at = oldUpdated;
-  });
-  await t.test("main identity profiles and the complete source-lock census remain live guards", async () => {
-    const originals = [structuredClone(fixture.main), structuredClone(fixture.identity)];
-    statusParameters(fixture.main).strict_required_status_checks_policy = false;
-    await assert.rejects(bound.recheck);
-    Object.assign(fixture.main, originals[0]);
-    statusParameters(fixture.identity).required_status_checks = [];
-    await assert.rejects(bound.recheck);
-    Object.assign(fixture.identity, originals[1]);
-    fixture.rules.set(87654321, fixtureSourceLock(87654321, "refs/heads/unrelated-frozen-source"));
-    await assert.rejects(bound.recheck, /Source\/run protection changed/u);
-    fixture.rules.delete(87654321);
-    const v15Lock = fixture.rules.get(28593616)!;
-    fixture.rules.set(28593616, { ...mapping(v15Lock), bypass_actors: [OWNER] });
-    await assert.rejects(bound.recheck);
-    fixture.rules.set(28593616, v15Lock);
-    const actualCommit = mapping(fixture.commits[0]);
-    const author = mapping(actualCommit.author);
-    const authorBefore = structuredClone(author);
-    author.type = "Bot";
-    await assert.rejects(bound.recheck);
-    Object.assign(author, authorBefore);
-    await bound.recheck();
-  });
+      Object.assign(fixture.main, originals[0]);
+      statusParameters(fixture.identity).required_status_checks = [];
+      await assert.rejects(bound.recheck);
+      Object.assign(fixture.identity, originals[1]);
+      fixture.rules.set(
+        87654321,
+        fixtureSourceLock(87654321, "refs/heads/unrelated-frozen-source"),
+      );
+      await assert.rejects(bound.recheck, /Source\/run protection changed/u);
+      fixture.rules.delete(87654321);
+      const v15Lock = fixture.rules.get(28593616)!;
+      fixture.rules.set(28593616, { ...mapping(v15Lock), bypass_actors: [OWNER] });
+      await assert.rejects(bound.recheck);
+      fixture.rules.set(28593616, v15Lock);
+      const actualCommit = mapping(fixture.commits[0]);
+      const author = mapping(actualCommit.author);
+      const authorBefore = structuredClone(author);
+      author.type = "Bot";
+      await assert.rejects(bound.recheck);
+      Object.assign(author, authorBefore);
+      await bound.recheck();
+    },
+  );
 
   await t.test("source-job digest mismatch fails before success", async () => {
     fixture.states.length = 0;
@@ -1879,8 +2121,12 @@ type RetryFixtureResponse = {
 
 function retryFixture(responses: RetryFixtureResponse[]) {
   let now = Date.parse("2026-12-02T20:00:00Z");
-  const calls: { url: string; method: string | undefined; authorization: string | null; at: number }[] =
-    [];
+  const calls: {
+    url: string;
+    method: string | undefined;
+    authorization: string | null;
+    at: number;
+  }[] = [];
   const waits: number[] = [];
   const diagnostics: string[] = [];
   const transport: ProviderTransport = {
@@ -1929,11 +2175,14 @@ await test("GET rate-limit recovery waits for the later server deadline and keep
   assert.equal(fixture.calls.length, 2);
   assert.equal(fixture.calls[0]?.url, "https://api.github.com/" + path);
   assert.equal(fixture.calls[1]?.url, fixture.calls[0]?.url);
-  assert.deepEqual(fixture.calls.map((call) => call.method), ["GET", "GET"]);
-  assert.deepEqual(fixture.calls.map((call) => call.authorization), [
-    "Bearer isolated-retry-token",
-    "Bearer isolated-retry-token",
-  ]);
+  assert.deepEqual(
+    fixture.calls.map((call) => call.method),
+    ["GET", "GET"],
+  );
+  assert.deepEqual(
+    fixture.calls.map((call) => call.authorization),
+    ["Bearer isolated-retry-token", "Bearer isolated-retry-token"],
+  );
   assert.equal((fixture.calls[1]?.at ?? 0) - (fixture.calls[0]?.at ?? 0), 121_000);
   assert.match(fixture.diagnostics[0] ?? "", /HTTP 403/u);
   assert.match(fixture.diagnostics[0] ?? "", /"x-ratelimit-remaining":"0"/u);

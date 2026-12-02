@@ -82,10 +82,18 @@ void test("complete test discovery and partition retain mjs, mts and ts exactly 
   assert.deepEqual(partition.frozenV14, [FROZEN_V14_TEST]);
   assert.deepEqual(
     partition.current,
-    expected.filter((path) => path !== FROZEN_SUCCESSOR_TEST && path !== FROZEN_V14_TEST && path !== FROZEN_V4_TEST),
+    expected.filter(
+      (path) =>
+        path !== FROZEN_SUCCESSOR_TEST && path !== FROZEN_V14_TEST && path !== FROZEN_V4_TEST,
+    ),
   );
   assert.deepEqual(
-    [...partition.current, ...partition.historical, ...partition.frozenV4, ...partition.frozenV14].toSorted(),
+    [
+      ...partition.current,
+      ...partition.historical,
+      ...partition.frozenV4,
+      ...partition.frozenV14,
+    ].toSorted(),
     expected,
   );
   assert.throws(
@@ -196,9 +204,12 @@ void test("frozen V14 runs from its exact whole source while current code retain
   assert.ok(partition.current.includes("scripts/runtime-admission-source-successor-v15.test.ts"));
   assert.deepEqual(partition.frozenV14, [FROZEN_V14_TEST]);
   assert.equal(
-    [...partition.current, ...partition.historical, ...partition.frozenV4, ...partition.frozenV14].filter(
-      (path) => path === FROZEN_V14_TEST,
-    ).length,
+    [
+      ...partition.current,
+      ...partition.historical,
+      ...partition.frozenV4,
+      ...partition.frozenV14,
+    ].filter((path) => path === FROZEN_V14_TEST).length,
     1,
   );
 
@@ -288,10 +299,15 @@ assert.equal(await runGovernanceTestBatch(${JSON.stringify([join(f.root, "failur
 );
 
 void test("historical dependency sharing permits only the two reviewed manager selectors", () => {
-  const historical = Buffer.from('{\n  "packageManager": "pnpm@11.18.0",\n  "engines": { "pnpm": ">=11.17.0 <12" },\n  "dependencies": { "owned": "1.2.3" }\n}\n');
-  const current = Buffer.from(historical.toString()
-    .replace('"pnpm@11.18.0"', '"pnpm@11.28.10"')
-    .replace('">=11.17.0 <12"', '">=11.28.10 <12"'));
+  const historical = Buffer.from(
+    '{\n  "packageManager": "pnpm@11.18.0",\n  "engines": { "pnpm": ">=11.17.0 <12" },\n  "dependencies": { "owned": "1.2.3" }\n}\n',
+  );
+  const current = Buffer.from(
+    historical
+      .toString()
+      .replace('"pnpm@11.18.0"', '"pnpm@11.28.10"')
+      .replace('">=11.17.0 <12"', '">=11.28.10 <12"'),
+  );
   assertFrozenV14DependencyControl("package.json", historical, historical);
   assertFrozenV14DependencyControl("package.json", current, historical);
   for (const changed of [
@@ -300,19 +316,22 @@ void test("historical dependency sharing permits only the two reviewed manager s
     current.toString().replace('">=11.28.10 <12"', '">=11.17.0 <12"'),
     current.toString() + "\n",
   ]) {
-    assert.throws(() => assertFrozenV14DependencyControl("package.json", Buffer.from(changed), historical));
+    assert.throws(() =>
+      assertFrozenV14DependencyControl("package.json", Buffer.from(changed), historical),
+    );
   }
   for (const path of ["pnpm-lock.yaml", "pnpm-workspace.yaml", ".npmrc"]) {
     assert.throws(() => assertFrozenV14DependencyControl(path, current, historical));
   }
 });
 
-
 void test("metadata replay retains the exact V4 test and refuses an unlisted or changed test", async () => {
   const bytes = await readFile(join(repository, FROZEN_V4_TEST));
   const allowed = new Map([[FROZEN_V4_TEST, FROZEN_V4_TEST_BLOB]]);
   assertFrozenMetadataTest(FROZEN_V4_TEST, bytes, allowed);
-  assert.throws(() => assertFrozenMetadataTest(FROZEN_V4_TEST, Buffer.concat([bytes, Buffer.from("\n")]), allowed));
+  assert.throws(() =>
+    assertFrozenMetadataTest(FROZEN_V4_TEST, Buffer.concat([bytes, Buffer.from("\n")]), allowed),
+  );
   assert.throws(() => assertFrozenMetadataTest("scripts/not-a-retained-test.ts", bytes, allowed));
   const partition = partitionGovernanceTests(await discoverGovernanceTests());
   assert.deepEqual(partition.frozenV4, [FROZEN_V4_TEST]);
@@ -328,21 +347,36 @@ void test("historical archive verification is data-only and requires exact revie
   };
   assertHistoricalManagerArchive(bytes, descriptor);
   assert.throws(() => assertHistoricalManagerArchive(bytes, null), /not verified/u);
-  assert.throws(() => assertHistoricalManagerArchive(Buffer.concat([bytes, Buffer.from("\n")]), descriptor), /size drift/u);
-  assert.throws(() => assertHistoricalManagerArchive(bytes, { ...descriptor, sha256: "0".repeat(64) }), /hash drift/u);
-  assert.throws(() => assertHistoricalManagerArchive(bytes, {
-    ...descriptor, integrity: "sha512-" + Buffer.alloc(64).toString("base64"),
-  }), /integrity drift/u);
+  assert.throws(
+    () => assertHistoricalManagerArchive(Buffer.concat([bytes, Buffer.from("\n")]), descriptor),
+    /size drift/u,
+  );
+  assert.throws(
+    () => assertHistoricalManagerArchive(bytes, { ...descriptor, sha256: "0".repeat(64) }),
+    /hash drift/u,
+  );
+  assert.throws(
+    () =>
+      assertHistoricalManagerArchive(bytes, {
+        ...descriptor,
+        integrity: "sha512-" + Buffer.alloc(64).toString("base64"),
+      }),
+    /integrity drift/u,
+  );
 });
 
 void test("historical metadata archive census is complete and accepts only ordinary package files", () => {
   const names = ["package/package.json", "package/bin/pnpm.mjs"];
   const details = ["- package/package.json", "- package/bin/pnpm.mjs"];
   assertHistoricalArchiveCensus(names, details);
-  assert.throws(() => assertHistoricalArchiveCensus([...names, names[0]!], [...details, details[0]!]));
+  assert.throws(() =>
+    assertHistoricalArchiveCensus([...names, names[0]!], [...details, details[0]!]),
+  );
   assert.throws(() => assertHistoricalArchiveCensus(names, details.slice(1)));
   assert.throws(() => assertHistoricalArchiveCensus(["outside-package.json", names[1]!], details));
-  assert.throws(() => assertHistoricalArchiveCensus(names, ["l package/package.json", details[1]!]));
+  assert.throws(() =>
+    assertHistoricalArchiveCensus(names, ["l package/package.json", details[1]!]),
+  );
 });
 
 void test("metadata replay stages retain the original deadline and refuse expiry", () => {

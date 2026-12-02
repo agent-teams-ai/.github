@@ -56,6 +56,7 @@ export const FORMAT_SOURCE_PATHS: readonly string[] = Object.freeze([
   "scripts/run-governance-tests.test.ts",
   "scripts/run-governance-tests.ts",
   "scripts/runtime-admission-source-successor-v18-provider.ts",
+  "scripts/runtime-admission-source-successor-v18-evidence.ts",
   "scripts/runtime-admission-source-successor-v18-target.ts",
   "scripts/runtime-admission-source-successor-v18.test.ts",
   "scripts/runtime-admission-source-successor-v18.ts",
@@ -64,24 +65,24 @@ export const FORMAT_SOURCE_PATHS: readonly string[] = Object.freeze([
   "toolchain.config.json",
   "tools/renovate-validation/package.json",
   "tsconfig.runtime-admission-source-successor-v18.json",
-  "tsconfig.tooling.json"
+  "tsconfig.tooling.json",
 ]);
 export const MAIN_FORMAT_IMAGES: readonly MainFormatImage[] = Object.freeze([
   {
-    "path": "docs/engineering-quality-profile.json",
-    "blob": "5cdc84f1cf4e28dc6442c97744ce43432072290f",
-    "bytes": 3370
+    path: "docs/engineering-quality-profile.json",
+    blob: "5cdc84f1cf4e28dc6442c97744ce43432072290f",
+    bytes: 3370,
   },
   {
-    "path": "scripts/check-quality-scope.mjs",
-    "blob": "cec8455ce448bb04941c37459a4cdcb7bdd4770c",
-    "bytes": 31658
+    path: "scripts/check-quality-scope.mjs",
+    blob: "cec8455ce448bb04941c37459a4cdcb7bdd4770c",
+    bytes: 31658,
   },
   {
-    "path": "scripts/check-quality-scope.test.mjs",
-    "blob": "3578463c0f2268e4c2519aeb421521506c3c25ae",
-    "bytes": 33330
-  }
+    path: "scripts/check-quality-scope.test.mjs",
+    blob: "3578463c0f2268e4c2519aeb421521506c3c25ae",
+    bytes: 33330,
+  },
 ]);
 
 const isMapping = (value: unknown): value is Mapping =>
@@ -95,7 +96,10 @@ function string(value: unknown): string {
   return value;
 }
 const gitBlob = (bytes: Buffer): string =>
-  createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
+  createHash("sha1")
+    .update("blob " + bytes.length + "\0")
+    .update(bytes)
+    .digest("hex");
 function describe(bytes: Buffer): ImageDescriptor {
   return {
     bytes: bytes.length,
@@ -133,7 +137,10 @@ export function assertFormatGateReport(raw: unknown): Mapping {
 async function execute(command: string, args: readonly string[], cwd: string): Promise<string> {
   try {
     const result = await runQualityCommand({
-      command, args: [...args], cwd, timeoutMs: 300_000,
+      command,
+      args: [...args],
+      cwd,
+      timeoutMs: 300_000,
     });
     return result.stdout;
   } catch (error) {
@@ -226,9 +233,7 @@ async function resolveFormatter(root: string): Promise<Formatter> {
   );
   assert.equal(mapping(pinsRaw).oxfmt, "0.74.0");
   const moduleRaw: unknown = await import(
-    pathToFileURL(
-      join(ownerRoot, "dist/features/toolchain-execution/adapters/executables.js"),
-    ).href
+    pathToFileURL(join(ownerRoot, "dist/features/toolchain-execution/adapters/executables.js")).href
   );
   const resolver = mapping(moduleRaw).resolveToolExecutable;
   assertResolver(resolver);
@@ -303,7 +308,11 @@ async function collectPostimages(
   for (const path of FORMAT_SOURCE_PATHS) {
     assert.ok((await lstat(join(selected.root, path))).isFile());
     const bytes = await readFile(join(selected.root, path));
-    sourceImages.push({ path, before: describe(requiredBytes(before, path)), after: describe(bytes) });
+    sourceImages.push({
+      path,
+      before: describe(requiredBytes(before, path)),
+      after: describe(bytes),
+    });
     await writeArtifact(selected.artifact, "source/postimages/" + path, bytes, members);
   }
   for (const image of MAIN_FORMAT_IMAGES) {
@@ -336,39 +345,60 @@ async function prepareFormatting(selected: FormatContext): Promise<void> {
   const checkRaw: unknown = JSON.parse(checkOutput);
   assertFormatGateReport(checkRaw);
   const changed = (await git(selected.root, ["diff", "--name-only", "-z", "HEAD"]))
-    .split("\0").filter(Boolean).sort();
+    .split("\0")
+    .filter(Boolean)
+    .toSorted();
   assert.ok(
     changed.every((path) => FORMAT_SOURCE_PATHS.includes(path)),
     "Formatter changed a path outside the closed source set",
   );
-  assert.equal((await git(selected.root, ["ls-files", "--others", "--exclude-standard"])).trim(), "");
+  assert.equal(
+    (await git(selected.root, ["ls-files", "--others", "--exclude-standard"])).trim(),
+    "",
+  );
   const members: (ImageDescriptor & { readonly path: string })[] = [];
   const images = await collectPostimages(selected, before, members);
-  const patch = await git(
-    selected.root,
-    ["diff", "--binary", "--full-index", "HEAD", "--", ...FORMAT_SOURCE_PATHS],
-  );
+  const patch = await git(selected.root, [
+    "diff",
+    "--binary",
+    "--full-index",
+    "HEAD",
+    "--",
+    ...FORMAT_SOURCE_PATHS,
+  ]);
   await writeArtifact(selected.artifact, "source-format.patch", Buffer.from(patch), members);
   await writeArtifact(selected.artifact, "format-check.json", Buffer.from(checkOutput), members);
   const receipt = {
     schemaVersion: 1,
-    purpose: "Reviewable formatting output only; no committed-head full qualification, source admission or installer authorization.",
+    purpose:
+      "Reviewable formatting output only; no committed-head full qualification, source admission or installer authorization.",
     source: {
-      repository: process.env.GITHUB_REPOSITORY, head: selected.head,
-      beforeTree: selected.beforeTree, workflowRef: process.env.GITHUB_WORKFLOW_REF,
-      runId: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT,
+      repository: process.env.GITHUB_REPOSITORY,
+      head: selected.head,
+      beforeTree: selected.beforeTree,
+      workflowRef: process.env.GITHUB_WORKFLOW_REF,
+      runId: process.env.GITHUB_RUN_ID,
+      attempt: process.env.GITHUB_RUN_ATTEMPT,
     },
     tools: {
-      node: process.version, pnpm: "11.28.10", stackToolchain: "0.1.1", oxfmt: "0.74.0",
+      node: process.version,
+      pnpm: "11.28.10",
+      stackToolchain: "0.1.1",
+      oxfmt: "0.74.0",
       preset: describe(await readFile(formatter.preset)),
     },
-    ...images, changedSourcePaths: changed, formatCheck: "passed",
-    fullPreparation: "not-executed", historicalManagerExecution: "not-executed",
+    ...images,
+    changedSourcePaths: changed,
+    formatCheck: "passed",
+    fullPreparation: "not-executed",
+    historicalManagerExecution: "not-executed",
     next: "Review and commit the exact artifact output through ordinary Git before full committed-head preparation.",
   };
   await writeArtifact(
-    selected.artifact, "format-preparation-receipt.json",
-    Buffer.from(JSON.stringify(receipt, null, 2) + "\n"), members,
+    selected.artifact,
+    "format-preparation-receipt.json",
+    Buffer.from(JSON.stringify(receipt, null, 2) + "\n"),
+    members,
   );
   await writeFile(
     join(selected.artifact, "manifest.json"),
@@ -382,6 +412,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const mode = process.argv[2];
   assert.ok(mode === "capture" || mode === "format", "Unknown formatter preparation mode");
   const selected = await context();
-  if (mode === "capture") await captureMainInputs(selected);
-  else await prepareFormatting(selected);
+  if (mode === "capture") {
+    await captureMainInputs(selected);
+  } else {
+    await prepareFormatting(selected);
+  }
 }

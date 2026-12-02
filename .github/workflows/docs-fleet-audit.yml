@@ -3,7 +3,7 @@ name: Qualified Docs Fleet Audit
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 4 * * *'
+    - cron: "17 4 * * *"
 
 permissions:
   actions: read

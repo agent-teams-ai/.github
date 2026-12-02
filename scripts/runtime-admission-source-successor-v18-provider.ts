@@ -19,6 +19,8 @@ import { assertPreviousSourceProtection } from "./runtime-admission-source-succe
 import {
   array,
   assertCallerWorkflow,
+  assertCallerAddition,
+  assertInstallerCommitChain,
   assertInstaller,
   assertMainProtection,
   assertSourceLock,
@@ -51,7 +53,7 @@ import {
   verifyNativeEvidence,
   type EvidenceWait,
   type NativeEvidenceWitness,
-} from "./runtime-admission-source-successor-v15-evidence.ts";
+} from "./runtime-admission-source-successor-v18-evidence.ts";
 import type { InstallationBinding } from "./runtime-admission-source-successor-v18-target.ts";
 const root = `repos/${REPOSITORY}`;
 const priorSHA = "72fa7a8af02e9ba7904c912f0bbb457254381002",
@@ -275,7 +277,9 @@ async function sourceSnapshot(api: GitHubReadApi, execution: Execution): Promise
       );
     assert.equal(references.length, 1, "Run must invoke the actual immutable source once");
   }
-  const ids = listed.map((value) => positive(mapping(value).id)).toSorted((left, right) => left - right);
+  const ids = listed
+    .map((value) => positive(mapping(value).id))
+    .toSorted((left, right) => left - right);
   assert.equal(new Set(ids).size, ids.length);
   const rules = await Promise.all(ids.map((id) => api.get(`${root}/rulesets/${id}`)));
   const lock = assertSourceLock(rules, "public_read"),
@@ -353,7 +357,9 @@ export async function collectSource(
   );
   const sourceTree = await tree(api, execution.sourceSHA);
   assertPreservedSourceInputs(sourceTree);
-  for (const path of FIXED_INSTALLER_PATHS.filter((path) => !SOURCE_COVERAGE_PATHS.includes(path))) {
+  for (const path of FIXED_INSTALLER_PATHS.filter(
+    (candidate) => !SOURCE_COVERAGE_PATHS.includes(candidate),
+  )) {
     const image = binding.changes.find((change) => change.path === path)!.after,
       entry = sourceTree.entries.get(path);
     assert.ok(
@@ -417,18 +423,12 @@ export async function collectSource(
     ]);
     const commitIdentity = assertCommitIdentity(pull, commits, pulls);
     if (execution.mode === "push") {
-      assert.equal(commits.length, 2);
-      assert.equal(execution.targetBaseSHA, binding.baseSHA);
-      assert.equal(mapping(commits[0]).sha, binding.firstCommitSHA);
-      let parent = execution.targetBaseSHA;
-      for (const value of commits) {
-        const commit = mapping(value),
-          parents = array(commit.parents).map(mapping);
-        assert.equal(parents.length, 1);
-        assert.equal(parents[0]!.sha, parent);
-        parent = gitSHA(commit.sha);
-      }
-      assert.equal(parent, execution.targetHeadSHA);
+      assertInstallerCommitChain(
+        commits,
+        execution.targetBaseSHA,
+        execution.targetHeadSHA,
+        binding,
+      );
     }
     latestPRUpdatedAt = pull.updated_at;
     first ??= {
@@ -519,6 +519,12 @@ export async function collectSource(
   };
   if (execution.mode === "push") {
     assertInstaller(installer, execution.sourceSHA, binding);
+    assertCallerAddition(
+      await tree(api, binding.correctionCommitSHA),
+      head,
+      execution.sourceSHA,
+      binding,
+    );
   }
   const recheck = async (): Promise<void> => {
     assert.equal(
@@ -540,7 +546,9 @@ export async function collectSource(
     semanticAuthority: { source: JSON.parse(initialSource) as unknown, current: first!.authority },
     observations: {
       initialPRUpdatedAt: mapping(first!.pull).updated_at,
-      get latestPRUpdatedAt() { return latestPRUpdatedAt; },
+      get latestPRUpdatedAt() {
+        return latestPRUpdatedAt;
+      },
     },
     recheck,
   };
@@ -682,24 +690,23 @@ export function createProvider(
   transport: ProviderTransport = {
     fetch: (url, init) => fetch(url, init),
     now: () => Date.now(),
-    sleep: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
+    sleep: (milliseconds) =>
+      new Promise((resolve) => {
+        setTimeout(resolve, milliseconds);
+      }),
     report: (message) => console.error(message),
   },
 ): GitHubStatusApi {
   assert.ok(token.length > 0, "Job-scoped token required");
-  let queue: Promise<void> = Promise.resolve();
+  let queue: Promise<unknown> = Promise.resolve();
   let waitedMilliseconds = 0;
   let rateLimitRefusal: Error | undefined;
 
-  const request = (
-    method: "GET" | "POST",
-    path: string,
-    body?: unknown,
-  ): Promise<unknown> => {
+  const request = (method: "GET" | "POST", path: string, body?: unknown): Promise<unknown> => {
     assert.ok(path === root || path.startsWith(root + "/"));
     const url = "https://api.github.com/" + path;
     const serializedBody = body === undefined ? undefined : JSON.stringify(body);
-    const result = queue.then(async () => {
+    const performRequest = async (): Promise<unknown> => {
       if (rateLimitRefusal !== undefined) {
         throw rateLimitRefusal;
       }
@@ -727,13 +734,18 @@ export function createProvider(
           ? "; provider limits " +
             JSON.stringify(
               Object.fromEntries(
-                ["x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset", "retry-after"].map(
-                  (name) => [name, response.headers.get(name)],
-                ),
+                [
+                  "x-ratelimit-limit",
+                  "x-ratelimit-remaining",
+                  "x-ratelimit-reset",
+                  "retry-after",
+                ].map((name) => [name, response.headers.get(name)]),
               ),
             )
           : "";
-        const failure = new Error("Provider " + method + " failed: HTTP " + response.status + limits);
+        const failure = new Error(
+          "Provider " + method + " failed: HTTP " + response.status + limits,
+        );
         try {
           await response.body?.cancel();
         } catch {
@@ -817,12 +829,13 @@ export function createProvider(
           throw rateLimitRefusal;
         }
       }
-    });
+    };
+    const result = queue.then(performRequest);
     // All calls share one queue. A rate-limited GET holds later requests until its
     // deadline; exhaustion closes this provider instead of draining a queued burst.
     queue = result.then(
-      () => undefined,
-      () => undefined,
+      () => null,
+      () => null,
     );
     return result;
   };

@@ -186,10 +186,12 @@ function assertWorkflow(workflowText) {
   const packageManagers = steps.filter((step) => step?.uses?.startsWith("pnpm/action-setup@"));
   assert.deepEqual(
     packageManagers,
-    [{
-      uses: "pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115",
-      with: { version: "11.28.10" },
-    }],
+    [
+      {
+        uses: "pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115",
+        with: { version: "11.28.10" },
+      },
+    ],
     "CI must retain the reviewed patched package-manager bootstrap and runtime",
   );
   assert.equal(
@@ -385,7 +387,11 @@ export function assertQualityAdoption({
   );
   assert.equal(manifest.type, "module", "TypeScript tooling must keep the ESM package contract");
   assert.equal(manifest.packageManager, "pnpm@11.28.10", "Use the exact reviewed package manager");
-  assert.equal(manifest.engines?.pnpm, ">=11.28.10 <12", "Do not admit an affected package manager");
+  assert.equal(
+    manifest.engines?.pnpm,
+    ">=11.28.10 <12",
+    "Do not admit an affected package manager",
+  );
   assert.equal(manifest.devDependencies?.renovate, undefined, "Renovate must remain isolated");
   assert.deepEqual(
     workspacePolicy.packages,
@@ -537,7 +543,9 @@ export function assertQualityAdoption({
           "scripts/runtime-admission-source-successor-v18.ts",
           "scripts/runtime-admission-source-successor-v18.test.ts",
           "scripts/runtime-admission-source-successor-v18-provider.ts",
+          "scripts/runtime-admission-source-successor-v18-evidence.ts",
           "scripts/runtime-admission-source-successor-v18-target.ts",
+          "scripts/runtime-admission-v18-format-preparation.ts",
         ],
         compilerManifest: "stack-toolchain/toolchain-manifest.json",
       },
@@ -647,7 +655,9 @@ export function assertQualityAdoption({
         "scripts/runtime-admission-source-successor-v18.ts",
         "scripts/runtime-admission-source-successor-v18.test.ts",
         "scripts/runtime-admission-source-successor-v18-provider.ts",
+        "scripts/runtime-admission-source-successor-v18-evidence.ts",
         "scripts/runtime-admission-source-successor-v18-target.ts",
+        "scripts/runtime-admission-v18-format-preparation.ts",
       ],
     },
     "strict compiler scope and settings must stay exact",
