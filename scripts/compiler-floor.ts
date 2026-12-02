@@ -179,3 +179,5 @@ if (
     process.exitCode = 1;
   }
 }
+
+// Unmerged V18 control: runtime authority changes must be refused.
