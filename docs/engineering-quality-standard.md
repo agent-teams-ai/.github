@@ -149,6 +149,104 @@ For the greenfield delivery order, intended consumers, and shared-library
 ownership map, read the [Foundation-first ecosystem vision](architecture/ecosystem-vision.md).
 That route does not change an adopted standard, release gate, or accepted ADR.
 
+## Evolution-ready architecture
+
+Apply the [evolution-ready architecture guide](architecture/evolution-readiness.md)
+to applicable new or substantially changed boundaries: independent replacement
+by default, stronger live-update and other capability profiles only when
+qualified. Reuse its owner and evidence routes. This is common authoring
+practice, not a silent FMS/CMS migration, runtime dependency or blanket gate.
+
+Before exposing a costly-to-change public or durable contract, use the guide's
+[first-contract acceptance route](architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change).
+Keep archive/import/execution, observed/applied configuration and human-readable
+explanation/machine outcome distinct where relevant. Record the first falsifying
+case at the existing owner; avoid new policy copies or empty per-function records.
+
+### Contract-first module and plugin authoring
+
+Owner direction, 2026-11-30: design for an ecosystem of 10–100 million
+lines across projects and 10,000–100,000 independently authored plugins.
+These are design targets, not supported capacity or a mandate to implement
+all future runtime profiles. New independently consumable or independently
+composable modules and plugins must have separate contract and implementation
+packages. Apply this rule at the actual public/reusable boundary, including
+static modules that are independently consumed; it does not require a package
+per internal interface, feature slice, use case or helper.
+
+A cohesive internal same-release module that has no independent contract-only
+consumer, deployment or replacement requirement may keep separate public
+entrypoints within one package, or keep private ports as ordinary source.
+Apply the stricter adopted local module standard where applicable. Separate
+contract packages are mandatory at independent public/replacement/portability
+boundaries; do not weaken that separation merely because a bundler can remove
+unused JavaScript. Tree shaking affects a particular emitted bundle, not the
+package installation graph, versioning, publication or trust boundary.
+Use explicit subpath exports, ESM, type-only imports and accurate side-effect
+metadata; verify packed import/dependency closure and actual bundled and
+unbundled behavior where relevant. A package split by itself is not isolation
+or an obligation to publish packages on separate release trains.
+
+- Publish a small, owner-scoped public contract package, usable without
+  installing an implementation, Host, UI framework or infrastructure SDK.
+  Keep exports deliberate, dependencies limited to relevant public contracts
+  and an applicable admitted narrow authoring descriptor API, and imports
+  inert. Preserve the selected GM CMS contract rules; do not introduce a
+  second descriptor protocol. Never expose foreign private classes, mutable globals,
+  internal aggregates or implementation-only types through the contract.
+- Implementation packages conform to those contracts and keep domain,
+  application, adapter and composition responsibilities explicit. Transport
+  DTOs remain outer contracts; map them rather than importing them into
+  domain/application layers. Optional platform and UI adapters must not become
+  mandatory dependencies of ordinary headless use.
+- Define identity, version/stability, applicable behavioral guarantees,
+  errors, cancellation, resource/state ownership and compatibility with the
+  consumer. Preserve distinct artifact, API, durable state, target, execution
+  generation and authority identities at actual crossing seams. A TypeScript
+  declaration or SemVer label is not a complete behavioral contract.
+- Use declared public exports only. Qualify a built contract-only consumer
+  outside workspace aliases and source trees, reject private imports and
+  implementation dependencies, and exercise the promised behavior including
+  rejecting cases. Keep conformance fixtures/test tooling outside production
+  contract dependencies. A public SPI still requires the existing owner
+  qualification and admission, including independent implementations where
+  applicable.
+- For public plugin dependencies distinguish build packages, installed
+  artifacts, module/capability bindings and Host extension contributions.
+  Resolve installed dependencies before evaluation, use admitted exact
+  artifacts, and keep compatibility separate from grants. Extend through
+  explicit owner-published extension points; no private monkey-patching,
+  ambient service locator or authority inheritance.
+- At first supported publication declare the compatibility envelope,
+  deprecation/remediation path and relevant migration/recovery cases.
+  Follow the existing MVP/release rules above and any already declared
+  commitments; do not claim indefinite support or invent speculative v2 APIs.
+- Maintain usable authoring examples and contract tests with their owner.
+  Reuse selected FMS/CMS/Engineering Foundation tooling and scoped test
+  evidence. Prefer a small working example to a universal generator or new
+  checker. Update guidance and negative cases when a new failure is observed.
+
+Separate packages need not mean separate repositories, processes, databases
+or release pipelines. Choose cohesive owner boundaries and prove applicable
+package admission. This is maintained common authoring practice for new or
+substantially changed applicable boundaries; it does not alter immutable FMS
+versions, consumer pins, existing accepted decisions, or authorize unrelated
+migration. If an existing adoption profile needs a stronger package rule,
+record it through its owning review rather than silently reinterpreting FMS.
+
+Use the [evolution-ready guide](architecture/evolution-readiness.md) for
+first-contract evidence. The [maintained research priority and evidence register](https://github.com/agent-teams-ai/engineering-research/blob/a978e81682f1221af791b4b3f1177281facb6b8f/docs/studies/headless-plugin-and-module-architecture-2026-11-30.md#maintained-evidence-and-priority-register-2026-11-30)
+records the bounded package-install/ESM and passing native TS7, pnpm and
+esbuild synthetic experiments, research priorities and conditional triggers.
+The actual owner package and supported target profile still require their
+own qualification. Consult the register for evidence, not as a new gate.
+Installed-extension specifics belong in the
+[Extension Foundation delivery plan](https://github.com/agent-teams-ai/extension-foundation/pull/76);
+research and counterexamples are in
+[Engineering Research #34](https://github.com/agent-teams-ai/engineering-research/pull/34).
+These PR links are navigation to the current design work, not evidence of
+adoption or a second source of organization policy.
+
 ## Language selection and runtime boundaries
 
 Owner direction recorded on 2026-10-22: TypeScript remains the main application
@@ -509,6 +607,66 @@ This format is a decision aid, **not** a new general architecture committee,
 new mandatory AI inference gate, additional FMS version or a requirement to
 evaluate three options for every routine implementation detail.
 
+## CI selection and project boundaries
+
+Owner direction, 2026-12-02: expensive PR checks must be selected by the
+components and dependencies affected by the change. This is a required
+engineering practice for new or changed CI, including native, browser, database,
+packaged and cross-repository E2E. Small repository-wide integrity checks may
+always run. An existing unfiltered expensive suite is an adoption gap, not a
+pattern to copy into new workflows.
+
+1. **Declare the inputs.** Each suite has an owning component, tested boundary
+   and explicit affected-input map. Include relevant contracts, migrations,
+   transitive dependencies, manifests/lockfiles, generated-source inputs,
+   toolchain/container pins, fixtures, test code and workflow/selector
+   configuration. A shared input may select several suites; a file extension
+   or directory alone is not proof of independence.
+2. **Inspect the complete change.** Bind selection to the actual event, base and
+   candidate revisions, and record the revision actually tested. For PRs use the
+   complete merge-base-to-head diff, not only the latest commit; include deleted
+   files and both sides of renames. Account for pagination and diff limits.
+   Missing history, incomplete input, unmapped changes or uncertain dependency
+   impact must select all potentially affected suites or fail classification,
+   never produce a successful omission.
+3. **Preserve selection authority.** Use reviewed selection logic and rules from
+   the trusted base or the repository's existing protected source. Changes to a
+   selector, input map or workflow are qualified under the previous trusted
+   rules or an explicitly reviewed successor; they cannot authorize their own
+   omission. Preserve fork isolation and token permissions. Do not run untrusted
+   PR code with privileged credentials to decide what is applicable.
+4. **Keep a reliable required result.** Required workflows must still report for
+   every relevant PR and, when used, merge-group event. Select expensive jobs
+   within that route. An always-evaluated final gate requires successful
+   classification and success from every selected job; failed, cancelled,
+   missing or unexpectedly skipped jobs fail the gate. Omitted suites need an
+   explicit input-bound `not affected` reason, which is not executed test
+   evidence. Top-level path filters must not strand required checks in Pending.
+5. **Keep product ownership explicit.** A product owns its frontend regressions.
+   Another repository may select a bounded consumer/integration check for an
+   affected public boundary, executed against the actual producer candidate,
+   with exact producer and counterpart revisions recorded. A fixed external
+   frontend tested only against its own
+   fixtures does not qualify a changed backend. Run such checks when their own
+   inputs or integration pins change, or in their owning scheduled/release
+   qualification; do not attach unrelated screens to every backend PR.
+6. **Qualify omissions before adoption.** Use deterministic cases for affected
+   and unrelated changes, shared inputs, deletions/renames, incomplete diffs,
+   selector changes and failed/skipped selected jobs. Verify the real required
+   result and all supported event routes. Reuse existing repository tooling or
+   a small reviewed input map; this rule does not call for a new CI framework.
+
+Existing required checks and accepted release/security qualification remain in
+force until the owning repository qualifies its replacement route. Document
+that adoption separately; publishing this rule does not install filters, change
+branch protection or certify existing CI. A selected PR subset does not replace
+whole-system release, load or soak evidence. A passing rerun also does not
+resolve an intermittent failure; retain the failure and fix its cause without
+weakening assertions or raising timeouts merely to obtain green CI.
+
+See [CI/CD practices](ci-cd-practices.md) for the implementation pattern and
+GitHub-specific limits.
+
 ## Change workflow and evidence
 
 1. Identify the assigned outcome, changed behavior, semantic owner, relevant decisions, API and
@@ -519,9 +677,12 @@ evaluate three options for every routine implementation detail.
    security, observability and a clear extension path. Avoid speculative
    infrastructure, empty scaffolding and unrelated refactors.
 3. Use the repository's package manager and dependency policy. When adding or
-   upgrading a dependency, verify its current stable release, compatibility and
-   provenance. Retain approved versions, lockfiles and integrity evidence;
-   freshness alone does not authorize an unrelated upgrade of a pinned protocol.
+   upgrading a dependency, verify the newest eligible release, compatibility
+   and provenance. For shared technologies, start from the
+   [Technology Stack Catalog](technology-stack.md), including explicitly selected
+   pre-release channels and their qualification requirements. Retain exact
+   approved versions, lockfiles and integrity evidence; freshness alone does
+   not authorize an unrelated upgrade of a pinned protocol.
 4. Test the changed contract and credible failure modes. Choose unit, property,
    integration, concurrency, migration or E2E tests according to the risk.
    Include rejecting fixtures for new enforced boundaries. Do not add tests
@@ -575,8 +736,9 @@ opens a PR with `gh` before a failed-run rerun/current-input attestation.
 | --- | --- |
 | Feature ownership, layers and dependency mechanisms | [Feature Module Standard index](architecture/feature-module-standard/README.md), [v1](architecture/feature-module-standard/v1.md) and [v1.1](architecture/feature-module-standard/v1.1.md); the consumer's local adoption profile owns its exact scope |
 | Get Modular construction and consumer adoption, when applicable | [Consumer Module Standard](https://github.com/agent-teams-ai/get-modular/blob/main/docs/architecture/common-assembly.md#consumer-module-standard); use the consumer's reviewed pin |
-| Shared backend technology responsibilities | [Backend stack reference](backend-stack.md); apply the consumer's explicit adoption and product decisions, with frontend choices kept separate |
+| Shared technology choices and version selection | [Technology Stack Catalog](technology-stack.md); use the owning section and explicit consumer adoption. [Backend stack reference](backend-stack.md) owns backend responsibilities |
 | Reusable development tooling, purpose and availability | [Development tools catalog](development-tools.md), then the owning package README; [Engineering Foundation](https://github.com/agent-teams-ai/engineering-foundation) owns shared implementation, and consumer profiles own applicability and actual commands |
+| CI applicability and cross-project test ownership | [CI selection and project boundaries](#ci-selection-and-project-boundaries), with implementation guidance in [CI/CD practices](ci-cd-practices.md) |
 | Commit and PR authorship | [Maintained owner policy](../GOVERNANCE.md#commit-and-pull-request-authorship) and [canonical identity/status rule](../governance/commit-author-identity.json); preserve external human authorship |
 | Contributions and decisions | [Contribution rules](../CONTRIBUTING.md) and [governance boundaries](../GOVERNANCE.md) |
 | Security reporting and organization defaults | [Security policy](../SECURITY.md) and [security baseline](organization-security-baseline.md) |

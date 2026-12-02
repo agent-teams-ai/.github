@@ -92,8 +92,11 @@ use only the relevant capabilities.
 | [Live Module Updates](https://github.com/agent-teams-ai/live-module-updates) | Proposed independently reusable complete update operation and supported replacement profiles | Product hosts supply narrow authority/state/execution primitives; reuse existing resource mechanisms, no second canonical authority |
 | [Agent Runtime](https://github.com/agent-teams-ai/agent-runtime) v3 | Provider-neutral technical execution, sessions, operations, effects, custody, capacity and provider access | Embeddable libraries and qualified runtime hosts; not Team/Task/Run business coordination |
 | [Orchestrator](https://github.com/agent-teams-ai/agent-teams-orchestrator) | Headless collaboration, Teams, Tasks, Runs, business policy and coordination | Standalone, managed and other SDK/API consumers; no commercial Platform requirement in standalone |
+| [Management](https://github.com/agent-teams-ai/agent-teams-management) | Product-neutral common administration and authority mechanisms; see [Management boundary](#management-and-shared-administration) | Reusable domain modules, contracts, SDK and optional administration UI for independent products; exact product ownership migration requires owning successor decisions |
 | [Platform](https://github.com/agent-teams-ai/agent-teams-platform) | Managed tenancy, product authority, commercial access, placement and installation intent | Managed integration through owner contracts; not another Orchestrator or Runtime |
-| Future web, desktop, mobile and CLI products | User experience, presentation, client-owned state and supported extension UI adapters | Public SDKs/ports; shell and rendering choices cannot own business state or force backend framework dependencies |
+| [UI Foundation](https://github.com/agent-teams-ai/ui-foundation) | Independent neutral UI primitives, accessibility, headless interaction and compatible presentation adapters | Selective independent library consumption; no product backend or brand dependency |
+| [Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend) | Product-owned Web/Desktop/Mobile clients, shared feature UI and client state | Public owner SDKs and optional Management/UI Foundation modules; never owns backend authority or requires private Platform dependencies |
+| Agent Teams product distribution (proposed) | Compatible release assembly, packaging, self-hosted setup, upgrades and product E2E | Reuses the common Frontend and published owner artifacts; exact repository/name open; CLI ownership unchanged |
 
 Other products, including ReviewRouter, agent tools, developer tooling and
 independent external applications, are possible consumers of the shared
@@ -106,6 +109,130 @@ in [Native and AOT readiness](../engineering-quality-standard.md#native-and-aot-
 and its [delivery plan](native-readiness-plan.md). Prefer low-friction portable
 boundaries without adding wire contracts to ordinary features. Qualification
 of selected targets and consumer adoption remain separate evidence.
+
+## Management and shared administration
+
+Owner decision, 2026-12-02: adopt an open-source, product-neutral Management
+foundation for common administration and authority. Agent Teams managed and
+standalone compositions are intended consumers, not mandatory dependencies.
+Use repositories grouped by semantic responsibility, not one repository per
+feature or a catch-all shared-modules repository. The public
+[Management repository](https://github.com/agent-teams-ai/agent-teams-management)
+now contains the initial architecture; Product Authority is a capability,
+not a mandatory additional service or repository. This is an accepted
+product direction, not yet an accepted tactical context map, public API,
+package identity, deployment topology, or authorization to implement.
+
+- Platform is the commercial hosted product: customer/commercial relationship,
+  subscription and entitlement policy, billing/payment integration, managed
+  service delivery and placement. It composes or consumes the open Management
+  capabilities; it must not recreate them.
+- Management is the intended owner of common installation/product
+  administration: membership and invitations, access roles, grants, bounded
+  delegation and revocation, tenant administration and product-authority
+  mechanisms. Exact distinctions between customer memberships, tenant
+  lifecycle, product project administration and Orchestrator scope need an
+  owner-by-owner boundary decision. Do not introduce a second grant ledger.
+- Identity remains the owner of shared account/authentication integration;
+  Keycloak authenticates and OpenFGA projects access relations. These are
+  provisional IAM selections subject to OD-012 qualification, not the
+  authoritative product grant store. The configured authority has one
+  owner-local source of truth; feature owners enforce business invariants.
+- Orchestrator owns the semantic organization/team/Task/Run model, operational
+  policy, approval and consumption governance. Runtime owns technical
+  execution, containment and permissions. Management does not become a
+  generic policy engine, a Task engine, a billing engine or a runtime proxy.
+
+Managed SaaS and Standalone Self-Hosted should use the same qualified common
+modules with independent data, deployment trust and composition. Standalone
+must not depend on the closed Platform, its hosted endpoints, account service,
+billing, commercial entitlements or private packages. Fully Local keeps its
+accepted personal single-owner authority direction; do not require enterprise
+IAM infrastructure or a Management process for an unused capability.
+Orchestrator retains its replaceable Authority Provider and consumer-owned
+ports. No product must transit through Management for an operation whose owner
+is elsewhere. Module composition uses the adopted Get Modular profile where
+applicable; a module, package, process and product are distinct.
+
+**Mandatory reuse gate for Platform implementation.** Before planning, coding
+or reviewing a capability, identify its semantic owner and check the Management
+boundary and existing public contracts, SDKs, modules and UI. Where a capability
+has the same semantics in SaaS and self-hosted, design one open, independently
+consumable implementation from the start and compose it in both; do not fork,
+copy, wrap a duplicate domain or implement a temporary Platform-only version
+pending later extraction. SaaS-specific commercial policy and presentation
+remain Platform-owned. If ownership or the shared contract is unresolved,
+record the dependency and resolve the owning decision before implementing that
+overlapping slice; independent accepted work may proceed. Verify reuse and
+dependency direction during review, using existing architecture/CI gates
+where applicable rather than inventing a parallel governance system.
+
+### Selected frontend and neutral foundation owners (2026-12-02)
+
+Both public repository boundaries are now materialized as documentation-only
+checkpoints. [UI Foundation architecture](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/architecture/vision.md)
+owns neutral UI research, independent of Management and Agent Teams.
+[Frontend architecture](https://github.com/agent-teams-ai/agent-teams-frontend/blob/main/docs/architecture/vision.md)
+owns the Agent Teams product clients and shared presentation. Management
+owns product-neutral administration and optional functional admin UI;
+it may consume UI Foundation but never Frontend. Backend owners publish
+their own contracts and remain headless. Platform composes the shared open
+frontend with commercial-only contributions; a self-hosted distribution
+packages the same Web source/artifact and compatible backends, not another
+frontend. Web, Desktop and Mobile are client targets independent of
+deployment profile. Preserve existing CLI ownership.
+
+The exact renderer, package graph, release/installation owner and
+cross-renderer compatibility remain research. Follow the owners'
+[UI Foundation research](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/research/ui-foundation-plan.md),
+[Frontend research](https://github.com/agent-teams-ai/agent-teams-frontend/blob/main/docs/research/frontend-plan.md)
+and [Management authority proposal](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/authority-and-product-boundary.md).
+No production admission, framework selection, accepted ADR replacement or
+managed Docs Protocol qualification follows from the documentation checkpoint.
+
+### Shared administration frontend and research backlog
+
+The owner also selects shared administrative UX as a reuse requirement, not a
+frontend framework or renderer selection. Prefer open reusable headless
+behavior, owner SDKs, feature-level UI modules (members, roles, organization
+settings, policy, budgets, audit, etc.) and compatible presentation components.
+A supported self-hosted template/shell composes the modules with sensible
+defaults and optional layout/navigation/branding customization; SaaS composes
+the same public modules and adds only its commercial and managed-service
+features. UI modules follow their semantic owner, not a rule that every UI
+component belongs in Management. Management may own its administration UI;
+Orchestrator UI continues to consume Orchestrator capabilities. A UI module
+never becomes the authorization source or assumes a hosted endpoint. Shared
+frontend must not import the commercial shell, private SDKs or SaaS credentials.
+
+Research is explicitly required before selecting exact contracts or implementing
+dependent slices. Route evidence and comparisons through Engineering Research
+and the owning product decisions; do not create another full roadmap.
+
+| Research question | Required result |
+| --- | --- |
+| Common/managed domain inventory | Map existing Platform Customer Ownership, Tenancy, Identity, Access and Authority, Project Management and Commercial Access, plus Standalone Authority, to exclusive owners; classify shared mechanisms versus product policy, existing first-slice code, lifecycle and migration. Preserve accepted semantics and identify only necessary successor ADRs. |
+| Shared IAM and governance | Define provider-neutral role/capability catalogs, invitation/member/grant/revoke semantics, separate customer/tenant/team relationships, admin and workload identity, Keycloak/OpenFGA placement and independent trust; test isolation, stale projection, revocation, recovery and local single-owner operation. |
+| Frontend reuse and composition | Compare reusable feature modules, headless controllers/hooks, shared presentation, route/navigation contributions, design tokens and existing accessible UI libraries; compare framework-compatible reuse versus portable behavior across Web/Desktop/Mobile. Decide exact repository/package owners, SDK boundaries and shell customization, not a universal renderer. |
+| Shared client and backend mechanisms | Inventory owner SDKs, session handling, typed commands/queries, validation, errors, pagination, forms, audit read models, localization and configuration. Reuse qualified foundations and public contracts; do not duplicate domain invariants in clients, share private stores, or extract every helper. |
+| Self-hosted template and plugins | Prototype one configurable default admin shell and a SaaS shell; evaluate module availability, explicit contributions, upgrade/customization ergonomics, branding, accessibility, trust/admission and permission enforcement. Reuse Get Modular, Extension Foundation and LMU where qualified; no arbitrary plugin loading or new framework by default. |
+| Conformance and delivery | Prove the same packed artifacts in two independently wired Hosts, including one protected administrative vertical slice, role revoke during active work, independent failure/recovery, unavailable cloud in self-hosted, and SaaS-only billing composition. Confirm public package dependency closure, runtime/renderer compatibility and no duplicate mutation authority. |
+
+For each materially different option, record complexity, reliability,
+confidence /10 and scoped hand-maintained production LOC estimates according
+to the Engineering Quality Standard; retain rejected alternatives and actual
+spike evidence. Qualification of reusable artifacts precedes their dependent
+adoption; no claim of implementation or capacity follows from this record.
+
+Reconcile the new product direction with existing
+[Platform ADR-0007](https://github.com/agent-teams-ai/agent-teams-platform/blob/main/docs/decisions/0007-platform-strategic-context-map-and-first-project-management-slice.md),
+[Platform-Orchestrator boundary](https://github.com/agent-teams-ai/agent-teams-platform/blob/main/docs/architecture/platform-orchestrator-boundary.md),
+[Orchestrator OD-012](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-012-identity-authorization-tenant-isolation.md),
+[OD-023](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-023-agent-organization-model.md) and
+[OD-048](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-048-mixed-human-and-ai-team-participation.md).
+Current accepted context ownership and package admission stay in force until
+the corresponding successor decisions land. No repository creation, production
+migration, framework adoption or qualification status change is implied.
 
 ## Existing independent projects and observed consumers
 
@@ -297,6 +424,11 @@ into business identities, treat all events as durable occurrences, or force
 all code through one global generic type/DI graph. Keep static composition
 plans distinct from per-operation resources. Evaluate the current supported
 Get Modular descriptor-union evidence before proposing compiler changes.
+
+The [evolution-ready architecture guide](evolution-readiness.md) extends the
+above topics with scoped applicability, static authoring defaults, reuse
+owners and deterministic/behavioral qualification routes. It expands no
+selected product profile by publication.
 
 ## Review, evidence and owner decisions
 

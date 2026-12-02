@@ -104,6 +104,50 @@ test("rejects caller-controlled workflow inputs and secret capability", () => {
   assert.throws(() => validateDocsProtocolWorkflow(withSecret, YAML.stringify(withSecret)));
 });
 
+test("requires the authorizer's closed runtime outputs for the executable consumer jobs", () => {
+  assert.equal(
+    workflow.jobs["trusted-authorize"].outputs["qualification-node-version"],
+    "${{ steps.authorization.outputs.qualification-node-version }}",
+  );
+  for (const job of ["trusted-qualification", "docs-protocol-check"]) {
+    for (const selector of [
+      "26.12.1",
+      "${{ inputs.node }}",
+      "${{ env.NODE_VERSION }}",
+      "${{ needs.trusted-authorize.outputs.qualification-profile == 'cohort-v3' && '26.12.1' || '24.21.0' }}",
+    ]) {
+      const changed = clone(workflow);
+      changed.jobs[job].steps.find((step) => step.uses?.startsWith("actions/setup-node@")).with[
+        "node-version"
+      ] = selector;
+      assert.throws(() => validateDocsProtocolWorkflow(changed), /allowlist/u);
+    }
+  }
+  const changed = clone(workflow);
+  changed.jobs["trusted-authorize"].outputs["qualification-node-version"] = "${{ inputs.node }}";
+  assert.throws(() => validateDocsProtocolWorkflow(changed), /allowlist/u);
+  assert.equal(
+    workflow.jobs["trusted-authorize"].outputs["qualification-pnpm-version"],
+    "${{ steps.authorization.outputs.qualification-pnpm-version }}",
+  );
+  for (const selector of [
+    "11.20.0",
+    "11.24.0",
+    "${{ inputs.pnpm }}",
+    "${{ env.PNPM_VERSION }}",
+    "${{ needs.trusted-authorize.outputs.qualification-profile == 'cohort-v3' && '11.24.0' || '11.20.0' }}",
+  ]) {
+    const changedPnpm = clone(workflow);
+    changedPnpm.jobs["trusted-qualification"].steps.find(
+      (step) => step.name === "Set up pnpm for Cohort v2 or v3 trusted qualification tooling",
+    ).with.version = selector;
+    assert.throws(() => validateDocsProtocolWorkflow(changedPnpm), /allowlist/u);
+    const changedOutput = clone(workflow);
+    changedOutput.jobs["trusted-authorize"].outputs["qualification-pnpm-version"] = selector;
+    assert.throws(() => validateDocsProtocolWorkflow(changedOutput), /allowlist/u);
+  }
+});
+
 test("rejects semantic commands in OIDC and changed authority", () => {
   const trustedGate = clone(workflow);
   trustedGate.jobs["trusted-authorize"].steps.push({
@@ -168,7 +212,7 @@ test("dispatches none, legacy, Cohort v2, and generation3 while preserving v2 No
   );
   assert.equal(
     byName.get("Set up pnpm for Cohort v2 or v3 trusted qualification tooling").with.version,
-    "11.20.0",
+    "${{ needs.trusted-authorize.outputs.qualification-pnpm-version }}",
   );
   assert.match(
     byName.get("Run only the exact installed agent-teams-docs qualify CLI").run,
@@ -188,9 +232,9 @@ test("dispatches none, legacy, Cohort v2, and generation3 while preserving v2 No
       .env,
     { DOCS_COHORT_PNPM_EXECUTABLE: "pnpm" },
   );
-  assert.match(
+  assert.equal(
     byName.get("Set up Node for trusted qualification tooling").with["node-version"],
-    /cohort-v3.*26\.11\.1.*24\.21\.0/u,
+    "${{ needs.trusted-authorize.outputs.qualification-node-version }}",
   );
   assert.match(
     byName.get("Bind Cohort v2 or v3 authorized consumer receipt without asserting central CANARY")
@@ -207,7 +251,7 @@ test("dispatches none, legacy, Cohort v2, and generation3 while preserving v2 No
     semantic.steps.find((step) => step.name === "Set up Node for repository semantic gate").with[
       "node-version"
     ],
-    "${{ needs.trusted-authorize.outputs.qualification-profile == 'cohort-v3' && '26.11.1' || '24.21.0' }}",
+    "${{ needs.trusted-authorize.outputs.qualification-node-version }}",
   );
 });
 

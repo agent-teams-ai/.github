@@ -20,6 +20,8 @@ import {
 import { loadJson } from "./governance-policy.mjs";
 import { POLICY_PATH, verifyRecoveryIncident } from "./docs-legacy-admission-recovery.mjs";
 import { PLATFORM_RECOVERY } from "./docs-platform-admission-recovery.mjs";
+import { isB304RegistryIncidentSource, requireB304Pending } from "./docs-b304-registry-incident.ts";
+import { isB304PolicyTransitionSource } from "./docs-b304-policy-transition.ts";
 
 const execFileAsync = promisify(execFile);
 const SHA256_DIGEST = /^sha256:[0-9a-f]{64}$/u;
@@ -1134,8 +1136,7 @@ export async function verifyAdmissionRevision(
   };
 }
 
-export async function verifyDocsAdmissionEvidence(policy, registry, schema, overrides = {}) {
-  const lifecycle = validateDocsQualifiedCohorts(registry, schema, { asOf: overrides.asOf });
+export function createAdmissionEvidenceAdapters(overrides = {}) {
   const adapters = {
     currentTime: async () => new Date().toISOString().replace(/\.\d{3}Z$/u, "Z"),
     getRepository: async (repository) => {
@@ -1171,6 +1172,13 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
     },
     getWorkflowRun: async (repository, runId) => {
       const { stdout } = await command("gh", ["api", `repos/${repository}/actions/runs/${runId}`]);
+      return JSON.parse(stdout);
+    },
+    getWorkflowRunAttempt: async (repository, runId, attempt) => {
+      const { stdout } = await command("gh", [
+        "api",
+        `repos/${repository}/actions/runs/${runId}/attempts/${attempt}`,
+      ]);
       return JSON.parse(stdout);
     },
     readRepositoryFile: async (repository, filePath, revision) => {
@@ -1245,6 +1253,12 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
   adapters.readGitFile ??= adapters.readRepositoryFile;
   delete adapters.asOf;
   delete adapters.requireCredential;
+  return adapters;
+}
+
+export async function verifyDocsAdmissionEvidence(policy, registry, schema, overrides = {}) {
+  const lifecycle = validateDocsQualifiedCohorts(registry, schema, { asOf: overrides.asOf });
+  const adapters = createAdmissionEvidenceAdapters(overrides);
 
   const candidates = policy.repositories.filter(
     (entry) =>
@@ -1484,6 +1498,22 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
             head,
           );
         } else if (
+          matches.at(-1)?.conclusion === "failure" &&
+          overrides.b304Recovery &&
+          isB304RegistryIncidentSource(entry, head)
+        ) {
+          rowResult = requireB304Pending(
+            await overrides.b304Recovery.verify(entry, head, adapters),
+            entry,
+            head,
+          );
+        } else if (
+          matches.at(-1)?.conclusion === "failure" &&
+          overrides.b304PolicyRecovery &&
+          isB304PolicyTransitionSource(entry, head)
+        ) {
+          rowResult = await overrides.b304PolicyRecovery.verify(entry, head, adapters);
+        } else if (
           matches.length === 1 &&
           matches[0].conclusion === "failure" &&
           overrides.recovery
@@ -1633,6 +1663,17 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
         entry,
         pending.source_head,
       );
+    } else if (overrides.b304Recovery && isB304RegistryIncidentSource(entry, pending.source_head)) {
+      requireB304Pending(
+        await overrides.b304Recovery.verify(entry, pending.source_head, adapters),
+        entry,
+        pending.source_head,
+      );
+    } else if (
+      overrides.b304PolicyRecovery &&
+      isB304PolicyTransitionSource(entry, pending.source_head)
+    ) {
+      await overrides.b304PolicyRecovery.verify(entry, pending.source_head, adapters);
     } else {
       await verifyRecoveryIncident(
         await overrides.recovery.getCapability(),
