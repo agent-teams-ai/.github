@@ -14413,6 +14413,40 @@
       "canary_evidence": [],
       "previous_event_digest": "sha256:809e2e874afe183455a444337b3012592c74c38c22f6f9946a5e28f3700e0663",
       "event_digest": "sha256:2baaa55a6f5f5bc8ceffad7a4e223fe4c2f833ab1b5450894da1dd3b3e43f930"
+    },
+    {
+      "sequence": 215,
+      "cohort_id": "docs-2026-12-03-managed-recovery-v3",
+      "state": "VERIFIED",
+      "effective_at": "2026-12-03T14:53:54Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-12-03-managed-recovery-v3/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-12-03-managed-recovery-v3/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/47131844002/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/47131844002/job/144343364384",
+        "https://github.com/agent-teams-ai/.github/blob/b303d81621003b7da8b37bce916bc871f9c24f6d/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:2baaa55a6f5f5bc8ceffad7a4e223fe4c2f833ab1b5450894da1dd3b3e43f930",
+      "event_digest": "sha256:5494be25032687335eee40fbf1e48eae134656610688707a519b9b3bce8ddf4e"
+    },
+    {
+      "sequence": 216,
+      "cohort_id": "docs-2026-12-03-managed-recovery-v3",
+      "state": "QUALIFIED",
+      "effective_at": "2026-12-03T14:53:54Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-12-03-managed-recovery-v3/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-12-03-managed-recovery-v3/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/47131844002/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/47131844002/job/144343364384",
+        "https://github.com/agent-teams-ai/.github/blob/b303d81621003b7da8b37bce916bc871f9c24f6d/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:5494be25032687335eee40fbf1e48eae134656610688707a519b9b3bce8ddf4e",
+      "event_digest": "sha256:2a75dde946ddb535814b92f71ae046965c773d05193a68b74418d1963d5ca77f"
     }
   ]
 }
