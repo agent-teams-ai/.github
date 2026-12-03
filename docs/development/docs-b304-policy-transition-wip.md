@@ -1,13 +1,27 @@
 # Finite b304 policy transition: design and delivery checkpoint
 
-Status: **integrated candidate with bounded ORCH pending retarget, source delivery pending**.
+Status: **local common-five rebind candidate; S20 source delivery and fleet repair pending**.
 
-This checkpoint preserves the Runtime/Token and EF integration published as
-`e2a5370f5fee78c591f48376e2b1c3123264865c` and adds the
-[ORCH pending-retarget amendment](#orch-pending-retarget-amendment-2026-11-29).
-The finite authority now has four null slots. The earlier two-slot design and
-three-slot integration below remain historical evidence; this amended source
-requires its own native gates and finite protected-source binding.
+The current candidate uses the one genuine QUALIFIED
+`docs-2026-12-03-managed-recovery-v3` record/event on actual Central main
+`4c83c7027499226cbc4607232c90b64c24f1414b` (PR #535), shared by exactly Runtime,
+Token, EF, ORCH and Platform. Record digest is
+`sha256:dfcfdfb372460ef30c42a817eb7a3b16a0d0e7fcb13084744dbb839663d07c72`;
+QUALIFIED event digest is
+`sha256:2a75dde946ddb535814b92f71ae046965c773d05193a68b74418d1963d5ca77f`.
+All five authority slots remain null. ORCH's original pending-v3 source guard
+and one-field retarget are retained; the other four slots keep stable31 selection.
+One-active-slot, Runtime-before-Token, freshness, native evidence and the wave
+and ordinary consumer gates remain mandatory. Source S20 is not yet qualified
+or installed, and actual fleet selection/observation remains pending.
+
+The earlier two-/three-/four-slot designs, stable37 and ORCH v5/v6 target
+sections below are historical checkpoints, superseded by the current common
+binding. Their recorded source preparations and Dec1 provider evidence retain
+their original identities and timestamps; none is re-labelled as common-cohort
+source qualification, selection or consumer adoption.
+
+## Historical design and delivery checkpoints
 
 The unbound implementation at `b6222fe7edd972354d97d2d4be291ef0dd007112`
 passed its hosted native and Node 24 suites. This integration preserves that
@@ -453,7 +467,7 @@ the separate delivery route above.
 
 ## ORCH pending-retarget amendment (2026-11-29; superseded v5 proposal)
 
-**Historical only:** the v5 record/event, digests and desired target described in this section were superseded by the actually QUALIFIED `docs-2026-11-29-orchestrator-v6` binding. The current finite owner's accepted literal target is v6 (see [Isolated current target preparation](#isolated-current-target-preparation-2026-11-29-utc) below), not v5. This section preserves the prior reasoning, not an executable selection or current authorization. All four authority slots remain null pending the separately qualified V14 source transition and wave/consumer admission.
+**Historical only:** the v5 record/event, digests and desired target described in this section were superseded by the actually QUALIFIED `docs-2026-11-29-orchestrator-v6` binding. The v6 checkpoint below is also historical and is now superseded by the common-five binding at the top of this document. This section preserves the prior reasoning, not an executable selection or current authorization. All four authority slots remain null pending the separately qualified V14 source transition and wave/consumer admission.
 
 The fourth and final literal slot is `orch`, repository
 `agent-teams-ai/agent-teams-orchestrator` (`1310245598`). The existing Runtime,
@@ -521,6 +535,8 @@ strict, stock lint, format and owning test routes. Prior e2a native successes
 (5,996 current plus 9 frozen tests per Node lane) do not qualify these new bytes.
 
 ## Isolated current target preparation (2026-11-29 UTC)
+
+**Historical v6 checkpoint, superseded by the common-five candidate above.**
 
 This source-only continuation derives the retained 35-path PR #486 candidate at
 `9fe56c877016fa797c1979173d89c21ff4895fad` onto observed Central main
