@@ -8,7 +8,8 @@
       "tsconfig.runtime-admission-source-successor-v15.json",
       "tsconfig.runtime-admission-source-successor-v18.json",
       "tsconfig.runtime-admission-source-successor-v19.json",
-      "tsconfig.runtime-admission-source-successor-v20.json"
+      "tsconfig.runtime-admission-source-successor-v20.json",
+      "tsconfig.runtime-admission-source-successor-v21.json"
     ]
   },
   "lint": {
@@ -83,6 +84,17 @@
       "scripts/runtime-admission-source-successor-v20-tests.ts",
       "scripts/runtime-admission-source-successor-v20.test.ts",
       "scripts/runtime-admission-source-successor-v20.ts",
+      "scripts/runtime-admission-source-successor-v21-bootstrap.ts",
+      "scripts/runtime-admission-source-successor-v21-execution.ts",
+      "scripts/runtime-admission-source-successor-v21-installation.ts",
+      "scripts/runtime-admission-source-successor-v21-provider.test.ts",
+      "scripts/runtime-admission-source-successor-v21-provider.ts",
+      "scripts/runtime-admission-source-successor-v21-target.ts",
+      "scripts/runtime-admission-source-successor-v21-test-fixtures.ts",
+      "scripts/runtime-admission-source-successor-v21-tests.ts",
+      "scripts/runtime-admission-source-successor-v21-transport.ts",
+      "scripts/runtime-admission-source-successor-v21.test.ts",
+      "scripts/runtime-admission-source-successor-v21.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
       "scripts/runtime-admission-source-successor-v4.ts",
       "scripts/runtime-admission-source-successor-v7-owners.test.ts",
@@ -114,6 +126,8 @@
       ".github/workflows/runtime-admission-source-successor-v19.yml",
       ".github/workflows/runtime-admission-source-successor-v20-full-preparation.yml",
       ".github/workflows/runtime-admission-source-successor-v20.yml",
+      ".github/workflows/runtime-admission-source-successor-v21-full-preparation.yml",
+      ".github/workflows/runtime-admission-source-successor-v21.yml",
       "docs/decisions/runtime-admission-source-successor-v18.md",
       "docs/decisions/runtime-admission-source-successor-v19.md",
       "docs/decisions/runtime-admission-source-successor-v20.md",
@@ -253,6 +267,17 @@
       "scripts/runtime-admission-source-successor-v20-tests.ts",
       "scripts/runtime-admission-source-successor-v20.test.ts",
       "scripts/runtime-admission-source-successor-v20.ts",
+      "scripts/runtime-admission-source-successor-v21-bootstrap.ts",
+      "scripts/runtime-admission-source-successor-v21-execution.ts",
+      "scripts/runtime-admission-source-successor-v21-installation.ts",
+      "scripts/runtime-admission-source-successor-v21-provider.test.ts",
+      "scripts/runtime-admission-source-successor-v21-provider.ts",
+      "scripts/runtime-admission-source-successor-v21-target.ts",
+      "scripts/runtime-admission-source-successor-v21-test-fixtures.ts",
+      "scripts/runtime-admission-source-successor-v21-tests.ts",
+      "scripts/runtime-admission-source-successor-v21-transport.ts",
+      "scripts/runtime-admission-source-successor-v21.test.ts",
+      "scripts/runtime-admission-source-successor-v21.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
       "scripts/runtime-admission-source-successor-v4.ts",
       "scripts/runtime-admission-source-successor-v7-owners.test.ts",
@@ -279,6 +304,7 @@
       "tsconfig.runtime-admission-source-successor-v18.json",
       "tsconfig.runtime-admission-source-successor-v19.json",
       "tsconfig.runtime-admission-source-successor-v20.json",
+      "tsconfig.runtime-admission-source-successor-v21.json",
       "tsconfig.tooling.json"
     ]
   }

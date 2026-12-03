@@ -2181,3 +2181,127 @@ void test("Platform source reader admits managed files and refuses unsupported N
   );
   assert.equal(f.calls.length, prior);
 });
+
+void test("metadata-only separate operation changes preserve finite staging authority", async () => {
+  const f = fixture();
+  completeOrchestrator(f);
+  const value = staging(f);
+  let reads = 0;
+  f.state.during = async (event) => {
+    if (event === "staging-controller" && ++reads === 2) {
+      value.state.operationPull.updated_at = "2026-11-28T21:31:00Z";
+      object(value.state.operationPull)["title"] = "Updated review title";
+      object(value.state.operationPull)["body"] = "Updated review description";
+    }
+  };
+  const result = await value.run();
+  assert.ok(reads >= 2);
+  assert.equal(object(result["verification"])["classification"], "authorization_staged");
+  assert.equal(result["capability_created"], false);
+  assert.equal(value.state.operationPull.updated_at, "2026-11-28T21:31:00Z");
+});
+const metadataOperationChanges: ReadonlyArray<readonly [string, (pull: PolicyMapping) => void]> = [
+  [
+    "id",
+    (pull) => {
+      pull["id"] = Number(pull["id"]) + 1;
+    },
+  ],
+  [
+    "number",
+    (pull) => {
+      pull["number"] = Number(pull["number"]) + 1;
+    },
+  ],
+  [
+    "state",
+    (pull) => {
+      pull["state"] = "closed";
+    },
+  ],
+  [
+    "merged",
+    (pull) => {
+      pull["merged"] = true;
+    },
+  ],
+  [
+    "commits",
+    (pull) => {
+      pull["commits"] = Number(pull["commits"]) + 1;
+    },
+  ],
+  [
+    "changed_files",
+    (pull) => {
+      pull["changed_files"] = 2;
+    },
+  ],
+  [
+    "base_sha",
+    (pull) => {
+      object(pull["base"])["sha"] = HEAD;
+    },
+  ],
+  [
+    "head_sha",
+    (pull) => {
+      object(pull["head"])["sha"] = HEAD;
+    },
+  ],
+  [
+    "base_ref",
+    (pull) => {
+      object(pull["base"])["ref"] = "other";
+    },
+  ],
+  [
+    "head_ref",
+    (pull) => {
+      object(pull["head"])["ref"] = "other";
+    },
+  ],
+  [
+    "base_repository_id",
+    (pull) => {
+      object(object(pull["base"])["repo"])["id"] = 1;
+    },
+  ],
+  [
+    "head_repository_id",
+    (pull) => {
+      object(object(pull["head"])["repo"])["id"] = 1;
+    },
+  ],
+  [
+    "base_repository_name",
+    (pull) => {
+      object(object(pull["base"])["repo"])["full_name"] = "foreign/central";
+    },
+  ],
+  [
+    "head_repository_name",
+    (pull) => {
+      object(object(pull["head"])["repo"])["full_name"] = "foreign/central";
+    },
+  ],
+];
+for (const [field, change] of metadataOperationChanges) {
+  void test(
+    "metadata-only allowance still rejects separate operation " + field + " drift",
+    async () => {
+      const f = fixture();
+      completeOrchestrator(f);
+      const value = staging(f);
+      let reads = 0;
+      f.state.during = async (event) => {
+        if (event === "staging-controller" && ++reads === 2) {
+          value.state.operationPull.updated_at = "2026-11-28T21:31:00Z";
+          change(object(value.state.operationPull));
+        }
+      };
+      await assert.rejects(value.run(), /policy PR|operation|Central repository/u);
+      assert.ok(reads >= 2);
+    },
+  );
+}

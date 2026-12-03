@@ -1,0 +1,336 @@
+import assert from "node:assert/strict";
+import {
+  targetPullSnapshot,
+  parseCompleteTree,
+  type CompleteTree,
+  type GitHubReadApi,
+  type ProtectedExecutor,
+} from "./runtime-admission-source-successor-v4.ts";
+import { assertPreviousSourceProtection } from "./runtime-admission-source-successor-v14.ts";
+import {
+  mapping,
+  array,
+  gitSHA,
+  positive,
+  REPOSITORY,
+  REPOSITORY_ID,
+  SOURCE_REF,
+  SOURCE_WORKFLOW,
+  CALLER_WORKFLOW,
+  CANARY_REFS,
+  CANARY_WORKFLOW,
+  FROZEN_V18_SHA,
+  FROZEN_V19_SHA,
+  FROZEN_V20_SHA,
+  PREPARATION_PREDECESSOR_SHA,
+  assertSourceLock,
+  assertPreservedV15Protection,
+  assertPreservedV18Protection,
+  assertPreservedV19Protection,
+  assertPreservedSource20Protection,
+} from "./runtime-admission-source-successor-v21.ts";
+import { requireInstallationBinding } from "./runtime-admission-source-successor-v21-installation.ts";
+import type { InstallationBinding } from "./runtime-admission-source-successor-v21-target.ts";
+export type Execution = Omit<ProtectedExecutor, "sourceTreeSHA">;
+const root = "repos/" + REPOSITORY;
+const priorSHA = "72fa7a8af02e9ba7904c912f0bbb457254381002",
+  priorRef = "governance/runtime-admission-source-successor-v4";
+const preservedRef = "governance/runtime-admission-source-successor-v15";
+export const owner = (raw: unknown): void => {
+  const actor = mapping(raw);
+  assert.ok(actor.type === "User" && actor.id === 13103045 && actor.login === "777genius");
+};
+export const repoIdentity = (raw: unknown): void => {
+  const repo = mapping(raw);
+  assert.ok(
+    repo.id === REPOSITORY_ID &&
+      repo.full_name === REPOSITORY &&
+      repo.default_branch === "main" &&
+      repo.fork === false &&
+      repo.archived === false &&
+      repo.disabled === false,
+  );
+};
+export async function pages(api: GitHubReadApi, path: string): Promise<unknown[]> {
+  const all: unknown[] = [];
+  for (let page = 1; page <= 32; page += 1) {
+    const next = array(
+      await api.get(`${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`),
+    );
+    assert.ok(next.length <= 100);
+    all.push(...next);
+    if (next.length < 100) {
+      return all;
+    }
+  }
+  throw new Error("Provider pagination exceeded bound");
+}
+export async function tree(api: GitHubReadApi, revision: string): Promise<CompleteTree> {
+  const commit = mapping(await api.get(`${root}/git/commits/${gitSHA(revision)}`));
+  assert.equal(commit.sha, revision);
+  const sha = gitSHA(mapping(commit.tree).sha);
+  return {
+    ...parseCompleteTree(await api.get(`${root}/git/trees/${sha}?recursive=true`), sha),
+    revision,
+  };
+}
+/** Source push resolves only the bound installer; callers cannot supply a target. */
+export async function executionFromEnvironment(
+  api: GitHubReadApi,
+  env: NodeJS.ProcessEnv,
+  eventRaw: unknown,
+  provided?: InstallationBinding,
+): Promise<Execution> {
+  const binding = requireInstallationBinding(provided),
+    event = mapping(eventRaw),
+    eventRepo = mapping(event.repository);
+  assert.ok(eventRepo.id === REPOSITORY_ID && eventRepo.full_name === REPOSITORY);
+  assert.equal(env.GITHUB_REPOSITORY, REPOSITORY);
+  assert.equal(env.SOURCE_WORKFLOW_REPOSITORY, REPOSITORY);
+  assert.equal(env.SOURCE_WORKFLOW_PATH, SOURCE_WORKFLOW);
+  const sourceSHA = gitSHA(env.SOURCE_WORKFLOW_SHA),
+    callerWorkflowSHA = gitSHA(env.GITHUB_WORKFLOW_SHA);
+
+  assert.ok(
+    /^[1-9][0-9]*$/u.test(env.GITHUB_RUN_ID ?? "") &&
+      /^[1-9][0-9]*$/u.test(env.GITHUB_RUN_ATTEMPT ?? ""),
+  );
+  const common = {
+    repository: REPOSITORY,
+    sourceRef: SOURCE_REF,
+    sourceSHA,
+    workflowPath: SOURCE_WORKFLOW,
+    runId: positive(Number(env.GITHUB_RUN_ID)),
+    runAttempt: positive(Number(env.GITHUB_RUN_ATTEMPT)),
+    callerWorkflowSHA,
+    callerWorkflowRef: String(env.GITHUB_WORKFLOW_REF),
+  };
+  if (env.GITHUB_EVENT_NAME === "pull_request_target") {
+    const pull = mapping(event.pull_request);
+    targetPullSnapshot(pull, false);
+    assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${sourceSHA}`);
+    assert.equal(env.GITHUB_REF, "refs/heads/main");
+    assert.equal(env.GITHUB_SHA, mapping(pull.base).sha);
+    assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${CALLER_WORKFLOW}@refs/heads/main`);
+    assert.equal(callerWorkflowSHA, mapping(pull.base).sha);
+    return {
+      ...common,
+      mode: "reusable",
+      event: "pull_request_target",
+      pullRequest: positive(pull.number),
+      targetBaseSHA: gitSHA(mapping(pull.base).sha),
+      targetHeadSHA: gitSHA(mapping(pull.head).sha),
+    };
+  }
+  assert.equal(env.GITHUB_EVENT_NAME, "push");
+  assert.equal(event.deleted, false);
+  assert.equal(event.after, env.GITHUB_SHA);
+  assert.equal(event.ref, env.GITHUB_REF);
+  if (event.ref === SOURCE_REF) {
+    assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
+    assert.equal(event.after, sourceSHA);
+    assert.equal(callerWorkflowSHA, sourceSHA);
+    assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
+    const pull = mapping(await api.get(`${root}/pulls/${binding.pullRequest}`));
+    targetPullSnapshot(pull, false);
+    owner(pull.user);
+    assert.equal(pull.id, binding.pullId);
+    assert.equal(mapping(pull.head).ref, binding.headRef);
+    return {
+      ...common,
+      mode: "push",
+      event: "push",
+      pullRequest: binding.pullRequest,
+      targetBaseSHA: gitSHA(mapping(pull.base).sha),
+      targetHeadSHA: gitSHA(mapping(pull.head).sha),
+    };
+  }
+  assert.ok(CANARY_REFS.includes(String(event.ref)));
+  assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${sourceSHA}`);
+  assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${CANARY_WORKFLOW}@${String(event.ref)}`);
+  assert.equal(callerWorkflowSHA, event.after);
+  const matches = (await pages(api, `${root}/pulls?state=open&base=main`))
+    .map(mapping)
+    .filter(
+      (pull) =>
+        mapping(pull.head).sha === event.after &&
+        mapping(pull.head).ref === String(event.ref).slice("refs/heads/".length) &&
+        mapping(mapping(pull.head).repo).full_name === REPOSITORY,
+    );
+  assert.equal(matches.length, 1, "Canary requires one real current open PR");
+  const pull = mapping(await api.get(`${root}/pulls/${positive(matches[0]!.number)}`));
+  targetPullSnapshot(pull, false);
+  owner(pull.user);
+  assert.equal(pull.draft, false);
+  assert.equal(mapping(pull.head).sha, event.after);
+  return {
+    ...common,
+    mode: "canary",
+    event: "push",
+    pullRequest: positive(pull.number),
+    targetBaseSHA: gitSHA(mapping(pull.base).sha),
+    targetHeadSHA: gitSHA(mapping(pull.head).sha),
+  };
+}
+function assertSourceRunPair(run: Record<string, unknown>, current: Record<string, unknown>): void {
+  for (const key of [
+    "id",
+    "run_attempt",
+    "event",
+    "path",
+    "head_sha",
+    "head_branch",
+    "referenced_workflows",
+    "actor",
+  ]) {
+    assert.deepEqual(
+      current[key],
+      run[key],
+      "Current source run differs from executing attempt: " + key,
+    );
+  }
+}
+export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): Promise<string> {
+  const [
+    branchRaw,
+    previousRaw,
+    preservedRaw,
+    frozenV18Raw,
+    frozenV19Raw,
+    frozenV20Raw,
+    runRaw,
+    currentRaw,
+    listed,
+  ] = await Promise.all([
+    api.get(`${root}/branches/${encodeURIComponent(SOURCE_REF.slice("refs/heads/".length))}`),
+    api.get(`${root}/branches/${encodeURIComponent(priorRef)}`),
+    api.get(`${root}/branches/${encodeURIComponent(preservedRef)}`),
+    api.get(
+      `${root}/branches/${encodeURIComponent("governance/runtime-admission-source-successor-v18")}`,
+    ),
+    api.get(
+      `${root}/branches/${encodeURIComponent("governance/runtime-admission-source-successor-v19")}`,
+    ),
+    api.get(
+      root + "/branches/" + encodeURIComponent("governance/runtime-admission-source-successor-v20"),
+    ),
+    api.get(`${root}/actions/runs/${execution.runId}/attempts/${execution.runAttempt}`),
+    api.get(`${root}/actions/runs/${execution.runId}`),
+    pages(api, `${root}/rulesets?includes_parents=true`),
+  ]);
+  const branch = mapping(branchRaw),
+    previous = mapping(previousRaw),
+    preserved = mapping(preservedRaw),
+    frozenV18 = mapping(frozenV18Raw),
+    frozenV19 = mapping(frozenV19Raw),
+    frozenV20 = mapping(frozenV20Raw),
+    run = mapping(runRaw),
+    current = mapping(currentRaw);
+  assertSourceRunPair(run, current);
+  assert.ok(
+    branch.name === SOURCE_REF.slice("refs/heads/".length) &&
+      branch.protected === true &&
+      mapping(branch.commit).sha === execution.sourceSHA,
+    "Defining source is not immutable at executing SHA",
+  );
+  assert.ok(
+    previous.name === priorRef &&
+      previous.protected === true &&
+      mapping(previous.commit).sha === priorSHA,
+    "Frozen V4 source changed",
+  );
+  assert.ok(
+    preserved.name === preservedRef &&
+      preserved.protected === true &&
+      mapping(preserved.commit).sha === PREPARATION_PREDECESSOR_SHA,
+    "Frozen V15 source changed",
+  );
+  assert.ok(
+    frozenV18.name === "governance/runtime-admission-source-successor-v18" &&
+      frozenV18.protected === true &&
+      mapping(frozenV18.commit).sha === FROZEN_V18_SHA,
+    "Frozen V18 source changed",
+  );
+  assert.ok(
+    frozenV19.name === "governance/runtime-admission-source-successor-v19" &&
+      frozenV19.protected === true &&
+      mapping(frozenV19.commit).sha === FROZEN_V19_SHA,
+    "Frozen V19 source changed",
+  );
+  assert.ok(
+    frozenV20.name === "governance/runtime-admission-source-successor-v20" &&
+      frozenV20.protected === true &&
+      mapping(frozenV20.commit).sha === FROZEN_V20_SHA,
+    "Frozen Source20 source changed",
+  );
+  const repository = mapping(run.repository);
+  assert.ok(repository.id === REPOSITORY_ID && repository.full_name === REPOSITORY);
+  assert.ok(
+    run.id === execution.runId &&
+      run.run_attempt === execution.runAttempt &&
+      run.event === execution.event,
+  );
+  if (execution.mode === "push") {
+    owner(run.actor);
+    assert.ok(
+      run.path === SOURCE_WORKFLOW &&
+        run.head_sha === execution.sourceSHA &&
+        run.head_branch === SOURCE_REF.slice("refs/heads/".length),
+    );
+  } else {
+    assert.equal(run.path, execution.mode === "canary" ? CANARY_WORKFLOW : CALLER_WORKFLOW);
+    assert.equal(run.head_sha, execution.targetHeadSHA);
+    if (execution.mode === "canary") {
+      owner(run.actor);
+      assert.equal(
+        execution.callerWorkflowRef,
+        `${REPOSITORY}/${CANARY_WORKFLOW}@refs/heads/${String(run.head_branch)}`,
+      );
+    }
+    const references = array(run.referenced_workflows)
+      .map(mapping)
+      .filter(
+        (value) =>
+          value.path === `${REPOSITORY}/${SOURCE_WORKFLOW}@${execution.sourceSHA}` &&
+          value.sha === execution.sourceSHA,
+      );
+    assert.equal(references.length, 1, "Run must invoke the actual immutable source once");
+  }
+  const ids = listed
+    .map((value) => positive(mapping(value).id))
+    .toSorted((left, right) => left - right);
+  assert.equal(new Set(ids).size, ids.length);
+  const rules = await Promise.all(ids.map((id) => api.get(`${root}/rulesets/${id}`)));
+  const lock = assertSourceLock(rules, "public_read"),
+    prior = assertPreviousSourceProtection(rules, "public_read"),
+    preservedLock = assertPreservedV15Protection(rules, "public_read"),
+    frozenV18Lock = assertPreservedV18Protection(rules, "public_read"),
+    frozenV19Lock = assertPreservedV19Protection(rules, "public_read"),
+    frozenV20Lock = assertPreservedSource20Protection(rules, "public_read");
+  return JSON.stringify({
+    source: branch,
+    previous,
+    preserved,
+    frozenV18,
+    frozenV19,
+    frozenV20,
+    frozenV20Lock: rules.find((value) => mapping(value).id === frozenV20Lock),
+    frozenV19Lock: rules.find((value) => mapping(value).id === frozenV19Lock),
+    frozenV18Lock: rules.find((value) => mapping(value).id === frozenV18Lock),
+    rulesetIds: ids,
+    rulesets: rules,
+    run: [
+      run.id,
+      run.run_attempt,
+      run.event,
+      run.path,
+      run.head_sha,
+      run.head_branch,
+      run.referenced_workflows,
+      run.actor,
+    ],
+    lock: rules.find((value) => mapping(value).id === lock),
+    prior: rules.find((value) => mapping(value).id === prior),
+    preservedLock: rules.find((value) => mapping(value).id === preservedLock),
+  });
+}

@@ -791,3 +791,88 @@ for (const [label, change] of [
     assert.equal(result.writes.size, 0);
   });
 }
+
+for (const when of ["before", "during"]) {
+  test(
+    "metadata-only " + when + " materialization preserves exact admission authority",
+    async () => {
+      const result = await fixture((state) => {
+        const edit = () => {
+          state.live.updated_at = "2026-09-08T12:01:00Z";
+          state.live.title = "Updated review title";
+          state.live.body = "Updated review description";
+        };
+        if (when === "before") edit();
+        else state.afterMaterialize = edit;
+      });
+      assert.deepEqual(result.failures, []);
+      assert.equal(result.outputs.get("mode"), "admission");
+      assert.equal(result.writes.size, 4);
+      assert.equal(result.live.updated_at, "2026-09-08T12:01:00Z");
+    },
+  );
+}
+const metadataAuthorityChanges = {
+  id: (pull) => {
+    pull.id++;
+  },
+  number: (pull) => {
+    pull.number++;
+  },
+  state: (pull) => {
+    pull.state = "closed";
+  },
+  merged: (pull) => {
+    pull.merged = true;
+  },
+  commits: (pull) => {
+    pull.commits++;
+  },
+  changed_files: (pull) => {
+    pull.changed_files++;
+  },
+  base_sha: (pull) => {
+    pull.base.sha = "c".repeat(40);
+  },
+  head_sha: (pull) => {
+    pull.head.sha = "c".repeat(40);
+  },
+  base_ref: (pull) => {
+    pull.base.ref = "other";
+  },
+  head_ref: (pull) => {
+    pull.head.ref = "other";
+  },
+  base_repository_id: (pull) => {
+    pull.base.repo.id++;
+  },
+  head_repository_id: (pull) => {
+    pull.head.repo.id++;
+  },
+  base_repository_name: (pull) => {
+    pull.base.repo.full_name = "foreign/central";
+  },
+  head_repository_name: (pull) => {
+    pull.head.repo.full_name = "foreign/central";
+  },
+};
+for (const [field, change] of Object.entries(metadataAuthorityChanges)) {
+  for (const when of ["before", "during"]) {
+    test(
+      "metadata-only allowance still rejects " + field + " drift " + when + " materialization",
+      async () => {
+        const result = await fixture((state) => {
+          const edit = () => {
+            state.live.updated_at = "2026-09-08T12:01:00Z";
+            change(state.live);
+          };
+          if (when === "before") edit();
+          else state.afterMaterialize = edit;
+        });
+        assert.match(result.failures.join("\n"), /Stale admission event\/live PR tuple/u);
+        assert.equal(result.outputs.has("execution-path"), false);
+        assert.equal(result.writes.size, 0);
+      },
+    );
+  }
+}
