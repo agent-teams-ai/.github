@@ -179,3 +179,5 @@ if (
     process.exitCode = 1;
   }
 }
+
+// V19 runtime-owner negative canary; intentionally changes a protected input.
