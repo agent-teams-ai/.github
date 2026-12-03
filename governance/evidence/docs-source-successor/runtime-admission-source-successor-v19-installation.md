@@ -8,15 +8,21 @@ No V19 source SHA, defining run, canary result or protected cutover is asserted.
 Central PR #524 has numeric ID 5618603663 and branch
 `fix/docs-patched-cohort-runtime-20261203`. The observed exact main base is
 `9d52bdf646d3c36d96c19b605928bf5f55154fff`; first commit is
-`1a31e620c4f6135c931c159193a6a4097bffc7ea`. This second commit adds only the
-V19 decision and this record. Its actual SHA and all eleven fixed before/after
-blob images must be bound by the source after commit creation. No future hash
+`1a31e620c4f6135c931c159193a6a4097bffc7ea`. The preserved second commit
+`bcc09f73b4f3af0b5f60fe0ed7a5ba2feae4e3db` adds only the V19 decision and this
+record. This third corrective commit changes those two proposals and the existing
+`verify-docs-consumer-gate.test.mjs` runtime-order assertion. Its actual SHA and
+all twelve cumulative fixed before/after blob images must be bound by the source
+after commit creation. No future hash
 or production placeholder is a binding.
 
-The final third commit must add only the canonical V19 caller pinned to the
-actual qualified source SHA. Ready state, all three ordinary parents, exact
+The final fourth commit must add only the canonical V19 caller pinned to the
+actual qualified source SHA. Ready state, all four ordinary parents, exact
 head/base, full tree, complete file census and genuine original CI are required.
 No unqualified caller artifact is permission to create or push that commit.
+The cumulative final census is thirteen paths; its final full-tree delta is
+caller-only. The first three commits must remain separate and in their exact
+original order, with no waived or collapsed commit.
 
 ## Preserved predecessor evidence
 
@@ -31,8 +37,9 @@ context must first re-enable that caller. No setting is changed here.
 
 ## Remaining executed evidence
 
-- Review exact C1 mechanism images and two-document C2, then bind the actual
-  prefix identities. Include the nine C1 images in the source while keeping
+- Review exact C1 mechanism images, preserved two-document C2 and this narrow
+  three-file C3, then bind all three actual prefix identities. Include the
+  complete twelve fixed images in the source while keeping
   explicitly enumerated source-only coverage metadata distinct from main.
 - Complete the ordinary strict compiler, type-aware lint, format, focused
   accepting/rejecting and whole-source gates with pinned Node26.11.1 and pnpm
@@ -40,7 +47,7 @@ context must first re-enable that caller. No setting is changed here.
   checks cannot replace native exact-version qualification.
 - Add the exact V19 caller/reusable paths to Actions policies19600/19621 in
   allowlist-before-complement order, with consistent full owner readbacks.
-- After real Ready C3 and required original results, create and read back the
+- After real Ready C4 and required original results, create and read back the
   dedicated no-bypass V19 lock and publish its defining ref once. Audit genuine
   original defining qualification, clean positive and both owner-specific
   negative controls. Never merge negative controls or replay uncertain turns.
@@ -58,3 +65,19 @@ no broad image exemption, new authority waiver or generic framework is added.
 No producer/cohort qualification, finite target rebinding, reader adoption or
 PR #510 activation is asserted. Producer #492 is still a candidate until its
 own publication evidence exists. This record does not invent published data.
+
+## Retained failed preparation and corrective boundary
+
+Original V19 preparation 47023995761 failed both pinned Node lanes on source
+`ccf6551f45c1f886192a5cee97d40ee9a7392ebf`. Its two source-only failures concerned
+the physical lint fixture's missing V19 tsconfig and the independently pinned
+current census. Those corrections do not belong to this installer.
+
+The third failure, `declares the exact Node runtime before every owned Docs
+installation`, was independently reproduced on the real C2 installer. Its
+assertion matched only literal pnpm and `DOCS_COHORT_PNPM_V1_BIN`, missing C1's
+exact `DOCS_COHORT_PNPM_CURRENT_BIN` install command. C3 recognizes exactly that
+current binary while retaining the exact setup-node pin, exact24.21.0 runtime
+and ordering assertions. No workflow or runtime policy bytes change here.
+Original C1/C2 history and failed evidence stay retained. Local focused success
+is not admitted Node24/26 full preparation or a qualified V19 source.
