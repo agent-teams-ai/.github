@@ -8,17 +8,20 @@ or control success is assigned here.
 
 ## Observed immutable prefix
 
-| Role | Actual identity |
-| --- | --- |
-| Post-B protected main M | `4c83c7027499226cbc4607232c90b64c24f1414b` |
+| Role                      | Actual identity                            |
+| ------------------------- | ------------------------------------------ |
+| Post-B protected main M   | `4c83c7027499226cbc4607232c90b64c24f1414b` |
 | Historical owner commit H | `f114f5cdab1d8e3d27c08a8f0d94f8fdc6e884ff` |
-| H sole parent | `1784dbe5fcf41e1f3329e8aa0c563fc4346f7f4b` |
-| Neutral integration I | `cf00e2a06ff786ec6e7e2d58bb9ad02d0c7435e1` |
-| I ordered parents | H first; M second |
-| I tree, exactly M tree | `3ed5388f15819e099757c352e009706e7423e5d7` |
-| Bounded owner patch D | `1b689fc23bb5d5ad91129df82602f8ce3545c67b` |
-| D sole parent | I |
-| D tree | `6153f3aa4acbf822ce62ec4f2efd0a94b7a28c83` |
+| H sole parent             | `1784dbe5fcf41e1f3329e8aa0c563fc4346f7f4b` |
+| Neutral integration I     | `cf00e2a06ff786ec6e7e2d58bb9ad02d0c7435e1` |
+| I ordered parents         | H first; M second                          |
+| I tree, exactly M tree    | `3ed5388f15819e099757c352e009706e7423e5d7` |
+| Bounded owner patch D     | `1b689fc23bb5d5ad91129df82602f8ce3545c67b` |
+| D sole parent             | I                                          |
+| D tree                    | `6153f3aa4acbf822ce62ec4f2efd0a94b7a28c83` |
+| Proposal documents P      | `3fa667f970e99e3edf173a3f8881bf2a0d70fcfb` |
+| P sole parent             | D                                          |
+| P tree                    | `79b1260e65c14b75a3af1cebec4fd574a1b2f283` |
 
 H retains its original `Илия <iliyazelenkog@gmail.com>` author and committer
 metadata. New ordinary commits require checked `iliya <iliyazelenkog@gmail.com>`
@@ -67,19 +70,23 @@ rechecks. No arbitrary source-image or workflow exemption is permitted.
 
 ## Remaining bounded sequence
 
-1. Commit only these two proposal documents as P. Bind P's actual SHA after it
-   exists, the entire real H/I/D/P prefix, current exact M base and all nine
-   product plus two document before/after images. Preserve all untouched leaves.
+1. P is already the exact two-document child of D. This ordinary correction R
+   changes only those documents for canonical formatting and the explicit
+   H/I/D/P/R/F history; its sole parent must be P. Bind R's actual SHA/tree after
+   commit creation, the complete ordered prefix, current exact M base and all
+   nine product plus two corrected document images. Preserve every older commit,
+   all untouched leaves and the fixed eleven-path prefix inventory.
 2. Prepare the narrow source using existing stable predecessor helpers and strict
    source coverage. Keep frozen V19/older files, refs and locks unchanged;
    source-only coverage differences must be individually declared metadata.
    Complete independent review, focused accepting/rejecting tests, strict checks
    and full pinned preparation. No local check substitutes for native proof.
 3. Generate the final canonical caller-only commit from the actual successfully
-   prepared source SHA. Prove its sole parent P and sole new caller path by full
+   prepared source SHA. Prove its sole parent R and sole new caller path by full
    tree comparison. This candidate pin is not qualified until its own original
    defining execution authenticates it. Bind the actual Ready PR/head/base and
-   complete ordered commit census; assign no future hashes here.
+   exact six-commit H/I/D/P/R/F census; assign no future hashes here. The final
+   caller adds only the twelfth cumulative path, with no optional/waived commit.
 4. Reconcile Actions policies 19600/19621 consistently, allowlist before complement
    exclusions. Create/read back the dedicated no-bypass immutable source lock
    before first defining-ref publication. Retain original qualify/source/publish

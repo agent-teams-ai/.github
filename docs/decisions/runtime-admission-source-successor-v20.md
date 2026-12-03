@@ -25,13 +25,16 @@ All superseded historical product images have been reconciled to M before D.
 This is an ordered history with a genuine two-parent merge, not V19's four
 linear commits or the old V14 target.
 
-The next ordinary commit P adds only this proposal and its installation record.
-After P exists, the source must bind its actual identity, complete prefix,
-fixed before/after images and tree census. A final, separate commit may add only
-the canonical inputless V20 caller generated from the actual successfully
-prepared source SHA. That pin remains unqualified until its own original
-defining execution authenticates the exact source and final PR history.
-No future commit identity is assigned here.
+Proposal commit P `3fa667f970e99e3edf173a3f8881bf2a0d70fcfb`, sole parent D,
+adds only these two documents; its tree is
+`79b1260e65c14b75a3af1cebec4fd574a1b2f283`.
+This next ordinary correction R changes only these documents for canonical
+formatting and an honest H/I/D/P/R/F history. The source must bind R's actual
+identity and tree after commit creation, the complete ordered prefix and all
+fixed images. The final separate F must be a caller-only child of R, generated
+from the actual successfully prepared source SHA. That pin remains unqualified
+until its own original defining execution authenticates the source and final
+PR history. No future R, F or source identity is assigned here.
 
 ## Finite product boundary
 
