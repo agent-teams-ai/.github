@@ -148,7 +148,7 @@ ownership or Docs Cohort admission.
 
 `pnpm test` uses the native `node:test.run` API and official TAP reporter. Output
 streams directly with backpressure rather than waiting inside the lint helper's
-120-second/4 MiB capture policy. The three partitions share a ten-minute deadline;
+120-second/4 MiB capture policy. The two partitions share a ten-minute deadline;
 failures, cancellation, omitted files and duplicate file completion reject. The
 runner does not scrub environment variables. Native recursive test-worker calls
 reject explicitly rather than silently running no files.
@@ -161,24 +161,7 @@ the original absolute file path and a disposable working directory containing
 workflow YAML files that the test reads relative to cwd. Its imports and Git
 queries still resolve against the real repository and history. No test source,
 workflow, historical hash or verifier implementation is patched or skipped.
-The qualified V14 test `scripts/runtime-admission-source-successor-v14.test.ts`
-is retained exactly as Git blob `213187f9d23a252d802347ba0be25d6e88cce230`.
-Its explicit `HEAD` assertions bind the original finite PR501 images, so it runs
-once from a disposable clean checkout of qualified source
-`eaeac7c457c11460c0158f75e503116a0a4eb025`, tree
-`1c5cfbf0c3c5f48ab29bbd0056a23dfdc188f3bc`. A local shared clone retains the
-complete Git history; original source and test bytes are never patched. The
-runner verifies the current test and complete V14 input roster, including its
-read-only provider helper, still have the same qualified bytes before execution.
-Thus moving the historical test cannot leave changed borrowed helpers untested.
-It links the existing installed dependencies only after root package,
-lock, workspace and npm controls match that source exactly. Cleanup removes only
-the disposable checkout, including on failure. This is historical V14 evidence,
-not a claim that the new B304 production source has the old finite blob identity.
-
-All remaining current tests, including B304 and V15, run once with the actual
-current repository cwd and source. Complete census and exactly-once completion
-checks retain all three partitions; no individual cases are filtered or skipped.
+All remaining current tests run once with the real repository cwd.
 
 `node --test scripts/run-governance-tests.test.ts` verifies the full-extension
 census, exact partition coverage, duplicate/omission rejection, real native
@@ -624,3 +607,18 @@ for the retained two-slot evidence, explicit EF and ORCH amendments, actual
 source size, review findings, validation limits and the finite composite
 source-delivery/restoration route. Consumer preparation, cohort qualification,
 live policy selection and source delivery retain their own ordinary gates.
+
+## Bounded policy 3.3 runtime preparation
+
+The existing strict runtime selector adds exactly policy `3.3.0`, Node `26.12.1`
+and physical pnpm `11.28.10` on Linux x64. Historical tuples retain their exact
+meaning. The maintained [generation 3 mapping](governance/docs-gen3-current-policy-mapping.md#bounded-policy-33-preparation)
+describes physical CLI selection separately from the immutable closure v2
+protocol label and records pending producer and trusted-CI evidence.
+
+The existing large JavaScript evidence verifier and its integration fixtures
+receive localized resolver selection and execution checks. A migration of their
+unrelated network/provenance code would materially expand this correction;
+that code remains outside the strict TypeScript program. No new source entry,
+compiler exclusion or frozen authority change is introduced. Synthetic locks
+prove selection and rejecting behavior, not real pnpm closure equivalence.
