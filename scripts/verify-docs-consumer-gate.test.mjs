@@ -3039,7 +3039,7 @@ test("declares the exact Node runtime before every owned Docs installation", asy
       assert.ok(
         steps.indexOf(nodes[0]) <
           steps.findIndex((step) =>
-            /(?:\bpnpm|"\$DOCS_COHORT_PNPM_V1_BIN") install/u.test(step.run ?? ""),
+            /(?:\bpnpm|"\$DOCS_COHORT_PNPM_(?:V1|CURRENT)_BIN") install/u.test(step.run ?? ""),
           ),
         `${file}:${name} selects Node before installation`,
       );
