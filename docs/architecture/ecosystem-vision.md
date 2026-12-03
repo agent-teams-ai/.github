@@ -96,7 +96,7 @@ use only the relevant capabilities.
 | [Platform](https://github.com/agent-teams-ai/agent-teams-platform) | Managed tenancy, product authority, commercial access, placement and installation intent | Managed integration through owner contracts; not another Orchestrator or Runtime |
 | [UI Foundation](https://github.com/agent-teams-ai/ui-foundation) | Independent neutral UI primitives, accessibility, headless interaction and compatible presentation adapters | Selective independent library consumption; no product backend or brand dependency |
 | [Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend) | Product-owned Web/Desktop/Mobile clients, shared feature UI and client state | Public owner SDKs and optional Management/UI Foundation modules; never owns backend authority or requires private Platform dependencies |
-| Agent Teams product distribution (proposed) | Compatible release assembly, packaging, self-hosted setup, upgrades and product E2E | Reuses the common Frontend and published owner artifacts; exact repository/name open; CLI ownership unchanged |
+| Open Agent Teams product integration and distribution (proposed) | Shared Agent Teams-specific lifecycle/integration features and compatible release assembly, packaging, self-hosted setup, upgrades and product E2E | Reuses common Frontend and public owner artifacts; see [convergence review](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/vision.md#cross-product-architecture-convergence-review--2026-12-03); exact repository/name and ownership handoff open; CLI unchanged |
 
 Other products, including ReviewRouter, agent tools, developer tooling and
 independent external applications, are possible consumers of the shared
@@ -189,6 +189,28 @@ cross-renderer compatibility remain research. Follow the owners'
 and [Management authority proposal](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/authority-and-product-boundary.md).
 No production admission, framework selection, accepted ADR replacement or
 managed Docs Protocol qualification follows from the documentation checkpoint.
+
+### Cross-product convergence review — 2026-12-03
+
+The [Management convergence review](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/vision.md#cross-product-architecture-convergence-review--2026-12-03)
+consolidates the selected neutral Management, Identity, optional server-side
+OpenFGA adapter, UI Foundation and common product Frontend boundaries. It
+identifies one missing *candidate* product owner: open Agent Teams-specific
+product administration (including the shared ProductProject lifecycle if
+qualified) and distribution composition. Prefer one product owner with
+separate feature and assembly packages, not an additional generic foundation
+or a domain hidden in an installer. Working name `agent-teams` or
+`agent-teams-product`; no repository is created and no current accepted
+Platform/Orchestrator ownership is changed by this proposal.
+
+Resolve the actual ProductProject owner with ADR-0007/0008/0080 preserving
+the existing atomic creation, idempotent recovery and single mutation owner.
+Pure standalone Orchestrator remains independently usable without the Agent
+Teams product composition. The [joined first capability journey](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md#joined-first-product-journey--2026-12-03)
+routes the cross-product IAM, frontend, recovery, independent update and
+self-hosted acceptance checks through existing owner plans. No new universal
+registry, service, renderer, governance gate or claim of production
+qualification follows from this review.
 
 ### Shared administration frontend and research backlog
 
