@@ -11,7 +11,7 @@ import { isDeepStrictEqual } from "node:util";
 type Dict = Record<string, unknown>;
 const CLOSURE = "ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e";
 const SOURCES = {
-  runtime: { repository: "agent-teams-ai/agent-runtime", revision: "fa55fa831989f166141bd0d32c5fbb66cf6994bd", tree: "30fc101364d574b00bd61782a9f507acaa65a492", lock: "93c27e5365701e774254fa640723f00ac794063dbff39824af460b98b4308c12", names: ["ajv-formats"] },
+  runtime: { repository: "agent-teams-ai/agent-runtime", revision: "ba7783d57ed48a2864f23384f887048fbc50e67f", tree: "1884232dbafc8e22665e6600525ffe5db89fef7d", lock: "93c27e5365701e774254fa640723f00ac794063dbff39824af460b98b4308c12", names: ["@microsoft/api-extractor"] },
 } as const;
 const TOOLS = [
   { name: "pnpm", version: "11.28.10", sri: "sha512-ZyIW8G4VwQm4VHHUnT++0X5vA+rSWN8Iwr9bSlwzMh6/v1lHa86BMl762has4Kx4VI/Qv816UTaek5GCo91Q5A==" },
@@ -160,7 +160,7 @@ async function main(): Promise<void> {
   try {
     assert.equal(process.platform, "linux", "Resolver is Linux-only; never run on the user host"); assert.equal(process.arch, "x64"); assert.equal(process.versions.node, "24.22.3"); assert.equal(process.env["GITHUB_ACTIONS"], "true");
     assert.equal(process.env["GITHUB_REPOSITORY"], "agent-teams-ai/.github");
-    assert.equal(process.env["GITHUB_EVENT_NAME"], "push"); assert.equal(process.env["GITHUB_REF"], "refs/heads/test/docs-runtime-whole-dedupe-trial-20261203"); const key = args["--selection"]!; assert.ok(Object.hasOwn(SOURCES, key)); const source = SOURCES[key as keyof typeof SOURCES]; const selectedNames: readonly string[] = source.names;
+    assert.equal(process.env["GITHUB_EVENT_NAME"], "push"); assert.equal(process.env["GITHUB_REF"], "refs/heads/test/docs-runtime-catalog-upgrade-trial-20261203"); const key = args["--selection"]!; assert.ok(Object.hasOwn(SOURCES, key)); const source = SOURCES[key as keyof typeof SOURCES]; const selectedNames: readonly string[] = source.names;
     assert.equal(await realpath(consumer), consumer); assert.equal((await git(consumer, "rev-parse", "HEAD")).trim(), source.revision); assert.equal((await git(consumer, "rev-parse", "HEAD^{tree}")).trim(), source.tree); assert.equal((await git(consumer, "status", "--porcelain=v1", "--untracked-files=all")).trim(), "");
     const free = await statfs(consumer, { bigint: true }); report["freeBytesBefore"] = String(free.bavail * free.bsize); assert.ok(free.bavail * free.bsize >= 8n * 1024n ** 3n, "Fresh runner needs at least8GiB before optional materialization");
     const lockBefore = await readFile(join(consumer, "pnpm-lock.yaml")); assert.equal(sha(lockBefore), source.lock); await writeFile(join(out, "before.pnpm-lock.yaml"), lockBefore);
@@ -174,17 +174,19 @@ async function main(): Promise<void> {
     const require = createRequire(import.meta.url), yaml: unknown = require(join(yamlRoot, "dist/index.js")), sem: unknown = require(join(semverRoot, "index.js")), legacy: unknown = await import(pathToFileURL(legacyPath).href); assert.ok(parser(yaml) && semver(sem) && inspector(legacy));
     assert.ok(sem.satisfies(process.versions.node, String(record(manifest["engines"])["node"])));
     assert.ok(sem.satisfies("11.28.10", String(record(manifest["engines"])["pnpm"])));
+    const workspace = record(yaml.parse(await readFile(join(consumer, "pnpm-workspace.yaml"), "utf8"))); assert.equal(record(workspace["catalog"])["@microsoft/api-extractor"], "7.60.2");
     const canonicalBytes = await readFile(resolve(args["--canonical"]!)); assert.equal(sha(canonicalBytes), CLOSURE); const lockBeforeValue = record(yaml.parse(lockBefore.toString("utf8")));
     const inspect = (value: Buffer): Dict => { const observed = legacy.createSelectedLockDraft({ sourceLockBytes: value, closureBytes: canonicalBytes, expectedClosureDigest: `sha256:${CLOSURE}`, yaml, mode: "inspect" }); assert.equal(observed.bytes, undefined); assert.equal(observed.report["selectedLock"], null); return observed.report; };
     await save(out, "collisions-before.json", inspect(lockBefore));
     const pnpm = [process.execPath, join(pnpmRoot, "bin/pnpm.mjs")]; const version = await run(out, "pnpm-version", [...pnpm, "--version", "--pm-on-fail=error"], consumer, env, 60_000); assert.equal(version.exitCode, 0); assert.equal((await readFile(join(out, "pnpm-version.log"), "utf8")).trim(), "11.28.10");
     await save(out, "actual-tool-versions.json", { node: process.versions.node, nodePath: await realpath(process.execPath), nodeSHA256: sha(await readFile(process.execPath)), platform: process.platform, arch: process.arch, pinnedArchives: TOOLS, pnpmBundleSHA256: sha(await readFile(join(pnpmRoot, "dist/pnpm.mjs"))), retainedInspectorSHA256: INSPECTOR_SHA, source, runId: process.env["GITHUB_RUN_ID"], runAttempt: process.env["GITHUB_RUN_ATTEMPT"] });
     const common = ["--ignore-scripts", "--ignore-pnpmfile", "--pm-on-fail=error", "--engine-strict", "--config.strict-peer-dependencies=true", `--store-dir=${join(tools, "store")}`, `--cache-dir=${join(tools, "metadata-cache")}`];
-    const command = [...pnpm, "dedupe", "--lockfile-only", ...common, "--reporter=append-only"];
-    await save(out, "resolver-selection.json", { command, noLatest: true, noNoSave: true, sourcePolicyUnchanged: true, materializationAllowedOnDisposableLinux: true, lockOnlyMaterializationCause: "unknown; do not infer --no-save causality", oneDedupeOnly: true, intendedWorkspaceImporterCount: 8 });
+    const command = [...pnpm, "--recursive", "--filter", "@agent-teams/provider-access", "--filter", "@agent-teams/runtime-security", "update", ...source.names, "--depth", "Infinity", "--lockfile-only", ...common, "--reporter=append-only"];
+    await save(out, "resolver-selection.json", { command, noLatest: true, noNoSave: true, sourcePolicyUnchanged: true, materializationAllowedOnDisposableLinux: true, lockOnlyMaterializationCause: "unknown; do not infer --no-save causality", oneUpdateOnly: true, intendedWorkspaceImporters: ["packages/contexts/provider-access", "packages/contexts/runtime-security"], expectedApiExtractorCatalog: "7.60.2" });
     updateStarted = true; const update = await run(out, "update", command, consumer, env); report["update"] = update;
     const lockAfter = await readFile(join(consumer, "pnpm-lock.yaml")); await writeFile(join(out, "candidate.pnpm-lock.yaml"), lockAfter); report["candidateSHA256"] = sha(lockAfter); await writeFile(join(out, "before-after.patch"), await git(consumer, "diff", "--binary", "--no-ext-diff", "--no-textconv", "--", "pnpm-lock.yaml"));
     const custody = await preserveSource(consumer, out, before); report["trackedInputsUnchangedExceptLock"] = custody; const afterValue = record(yaml.parse(lockAfter.toString("utf8")));
+    const collisions = inspect(lockAfter); await save(out, "collisions-after.json", collisions); report["collisionOutcome"] = collisions["outcome"];
     const names = inventoryChanges(lockBeforeValue, afterValue, source.names), edges = await rangeAndEdgeAudit(lockBeforeValue, afterValue, source.names, sem); await save(out, "named-leaf-delta.json", { ...names, ...edges });
     const leafSRI: Dict[] = [];
     for (const [identity, value] of Object.entries(record(afterValue["packages"]))) {
@@ -193,7 +195,6 @@ async function main(): Promise<void> {
       assert.equal(integrity, record(info["dist"])["integrity"], `Named leaf SRI differs: ${identity}`); leafSRI.push({ identity, integrity });
     }
     await save(out, "named-leaf-sri.json", leafSRI);
-    const collisions = inspect(lockAfter); await save(out, "collisions-after.json", collisions); report["collisionOutcome"] = collisions["outcome"];
     assert.equal(update.exitCode, 0, "Resolver failed; candidate is retained only for forensic review"); assert.ok(custody, "Manifest/config/source mutation rejected"); assert.deepEqual(names["unexpectedNameOrVersionChanges"], []); assert.deepEqual(edges["unexpectedEdges"], []);
     const frozen = await run(out, "frozen-offline", [...pnpm, "install", "--lockfile-only", "--frozen-lockfile", "--offline", ...common], consumer, env); assert.equal(frozen.exitCode, 0); assert.equal(sha(await readFile(join(consumer, "pnpm-lock.yaml"))), sha(lockAfter));
     const peers = await run(out, "peers", [...pnpm, "peers", "check", "--lockfile-only", "--pm-on-fail=error"], consumer, env); assert.equal(peers.exitCode, 0); assert.ok(await preserveSource(consumer, out, before)); assert.equal(sha(await readFile(join(consumer, "pnpm-lock.yaml"))), sha(lockAfter));

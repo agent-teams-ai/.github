@@ -1,8 +1,8 @@
-name: Disposable Runtime SOURCE whole-workspace dedupe
+name: Disposable Runtime SOURCE catalog upgrade
 
 on:
   push:
-    branches: [test/docs-runtime-whole-dedupe-trial-20261203]
+    branches: [test/docs-runtime-catalog-upgrade-trial-20261203]
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
         include:
           - selection: runtime
             repository: agent-teams-ai/agent-runtime
-            revision: fa55fa831989f166141bd0d32c5fbb66cf6994bd
+            revision: ba7783d57ed48a2864f23384f887048fbc50e67f
     steps:
       - name: Check out the exact reviewed helper push
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: 24.22.3
           check-latest: false
-      - name: Deduplicate whole-workspace SOURCE without scripts
+      - name: Resolve the two API Extractor catalog consumers without scripts
         timeout-minutes: 20
         shell: bash
         env:
