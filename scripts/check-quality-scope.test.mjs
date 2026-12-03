@@ -121,6 +121,21 @@ test("actual derived tooling paths exactly match Oxlint debug selection", async 
   ]) {
     assert.ok(paths.includes(source), "Missing V20 source from effective native lint: " + source);
   }
+  for (const source of [
+    "scripts/runtime-admission-source-successor-v21-bootstrap.ts",
+    "scripts/runtime-admission-source-successor-v21-execution.ts",
+    "scripts/runtime-admission-source-successor-v21-installation.ts",
+    "scripts/runtime-admission-source-successor-v21-provider.ts",
+    "scripts/runtime-admission-source-successor-v21-provider.test.ts",
+    "scripts/runtime-admission-source-successor-v21-transport.ts",
+    "scripts/runtime-admission-source-successor-v21-target.ts",
+    "scripts/runtime-admission-source-successor-v21-test-fixtures.ts",
+    "scripts/runtime-admission-source-successor-v21-tests.ts",
+    "scripts/runtime-admission-source-successor-v21.test.ts",
+    "scripts/runtime-admission-source-successor-v21.ts",
+  ]) {
+    assert.ok(paths.includes(source), "Missing V21 source from effective native lint: " + source);
+  }
   for (const retained of [
     "scripts/docs-quality-source-successor-v2.ts",
     "scripts/docs-quality-source-successor-v3-target.ts",
