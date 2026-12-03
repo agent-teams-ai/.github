@@ -1,0 +1,74 @@
+name: Disposable SOURCE named-leaf alignment
+
+on:
+  push:
+    branches: [test/docs-source-edge-alignment-20261203]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-source-edge-alignment-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - selection: orch
+            repository: agent-teams-ai/agent-teams-orchestrator
+            revision: b2265ed0a59edf52f71a9f80ce4752587ab0a169
+          - selection: runtime
+            repository: agent-teams-ai/agent-runtime
+            revision: 3c94079f0b2502e750276178311ff28594590637
+          - selection: platform
+            repository: agent-teams-ai/agent-teams-platform
+            revision: 09d064fe88d2d49908d0e125a2fce581b3fc9872
+    steps:
+      - name: Check out the exact reviewed helper push
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: helper
+          persist-credentials: false
+      - name: Check out the exact committed PRE consumer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.revision }}
+          fetch-depth: 1
+          path: consumer
+          persist-credentials: false
+      - name: Select supported physical SOURCE Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.22.3
+          check-latest: false
+      - name: Resolve one named-leaf SOURCE candidate without scripts or source mutation
+        timeout-minutes: 20
+        shell: bash
+        env:
+          SELECTION: ${{ matrix.selection }}
+          EXPECTED_HELPER_REVISION: ${{ github.sha }}
+        run: |
+          test "$(git -C helper rev-parse HEAD)" = "$EXPECTED_HELPER_REVISION"
+          node helper/scripts/docs-source-edge-alignment.ts \
+            --selection "$SELECTION" \
+            --consumer "$GITHUB_WORKSPACE/consumer" \
+            --output "$RUNNER_TEMP/source-edge-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$SELECTION" \
+            --tools "$RUNNER_TEMP/source-edge-tools-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$SELECTION" \
+            --canonical "$GITHUB_WORKSPACE/helper/governance/docs-runtime-closures/sha256-ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e.json"
+      - name: Retain candidate, full diff, custody and real command evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: docs-source-edge-${{ matrix.selection }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/source-edge-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.selection }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
