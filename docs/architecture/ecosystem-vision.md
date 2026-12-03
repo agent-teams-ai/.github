@@ -203,6 +203,20 @@ or a domain hidden in an installer. Working name `agent-teams` or
 `agent-teams-product`; no repository is created and no current accepted
 Platform/Orchestrator ownership is changed by this proposal.
 
+The [physical repository placement review](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md#product-repository-placement-and-user-entrypoint--2026-12-03)
+compares two coherent arrangements: retain the selected separate Frontend
+repository and add an open product owner, or broaden the still
+documentation-only Frontend into a single open Agent Teams product
+workspace with distinct backend, contract/SDK, frontend and composition
+packages. The latter is preferred if the owner explicitly selects it,
+because it avoids an extra repository and cross-repository publication
+coupling. Do not rename, create or transfer ownership before that selection.
+Neutral foundations remain separate; package boundaries and independently
+qualified release artifacts remain meaningful even inside one workspace.
+The [organization profile](../../profile/README.md) groups existing
+repositories by user/developer purpose. It is navigation, not another
+version registry or a claim of a supported product release.
+
 Resolve the actual ProductProject owner with ADR-0007/0008/0080 preserving
 the existing atomic creation, idempotent recovery and single mutation owner.
 Pure standalone Orchestrator remains independently usable without the Agent
