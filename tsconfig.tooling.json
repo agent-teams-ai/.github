@@ -13,6 +13,7 @@
     "types": ["node"]
   },
   "include": [
+    "scripts/docs-controller-preparation.ts",
     "scripts/qualification-input-proof.mts",
     "scripts/qualification-input-proof.test.mts",
     "scripts/check-docs-verifier-authority.mts",

@@ -1,0 +1,42 @@
+name: Prepare published external Docs controller
+on:
+  push:
+    branches: [test/docs-controller-preparation-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: docs-controller-preparation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out the reviewed preparation helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: preparation
+          persist-credentials: false
+      - name: Select controller Node with its bundled npm
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.22.3
+          check-latest: false
+      - name: Generate genuine npm lock and observe clean installed builds
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          test "$(git -C preparation rev-parse HEAD)" = "$GITHUB_SHA"
+          node preparation/scripts/docs-controller-preparation.ts \
+            --output "$RUNNER_TEMP/docs-controller-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-evidence" \
+            --workspace "$RUNNER_TEMP/docs-controller-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-workspace"
+      - name: Retain authentic inputs, command failures and installed observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: docs-controller-preparation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/docs-controller-${{ github.run_id }}-${{ github.run_attempt }}-evidence
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
