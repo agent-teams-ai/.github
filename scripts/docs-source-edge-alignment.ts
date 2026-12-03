@@ -11,11 +11,10 @@ import { isDeepStrictEqual } from "node:util";
 type Dict = Record<string, unknown>;
 const CLOSURE = "ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e";
 const SOURCES = {
-  orch: { repository: "agent-teams-ai/agent-teams-orchestrator", revision: "665e15527a909c1818e48b081ecfefed0f76ecb4", tree: "53466a3ca9d0bca8c4dc91ee792b7a78231dd544", lock: "125ed8a643399fbe7e5a069122e0eb3bb5d9a95b18b19d7e3924c484767d76a7", names: ["@tybys/wasm-util"] },
-  runtime: { repository: "agent-teams-ai/agent-runtime", revision: "b66faf6beaf3da619aa8502c8cd410afb77700fe", tree: "d8ea22a1928bc3eadf97b4fd54a7c022152ea665", lock: "c97912264a80bc9a08635012cf30c774f5294dc68d8d9156519dc99f12fe752a", names: ["@microsoft/tsdoc-config", "resolve", "fast-uri", "graceful-fs", "ajv-formats"] },
+  runtime: { repository: "agent-teams-ai/agent-runtime", revision: "fa55fa831989f166141bd0d32c5fbb66cf6994bd", tree: "30fc101364d574b00bd61782a9f507acaa65a492", lock: "93c27e5365701e774254fa640723f00ac794063dbff39824af460b98b4308c12", names: ["ajv-formats"] },
 } as const;
 const TOOLS = [
-  { name: "pnpm", version: "11.18.0", sri: "sha512-M9g8d9qC9J+6g2klxvG4QRgewxMrZwY5vQEvcHX1x89jTF+HAUfBmq50ePrAHfCdiJLogEVIlu3SPumzN1dWPA==" },
+  { name: "pnpm", version: "11.28.10", sri: "sha512-ZyIW8G4VwQm4VHHUnT++0X5vA+rSWN8Iwr9bSlwzMh6/v1lHa86BMl762has4Kx4VI/Qv816UTaek5GCo91Q5A==" },
   { name: "yaml", version: "2.9.0", sri: "sha512-2AvhNX3mb8zd6Zy7INTtSpl1F15HW6Wnqj0srWlkKLcpYl/gMIMJiyuGq2KeI2YFxUPjdlB+3Lc10seMLtL4cA==" },
   { name: "semver", version: "7.7.4", sri: "sha512-vFKC2IEtQnVhpT78h1Yp8wzwrf8CM+MzKMHGJZfBtzhZNycRFnXsHk6E5TxIkkMsgNS7mdX3AGB7x2QM2di4lA==" },
 ] as const;
@@ -161,12 +160,12 @@ async function main(): Promise<void> {
   try {
     assert.equal(process.platform, "linux", "Resolver is Linux-only; never run on the user host"); assert.equal(process.arch, "x64"); assert.equal(process.versions.node, "24.22.3"); assert.equal(process.env["GITHUB_ACTIONS"], "true");
     assert.equal(process.env["GITHUB_REPOSITORY"], "agent-teams-ai/.github");
-    assert.equal(process.env["GITHUB_EVENT_NAME"], "push"); assert.equal(process.env["GITHUB_REF"], "refs/heads/test/docs-source-edge-alignment-20261203"); const key = args["--selection"]!; assert.ok(Object.hasOwn(SOURCES, key)); const source = SOURCES[key as keyof typeof SOURCES]; const selectedNames: readonly string[] = source.names;
+    assert.equal(process.env["GITHUB_EVENT_NAME"], "push"); assert.equal(process.env["GITHUB_REF"], "refs/heads/test/docs-runtime-patched-manager-trial-20261203"); const key = args["--selection"]!; assert.ok(Object.hasOwn(SOURCES, key)); const source = SOURCES[key as keyof typeof SOURCES]; const selectedNames: readonly string[] = source.names;
     assert.equal(await realpath(consumer), consumer); assert.equal((await git(consumer, "rev-parse", "HEAD")).trim(), source.revision); assert.equal((await git(consumer, "rev-parse", "HEAD^{tree}")).trim(), source.tree); assert.equal((await git(consumer, "status", "--porcelain=v1", "--untracked-files=all")).trim(), "");
     const free = await statfs(consumer, { bigint: true }); report["freeBytesBefore"] = String(free.bavail * free.bsize); assert.ok(free.bavail * free.bsize >= 8n * 1024n ** 3n, "Fresh runner needs at least8GiB before optional materialization");
     const lockBefore = await readFile(join(consumer, "pnpm-lock.yaml")); assert.equal(sha(lockBefore), source.lock); await writeFile(join(out, "before.pnpm-lock.yaml"), lockBefore);
     before = await census(consumer, (await git(consumer, "ls-files", "-z")).split("\0").filter(Boolean)); await save(out, "before-census.json", before);
-    const manifest = record(JSON.parse(await readFile(join(consumer, "package.json"), "utf8"))); assert.equal(manifest["packageManager"], "pnpm@11.18.0");
+    const manifest = record(JSON.parse(await readFile(join(consumer, "package.json"), "utf8"))); assert.equal(manifest["packageManager"], "pnpm@11.28.10");
     for (const section of ["dependencies", "devDependencies", "optionalDependencies"]) for (const name of selectedNames) assert.equal(record(manifest[section] ?? {})[name], undefined, `Selected leaf is now direct: ${name}`);
     await mkdir(tools);
     const env = { ...process.env, NODE_OPTIONS: "", NODE_PATH: "", PNPM_HOME: join(tools, "pnpm-home"), XDG_CACHE_HOME: join(tools, "xdg-cache"), XDG_DATA_HOME: join(tools, "xdg-data"), XDG_STATE_HOME: join(tools, "xdg-state"), NODE_COMPILE_CACHE: join(tools, "node-compile"), npm_config_pm_on_fail: "error", npm_config_userconfig: join(tools, "empty.npmrc"), npm_config_globalconfig: join(tools, "empty.npmrc"), npm_config_store_dir: join(tools, "store"), npm_config_cache_dir: join(tools, "metadata-cache") }; await writeFile(env.npm_config_userconfig, "");
@@ -174,11 +173,11 @@ async function main(): Promise<void> {
     const [pnpmRoot, yamlRoot, semverRoot, legacyPath] = await bootstrap(tools, out, env); assert.ok(pnpmRoot && yamlRoot && semverRoot && legacyPath);
     const require = createRequire(import.meta.url), yaml: unknown = require(join(yamlRoot, "dist/index.js")), sem: unknown = require(join(semverRoot, "index.js")), legacy: unknown = await import(pathToFileURL(legacyPath).href); assert.ok(parser(yaml) && semver(sem) && inspector(legacy));
     assert.ok(sem.satisfies(process.versions.node, String(record(manifest["engines"])["node"])));
-    assert.ok(sem.satisfies("11.18.0", String(record(manifest["engines"])["pnpm"])));
+    assert.ok(sem.satisfies("11.28.10", String(record(manifest["engines"])["pnpm"])));
     const canonicalBytes = await readFile(resolve(args["--canonical"]!)); assert.equal(sha(canonicalBytes), CLOSURE); const lockBeforeValue = record(yaml.parse(lockBefore.toString("utf8")));
     const inspect = (value: Buffer): Dict => { const observed = legacy.createSelectedLockDraft({ sourceLockBytes: value, closureBytes: canonicalBytes, expectedClosureDigest: `sha256:${CLOSURE}`, yaml, mode: "inspect" }); assert.equal(observed.bytes, undefined); assert.equal(observed.report["selectedLock"], null); return observed.report; };
     await save(out, "collisions-before.json", inspect(lockBefore));
-    const pnpm = [process.execPath, join(pnpmRoot, "bin/pnpm.mjs")]; const version = await run(out, "pnpm-version", [...pnpm, "--version", "--pm-on-fail=error"], consumer, env, 60_000); assert.equal(version.exitCode, 0); assert.equal((await readFile(join(out, "pnpm-version.log"), "utf8")).trim(), "11.18.0");
+    const pnpm = [process.execPath, join(pnpmRoot, "bin/pnpm.mjs")]; const version = await run(out, "pnpm-version", [...pnpm, "--version", "--pm-on-fail=error"], consumer, env, 60_000); assert.equal(version.exitCode, 0); assert.equal((await readFile(join(out, "pnpm-version.log"), "utf8")).trim(), "11.28.10");
     await save(out, "actual-tool-versions.json", { node: process.versions.node, nodePath: await realpath(process.execPath), nodeSHA256: sha(await readFile(process.execPath)), platform: process.platform, arch: process.arch, pinnedArchives: TOOLS, pnpmBundleSHA256: sha(await readFile(join(pnpmRoot, "dist/pnpm.mjs"))), retainedInspectorSHA256: INSPECTOR_SHA, source, runId: process.env["GITHUB_RUN_ID"], runAttempt: process.env["GITHUB_RUN_ATTEMPT"] });
     const common = ["--ignore-scripts", "--ignore-pnpmfile", "--pm-on-fail=error", "--engine-strict", "--config.strict-peer-dependencies=true", `--store-dir=${join(tools, "store")}`, `--cache-dir=${join(tools, "metadata-cache")}`];
     const workspaceScope = key === "runtime" ? ["--recursive", "--filter", "@vioxen/agent-runtime", "--filter", "@agent-teams/provider-access", "--filter", "@agent-teams/runtime-security"] : [];

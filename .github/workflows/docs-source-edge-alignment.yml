@@ -1,8 +1,8 @@
-name: Disposable SOURCE named-leaf alignment
+name: Disposable Runtime SOURCE patched-manager trial
 
 on:
   push:
-    branches: [test/docs-source-edge-alignment-20261203]
+    branches: [test/docs-runtime-patched-manager-trial-20261203]
 
 permissions:
   contents: read
@@ -17,15 +17,12 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         include:
-          - selection: orch
-            repository: agent-teams-ai/agent-teams-orchestrator
-            revision: 665e15527a909c1818e48b081ecfefed0f76ecb4
           - selection: runtime
             repository: agent-teams-ai/agent-runtime
-            revision: b66faf6beaf3da619aa8502c8cd410afb77700fe
+            revision: fa55fa831989f166141bd0d32c5fbb66cf6994bd
     steps:
       - name: Check out the exact reviewed helper push
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
