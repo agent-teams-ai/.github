@@ -1,8 +1,8 @@
-name: Disposable Runtime SOURCE patched-manager trial
+name: Disposable Runtime SOURCE whole-workspace dedupe
 
 on:
   push:
-    branches: [test/docs-runtime-patched-manager-trial-20261203]
+    branches: [test/docs-runtime-whole-dedupe-trial-20261203]
 
 permissions:
   contents: read
@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: 24.22.3
           check-latest: false
-      - name: Resolve one named-leaf SOURCE candidate without scripts or source mutation
+      - name: Deduplicate whole-workspace SOURCE without scripts
         timeout-minutes: 20
         shell: bash
         env:
