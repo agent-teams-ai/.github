@@ -29,21 +29,20 @@ export const B304_POLICY_PROOF_PATHS = Object.freeze({
   token: "governance/evidence/docs-b304-policy-transition/token.json",
   ef: "governance/evidence/docs-b304-policy-transition/ef.json",
   orch: "governance/evidence/docs-b304-policy-transition/orch.json",
+  platform: "governance/evidence/docs-b304-policy-transition/platform.json",
 });
 export const B304_POLICY_VERIFIER_PATH = "scripts/docs-b304-policy-transition.ts";
-// Complete published target qualified and delivered through Central PR #489.
-// Protected-main revision: 14a30449f4dc9736fd680b62aa3ea86567cc10e5.
-// Registry blob: 66601bb84c13ceedac731123ded4acd17e665924.
-// No production entrypoint accepts a target from head data, CLI or environment.
-export const B304_POLICY_BOUND_TARGET: PolicyTargetBinding | null = {
+// One complete immutable target from qualified Central main 4c83c7027499226cbc4607232c90b64c24f1414b.
+// The five closed source slots share this binding; no head, CLI or environment selects it.
+export const B304_POLICY_BOUND_TARGET = {
   cohort: {
     cohort_generation: 3,
-    cohort_id: "docs-2026-11-29-runtime-token-v3",
+    cohort_id: "docs-2026-12-03-managed-recovery-v3",
     channel: "stable",
     policy_identity: {
       id: "agent-teams.docs-protocol-current-policy",
-      version: "3.1.0",
-      digest: "sha256:18db0135d1d6191ef78c1feb243f5dc672aaed9985f52be1a72af4fdd7e9bb4e",
+      version: "3.3.0",
+      digest: "sha256:6f9db6fb7fd340e9c61c96a3152fe512f8d8ac7188966195137e3f4f04f8eaa5",
     },
     packages: [
       {
@@ -92,68 +91,72 @@ export const B304_POLICY_BOUND_TARGET: PolicyTargetBinding | null = {
       },
       {
         name: "@agent-teams/docs-protocol",
-        version: "0.7.0",
+        version: "0.7.1",
         role: "direct",
         integrity:
-          "sha512-ckvYov3PeJpsmc00NzTJmi9ZYdr67jdDLhKQTryd5WqRtSnh3l3jsl3XQSgJ5bVTlU05vcRoPjiRdM0c4mSl2Q==",
+          "sha512-0cMXTDO1zUS4wQOurTbm/Nun9fEF6lVHQ8Rk/RQBSncm79UosUpUBdQhGggwmcljRU+5z/9MfQZs7OWuR7gHqg==",
         registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-29T01:14:12.781Z",
+        published_at: "2026-11-29T03:42:09.427Z",
         provenance: {
           source_repository: "agent-teams-ai/engineering-foundation",
           source_repository_id: 1316243988,
           source_workflow: ".github/workflows/release.yml",
-          source_commit: "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
-          workflow_run_id: 46209177796,
+          source_commit: "3b9567633362e31834536c43a430389151481e5b",
+          workflow_run_id: 46220559545,
           workflow_run_attempt: 1,
           registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.0",
+            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.1",
           workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
+            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46220559545",
           signature_verified: true,
         },
       },
       {
         name: "@agent-teams/docs-protocol-agent-teams",
-        version: "0.9.0",
+        version: "0.11.0",
         role: "direct",
         integrity:
-          "sha512-H13b1TqJhzPGysaRmkGxqw0VdajjYdJW+LLTVDi+1s8vmo2RmMiZkedOWkF4EGb8Ft+PVHPSnAlD7xFfVAtZ4Q==",
+          "sha512-5y086eLb4/a+QBdcB/Bb3hloWfC5xszTUEjQOrSgeQ9mg6LgHx47iZVAw6J/uTyhpnNZjpFM4RYqEq0JZUdBaA==",
         registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-29T01:17:35.728Z",
+        published_at: "2026-12-03T13:58:39.910Z",
         provenance: {
           source_repository: "agent-teams-ai/engineering-foundation",
           source_repository_id: 1316243988,
           source_workflow: ".github/workflows/release.yml",
-          source_commit: "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
-          workflow_run_id: 46209177796,
+          source_commit: "36679c681f4864e3e75e5502a45acacc26ccd52e",
+          workflow_run_id: 47118845447,
           workflow_run_attempt: 1,
           registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.9.0",
+            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.11.0",
           workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
+            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/47118845447",
           signature_verified: true,
         },
       },
       {
         name: "@agent-teams/engineering-foundation",
-        version: "4.2.0",
+        version: "4.2.2",
         role: "direct",
         integrity:
-          "sha512-EdrmNHmjHLf/csomH4RAo4qkqjdC8SfJ6/x42Toyizoah4oLBoBaEw86tzrwwhAMfNvjVApvOv5pLvn6gUAc0w==",
+          "sha512-9kn3vOqPyiENER+ymrJjhcMhDo5PhpA/FZ3s5+iBvhaR2IREzj0isRsQESvMVPO9YqldJ6mHek+tQvlCMglbuA==",
         registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-29T01:25:26.316Z",
+        published_at: "2026-12-02T11:32:11.072Z",
         provenance: {
           source_repository: "agent-teams-ai/engineering-foundation",
           source_repository_id: 1316243988,
           source_workflow: ".github/workflows/release.yml",
-          source_commit: "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
-          workflow_run_id: 46209177796,
+          source_commit: "3da9a57d6ce93af059c4c8e7bb75d9271f895381",
+          workflow_run_id: 46869594613,
           workflow_run_attempt: 1,
           registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.2.0",
+            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.2.2",
           workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
+            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46869594613",
           signature_verified: true,
+          reconciliation: {
+            workflow_run_attempt: 2,
+            release_job_id: 143434629865,
+          },
         },
       },
     ],
@@ -191,263 +194,7 @@ export const B304_POLICY_BOUND_TARGET: PolicyTargetBinding | null = {
       repository: "agent-teams-ai/.github",
       repository_id: 1316243981,
       path: ".github/workflows/docs-protocol-check.yml",
-      revision: "1abb3d62e359b93920360b664bbcc43975954ca1",
-      blob_sha: "714af12998ef140dd55a2ec3057f67775586cfd7",
-    },
-    schemas: {
-      consumer_integration: 4,
-      managed_state: 3,
-      qualification_receipt: 1,
-      docs_protocol: 1,
-      foundation_plan: 1,
-      foundation_journal: 1,
-      foundation_receipt: 1,
-      foundation_envelope: 5,
-    },
-    assets: {
-      skill: {
-        package: "@agent-teams/docs-protocol-agent-teams",
-        path: "skills/docs/SKILL.md",
-        digest: "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5",
-      },
-      caller_workflow: {
-        package: "@agent-teams/docs-protocol-agent-teams",
-        path: "assets/docs-protocol.yml",
-        digest: "sha256:1d4424682157e101f3ae98538a19e59ceeb2fcf8b96687f2694fec77315276ac",
-        rendered_digest: "sha256:3a601f4901703ed9199ac2188cd2426892adc081045160dcd188c7b950c34da6",
-      },
-      asset_catalog: {
-        package: "@agent-teams/docs-protocol-agent-teams",
-        path: "assets/catalog.json",
-        digest: "sha256:3ec380a1a6dd8534824ba82ff23affba993e19e9cb6b3c5e424ea9973ad686da",
-      },
-      transition_catalog: {
-        package: "@agent-teams/docs-protocol-agent-teams",
-        path: "assets/transition-catalog.json",
-        digest: "sha256:605fad26bd2c836e0dcf7484910ee62ac3fba7963bc05c90f8a89f813b41cb4a",
-      },
-    },
-    runtime: {
-      selected_lane: "node-26-managed-qualified",
-      node: ">=26.12.1 <27",
-      pnpm: ">=11.17.0 <12",
-      qualification_runtime: {
-        node_version: "26.12.1",
-        pnpm_version: "11.20.0",
-        platform: "linux",
-        architecture: "x64",
-      },
-    },
-    runtime_closure: {
-      schema_version: 2,
-      domain: "agent-teams.docs-runtime-closure/v2",
-      package_manager: "pnpm@11.20.0",
-      lockfile_version: "9.0",
-      package_count: 88,
-      projection_path:
-        "governance/docs-runtime-closures/sha256-9f6614c8e0402b400053af5cb46c422ff237962994b6bcadc58021367d2a806a.json",
-      digest: "sha256:9f6614c8e0402b400053af5cb46c422ff237962994b6bcadc58021367d2a806a",
-    },
-    eligible_after: "2026-11-29T01:25:27Z",
-    upgrade_from: ["docs-2026-10-03-stable31"],
-    rollback_to: ["docs-2026-10-03-stable31"],
-    canary_repositories: [
-      {
-        repository_id: 1314129620,
-        repository: "agent-teams-ai/agent-runtime",
-      },
-      {
-        repository_id: 1348461381,
-        repository: "agent-teams-ai/agent-teams-token",
-      },
-    ],
-    evidence_references: [
-      "governance/evidence/docs-cohorts/docs-2026-11-29-runtime-token-v3/candidate-input.json",
-      "governance/evidence/docs-cohorts/docs-2026-11-29-runtime-token-v3/publication.json",
-      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1",
-      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796/attempts/1",
-    ],
-    candidate_digest: "sha256:5da6ac4bae85460b3b8d542c6e9ff464fdb8b3fb8431b4a76fc37cb2fc552f64",
-    record_digest: "sha256:624908f348b5a8f543e748e9368407a2ef4958a5b74daf78b8a8b6b6899b9d9f",
-  },
-  qualified_event: {
-    sequence: 207,
-    cohort_id: "docs-2026-11-29-runtime-token-v3",
-    state: "QUALIFIED",
-    effective_at: "2026-11-29T02:09:39Z",
-    support_until: null,
-    evidence_references: [
-      "governance/evidence/docs-cohorts/docs-2026-11-29-runtime-token-v3/qualification.json",
-      "governance/evidence/docs-cohorts/docs-2026-11-29-runtime-token-v3/publication.json",
-      "https://github.com/agent-teams-ai/.github/actions/runs/46214401330/attempts/1",
-      "https://github.com/agent-teams-ai/.github/actions/runs/46214401330/job/141195068723",
-      "https://github.com/agent-teams-ai/.github/blob/236470df52959ff957fcef1bf2d4fafb15515bf9/governance/docs-qualified-cohorts.json",
-    ],
-    canary_evidence: [],
-    previous_event_digest:
-      "sha256:7111dc03b0f3d1a3312c2b501b95849af610e770aecb150a9e0c082f01d46f59",
-    event_digest: "sha256:0953ffa4645af716eb8a5cecc0309c8115c73eb9518701ae4f9e3c1e94228059",
-  },
-};
-// EF is bound to the genuine EF-only stable37 record delivered at Central b83d72c9.
-// Runtime and Token retain their independent qualified production target above.
-export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
-  cohort: {
-    cohort_generation: 3,
-    cohort_id: "docs-2026-11-29-stable37",
-    channel: "stable",
-    policy_identity: {
-      id: "agent-teams.docs-protocol-current-policy",
-      version: "3.1.0",
-      digest: "sha256:18db0135d1d6191ef78c1feb243f5dc672aaed9985f52be1a72af4fdd7e9bb4e",
-    },
-    packages: [
-      {
-        name: "@agent-teams/repository-mutation",
-        version: "0.5.2",
-        role: "transitive",
-        integrity:
-          "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-26T12:19:37.492Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "da1868240b96113582b508b0c15341c477d6334b",
-          workflow_run_id: 45816094753,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
-          signature_verified: true,
-        },
-      },
-      {
-        name: "@agent-teams/document-authoring",
-        version: "0.3.9",
-        role: "transitive",
-        integrity:
-          "sha512-a6SOuytNOoKJVW+pp51AUMhrjzTvbYvro6nUuAFqmu0l0G63xkSAnhpwlaPJbHSbSBvoIawm8z+nL8OVMFIY3A==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-26T12:25:07.116Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "da1868240b96113582b508b0c15341c477d6334b",
-          workflow_run_id: 45816094753,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.9",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
-          signature_verified: true,
-        },
-      },
-      {
-        name: "@agent-teams/docs-protocol",
-        version: "0.6.9",
-        role: "direct",
-        integrity:
-          "sha512-rZ7Ie43dmN+m8LjCdXt5iqOP5h41M/TWNFg7bwvV05/XuSJrJF4udBLXIReqqVfeqdoYrFNxPbTknKJ30N6aTA==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-26T12:26:37.182Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "da1868240b96113582b508b0c15341c477d6334b",
-          workflow_run_id: 45816094753,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.6.9",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
-          signature_verified: true,
-        },
-      },
-      {
-        name: "@agent-teams/docs-protocol-agent-teams",
-        version: "0.8.0",
-        role: "direct",
-        integrity:
-          "sha512-BixlYEalI0/j4auoSLBSBlKJGUXyZeuKS3WI+5nxdiAPg/yyAtKHjhmxuo059YZPn0+R931M0sdpNHRkpgDUDg==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-27T07:51:02.567Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "1b753d04847c1021dd5a485383c4df0714b27be7",
-          workflow_run_id: 45959824462,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.8.0",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45959824462",
-          signature_verified: true,
-        },
-      },
-      {
-        name: "@agent-teams/engineering-foundation",
-        version: "4.0.3",
-        role: "direct",
-        integrity:
-          "sha512-D/q979O6OOhsS3IpkwKwb1wNDcXcJESKbYATz7Gk8biiXYxC2tIGi5S9er/DQDbghOnzrilipKxvTMJZ1GGolg==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-27T07:56:28.697Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "1b753d04847c1021dd5a485383c4df0714b27be7",
-          workflow_run_id: 45959824462,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.0.3",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45959824462",
-          signature_verified: true,
-        },
-      },
-    ],
-    dependency_edges: [
-      {
-        from: "@agent-teams/document-authoring",
-        to: "@agent-teams/repository-mutation",
-      },
-      {
-        from: "@agent-teams/docs-protocol",
-        to: "@agent-teams/document-authoring",
-      },
-      {
-        from: "@agent-teams/docs-protocol",
-        to: "@agent-teams/repository-mutation",
-      },
-      {
-        from: "@agent-teams/docs-protocol-agent-teams",
-        to: "@agent-teams/docs-protocol",
-      },
-      {
-        from: "@agent-teams/docs-protocol-agent-teams",
-        to: "@agent-teams/repository-mutation",
-      },
-      {
-        from: "@agent-teams/engineering-foundation",
-        to: "@agent-teams/document-authoring",
-      },
-      {
-        from: "@agent-teams/engineering-foundation",
-        to: "@agent-teams/repository-mutation",
-      },
-    ],
-    reusable_workflow: {
-      repository: "agent-teams-ai/.github",
-      repository_id: 1316243981,
-      path: ".github/workflows/docs-protocol-check.yml",
-      revision: "3312954a5cb94624917bb59810ffa4731ea5bfa6",
+      revision: "84af4b1c47f30cb58cf42002495819fa5289d57d",
       blob_sha: "e28bc70124a83f279275d827d3a11e7bc14d2388",
     },
     schemas: {
@@ -470,7 +217,7 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
         package: "@agent-teams/docs-protocol-agent-teams",
         path: "assets/docs-protocol.yml",
         digest: "sha256:1d4424682157e101f3ae98538a19e59ceeb2fcf8b96687f2694fec77315276ac",
-        rendered_digest: "sha256:a0a354b1f3440b4372560af5940b71db7c5e9c6bbca3cc1f00b67c23059b240c",
+        rendered_digest: "sha256:9ca6d81c58cc826c3175c6d009a10119830f35ad1b22cc608907cb9dd8a62e47",
       },
       asset_catalog: {
         package: "@agent-teams/docs-protocol-agent-teams",
@@ -489,261 +236,7 @@ export const B304_POLICY_EF_BOUND_TARGET: PolicyTargetBinding = {
       pnpm: ">=11.17.0 <12",
       qualification_runtime: {
         node_version: "26.12.1",
-        pnpm_version: "11.20.0",
-        platform: "linux",
-        architecture: "x64",
-      },
-    },
-    runtime_closure: {
-      schema_version: 2,
-      domain: "agent-teams.docs-runtime-closure/v2",
-      package_manager: "pnpm@11.20.0",
-      lockfile_version: "9.0",
-      package_count: 88,
-      projection_path:
-        "governance/docs-runtime-closures/sha256-7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475.json",
-      digest: "sha256:7957b8b2b7e20efc6f940b77ca596670d2a8555a9ccf10dc00926ad270eae475",
-    },
-    eligible_after: "2026-11-27T07:56:29Z",
-    upgrade_from: ["docs-2026-10-03-stable31"],
-    rollback_to: ["docs-2026-10-03-stable31"],
-    canary_repositories: [
-      {
-        repository_id: 1333298097,
-        repository: "agent-teams-ai/extension-foundation",
-      },
-    ],
-    evidence_references: [
-      "governance/evidence/docs-cohorts/docs-2026-11-29-stable37/candidate-input.json",
-      "governance/evidence/docs-cohorts/docs-2026-11-29-stable37/publication.json",
-      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1",
-      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45959824462/attempts/1",
-    ],
-    candidate_digest: "sha256:f85fda7152f46f85b9a904ec0be8692f5d2e815a6bc6d5105c261097b62dd8ed",
-    record_digest: "sha256:fa6937ad34db0433252e7ba259fb80549b12dd6cdfbfa5f6828681dac1a0d430",
-  },
-  qualified_event: {
-    sequence: 210,
-    cohort_id: "docs-2026-11-29-stable37",
-    state: "QUALIFIED",
-    effective_at: "2026-11-29T18:11:32Z",
-    support_until: null,
-    evidence_references: [
-      "governance/evidence/docs-cohorts/docs-2026-11-29-stable37/qualification.json",
-      "governance/evidence/docs-cohorts/docs-2026-11-29-stable37/publication.json",
-      "https://github.com/agent-teams-ai/.github/actions/runs/46293740729/attempts/1",
-      "https://github.com/agent-teams-ai/.github/actions/runs/46293740729/job/141442923968",
-      "https://github.com/agent-teams-ai/.github/blob/d722d3c748bd34a129be6ed704e5a6c5f083abbd/governance/docs-qualified-cohorts.json",
-    ],
-    canary_evidence: [],
-    previous_event_digest:
-      "sha256:f1868d5fbc2f9f7a8b96c5130925ef207238f4ef0031aef0857ef891f6fb7f8d",
-    event_digest: "sha256:5c294164f8fa69c52ce3cc3a3d6749b86dfa053cc497cb4341549f07843a7c48",
-  },
-};
-
-// Complete v6 record and original qualification from PR #497 B at 67e39eba.
-// This inert binding is usable only when the exact qualified target exists in
-// the live operation base; it does not accept or activate that candidate.
-export const B304_POLICY_ORCH_BOUND_TARGET: PolicyTargetBinding = {
-  cohort: {
-    cohort_generation: 3,
-    cohort_id: "docs-2026-11-29-orchestrator-v6",
-    channel: "stable",
-    policy_identity: {
-      id: "agent-teams.docs-protocol-current-policy",
-      version: "3.1.0",
-      digest: "sha256:18db0135d1d6191ef78c1feb243f5dc672aaed9985f52be1a72af4fdd7e9bb4e",
-    },
-    packages: [
-      {
-        name: "@agent-teams/repository-mutation",
-        version: "0.5.2",
-        role: "transitive",
-        integrity:
-          "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-26T12:19:37.492Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "da1868240b96113582b508b0c15341c477d6334b",
-          workflow_run_id: 45816094753,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
-          signature_verified: true,
-        },
-      },
-      {
-        name: "@agent-teams/document-authoring",
-        version: "0.3.9",
-        role: "transitive",
-        integrity:
-          "sha512-a6SOuytNOoKJVW+pp51AUMhrjzTvbYvro6nUuAFqmu0l0G63xkSAnhpwlaPJbHSbSBvoIawm8z+nL8OVMFIY3A==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-26T12:25:07.116Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "da1868240b96113582b508b0c15341c477d6334b",
-          workflow_run_id: 45816094753,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.9",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
-          signature_verified: true,
-        },
-      },
-      {
-        name: "@agent-teams/docs-protocol",
-        version: "0.7.0",
-        role: "direct",
-        integrity:
-          "sha512-ckvYov3PeJpsmc00NzTJmi9ZYdr67jdDLhKQTryd5WqRtSnh3l3jsl3XQSgJ5bVTlU05vcRoPjiRdM0c4mSl2Q==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-29T01:14:12.781Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
-          workflow_run_id: 46209177796,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.0",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
-          signature_verified: true,
-        },
-      },
-      {
-        name: "@agent-teams/docs-protocol-agent-teams",
-        version: "0.9.0",
-        role: "direct",
-        integrity:
-          "sha512-H13b1TqJhzPGysaRmkGxqw0VdajjYdJW+LLTVDi+1s8vmo2RmMiZkedOWkF4EGb8Ft+PVHPSnAlD7xFfVAtZ4Q==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-29T01:17:35.728Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "9285758e4bfb0bec9e67d8577162a34c158ef3ca",
-          workflow_run_id: 46209177796,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.9.0",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796",
-          signature_verified: true,
-        },
-      },
-      {
-        name: "@agent-teams/engineering-foundation",
-        version: "4.2.1",
-        role: "direct",
-        integrity:
-          "sha512-AJzvXKOQcV5OaMNY10/K5qd0/48EpW6HnhaDA3voDbJHKXfiIyN476DAOLnxOy7Wz/5U08g8kKaA0YIdgBjZAA==",
-        registry: "https://registry.npmjs.org/",
-        published_at: "2026-11-29T21:06:13.943Z",
-        provenance: {
-          source_repository: "agent-teams-ai/engineering-foundation",
-          source_repository_id: 1316243988,
-          source_workflow: ".github/workflows/release.yml",
-          source_commit: "9d4707635b313dac9806b5fb195f048893c6ee5a",
-          workflow_run_id: 46308963892,
-          workflow_run_attempt: 1,
-          registry_attestation_url:
-            "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.2.1",
-          workflow_run_url:
-            "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46308963892",
-          signature_verified: true,
-        },
-      },
-    ],
-    dependency_edges: [
-      {
-        from: "@agent-teams/document-authoring",
-        to: "@agent-teams/repository-mutation",
-      },
-      {
-        from: "@agent-teams/docs-protocol",
-        to: "@agent-teams/document-authoring",
-      },
-      {
-        from: "@agent-teams/docs-protocol",
-        to: "@agent-teams/repository-mutation",
-      },
-      {
-        from: "@agent-teams/docs-protocol-agent-teams",
-        to: "@agent-teams/docs-protocol",
-      },
-      {
-        from: "@agent-teams/docs-protocol-agent-teams",
-        to: "@agent-teams/repository-mutation",
-      },
-      {
-        from: "@agent-teams/engineering-foundation",
-        to: "@agent-teams/document-authoring",
-      },
-      {
-        from: "@agent-teams/engineering-foundation",
-        to: "@agent-teams/repository-mutation",
-      },
-    ],
-    reusable_workflow: {
-      repository: "agent-teams-ai/.github",
-      repository_id: 1316243981,
-      path: ".github/workflows/docs-protocol-check.yml",
-      revision: "b83d72c9bf53226700e40af6a167672602390c7c",
-      blob_sha: "e28bc70124a83f279275d827d3a11e7bc14d2388",
-    },
-    schemas: {
-      consumer_integration: 4,
-      managed_state: 3,
-      qualification_receipt: 1,
-      docs_protocol: 1,
-      foundation_plan: 1,
-      foundation_journal: 1,
-      foundation_receipt: 1,
-      foundation_envelope: 5,
-    },
-    assets: {
-      skill: {
-        package: "@agent-teams/docs-protocol-agent-teams",
-        path: "skills/docs/SKILL.md",
-        digest: "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5",
-      },
-      caller_workflow: {
-        package: "@agent-teams/docs-protocol-agent-teams",
-        path: "assets/docs-protocol.yml",
-        digest: "sha256:1d4424682157e101f3ae98538a19e59ceeb2fcf8b96687f2694fec77315276ac",
-        rendered_digest: "sha256:b624cb1fa817aa81c81560a4bb6a8442de361e3e23fbffa5394a36b53f7be6e9",
-      },
-      asset_catalog: {
-        package: "@agent-teams/docs-protocol-agent-teams",
-        path: "assets/catalog.json",
-        digest: "sha256:3ec380a1a6dd8534824ba82ff23affba993e19e9cb6b3c5e424ea9973ad686da",
-      },
-      transition_catalog: {
-        package: "@agent-teams/docs-protocol-agent-teams",
-        path: "assets/transition-catalog.json",
-        digest: "sha256:605fad26bd2c836e0dcf7484910ee62ac3fba7963bc05c90f8a89f813b41cb4a",
-      },
-    },
-    runtime: {
-      selected_lane: "node-26-managed-qualified",
-      node: ">=26.12.1 <27",
-      pnpm: ">=11.17.0 <12",
-      qualification_runtime: {
-        node_version: "26.12.1",
-        pnpm_version: "11.20.0",
+        pnpm_version: "11.28.10",
         platform: "linux",
         architecture: "x64",
       },
@@ -755,47 +248,65 @@ export const B304_POLICY_ORCH_BOUND_TARGET: PolicyTargetBinding = {
       lockfile_version: "9.0",
       package_count: 90,
       projection_path:
-        "governance/docs-runtime-closures/sha256-938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325.json",
-      digest: "sha256:938fba792075fc24c8f276023107110ef59358a36e16ee16a607ba0fb7589325",
+        "governance/docs-runtime-closures/sha256-ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e.json",
+      digest: "sha256:ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e",
     },
-    eligible_after: "2026-11-29T21:06:14Z",
+    eligible_after: "2026-12-03T13:58:40Z",
     upgrade_from: ["docs-2026-10-03-stable31"],
     rollback_to: ["docs-2026-10-03-stable31"],
     canary_repositories: [
       {
+        repository_id: 1314129620,
+        repository: "agent-teams-ai/agent-runtime",
+      },
+      {
+        repository_id: 1348461381,
+        repository: "agent-teams-ai/agent-teams-token",
+      },
+      {
         repository_id: 1310245598,
         repository: "agent-teams-ai/agent-teams-orchestrator",
       },
+      {
+        repository_id: 1319378484,
+        repository: "agent-teams-ai/agent-teams-platform",
+      },
+      {
+        repository_id: 1333298097,
+        repository: "agent-teams-ai/extension-foundation",
+      },
     ],
     evidence_references: [
-      "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/candidate-input.json",
-      "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/publication.json",
+      "governance/evidence/docs-cohorts/docs-2026-12-03-managed-recovery-v3/candidate-input.json",
+      "governance/evidence/docs-cohorts/docs-2026-12-03-managed-recovery-v3/publication.json",
       "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753/attempts/1",
-      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46209177796/attempts/1",
-      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46308963892/attempts/1",
+      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46220559545/attempts/1",
+      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/47118845447/attempts/1",
+      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46869594613/attempts/1",
+      "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/46869594613/attempts/2",
     ],
-    candidate_digest: "sha256:81d1069a785df398c3c6b47b13b8ae739dddd741b74ac1480f4b519c4d091724",
-    record_digest: "sha256:ba7404460d532f93d3f4802da3be3269a0beb43d5947d12da610f27cd7c1c830",
+    candidate_digest: "sha256:197963ea71a632280cad02fa2a4f4901861c919f1608b0e2ff97b9a23a70eded",
+    record_digest: "sha256:dfcfdfb372460ef30c42a817eb7a3b16a0d0e7fcb13084744dbb839663d07c72",
   },
   qualified_event: {
-    sequence: 213,
-    cohort_id: "docs-2026-11-29-orchestrator-v6",
+    sequence: 216,
+    cohort_id: "docs-2026-12-03-managed-recovery-v3",
     state: "QUALIFIED",
-    effective_at: "2026-11-29T22:43:16Z",
+    effective_at: "2026-12-03T14:53:54Z",
     support_until: null,
     evidence_references: [
-      "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/qualification.json",
-      "governance/evidence/docs-cohorts/docs-2026-11-29-orchestrator-v6/publication.json",
-      "https://github.com/agent-teams-ai/.github/actions/runs/46319249200/attempts/1",
-      "https://github.com/agent-teams-ai/.github/actions/runs/46319249200/job/141523282247",
-      "https://github.com/agent-teams-ai/.github/blob/943cb26b85c6a170952b8beb635c6d4aa393272c/governance/docs-qualified-cohorts.json",
+      "governance/evidence/docs-cohorts/docs-2026-12-03-managed-recovery-v3/qualification.json",
+      "governance/evidence/docs-cohorts/docs-2026-12-03-managed-recovery-v3/publication.json",
+      "https://github.com/agent-teams-ai/.github/actions/runs/47131844002/attempts/1",
+      "https://github.com/agent-teams-ai/.github/actions/runs/47131844002/job/144343364384",
+      "https://github.com/agent-teams-ai/.github/blob/b303d81621003b7da8b37bce916bc871f9c24f6d/governance/docs-qualified-cohorts.json",
     ],
     canary_evidence: [],
     previous_event_digest:
-      "sha256:0ad7c1f15a833088188e1470867d9ffe34564ade6499e7e60939548de2bf9051",
-    event_digest: "sha256:809e2e874afe183455a444337b3012592c74c38c22f6f9946a5e28f3700e0663",
+      "sha256:5494be25032687335eee40fbf1e48eae134656610688707a519b9b3bce8ddf4e",
+    event_digest: "sha256:2a75dde946ddb535814b92f71ae046965c773d05193a68b74418d1963d5ca77f",
   },
-};
+} as const satisfies PolicyTargetBinding;
 
 const CENTRAL = "agent-teams-ai/.github";
 const CONTROLLER = Object.freeze({ repository: CENTRAL, repository_id: 1316243981 });
@@ -816,6 +327,7 @@ const SOURCES = Object.freeze({
   token: { repository: "agent-teams-ai/agent-teams-token", repository_id: 1348461381 },
   ef: { repository: "agent-teams-ai/extension-foundation", repository_id: 1333298097 },
   orch: { repository: "agent-teams-ai/agent-teams-orchestrator", repository_id: 1310245598 },
+  platform: { repository: "agent-teams-ai/agent-teams-platform", repository_id: 1319378484 },
 });
 const SOURCE_FILES = Object.freeze([
   ".github/workflows/docs-protocol.yml",
@@ -934,8 +446,11 @@ function slotFor(id: unknown): PolicySlot {
   if (id === SOURCES.ef.repository_id) {
     return "ef";
   }
-  need(id === SOURCES.orch.repository_id, "only Runtime, Token, EF and ORCH are covered");
-  return "orch";
+  if (id === SOURCES.orch.repository_id) {
+    return "orch";
+  }
+  need(id === SOURCES.platform.repository_id, "only the five fixed consumers are covered");
+  return "platform";
 }
 function coordinate(value: unknown): asserts value is PolicyCoordinate {
   const v = closed(value, "revision path blob");
@@ -976,7 +491,7 @@ function execution(value: unknown, file: string): PolicyExecution {
   };
 }
 
-function target(value: unknown, slot: PolicySlot): asserts value is PolicyTargetBinding {
+function target(value: unknown): asserts value is PolicyTargetBinding {
   const v = closed(value, "cohort qualified_event");
   const cohort = object(v["cohort"]),
     event = object(v["qualified_event"]);
@@ -996,11 +511,7 @@ function target(value: unknown, slot: PolicySlot): asserts value is PolicyTarget
     array(cohort["canary_repositories"])
       .map(object)
       .toSorted((a, b) => positive(a["repository_id"]) - positive(b["repository_id"])),
-    slot === "ef"
-      ? [SOURCES.ef]
-      : slot === "orch"
-        ? [SOURCES.orch]
-        : [SOURCES.runtime, SOURCES.token],
+    Object.values(SOURCES).toSorted((a, b) => a.repository_id - b.repository_id),
     "exact finite canary identities",
   );
 }
@@ -1033,7 +544,7 @@ function authorization(value: unknown): asserts value is PolicyAuthorization {
     sha(op[key]);
   }
   need(op["before_policy_blob"] !== op["after_policy_blob"], "nonempty operation");
-  target(op["target"], slot);
+  target(op["target"]);
   const incident = closed(
     v["incident"],
     "repository repository_id source_head source_tree runner_revision",
@@ -1063,10 +574,10 @@ function authorization(value: unknown): asserts value is PolicyAuthorization {
 }
 function authority(bytes: Buffer): PolicyAuthority {
   const value: unknown = parse(bytes, MAX_BYTES);
-  const v = closed(value, "schema_version runtime token ef orch");
+  const v = closed(value, "schema_version runtime token ef orch platform");
   need(v["schema_version"] === 1, "authority schema");
   let active = 0;
-  for (const slot of ["runtime", "token", "ef", "orch"] as const) {
+  for (const slot of ["runtime", "token", "ef", "orch", "platform"] as const) {
     const record = v[slot];
     if (record === null) {
       continue;
@@ -1084,6 +595,7 @@ function authority(bytes: Buffer): PolicyAuthority {
     token: v["token"] === null ? null : checkedAuthorization(v["token"]),
     ef: v["ef"] === null ? null : checkedAuthorization(v["ef"]),
     orch: v["orch"] === null ? null : checkedAuthorization(v["orch"]),
+    platform: v["platform"] === null ? null : checkedAuthorization(v["platform"]),
   };
 }
 function checkedAuthorization(value: unknown): PolicyAuthorization {
@@ -1106,7 +618,7 @@ function sourceRow(bytes: Buffer, id: number): PolicyMapping {
   return object(rows[0]);
 }
 function serialGuard(document: PolicyAuthority, record: PolicyAuthorization, before: Buffer): void {
-  if (["ef", "orch"].includes(slotFor(record.operation.repository_id))) {
+  if (["ef", "orch", "platform"].includes(slotFor(record.operation.repository_id))) {
     return;
   }
   if (slotFor(record.operation.repository_id) === "runtime") {
@@ -1149,8 +661,8 @@ function pendingOrchestratorRetarget(
   equal(prior["v3_qualification_coordinates"], AFTER_COORDINATES, "exact ORCH before coordinates");
   equal(
     record.operation.target.cohort["cohort_id"],
-    "docs-2026-11-29-orchestrator-v6",
-    "ORCH target v6",
+    "docs-2026-12-03-managed-recovery-v3",
+    "ORCH common target",
   );
   return { ...prior, desired_cohort_id: record.operation.target.cohort["cohort_id"] };
 }
@@ -1285,17 +797,9 @@ async function selectionInputs(input: SelectionInputs, record: PolicyAuthorizati
   );
   equal(blob(await requiredBase(input, LEGACY)), LEGACY_BLOB, "unchanged reused legacy owner");
 }
-interface SourceTargets {
-  readonly runtimeToken: PolicyTargetBinding | null;
-  readonly ef: PolicyTargetBinding;
-  readonly orch: PolicyTargetBinding;
-}
-function boundTarget(slot: PolicySlot, targets: SourceTargets): PolicyTargetBinding | null {
-  return slot === "ef" ? targets.ef : slot === "orch" ? targets.orch : targets.runtimeToken;
-}
 async function makeSession(
   input: PolicyPrepareInput,
-  targets: SourceTargets,
+  sourceTarget: PolicyTargetBinding | null,
 ): Promise<Session | undefined> {
   const envelope = execution(input.execution, POLICY);
   const bytes = await input.readBaseFile(B304_POLICY_AUTHORITY_PATH, envelope.base);
@@ -1303,14 +807,18 @@ async function makeSession(
     return undefined;
   }
   const document = authority(bytes);
-  const records = [document.runtime, document.token, document.ef, document.orch].filter(
-    (record) => record?.state === "active",
-  );
+  const records = [
+    document.runtime,
+    document.token,
+    document.ef,
+    document.orch,
+    document.platform,
+  ].filter((record) => record?.state === "active");
   if (records.length === 0) {
     return undefined;
   }
   const record = checkedAuthorization(records[0]);
-  const binding = boundTarget(slotFor(record.operation.repository_id), targets);
+  const binding = sourceTarget;
   need(binding !== null, "production target is UNBOUND");
   activeAt(record, input.asOf);
   equal(record.operation.target, binding, "exact source-defined target");
@@ -1350,7 +858,7 @@ function retainedPolicySource(entry: unknown, head: string): entry is PolicyMapp
   if (!mapping(entry) || !SHA.test(head)) {
     return false;
   }
-  const source = [SOURCES.runtime, SOURCES.token, SOURCES.ef, SOURCES.orch].find(
+  const source = [SOURCES.runtime, SOURCES.token, SOURCES.ef, SOURCES.orch, SOURCES.platform].find(
     (row) => row.repository_id === entry["repository_id"],
   );
   return (
@@ -2460,7 +1968,7 @@ async function ordinaryValidation(
   }
 }
 function changedSlot(before: PolicyAuthority, after: PolicyAuthority): PolicySlot {
-  const changed = (["runtime", "token", "ef", "orch"] as const).filter(
+  const changed = (["runtime", "token", "ef", "orch", "platform"] as const).filter(
     (slot) => !isDeepStrictEqual(before[slot], after[slot]),
   );
   need(
@@ -2627,7 +2135,7 @@ async function stagePolicy(
     readonly candidate: Buffer;
   },
   ports: PolicyStagingPorts,
-  targets: SourceTargets,
+  sourceTarget: PolicyTargetBinding | null,
 ): Promise<PolicyMapping> {
   need(request.mode === "archive" || request.mode === "stage", "fixed staging mode");
   const bytes = Buffer.from(request.candidate),
@@ -2649,7 +2157,7 @@ async function stagePolicy(
   let verification: PolicyMapping;
   if (request.mode === "archive") {
     need(archiveSlot !== undefined, "covered archive slot");
-    const binding = boundTarget(archiveSlot, targets);
+    const binding = sourceTarget;
     need(binding !== null, "production target is UNBOUND");
     verification = await archivePolicyProof({ envelope, bytes, binding }, ports);
   } else {
@@ -2663,7 +2171,7 @@ async function stagePolicy(
     if (record.state === "revoked") {
       verification = await revokePolicy({ before, after, slot }, envelope, ports);
     } else {
-      const binding = boundTarget(slot, targets);
+      const binding = sourceTarget;
       need(
         before[slot] === null && binding !== null,
         "single-use activation requires source-bound target",
@@ -2688,18 +2196,12 @@ async function stagePolicy(
 
 export function createB304PolicyTransitionOwner(value: PolicyTargetBinding | null): PolicyOwner {
   if (value !== null) {
-    target(value, "runtime");
+    target(value);
   }
-  target(B304_POLICY_EF_BOUND_TARGET, "ef");
-  target(B304_POLICY_ORCH_BOUND_TARGET, "orch");
-  const targets: SourceTargets = {
-    runtimeToken: value === null ? null : structuredClone(value),
-    ef: structuredClone(B304_POLICY_EF_BOUND_TARGET),
-    orch: structuredClone(B304_POLICY_ORCH_BOUND_TARGET),
-  };
+  const sourceTarget = value === null ? null : structuredClone(value);
   return Object.freeze({
     async prepare(input: PolicyPrepareInput) {
-      const session = await makeSession(input, targets);
+      const session = await makeSession(input, sourceTarget);
       return session === undefined ? undefined : recovery(session);
     },
     stage(
@@ -2708,7 +2210,7 @@ export function createB304PolicyTransitionOwner(value: PolicyTargetBinding | nul
       candidate: Buffer,
       ports: PolicyStagingPorts,
     ) {
-      return stagePolicy({ mode, execution: executionValue, candidate }, ports, targets);
+      return stagePolicy({ mode, execution: executionValue, candidate }, ports, sourceTarget);
     },
   });
 }
@@ -2743,6 +2245,7 @@ function repositoryPath(repository: string): string {
       SOURCES.token.repository,
       SOURCES.ef.repository,
       SOURCES.orch.repository,
+      SOURCES.platform.repository,
     ].includes(repository),
     "fixed controller/consumer repository",
   );
