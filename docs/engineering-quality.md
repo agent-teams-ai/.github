@@ -607,3 +607,18 @@ for the retained two-slot evidence, explicit EF and ORCH amendments, actual
 source size, review findings, validation limits and the finite composite
 source-delivery/restoration route. Consumer preparation, cohort qualification,
 live policy selection and source delivery retain their own ordinary gates.
+
+## Bounded policy 3.3 runtime preparation
+
+The existing strict runtime selector adds exactly policy `3.3.0`, Node `26.12.1`
+and physical pnpm `11.28.10` on Linux x64. Historical tuples retain their exact
+meaning. The maintained [generation 3 mapping](governance/docs-gen3-current-policy-mapping.md#bounded-policy-33-preparation)
+describes physical CLI selection separately from the immutable closure v2
+protocol label and records pending producer and trusted-CI evidence.
+
+The existing large JavaScript evidence verifier and its integration fixtures
+receive localized resolver selection and execution checks. A migration of their
+unrelated network/provenance code would materially expand this correction;
+that code remains outside the strict TypeScript program. No new source entry,
+compiler exclusion or frozen authority change is introduced. Synthetic locks
+prove selection and rejecting behavior, not real pnpm closure equivalence.
