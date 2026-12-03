@@ -17,18 +17,15 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix:
         include:
           - selection: orch
             repository: agent-teams-ai/agent-teams-orchestrator
-            revision: b2265ed0a59edf52f71a9f80ce4752587ab0a169
+            revision: 665e15527a909c1818e48b081ecfefed0f76ecb4
           - selection: runtime
             repository: agent-teams-ai/agent-runtime
-            revision: 3c94079f0b2502e750276178311ff28594590637
-          - selection: platform
-            repository: agent-teams-ai/agent-teams-platform
-            revision: 09d064fe88d2d49908d0e125a2fce581b3fc9872
+            revision: b66faf6beaf3da619aa8502c8cd410afb77700fe
     steps:
       - name: Check out the exact reviewed helper push
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

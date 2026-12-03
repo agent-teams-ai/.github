@@ -11,9 +11,8 @@ import { isDeepStrictEqual } from "node:util";
 type Dict = Record<string, unknown>;
 const CLOSURE = "ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e";
 const SOURCES = {
-  orch: { repository: "agent-teams-ai/agent-teams-orchestrator", revision: "b2265ed0a59edf52f71a9f80ce4752587ab0a169", tree: "093916a435a93ff7fd4a49a6376dc57cabf9607e", lock: "f7b8f13d039be48ed517a4933a4a431db878648a67d0838ba6657a5e9fbb896c", names: ["tslib", "@napi-rs/wasm-runtime", "fast-uri"] },
-  runtime: { repository: "agent-teams-ai/agent-runtime", revision: "3c94079f0b2502e750276178311ff28594590637", tree: "5f9d82fddac053dc0793063d265170026aebd74a", lock: "2c532798a2e8f685c8200bd705d8da9700164a6af31f9018763603f6a0166091", names: ["@microsoft/tsdoc-config", "resolve", "fast-uri", "graceful-fs", "ajv-formats"] },
-  platform: { repository: "agent-teams-ai/agent-teams-platform", revision: "09d064fe88d2d49908d0e125a2fce581b3fc9872", tree: "4ff54360e83f0026e2a7e3526598633ca175a266", lock: "df7682c52f7e62978c841fefd5d7413caa45d52c8e15a7e1cf3dccbc8498a6b7", names: ["fast-uri"] },
+  orch: { repository: "agent-teams-ai/agent-teams-orchestrator", revision: "665e15527a909c1818e48b081ecfefed0f76ecb4", tree: "53466a3ca9d0bca8c4dc91ee792b7a78231dd544", lock: "125ed8a643399fbe7e5a069122e0eb3bb5d9a95b18b19d7e3924c484767d76a7", names: ["@tybys/wasm-util"] },
+  runtime: { repository: "agent-teams-ai/agent-runtime", revision: "b66faf6beaf3da619aa8502c8cd410afb77700fe", tree: "d8ea22a1928bc3eadf97b4fd54a7c022152ea665", lock: "c97912264a80bc9a08635012cf30c774f5294dc68d8d9156519dc99f12fe752a", names: ["@microsoft/tsdoc-config", "resolve", "fast-uri", "graceful-fs", "ajv-formats"] },
 } as const;
 const TOOLS = [
   { name: "pnpm", version: "11.18.0", sri: "sha512-M9g8d9qC9J+6g2klxvG4QRgewxMrZwY5vQEvcHX1x89jTF+HAUfBmq50ePrAHfCdiJLogEVIlu3SPumzN1dWPA==" },
@@ -182,7 +181,9 @@ async function main(): Promise<void> {
     const pnpm = [process.execPath, join(pnpmRoot, "bin/pnpm.mjs")]; const version = await run(out, "pnpm-version", [...pnpm, "--version", "--pm-on-fail=error"], consumer, env, 60_000); assert.equal(version.exitCode, 0); assert.equal((await readFile(join(out, "pnpm-version.log"), "utf8")).trim(), "11.18.0");
     await save(out, "actual-tool-versions.json", { node: process.versions.node, nodePath: await realpath(process.execPath), nodeSHA256: sha(await readFile(process.execPath)), platform: process.platform, arch: process.arch, pinnedArchives: TOOLS, pnpmBundleSHA256: sha(await readFile(join(pnpmRoot, "dist/pnpm.mjs"))), retainedInspectorSHA256: INSPECTOR_SHA, source, runId: process.env["GITHUB_RUN_ID"], runAttempt: process.env["GITHUB_RUN_ATTEMPT"] });
     const common = ["--ignore-scripts", "--ignore-pnpmfile", "--pm-on-fail=error", "--engine-strict", "--config.strict-peer-dependencies=true", `--store-dir=${join(tools, "store")}`, `--cache-dir=${join(tools, "metadata-cache")}`];
-    const command = [...pnpm, "update", ...source.names, "--lockfile-only", ...common, "--reporter=append-only"];
+    const workspaceScope = key === "runtime" ? ["--recursive", "--filter", "@vioxen/agent-runtime", "--filter", "@agent-teams/provider-access", "--filter", "@agent-teams/runtime-security"] : [];
+    const depth = key === "runtime" ? ["--depth", "Infinity"] : [];
+    const command = [...pnpm, ...workspaceScope, "update", ...source.names, ...depth, "--lockfile-only", ...common, "--reporter=append-only"];
     await save(out, "resolver-selection.json", { command, noLatest: true, noNoSave: true, sourcePolicyUnchanged: true, materializationAllowedOnDisposableLinux: true, lockOnlyMaterializationCause: "unknown; do not infer --no-save causality", oneUpdateOnly: true });
     updateStarted = true; const update = await run(out, "update", command, consumer, env); report["update"] = update;
     const lockAfter = await readFile(join(consumer, "pnpm-lock.yaml")); await writeFile(join(out, "candidate.pnpm-lock.yaml"), lockAfter); report["candidateSHA256"] = sha(lockAfter); await writeFile(join(out, "before-after.patch"), await git(consumer, "diff", "--binary", "--no-ext-diff", "--no-textconv", "--", "pnpm-lock.yaml"));
