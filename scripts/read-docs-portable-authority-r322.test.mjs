@@ -467,7 +467,7 @@ test("current G census is independently pinned and agrees with actual Oxlint sel
     sha256: "sha256:8bc75ef356c9a4c2e2eb1031e54b59e73d52c6b955232519ab844f1593ec4e4b",
   };
   verifyPortableBlob(live, current);
-  assert.equal(pre.length, 77);
+  assert.equal(pre.length, 81);
   // Current maintained source is larger than the retained immutable G image.
   // Both the actual Oxlint selection and historical G blob remain authenticated.
   for (const path of [
@@ -487,6 +487,14 @@ test("current G census is independently pinned and agrees with actual Oxlint sel
     "scripts/runtime-admission-source-successor-v15-evidence.ts",
   ]) {
     assert.ok(pre.includes(path), "Current V15 source omitted from lint: " + path);
+  }
+  for (const source of [
+    "scripts/runtime-admission-source-successor-v19.ts",
+    "scripts/runtime-admission-source-successor-v19.test.ts",
+    "scripts/runtime-admission-source-successor-v19-provider.ts",
+    "scripts/runtime-admission-source-successor-v19-target.ts",
+  ]) {
+    assert.ok(pre.includes(source), "Current V19 source omitted from lint: " + source);
   }
   for (const p of [
     "scripts/docs-b304-policy-transition.ts",
