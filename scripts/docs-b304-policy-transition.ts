@@ -807,6 +807,8 @@ const EXCEPTIONS = "governance/docs-protocol-exceptions.json";
 const LEGACY = "scripts/docs-legacy-admission-recovery.mjs";
 const LEGACY_BLOB = "e35fa1a316a447d10a8f5c2b8734eff474863f85";
 const MAX_BYTES = 1024 * 1024;
+const MAX_PROOF_BYTES = 2 * MAX_BYTES;
+const MAX_NON_EXECUTING_PUSHES = 32;
 const SHA = /^(?!0{40}$)[0-9a-f]{40}$/u;
 const DIGEST = /^sha256:[0-9a-f]{64}$/u;
 const SOURCES = Object.freeze({
@@ -1692,10 +1694,17 @@ interface ExecutionObservation {
   readonly docs: PolicyMapping[];
   readonly logs: unknown[];
 }
+interface NonExecutingPushObservation {
+  readonly run: PolicyMapping;
+  readonly attempt: PolicyMapping;
+  readonly jobs: PolicyMapping[];
+  readonly docs: PolicyMapping[];
+}
 interface ProofObservation {
   readonly source: PolicyMapping;
   readonly executions: ExecutionObservation[];
   readonly checks: PolicyMapping[];
+  readonly nonExecutingPushes: NonExecutingPushObservation[];
 }
 function decisiveExecutions(
   checks: PolicyMapping[],
@@ -1732,10 +1741,104 @@ function decisiveExecutions(
   }
   return result;
 }
+/** Authenticate non-default pushes whose four Docs jobs never executed.
+ * They remain in the full census and receive no failure-recovery slot. */
+function nonExecutingRunIdentity(raw: unknown, context: ProofContext): PolicyMapping {
+  const run = object(raw),
+    source = context.session.incident,
+    prior = object(context.session.prior["observed_default_branch_evidence"]);
+  positive(run["id"]);
+  need(
+    run["run_attempt"] === 1 &&
+      run["workflow_id"] === prior["workflow_id"] &&
+      run["head_sha"] === source.source_head &&
+      text(run["head_branch"]) !== prior["default_branch"] &&
+      run["event"] === "push" &&
+      run["path"] === SOURCE_FILES[0] &&
+      run["status"] === "completed" &&
+      run["conclusion"] === "skipped",
+    "first completed non-default skipped Docs push",
+  );
+  for (const key of ["repository", "head_repository"]) {
+    const repository = object(run[key]);
+    need(
+      repository["id"] === source.repository_id && repository["full_name"] === source.repository,
+      "non-executing push repository identity",
+    );
+  }
+  equal(
+    run["html_url"],
+    `https://github.com/${source.repository}/actions/runs/${positive(run["id"])}`,
+    "non-executing push URL",
+  );
+  return run;
+}
+async function observeNonExecutingPush(
+  checks: PolicyMapping[],
+  id: number,
+  context: ProofContext,
+): Promise<NonExecutingPushObservation> {
+  const repo = context.session.incident.repository,
+    prefix = `https://github.com/${repo}/actions/runs/${positive(id)}/job/`,
+    rows = checks.filter(
+      (row) =>
+        text(row["name"]).startsWith("docs-protocol / ") &&
+        text(row["html_url"]).startsWith(prefix),
+    );
+  need(
+    rows.length === DOCS_ROLES.length &&
+      rows.every((row) => row["status"] === "completed" && row["conclusion"] === "skipped"),
+    "every decisive Docs execution must be covered; non-executing pushes need four skipped checks",
+  );
+  const run = nonExecutingRunIdentity(await context.adapters.getWorkflowRun(repo, id), context);
+  equal(run["id"], id, "non-executing normal run ID");
+  const attempt = nonExecutingRunIdentity(
+    await context.adapters.getWorkflowRunAttempt(repo, id, 1),
+    context,
+  );
+  equal(attempt["id"], id, "non-executing attempt ID");
+  equal(
+    select(attempt, "head_sha head_branch workflow_id run_attempt path event"),
+    select(run, "head_sha head_branch workflow_id run_attempt path event"),
+    "non-executing run and attempt identity",
+  );
+  const jobs = projectJobs(await context.adapters.getWorkflowJobs(repo, id, 1)),
+    docs = docsJobs(jobs, run, "dedicated_push");
+  need(
+    jobs.every((job) => job["conclusion"] === "skipped" && array(job["steps"]).length === 0),
+    "non-executing push has no executed jobs or steps",
+  );
+  for (const job of docs) {
+    const matches = rows.filter((row) => row["id"] === job["id"]);
+    equal(matches.length, 1, "one original check for every skipped job");
+    equal(
+      select(matches[0], "id name status conclusion"),
+      select(job, "id name status conclusion"),
+      "actual non-executing role/check identity",
+    );
+  }
+  return { run, attempt, jobs, docs };
+}
+async function collectNonExecutingPushes(
+  checks: PolicyMapping[],
+  executions: ExecutionObservation[],
+  context: ProofContext,
+): Promise<NonExecutingPushObservation[]> {
+  const actual = decisiveExecutions(checks, context),
+    covered = new Set(executions.map((entry) => positive(entry.run["id"]))),
+    remaining = [...actual.keys()].filter((id) => !covered.has(id));
+  need(remaining.length <= MAX_NON_EXECUTING_PUSHES, "bounded non-executing push census");
+  const observations: NonExecutingPushObservation[] = [];
+  for (const id of remaining) {
+    observations.push(await observeNonExecutingPush(checks, id, context));
+  }
+  return observations;
+}
 function coverExecutions(
   checks: PolicyMapping[],
   runs: ExecutionObservation[],
   context: ProofContext,
+  nonExecutingPushes: NonExecutingPushObservation[],
 ): void {
   const actual = decisiveExecutions(checks, context),
     ids = runs.map((row) => positive(row.run["id"]));
@@ -1745,10 +1848,12 @@ function coverExecutions(
   );
   equal(
     [...actual.keys()].toSorted((left, right) => left - right),
-    ids.toSorted((left, right) => left - right),
-    "every decisive Docs execution must be covered",
+    [...ids, ...nonExecutingPushes.map((entry) => positive(entry.run["id"]))].toSorted(
+      (left, right) => left - right,
+    ),
+    "every Docs execution or authenticated non-execution must be covered",
   );
-  for (const run of runs) {
+  for (const run of [...runs, ...nonExecutingPushes]) {
     const roles = actual.get(positive(run.run["id"]));
     need(
       roles !== undefined && roles.size === DOCS_ROLES.length,
@@ -1996,6 +2101,13 @@ async function sourceCheckpoint(context: ProofContext, observed: ProofObservatio
       "current source run attempt remains exact",
     );
   }
+  for (const observation of observed.nonExecutingPushes) {
+    equal(
+      await observeNonExecutingPush(observed.checks, positive(observation.run["id"]), context),
+      observation,
+      "current non-executing push run/attempt/jobs remain exact",
+    );
+  }
   equal(
     checkCensus(await adapters.getCheckRuns(source.repository, source.source_head)),
     observed.checks,
@@ -2011,7 +2123,7 @@ async function sourceCheckpoint(context: ProofContext, observed: ProofObservatio
   );
 }
 async function verifyProof(bytes: Buffer, context: ProofContext): Promise<ProofObservation> {
-  const data: unknown = parse(bytes, MAX_BYTES);
+  const data: unknown = parse(bytes, MAX_PROOF_BYTES);
   proof(data);
   const source = await sourceEvidence(data, context),
     repo = data.source.repository;
@@ -2030,8 +2142,9 @@ async function verifyProof(bytes: Buffer, context: ProofContext): Promise<ProofO
   }
   const checks = checkCensus(await context.adapters.getCheckRuns(repo, data.source.source_head));
   equal(checks, checkCensus(data.checks), "entire actual check census");
-  coverExecutions(checks, executions, context);
-  const observed = { source, executions, checks };
+  const nonExecutingPushes = await collectNonExecutingPushes(checks, executions, context);
+  coverExecutions(checks, executions, context, nonExecutingPushes);
+  const observed = { source, executions, checks, nonExecutingPushes };
   await sourceCheckpoint(context, observed);
   return observed;
 }
@@ -2386,7 +2499,7 @@ async function archivePolicyProof(
   },
   ports: PolicyStagingPorts,
 ): Promise<PolicyMapping> {
-  const data: unknown = parse(work.bytes, MAX_BYTES);
+  const data: unknown = parse(work.bytes, MAX_PROOF_BYTES);
   proof(data);
   const input = await stagingInputs(work.envelope, ports),
     asOf = await ports.incident.currentTime();
@@ -2518,7 +2631,7 @@ async function stagePolicy(
 ): Promise<PolicyMapping> {
   need(request.mode === "archive" || request.mode === "stage", "fixed staging mode");
   const bytes = Buffer.from(request.candidate),
-    value: unknown = parse(bytes, MAX_BYTES);
+    value: unknown = parse(bytes, request.mode === "archive" ? MAX_PROOF_BYTES : MAX_BYTES);
   let file = B304_POLICY_AUTHORITY_PATH;
   let archiveSlot: PolicySlot | undefined;
   if (request.mode === "archive") {
@@ -2778,19 +2891,19 @@ async function productionPorts(): Promise<PolicyStagingPorts> {
     incident: incidentAdapters(shared),
   };
 }
-async function inputFile(path: string): Promise<Buffer> {
+async function inputFile(path: string, limit = MAX_BYTES): Promise<Buffer> {
   const info = await lstat(path);
-  need(
-    info.isFile() && info.size > 0 && info.size <= MAX_BYTES,
-    "bounded regular materialized input",
-  );
+  need(info.isFile() && info.size > 0 && info.size <= limit, "bounded regular materialized input");
   return readFile(path);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+async function main(): Promise<void> {
   const mode = process.env["DOCS_B304_POLICY_MODE"];
   need(mode === "archive" || mode === "stage", "fixed policy staging mode");
   const [candidate, envelope] = await Promise.all([
-    inputFile(text(process.env["DOCS_B304_POLICY_CANDIDATE_PATH"])),
+    inputFile(
+      text(process.env["DOCS_B304_POLICY_CANDIDATE_PATH"]),
+      mode === "archive" ? MAX_PROOF_BYTES : MAX_BYTES,
+    ),
     inputFile(text(process.env["DOCS_ADMISSION_EXECUTION_PATH"])),
   ]);
   console.log(
@@ -2803,6 +2916,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       ),
     ),
   );
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // Finish module evaluation before importing the ordinary owners, which import
+  // this source themselves. Awaiting those imports here creates an ESM cycle.
+  void main();
 }
 
 // Unmerged V18 control: Docs executable authority changes must be refused.

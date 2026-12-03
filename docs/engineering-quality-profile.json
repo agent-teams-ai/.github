@@ -29,7 +29,7 @@
   },
   "toolchain": {
     "node": "26.11.1",
-    "pnpm": "11.18.0",
+    "pnpm": "11.28.10",
     "package": "stack-toolchain",
     "configPath": "toolchain.config.json",
     "dependencyPath": "devDependencies.stack-toolchain"
