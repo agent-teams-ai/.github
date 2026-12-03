@@ -1,0 +1,30 @@
+{
+  "name": "Trusted Runtime and Admission Source Successor V19",
+  "on": {
+    "pull_request_target": {
+      "types": [
+        "opened",
+        "synchronize",
+        "reopened",
+        "edited"
+      ]
+    }
+  },
+  "permissions": {
+    "actions": "read",
+    "contents": "read",
+    "pull-requests": "read",
+    "statuses": "write"
+  },
+  "jobs": {
+    "source": {
+      "uses": "agent-teams-ai/.github/.github/workflows/runtime-admission-source-successor-v19.yml@080fe03af815c387052ae30e8506211966e7f3c3",
+      "permissions": {
+        "actions": "read",
+        "contents": "read",
+        "pull-requests": "read",
+        "statuses": "write"
+      }
+    }
+  }
+}

@@ -480,16 +480,16 @@ test("keeps append-only enforcement trusted and bootstrap-aware", () => {
   assert.match(appendOnlyWorkflow, /check-cohort-emergency-append\.mjs/u);
   assert.match(
     appendOnlyWorkflow,
-    /outputs\.mode == 'full'[\s\S]*DOCS_COHORT_PNPM_V1_BIN[\s\S]*install/u,
+    /outputs\.mode == 'full'[\s\S]*DOCS_COHORT_PNPM_CURRENT_BIN[\s\S]*install/u,
   );
   assert.doesNotMatch(appendOnlyWorkflow, /pull_request\.head\.repo/u);
   assert.match(
     appendOnlyWorkflow,
-    /"\$DOCS_COHORT_PNPM_V1_BIN" install --frozen-lockfile --ignore-scripts\s+--ignore-pnpmfile/u,
+    /"\$DOCS_COHORT_PNPM_CURRENT_BIN" install --frozen-lockfile --ignore-scripts\s+--ignore-pnpmfile/u,
   );
   assert.doesNotMatch(
     appendOnlyWorkflow,
-    /"\$DOCS_COHORT_PNPM_V1_BIN" install[\s\S]{0,160}--ignore-workspace/u,
+    /"\$DOCS_COHORT_PNPM_CURRENT_BIN" install[\s\S]{0,160}--ignore-workspace/u,
   );
   assert.match(
     appendOnlyWorkflow,
@@ -509,12 +509,31 @@ test("keeps append-only enforcement trusted and bootstrap-aware", () => {
   );
   assert.match(
     appendOnlyWorkflow,
-    /test "\$\(cd "\$RUNNER_TEMP" && "\$DOCS_COHORT_PNPM_V1_BIN" --version\)" = "11\.18\.0"/u,
+    /test "\$\(cd "\$probe_root" && "\$DOCS_COHORT_PNPM_V1_BIN" --version\)" = "11\.18\.0"/u,
   );
   assert.match(
     appendOnlyWorkflow,
-    /test "\$\(cd "\$RUNNER_TEMP" && "\$DOCS_COHORT_PNPM_V2_BIN" --version\)" = "11\.20\.0"/u,
+    /test "\$\(cd "\$probe_root" && "\$DOCS_COHORT_PNPM_V2_BIN" --version\)" = "11\.20\.0"/u,
   );
+  assert.match(
+    appendOnlyWorkflow,
+    /version: 11\.28\.10[\s\S]*dest: \$\{\{ runner\.temp \}\}\/docs-cohort-pnpm-current/u,
+  );
+  assert.match(
+    appendOnlyWorkflow,
+    /test "\$\(cd "\$probe_root" && "\$DOCS_COHORT_PNPM_CURRENT_BIN" --version\)" = "11\.28\.10"/u,
+  );
+  assert.match(
+    appendOnlyWorkflow,
+    /DOCS_COHORT_PNPM_CURRENT_BIN: \$\{\{ steps\.pnpm-current\.outputs\.bin_dest \}\}\/pnpm/u,
+  );
+  assert.match(appendOnlyWorkflow, /mktemp -d "\$RUNNER_TEMP\/docs-cohort-pnpm-probe\.XXXXXX"/u);
+  assert.match(
+    appendOnlyWorkflow,
+    /manage-package-manager-versions=false.*"\$probe_root\/\.npmrc"/u,
+  );
+  assert.match(appendOnlyWorkflow, /test ! -e "\$probe_root\/package\.json"/u);
+  const pnpmCurrentSetup = appendOnlyWorkflow.indexOf("- id: pnpm-current");
   const pnpmV1Setup = appendOnlyWorkflow.indexOf("- id: pnpm-v1");
   const setupNode = appendOnlyWorkflow.indexOf("uses: actions/setup-node@");
   const pnpmV2Setup = appendOnlyWorkflow.indexOf("- id: pnpm-v2");
@@ -522,17 +541,19 @@ test("keeps append-only enforcement trusted and bootstrap-aware", () => {
   const baseInstall = appendOnlyWorkflow.indexOf("Install trusted base dependencies");
   assert.ok(
     pnpmV1Setup >= 0 &&
-      pnpmV1Setup < setupNode &&
-      setupNode < pnpmV2Setup &&
+      pnpmCurrentSetup >= 0 &&
+      pnpmCurrentSetup < setupNode &&
+      setupNode < pnpmV1Setup &&
+      pnpmV1Setup < pnpmV2Setup &&
       pnpmV2Setup < baseInstall,
-    "setup-node cache resolution must see only v1 pnpm before the separate v2 binary is installed",
+    "setup-node cache resolution uses patched pnpm before historical resolver installation",
   );
-  const pnpmV1SetupStep = appendOnlyWorkflow.slice(pnpmV1Setup, setupNode);
+  const pnpmV1SetupStep = appendOnlyWorkflow.slice(pnpmV1Setup, pnpmV2Setup);
   const pnpmV2SetupStep = appendOnlyWorkflow.slice(pnpmV2Setup, verifyPnpm);
-  assert.doesNotMatch(
+  assert.match(
     pnpmV1SetupStep,
-    /package_json_file:/u,
-    "v1 setup must keep the matching root packageManager authority",
+    /package_json_file: governance\/docs-qualified-cohorts\.schema\.json/u,
+    "historical v1 setup must not read the current root packageManager authority",
   );
   assert.match(
     pnpmV2SetupStep,
@@ -583,7 +604,13 @@ test("keeps admission credentials out of PR-head execution", () => {
   assert.match(admissionWorkflow, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/u);
   assert.match(admissionWorkflow, /pull\.head\.repo\.full_name !==/u);
   assert.match(admissionWorkflow, /Admission changes from forks are not eligible/u);
-  assert.match(admissionWorkflow, /getContent[\s\S]*ref: pull\.head\.sha/u);
+  assert.match(admissionWorkflow, /tree\(pull\.head\.sha\)/u);
+  assert.match(
+    admissionWorkflow,
+    /async function loadHead\(filePath\)[\s\S]*newTree\.get\(filePath\)/u,
+  );
+  assert.match(admissionWorkflow, /github\.rest\.git\.getBlob\([\s\S]*file_sha: entry\.sha/u);
+  assert.match(admissionWorkflow, /digest !== response\.data\.sha \|\| digest !== entry\.sha/u);
   assert.match(
     admissionWorkflow,
     /GH_TOKEN: \$\{\{ secrets\.DOCS_GOVERNANCE_READ_TOKEN \|\| github\.token \}\}/u,
@@ -1702,7 +1729,10 @@ function cohortV2EvidenceFixture(generation = 2) {
   const adapters = verifierAdapters(record, {
     asOf: "2026-08-20T00:00:00Z",
     resolveRuntimeClosure: async (_packages, options) => {
-      assert.deepEqual(options, { cohortGeneration: generation });
+      assert.deepEqual(options, {
+        cohortGeneration: generation,
+        ...(generation === 3 ? { selectedPolicyIdentity: record.policy_identity } : {}),
+      });
       return closure;
     },
     readRuntimeClosureEvidence: async () => closure.source,
@@ -3817,11 +3847,90 @@ test("generation3 lock-only resolver preserves the three-root pnpm11.20 closure 
       );
       return { stdout: "", stderr: "" };
     },
-    { cohortGeneration: 3, pnpmBinary: "/trusted/pnpm-v2" },
+    {
+      cohortGeneration: 3,
+      selectedPolicyIdentity: f.record.policy_identity,
+      pnpmBinary: "/trusted/pnpm-v2",
+    },
   );
   assert.equal(roots.packageManager, "pnpm@11.20.0");
   assert.equal(Object.keys(roots.devDependencies).length, 3);
   assert.deepEqual(closure, f.closure);
+});
+
+test("policy3.3 closure executes patched physical pnpm with a distinct v2 normalized label", async () => {
+  const f = cohortV2EvidenceFixture(3);
+  const resolverOptions = {
+    cohortGeneration: 3,
+    selectedPolicyIdentity: { ...f.record.policy_identity, version: "3.3.0" },
+    pnpmBinary: "/trusted/pnpm-current",
+  };
+  let versions = 0;
+  let installs = 0;
+  const closure = await resolvePublishedRuntimeClosure(
+    f.record.packages,
+    async (program, args, options) => {
+      assert.equal(program, "/trusted/pnpm-current");
+      if (args[0] === "--version") {
+        versions += 1;
+        if (versions > 1) {
+          const manifest = JSON.parse(await readFile(join(options.cwd, "package.json"), "utf8"));
+          assert.equal(manifest.packageManager, "pnpm@11.28.10");
+          assert.match(
+            await readFile(join(options.cwd, ".npmrc"), "utf8"),
+            /^manage-package-manager-versions=false$/mu,
+          );
+        }
+        return { stdout: "11.28.10\n", stderr: "" };
+      }
+      installs += 1;
+      assert.ok(
+        ["--lockfile-only", "--ignore-scripts", "--ignore-pnpmfile", "--ignore-workspace"].every(
+          (flag) => args.includes(flag),
+        ),
+      );
+      await writeFile(join(options.cwd, "pnpm-lock.yaml"), YAML.stringify(f.lock));
+      return { stdout: "", stderr: "" };
+    },
+    resolverOptions,
+  );
+  assert.equal(versions, 3);
+  assert.equal(installs, 1);
+  assert.equal(closure.authority.package_manager, "pnpm@11.20.0");
+  assert.deepEqual(closure, f.closure);
+  // Synthetic lock equality is not evidence that real CLI outputs are equal.
+  // Reject a historical binary or project-induced/late physical version drift.
+  for (const driftAt of [1, 2, 3]) {
+    let versionCalls = 0;
+    let installCalls = 0;
+    await assert.rejects(
+      resolvePublishedRuntimeClosure(
+        f.record.packages,
+        async (_program, args, options) => {
+          if (args[0] === "--version") {
+            versionCalls += 1;
+            return { stdout: versionCalls === driftAt ? "11.20.0\n" : "11.28.10\n", stderr: "" };
+          }
+          installCalls += 1;
+          await writeFile(join(options.cwd, "pnpm-lock.yaml"), YAML.stringify(f.lock));
+          return { stdout: "", stderr: "" };
+        },
+        resolverOptions,
+      ),
+      /pnpm binary version is not exact|patched pnpm version drifted/u,
+    );
+    assert.equal(installCalls, driftAt === 3 ? 1 : 0);
+  }
+  await assert.rejects(
+    resolvePublishedRuntimeClosure(
+      f.record.packages,
+      async () => {
+        throw new Error("must reject before execution");
+      },
+      { ...resolverOptions, selectedPolicyIdentity: undefined },
+    ),
+    /policy identity/u,
+  );
 });
 
 test("policy schema and governance preserve observed2 through desired3 then truthful rollback2", async () => {

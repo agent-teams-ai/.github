@@ -151,22 +151,12 @@ async function fixture(mutate = () => {}) {
           },
         }),
         getTree: async ({ tree_sha }) => ({ data: tree_sha === oldTree.sha ? oldTree : newTree }),
-      },
-      repos: {
-        compareCommits: async () => ({
-          data: {
-            status: state.comparisonStatus,
-            base_commit: { sha: pull.base.sha },
-            merge_base_commit: { sha: pull.base.sha },
-            behind_by: 0,
-            ahead_by: 1,
-            total_commits: 1,
-          },
-        }),
-        get: async () => ({ data: state.controller }),
-        getBranch: async () => ({ data: { commit: { sha: state.branch } } }),
-        getContent: async ({ path: filePath, ref }) => {
-          assert.equal(ref, pull.head.sha);
+        getBlob: async ({ file_sha }) => {
+          const matches = Object.entries(state.headFiles).filter(
+            ([, value]) => recoveryBlob(Buffer.from(value)) === file_sha,
+          );
+          assert.equal(matches.length, 1);
+          const [filePath] = matches[0];
           assert.ok(
             [
               POLICY_PATH,
@@ -186,12 +176,29 @@ async function fixture(mutate = () => {}) {
           if (state.contentCalls === 2) state.afterMaterialize();
           return {
             data: {
-              type: "file",
-              encoding: "base64",
+              encoding: state.blobEncoding ?? "base64",
               content: content.toString("base64"),
+              size: state.blobSizeWrong ? content.length + 1 : content.length,
               sha: state.contentShaWrong ? "f".repeat(40) : recoveryBlob(content),
             },
           };
+        },
+      },
+      repos: {
+        compareCommits: async () => ({
+          data: {
+            status: state.comparisonStatus,
+            base_commit: { sha: pull.base.sha },
+            merge_base_commit: { sha: pull.base.sha },
+            behind_by: 0,
+            ahead_by: 1,
+            total_commits: 1,
+          },
+        }),
+        get: async () => ({ data: state.controller }),
+        getBranch: async () => ({ data: { commit: { sha: state.branch } } }),
+        getContent: async () => {
+          throw new Error("Use authenticated Git blob, not Contents API");
         },
       },
     },
@@ -689,5 +696,58 @@ for (const [mode, filePath, status, content, verifier] of [
     assert.equal(execution.base, result.context.payload.pull_request.base.sha);
     assert.ok(workflow.includes("run: node scripts/" + verifier));
     assert.match(workflow, /fetch-depth: 0/u);
+  });
+}
+
+test("full retained ORCH proof over one MiB materializes from its authenticated Git blob", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const capture = JSON.parse(
+    gunzipSync(
+      await readFile(
+        new URL(
+          "./fixtures/docs-b304-policy-transition/orch-skipped-provider-20261201.json.gz",
+          import.meta.url,
+        ),
+      ),
+    ).toString("utf8"),
+  );
+  const bytes = Buffer.from(JSON.stringify(capture.proof, null, 2) + "\n");
+  assert.equal(bytes.length, 1822825);
+  const filePath = "governance/evidence/docs-b304-policy-transition/orch.json";
+  const result = await fixture((state) => {
+    state.headFiles[POLICY_PATH] = "prior-policy";
+    state.headFiles[filePath] = bytes;
+    state.files = [{ filename: filePath, status: "added", sha: recoveryBlob(bytes) }];
+  });
+  assert.deepEqual(result.failures, []);
+  assert.equal(result.outputs.get("mode"), "b304-policy-archive");
+  assert.deepEqual(result.writes.get(result.outputs.get("candidate-path")), bytes);
+});
+for (const [label, change] of [
+  [
+    "wrong blob encoding",
+    (state) => {
+      state.blobEncoding = "none";
+    },
+  ],
+  [
+    "wrong provider blob size",
+    (state) => {
+      state.blobSizeWrong = true;
+    },
+  ],
+  [
+    "wrong tree blob size",
+    (state) => {
+      state.mutateTree = (tree) => {
+        tree.tree.find((entry) => entry.path === POLICY_PATH).size += 1;
+      };
+    },
+  ],
+]) {
+  test("materializer rejects " + label, async () => {
+    const result = await fixture(change);
+    assert.ok(result.failures.length > 0);
+    assert.equal(result.writes.size, 0);
   });
 }
