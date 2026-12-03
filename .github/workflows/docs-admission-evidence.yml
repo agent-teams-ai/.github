@@ -36,7 +36,8 @@ jobs:
             const b304PolicyEvidencePrefix = "governance/evidence/docs-b304-policy-transition/";
             const b304PolicyProofs = new Set([
               b304PolicyEvidencePrefix + "runtime.json", b304PolicyEvidencePrefix + "token.json",
-              b304PolicyEvidencePrefix + "ef.json", b304PolicyEvidencePrefix + "orch.json"
+              b304PolicyEvidencePrefix + "ef.json", b304PolicyEvidencePrefix + "orch.json",
+              b304PolicyEvidencePrefix + "platform.json"
             ]);
             const recoveryEvidencePrefix = "governance/evidence/docs-admission-recovery/";
             const allowedData = new Set([policyPath, exceptionsPath, inventoryPath]);

@@ -1,0 +1,100 @@
+{
+  "evidenceClass": "preparatory-published-cohort-candidate",
+  "qualified": false,
+  "assembledAt": "2026-12-03T14:26:59.308Z",
+  "source": {
+    "repository": "agent-teams-ai/.github",
+    "revision": "84af4b1c47f30cb58cf42002495819fa5289d57d",
+    "tree": "1928057e4cfe92ef174807e3854cf35a611b996d",
+    "registryBlob": "da9e7b345fb93821e730ca59074c8113ac23f883",
+    "owners": [
+      {
+        "path": "scripts/verify-docs-cohort-evidence.mjs",
+        "blob": "8757367696563e96fbac4b761f590de2c4beb5ff",
+        "sha256": "sha256:41fb27111c1c9a365ac0ca41acb56ceb7069717629f4efcf19962f02129344a6"
+      },
+      {
+        "path": "scripts/docs-cohort-policy.mjs",
+        "blob": "95a9b9b50e0d6a648e64e4253b5128b438f88d86",
+        "sha256": "sha256:7f56855e23cb6a1a2e956b6f770b9498dd210abe752e083aee46f31863497f5a"
+      },
+      {
+        "path": "scripts/docs-managed-runtime-policy.ts",
+        "blob": "4fb1a78657640c58ef43e426f3f7f8ec3d2a7a17",
+        "sha256": "sha256:fd76e9c2963c80e32f36045fd8f38dd7c29009d1582f14b84c53d39f66a6fa0d"
+      },
+      {
+        "path": "governance/docs-qualified-cohorts.schema.json",
+        "blob": "23b65763e65290f2de86b76d6abb3c7a3932898c",
+        "sha256": "sha256:106e2581f14f5246c40a033d0a0d3a016fac74f9be055c04995cfdfda1517775"
+      },
+      {
+        "path": ".github/workflows/docs-protocol-check.yml",
+        "blob": "e28bc70124a83f279275d827d3a11e7bc14d2388",
+        "sha256": "sha256:72dff9553f3553b3248310b9ea26f3ec560fecbe5debe590221f38c8d353597c"
+      }
+    ]
+  },
+  "cohortId": "docs-2026-12-03-managed-recovery-v3",
+  "state": "PUBLISHED_UNQUALIFIED",
+  "candidateInputPath": "governance/evidence/docs-cohorts/docs-2026-12-03-managed-recovery-v3/candidate-input.json",
+  "candidateInputDigest": "sha256:197963ea71a632280cad02fa2a4f4901861c919f1608b0e2ff97b9a23a70eded",
+  "recordDigest": "sha256:dfcfdfb372460ef30c42a817eb7a3b16a0d0e7fcb13084744dbb839663d07c72",
+  "initialEventDigest": "sha256:2baaa55a6f5f5bc8ceffad7a4e223fe4c2f833ab1b5450894da1dd3b3e43f930",
+  "latestActualPublication": "2026-12-03T13:58:39.910Z",
+  "runtimeClosure": {
+    "schema_version": 2,
+    "domain": "agent-teams.docs-runtime-closure/v2",
+    "package_manager": "pnpm@11.20.0",
+    "lockfile_version": "9.0",
+    "package_count": 90,
+    "projection_path": "governance/docs-runtime-closures/sha256-ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e.json",
+    "digest": "sha256:ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e",
+    "exactSourceSha256": "sha256:ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e",
+    "resolutionPerformedDuringAssembly": true,
+    "physicalExecution": {
+      "node": "v26.12.1",
+      "nodeBinary": "/Users/belief/dev/projects/agent-teams-ai/.artifacts/docs-reader-recovery-20261203/assembly-tools/node-v26.12.1-darwin-arm64/bin/node",
+      "platform": "darwin",
+      "architecture": "arm64",
+      "pnpm": "11.28.10",
+      "pnpmBinary": "/Users/belief/dev/projects/agent-teams-ai/.artifacts/docs-reader-recovery-20261203/assembly-tools/pnpm-11.28.10/package/bin/pnpm.mjs",
+      "pnpmExecutable": {
+        "bytes": 1464,
+        "sha256": "sha256:ff3224d46b47fbb24a7e9fe15fededef7e00892d07d4e376b6762d4899906bfd"
+      },
+      "scope": "Darwin/arm64 lockfile-only preparation; Linux/x64 qualification was not executed"
+    }
+  },
+  "sourceMainResults": [
+    {
+      "run": 47118845621,
+      "attempt": 1,
+      "head": "36679c681f4864e3e75e5502a45acacc26ccd52e",
+      "conclusion": "success",
+      "jobCount": 35,
+      "retainedCaptureDigest": "sha256:8db683a076cb6c9bbf6d00402d37c0d5ddb9cfb24007ad0c17a974eae765af64"
+    },
+    {
+      "run": 47118845687,
+      "attempt": 1,
+      "head": "36679c681f4864e3e75e5502a45acacc26ccd52e",
+      "conclusion": "success",
+      "jobCount": 1,
+      "retainedCaptureDigest": "sha256:b35fb8a6b35c4e7b212f44f9832829f174860cc3108ec4b6f54bf4797e0e22ee"
+    }
+  ],
+  "acquisition": {
+    "verifiedSignatureOwner": "central84af verifyInstalledPackageSignatures",
+    "verifiedSignatureSummaryDigest": "sha256:b0388d8c5678c641f0b1146767346d8b1ad49e6eb78efd2b914960c894a6dacf",
+    "fiveExactArchivesAndRawAttestationBundlesMatched": true
+  },
+  "verificationScope": {
+    "structuralLifecycleDigestAppendOnlyPassed": true,
+    "hostedTrustedQualificationCompleted": false,
+    "linuxX64QualificationExecuted": false,
+    "consumerCanaryExecuted": false,
+    "producerMainCiUsedAsSuccessEvidence": true
+  },
+  "scope": "A1 inert preparation only. No VERIFIED, QUALIFIED, CANARY, grants or consumer rows are added. Native A1 must run default fresh signature/provenance/closure verification without local replay adapters."
+}

@@ -7,7 +7,8 @@
       "tsconfig.runtime-admission-source-successor-v14.json",
       "tsconfig.runtime-admission-source-successor-v15.json",
       "tsconfig.runtime-admission-source-successor-v18.json",
-      "tsconfig.runtime-admission-source-successor-v19.json"
+      "tsconfig.runtime-admission-source-successor-v19.json",
+      "tsconfig.runtime-admission-source-successor-v20.json"
     ]
   },
   "lint": {
@@ -77,6 +78,11 @@
       "scripts/runtime-admission-source-successor-v19.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
+      "scripts/runtime-admission-source-successor-v20-provider.ts",
+      "scripts/runtime-admission-source-successor-v20-target.ts",
+      "scripts/runtime-admission-source-successor-v20-tests.ts",
+      "scripts/runtime-admission-source-successor-v20.test.ts",
+      "scripts/runtime-admission-source-successor-v20.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
       "scripts/runtime-admission-source-successor-v4.ts",
       "scripts/runtime-admission-source-successor-v7-owners.test.ts",
@@ -106,8 +112,11 @@
       ".github/workflows/runtime-admission-source-successor-v18.yml",
       ".github/workflows/runtime-admission-source-successor-v19-full-preparation.yml",
       ".github/workflows/runtime-admission-source-successor-v19.yml",
+      ".github/workflows/runtime-admission-source-successor-v20-full-preparation.yml",
+      ".github/workflows/runtime-admission-source-successor-v20.yml",
       "docs/decisions/runtime-admission-source-successor-v18.md",
       "docs/decisions/runtime-admission-source-successor-v19.md",
+      "docs/decisions/runtime-admission-source-successor-v20.md",
       "docs/development/docs-b304-policy-transition-wip.md",
       "docs/engineering-quality-profile.json",
       "docs/engineering-quality-source-policy.yaml",
@@ -120,6 +129,7 @@
       "governance/docs-protocol-policy-v2.schema.json",
       "governance/evidence/docs-source-successor/runtime-admission-source-successor-v18-installation.md",
       "governance/evidence/docs-source-successor/runtime-admission-source-successor-v19-installation.md",
+      "governance/evidence/docs-source-successor/runtime-admission-source-successor-v20-installation.md",
       "oxlint.json",
       "package.json",
       "pnpm-workspace.yaml",
@@ -238,6 +248,11 @@
       "scripts/runtime-admission-source-successor-v19.ts",
       "scripts/runtime-admission-source-successor-v2.test.ts",
       "scripts/runtime-admission-source-successor-v2.ts",
+      "scripts/runtime-admission-source-successor-v20-provider.ts",
+      "scripts/runtime-admission-source-successor-v20-target.ts",
+      "scripts/runtime-admission-source-successor-v20-tests.ts",
+      "scripts/runtime-admission-source-successor-v20.test.ts",
+      "scripts/runtime-admission-source-successor-v20.ts",
       "scripts/runtime-admission-source-successor-v4.test.ts",
       "scripts/runtime-admission-source-successor-v4.ts",
       "scripts/runtime-admission-source-successor-v7-owners.test.ts",
@@ -263,6 +278,7 @@
       "tsconfig.runtime-admission-source-successor-v15.json",
       "tsconfig.runtime-admission-source-successor-v18.json",
       "tsconfig.runtime-admission-source-successor-v19.json",
+      "tsconfig.runtime-admission-source-successor-v20.json",
       "tsconfig.tooling.json"
     ]
   }

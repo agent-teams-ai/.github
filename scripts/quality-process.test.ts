@@ -603,6 +603,7 @@ void test(
         "tsconfig.runtime-admission-source-successor-v15.json",
         "tsconfig.runtime-admission-source-successor-v18.json",
         "tsconfig.runtime-admission-source-successor-v19.json",
+        "tsconfig.runtime-admission-source-successor-v20.json",
         "foundation.config.yaml",
         ".node-version",
         ".github/workflows/ci.yml",
