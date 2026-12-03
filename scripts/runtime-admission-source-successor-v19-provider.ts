@@ -519,7 +519,7 @@ export async function collectSource(
   if (execution.mode === "push") {
     assertInstaller(installer, execution.sourceSHA, binding);
     assertCallerAddition(
-      await tree(api, binding.correctionCommitSHA),
+      await tree(api, binding.integrationCorrectionCommitSHA),
       head,
       execution.sourceSHA,
       binding,

@@ -5,8 +5,10 @@ The real numeric PR identity is 5618603663; its branch is
 `fix/docs-patched-cohort-runtime-20261203`, with base
 `9d52bdf646d3c36d96c19b605928bf5f55154fff` and first commit
 `1a31e620c4f6135c931c159193a6a4097bffc7ea`.
-This second commit adds only this proposal and its installation record. The
-source binds its actual SHA after it exists, without guessing a future hash.
+The preserved second commit `bcc09f73b4f3af0b5f60fe0ed7a5ba2feae4e3db`
+adds only this proposal and its installation record. A third corrective commit
+updates these two proposals and the existing runtime-order test. The source
+binds its actual SHA after it exists, without guessing a future hash.
 
 ## Exact bounded installation
 
@@ -19,10 +21,17 @@ the canonical closure-v2 protocol label. These are source capabilities; no
 producer publication, physical closure qualification or consumer adoption is
 asserted. All nine before/after images belong in the protected V19 source.
 
-The two proposal documents make eleven fixed paths. Only a third commit adding
-the exact inputless caller generated from the genuinely qualified V19 SHA is
-permitted, making twelve total paths. The final full-tree delta must prove that
-the caller is the third commit's only change. A prospective caller artifact
+The two proposal documents initially make eleven fixed paths. The third
+corrective commit adds the existing `scripts/verify-docs-consumer-gate.test.mjs`
+to the cumulative inventory, making twelve fixed paths. It only recognizes the
+exact `DOCS_COHORT_PNPM_CURRENT_BIN` installation already introduced by C1;
+setup-node SHA, exact Node version and before-install ordering stay enforced.
+The same test failed against the real C2 installer, so this is an installer
+correction, not a source-only metadata exemption. C1 and C2 retain their original
+bytes and ordinary ancestry. Only a fourth commit adding the exact inputless
+caller generated from the genuinely qualified V19 SHA is permitted, making
+thirteen total paths. The final full-tree delta must prove that the caller is
+the fourth commit's only change. A prospective caller artifact
 remains unqualified and must not be installed. Source-only strict/lint/format
 coverage metadata may differ from main only at its explicit source coverage
 paths; no broad source-image exemption is permitted.
@@ -55,7 +64,7 @@ V19 needs its own exact defining ref, dedicated active deletion/update/non-fast-
 forward lock with no bypass, original defining publication, and new original
 positive, runtime-negative and native-negative controls. V18's passing originals
 46997124476, 47014285495, 47014526549 and 47014595904 prove no V19 result.
-Require actual Ready three-commit tuple, original exact-head CI, full owner
+Require the actual Ready four-commit tuple, original exact-head CI, full owner
 readbacks and explicit Required/blocking proof before any transition.
 
 The proposal is six checks by adding V19 to the existing five; four in an
@@ -74,3 +83,15 @@ This is a prerequisite, not a claim that policies were changed.
 No finite cohort, Platform or ORCH rebinding, new registration, reader adoption
 or PR #510 activation is included. Producer #492 candidate publication and real
 physical cohort evidence remain separate prerequisites owned by their tracks.
+
+## Retained failed preparation
+
+Original V19 full preparation 47023995761 on unqualified source
+`ccf6551f45c1f886192a5cee97d40ee9a7392ebf` failed on both admitted Node lanes.
+Two failures were source-only fixture/census omissions. The third was this
+installer's runtime-order assertion, which recognized legacy V1 but missed the
+new exact CURRENT binary. Its failure was independently reproduced on C2.
+This third commit makes that narrow test correction and updates these proposals;
+it does not weaken runtime admission, collapse commits or claim qualification.
+The separate source-only corrections remain outside the installer. Preserve the
+original failed logs and rerun genuine full preparation on the new exact source.

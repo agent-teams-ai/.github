@@ -1,4 +1,4 @@
-/** Preserve the original installer and correction; only the third commit embeds source S. */
+/** Preserve C1/C2/C3; only the fourth commit embeds qualified source S. */
 export interface InstallationImage {
   readonly blob: string;
   readonly size: number;
@@ -15,9 +15,10 @@ export interface InstallationBinding {
   readonly baseSHA: string;
   readonly firstCommitSHA: string;
   readonly correctionCommitSHA: string;
+  readonly integrationCorrectionCommitSHA: string;
   readonly changes: readonly InstallationChange[];
 }
-// Actual local two-commit proposal prefix; no qualified source or final caller is asserted.
+// Actual local three-commit proposal/correction prefix; no qualified source or final caller is asserted.
 export const INSTALLATION_BINDING: InstallationBinding | null = {
   pullRequest: 524,
   pullId: 5618603663,
@@ -25,6 +26,7 @@ export const INSTALLATION_BINDING: InstallationBinding | null = {
   baseSHA: "9d52bdf646d3c36d96c19b605928bf5f55154fff",
   firstCommitSHA: "1a31e620c4f6135c931c159193a6a4097bffc7ea",
   correctionCommitSHA: "bcc09f73b4f3af0b5f60fe0ed7a5ba2feae4e3db",
+  integrationCorrectionCommitSHA: "948d9bc83886dc68f40f51ab312119f786e1b992",
   changes: [
     {
       path: ".github/workflows/docs-cohort-append-only.yml",
@@ -41,8 +43,8 @@ export const INSTALLATION_BINDING: InstallationBinding | null = {
       path: "docs/decisions/runtime-admission-source-successor-v19.md",
       before: null,
       after: {
-        blob: "0461c0b75a6a7e511fe63c936929ebd2e761088f",
-        size: 4586,
+        blob: "556815e552fb2fd4feee6b3f2ee9575e7cc6334f",
+        size: 5982,
       },
     },
     {
@@ -82,8 +84,8 @@ export const INSTALLATION_BINDING: InstallationBinding | null = {
       path: "governance/evidence/docs-source-successor/runtime-admission-source-successor-v19-installation.md",
       before: null,
       after: {
-        blob: "3fb9b667e47f1b0d7be615e363f3083c1a9cdb5f",
-        size: 3568,
+        blob: "3dbbf46bb6e7040e09f2282f91769872cf662191",
+        size: 5007,
       },
     },
     {
@@ -139,6 +141,17 @@ export const INSTALLATION_BINDING: InstallationBinding | null = {
       after: {
         blob: "8757367696563e96fbac4b761f590de2c4beb5ff",
         size: 78587,
+      },
+    },
+    {
+      path: "scripts/verify-docs-consumer-gate.test.mjs",
+      before: {
+        blob: "437f44dc5826167ed2cabf05eb225af6aee1250f",
+        size: 130537,
+      },
+      after: {
+        blob: "68846c36aa4a8e87be36ed4ae1358899b552be97",
+        size: 130549,
       },
     },
   ],

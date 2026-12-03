@@ -229,7 +229,7 @@ const pull = () => ({
   merged: false,
   draft: false,
   changed_files: INSTALLER_PATHS.length,
-  commits: 3,
+  commits: 4,
   updated_at: "2026-12-03T02:30:00Z",
   user: actor,
   base: { sha: binding.baseSHA, ref: "main", repo: repository },
@@ -269,14 +269,15 @@ function fixture(): InstallationSnapshot {
     callerBytes: bytes,
   };
 }
-void test("binding has exactly the actual PR524 two-commit prefix and eleven fixed images", () => {
+void test("binding has exactly the actual PR524 three-commit prefix and twelve fixed images", () => {
   assert.equal(binding.pullRequest, 524);
   assert.equal(binding.pullId, 5618603663);
   assert.equal(binding.baseSHA, "9d52bdf646d3c36d96c19b605928bf5f55154fff");
   assert.equal(binding.firstCommitSHA, "1a31e620c4f6135c931c159193a6a4097bffc7ea");
   assert.equal(binding.correctionCommitSHA, "bcc09f73b4f3af0b5f60fe0ed7a5ba2feae4e3db");
-  assert.equal(FIXED_INSTALLER_PATHS.length, 11);
-  assert.equal(INSTALLER_PATHS.length, 12);
+  assert.equal(binding.integrationCorrectionCommitSHA, "948d9bc83886dc68f40f51ab312119f786e1b992");
+  assert.equal(FIXED_INSTALLER_PATHS.length, 12);
+  assert.equal(INSTALLER_PATHS.length, 13);
   assert.deepEqual(
     binding.changes
       .filter((image) => image.before === null)
@@ -298,7 +299,7 @@ void test("installer accepts fixed complete images and rejects target, image, hi
     { number: 519 },
     { draft: true },
     { commits: 2 },
-    { changed_files: 13 },
+    { changed_files: 14 },
     { user: { ...actor, id: 1 } },
     { head: { ...mapping(mapping(value.pull).head), ref: "foreign" } },
   ]) {
@@ -330,21 +331,25 @@ void test("installer accepts fixed complete images and rejects target, image, hi
     ),
   );
 });
-void test("final chain retains C1 and C2 in order and third commit changes only caller", () => {
+void test("final chain retains C1/C2/C3 in order and fourth commit changes only caller", () => {
   const commits = [
     { sha: binding.firstCommitSHA, parents: [{ sha: binding.baseSHA }] },
     { sha: binding.correctionCommitSHA, parents: [{ sha: binding.firstCommitSHA }] },
-    { sha: headSHA, parents: [{ sha: binding.correctionCommitSHA }] },
+    {
+      sha: binding.integrationCorrectionCommitSHA,
+      parents: [{ sha: binding.correctionCommitSHA }],
+    },
+    { sha: headSHA, parents: [{ sha: binding.integrationCorrectionCommitSHA }] },
   ];
   assertInstallerCommitChain(commits, binding.baseSHA, headSHA);
   assert.throws(() => assertInstallerCommitChain(commits.slice(1), binding.baseSHA, headSHA));
   const wrong = structuredClone(commits);
-  wrong[2]!.parents[0]!.sha = binding.firstCommitSHA;
+  wrong[3]!.parents[0]!.sha = binding.firstCommitSHA;
   assert.throws(() => assertInstallerCommitChain(wrong, binding.baseSHA, headSHA));
   const value = fixture(),
     prefix = verified(
       rawTree([...value.head.entries.values()].filter((entry) => entry.path !== CALLER_WORKFLOW)),
-      binding.correctionCommitSHA,
+      binding.integrationCorrectionCommitSHA,
     );
   assertCallerAddition(prefix, value.head, sourceSHA);
   const changed = verified(
@@ -490,7 +495,7 @@ void test("PR linked identity projection ignores only updated_at observations", 
   );
   assert.notEqual(
     authorizingPullSnapshot(before),
-    authorizingPullSnapshot({ ...before, commits: 4 }),
+    authorizingPullSnapshot({ ...before, commits: 5 }),
   );
 });
 void test("V19 caller pins the actual supplied source and remains inputless and namespace-specific", () => {
@@ -595,7 +600,7 @@ void test("V19 workflows retain exact bootstrap order, original suite and prepar
   }
 });
 
-void test("source carries every fixed C1/C2 image with no metadata-shaped exemption", async () => {
+void test("source carries every fixed C1/C2/C3 image with no metadata-shaped exemption", async () => {
   const entries = binding.changes.map((image) => imageEntry(image.path, image.after));
   assertInstallerSourceImages(verified(rawTree(entries), sourceSHA));
   for (const image of binding.changes) {
@@ -657,7 +662,7 @@ void test("V19 provider binds exact source refs, locks, blobs, installer chain a
       [sourceSHA, source.sha],
       [binding.baseSHA, base.sha],
       [headSHA, head.sha],
-      [binding.correctionCommitSHA, prefix.sha],
+      [binding.integrationCorrectionCommitSHA, prefix.sha],
     ]);
   const execution: Execution = {
     repository: REPOSITORY,
@@ -701,22 +706,29 @@ void test("V19 provider binds exact source refs, locks, blobs, installer chain a
   const main = { ...protection.main, current_user_can_bypass: "never" },
     identity = { ...protection.identity, current_user_can_bypass: "never" };
   const person = { name: "iliya", email: "iliyazelenkog@gmail.com", date: "2026-12-03T02:22:31Z" };
-  const commits = [binding.firstCommitSHA, binding.correctionCommitSHA, headSHA].map(
-    (sha, index) => ({
-      sha,
-      parents: [
-        {
-          sha:
-            index === 0
-              ? binding.baseSHA
-              : [binding.firstCommitSHA, binding.correctionCommitSHA][index - 1]!,
-        },
-      ],
-      author: actor,
-      committer: actor,
-      commit: { author: person, committer: person },
-    }),
-  );
+  const commits = [
+    binding.firstCommitSHA,
+    binding.correctionCommitSHA,
+    binding.integrationCorrectionCommitSHA,
+    headSHA,
+  ].map((sha, index) => ({
+    sha,
+    parents: [
+      {
+        sha:
+          index === 0
+            ? binding.baseSHA
+            : [
+                binding.firstCommitSHA,
+                binding.correctionCommitSHA,
+                binding.integrationCorrectionCommitSHA,
+              ][index - 1]!,
+      },
+    ],
+    author: actor,
+    committer: actor,
+    commit: { author: person, committer: person },
+  }));
   let frozenV18Drift = false,
     blobDrift = false;
   const api = {

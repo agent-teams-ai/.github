@@ -61,6 +61,9 @@ export const MECHANISM_PATHS: readonly string[] = Object.freeze([
   "scripts/docs-managed-runtime-policy.ts",
   "scripts/verify-docs-cohort-evidence.mjs",
 ]);
+export const CORRECTION_PATHS: readonly string[] = Object.freeze([
+  "scripts/verify-docs-consumer-gate.test.mjs",
+]);
 // Main retains its source census; preparation additionally covers retained owners and V19.
 export const SOURCE_COVERAGE_PATHS: readonly string[] = Object.freeze([
   "docs/engineering-quality-profile.json",
@@ -73,6 +76,7 @@ export const FIXED_INSTALLER_PATHS: readonly string[] = Object.freeze([
   ADR_PATH,
   EVIDENCE_PATH,
   ...MECHANISM_PATHS,
+  ...CORRECTION_PATHS,
 ]);
 export const INSTALLER_PATHS: readonly string[] = Object.freeze([
   CALLER_WORKFLOW,
@@ -363,6 +367,7 @@ export function requireInstallationBinding(
   gitSHA(binding.baseSHA);
   gitSHA(binding.firstCommitSHA);
   gitSHA(binding.correctionCommitSHA);
+  gitSHA(binding.integrationCorrectionCommitSHA);
   assert.notEqual(binding.baseSHA, binding.firstCommitSHA);
   assert.equal(binding.pullRequest, 524);
   assert.equal(binding.pullId, 5618603663);
@@ -429,7 +434,7 @@ const sameEntry = (left: unknown, right: unknown): boolean => {
   }
   return ["path", "mode", "type", "sha"].every((key) => mapping(left)[key] === mapping(right)[key]);
 };
-/** Preserve the two reviewed commits and permit only one final canonical caller. */
+/** Preserve all three reviewed prefix commits and permit only a caller-only fourth. */
 export function assertInstallerCommitChain(
   commits: readonly unknown[],
   baseSHA: string,
@@ -437,10 +442,11 @@ export function assertInstallerCommitChain(
   input: InstallationBinding | null = INSTALLATION_BINDING,
 ): void {
   const binding = requireInstallationBinding(input);
-  assert.equal(commits.length, 3);
+  assert.equal(commits.length, 4);
   assert.equal(baseSHA, binding.baseSHA);
   assert.equal(mapping(commits[0]).sha, binding.firstCommitSHA);
   assert.equal(mapping(commits[1]).sha, binding.correctionCommitSHA);
+  assert.equal(mapping(commits[2]).sha, binding.integrationCorrectionCommitSHA);
   let parent = baseSHA;
   for (const value of commits) {
     const commit = mapping(value),
@@ -459,7 +465,7 @@ export function assertCallerAddition(
   input: InstallationBinding | null = INSTALLATION_BINDING,
 ): void {
   const binding = requireInstallationBinding(input);
-  assert.equal(prefix.revision, binding.correctionCommitSHA);
+  assert.equal(prefix.revision, binding.integrationCorrectionCommitSHA);
   assert.equal(prefix.entries.has(CALLER_WORKFLOW), false);
   assert.equal(head.entries.get(CALLER_WORKFLOW)?.sha, blobSHA(callerWorkflowBytes(sourceSHA)));
   for (const path of new Set([...prefix.entries.keys(), ...head.entries.keys()])) {
@@ -489,7 +495,7 @@ export function assertInstaller(
   assert.equal(pull.number, binding.pullRequest);
   assert.equal(pull.id, binding.pullId);
   assert.equal(headRef.ref, binding.headRef);
-  assert.equal(pull.commits, 3);
+  assert.equal(pull.commits, 4);
   assert.equal(pull.changed_files, INSTALLER_PATHS.length);
   assert.equal(baseRef.sha, binding.baseSHA);
   const repository = mapping(snapshot.repository),
@@ -772,7 +778,7 @@ export async function qualifyBootstrap(
   await assertBootstrapEnvironment(root, environment);
 }
 
-/** All eleven installer images are exact; coverage metadata is source-only, never an exemption. */
+/** All twelve installer images are exact; coverage metadata is source-only, never an exemption. */
 export function assertInstallerSourceImages(
   tree: CompleteTree,
   input: InstallationBinding | null = INSTALLATION_BINDING,
