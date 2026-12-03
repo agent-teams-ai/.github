@@ -583,7 +583,13 @@ test("keeps admission credentials out of PR-head execution", () => {
   assert.match(admissionWorkflow, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/u);
   assert.match(admissionWorkflow, /pull\.head\.repo\.full_name !==/u);
   assert.match(admissionWorkflow, /Admission changes from forks are not eligible/u);
-  assert.match(admissionWorkflow, /getContent[\s\S]*ref: pull\.head\.sha/u);
+  assert.match(admissionWorkflow, /tree\(pull\.head\.sha\)/u);
+  assert.match(
+    admissionWorkflow,
+    /async function loadHead\(filePath\)[\s\S]*newTree\.get\(filePath\)/u,
+  );
+  assert.match(admissionWorkflow, /github\.rest\.git\.getBlob\([\s\S]*file_sha: entry\.sha/u);
+  assert.match(admissionWorkflow, /digest !== response\.data\.sha \|\| digest !== entry\.sha/u);
   assert.match(
     admissionWorkflow,
     /GH_TOKEN: \$\{\{ secrets\.DOCS_GOVERNANCE_READ_TOKEN \|\| github\.token \}\}/u,
