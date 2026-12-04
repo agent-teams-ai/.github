@@ -124,7 +124,7 @@ async function fixture(mutate = () => {}) {
       [INVENTORY_PATH]: `synthetic:${INVENTORY_PATH}`,
       [B304_AUTHORITY_PATH]: '{"schema_version":1,"authorization":null}',
       [B304_POLICY_AUTHORITY_PATH]:
-        '{"schema_version":1,"runtime":null,"token":null,"ef":null,"orch":null}',
+        '{"schema_version":1,"runtime":null,"token":null,"ef":null,"orch":null,"platform":null}',
       "README.md": "unchanged",
     },
     mutateTree: () => {},
@@ -169,6 +169,7 @@ async function fixture(mutate = () => {}) {
               "governance/evidence/docs-b304-policy-transition/token.json",
               "governance/evidence/docs-b304-policy-transition/ef.json",
               "governance/evidence/docs-b304-policy-transition/orch.json",
+              "governance/evidence/docs-b304-policy-transition/platform.json",
             ].includes(filePath),
           );
           state.contentCalls++;
@@ -438,6 +439,38 @@ const mutations = {
     });
     s.context.payload.pull_request.changed_files++;
   },
+  "Platform finite proof modification": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/platform.json",
+        status: "modified",
+      },
+    ];
+  },
+  "Platform finite proof rename": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/platform.json",
+        previous_filename: "docs/old-proof.json",
+        status: "renamed",
+      },
+    ];
+  },
+  "unrecognized Platform finite proof path": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/platform-other.json",
+        status: "added",
+      },
+    ];
+  },
+  "Platform finite proof mixed with policy selection": (s) => {
+    s.files.push({
+      filename: "governance/evidence/docs-b304-policy-transition/platform.json",
+      status: "added",
+    });
+    s.context.payload.pull_request.changed_files++;
+  },
   "EF finite proof modification": (s) => {
     s.files = [
       { filename: "governance/evidence/docs-b304-policy-transition/ef.json", status: "modified" },
@@ -673,10 +706,17 @@ for (const [mode, filePath, status, content, verifier] of [
     "docs-b304-policy-transition.ts",
   ],
   [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/platform.json",
+    "added",
+    '{"inert":"platform-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
     "b304-policy-stage",
     B304_POLICY_AUTHORITY_PATH,
     "modified",
-    '{"schema_version":1,"runtime":{"state":"active"},"token":null,"ef":null,"orch":null}',
+    '{"schema_version":1,"runtime":{"state":"active"},"token":null,"ef":null,"orch":null,"platform":null}',
     "docs-b304-policy-transition.ts",
   ],
 ]) {
@@ -750,4 +790,89 @@ for (const [label, change] of [
     assert.ok(result.failures.length > 0);
     assert.equal(result.writes.size, 0);
   });
+}
+
+for (const when of ["before", "during"]) {
+  test(
+    "metadata-only " + when + " materialization preserves exact admission authority",
+    async () => {
+      const result = await fixture((state) => {
+        const edit = () => {
+          state.live.updated_at = "2026-09-08T12:01:00Z";
+          state.live.title = "Updated review title";
+          state.live.body = "Updated review description";
+        };
+        if (when === "before") edit();
+        else state.afterMaterialize = edit;
+      });
+      assert.deepEqual(result.failures, []);
+      assert.equal(result.outputs.get("mode"), "admission");
+      assert.equal(result.writes.size, 4);
+      assert.equal(result.live.updated_at, "2026-09-08T12:01:00Z");
+    },
+  );
+}
+const metadataAuthorityChanges = {
+  id: (pull) => {
+    pull.id++;
+  },
+  number: (pull) => {
+    pull.number++;
+  },
+  state: (pull) => {
+    pull.state = "closed";
+  },
+  merged: (pull) => {
+    pull.merged = true;
+  },
+  commits: (pull) => {
+    pull.commits++;
+  },
+  changed_files: (pull) => {
+    pull.changed_files++;
+  },
+  base_sha: (pull) => {
+    pull.base.sha = "c".repeat(40);
+  },
+  head_sha: (pull) => {
+    pull.head.sha = "c".repeat(40);
+  },
+  base_ref: (pull) => {
+    pull.base.ref = "other";
+  },
+  head_ref: (pull) => {
+    pull.head.ref = "other";
+  },
+  base_repository_id: (pull) => {
+    pull.base.repo.id++;
+  },
+  head_repository_id: (pull) => {
+    pull.head.repo.id++;
+  },
+  base_repository_name: (pull) => {
+    pull.base.repo.full_name = "foreign/central";
+  },
+  head_repository_name: (pull) => {
+    pull.head.repo.full_name = "foreign/central";
+  },
+};
+for (const [field, change] of Object.entries(metadataAuthorityChanges)) {
+  for (const when of ["before", "during"]) {
+    test(
+      "metadata-only allowance still rejects " + field + " drift " + when + " materialization",
+      async () => {
+        const result = await fixture((state) => {
+          const edit = () => {
+            state.live.updated_at = "2026-09-08T12:01:00Z";
+            change(state.live);
+          };
+          if (when === "before") edit();
+          else state.afterMaterialize = edit;
+        });
+        assert.match(result.failures.join("\n"), /Stale admission event\/live PR tuple/u);
+        assert.equal(result.outputs.has("execution-path"), false);
+        assert.equal(result.writes.size, 0);
+      },
+    );
+  }
 }

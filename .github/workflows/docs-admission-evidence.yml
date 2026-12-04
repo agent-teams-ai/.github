@@ -36,7 +36,8 @@ jobs:
             const b304PolicyEvidencePrefix = "governance/evidence/docs-b304-policy-transition/";
             const b304PolicyProofs = new Set([
               b304PolicyEvidencePrefix + "runtime.json", b304PolicyEvidencePrefix + "token.json",
-              b304PolicyEvidencePrefix + "ef.json", b304PolicyEvidencePrefix + "orch.json"
+              b304PolicyEvidencePrefix + "ef.json", b304PolicyEvidencePrefix + "orch.json",
+              b304PolicyEvidencePrefix + "platform.json"
             ]);
             const recoveryEvidencePrefix = "governance/evidence/docs-admission-recovery/";
             const allowedData = new Set([policyPath, exceptionsPath, inventoryPath]);
@@ -164,7 +165,7 @@ jobs:
               throw new Error("Admission requires exact central identity and base-owned execution.");
             }
             const snapshot = (value) => JSON.stringify([value.id, value.number, value.state, value.merged,
-              value.base.sha, value.head.sha, value.base.ref, value.head.ref, value.commits, value.changed_files, value.updated_at]);
+              value.base.sha, value.head.sha, value.base.ref, value.head.ref, value.commits, value.changed_files]);
             async function stablePull() {
               const live = (await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo,
                 pull_number: pull.number })).data;

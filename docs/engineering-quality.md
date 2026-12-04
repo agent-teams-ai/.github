@@ -555,58 +555,35 @@ regression, final dependency audit and native E2E remain separate obligations.
 
 ## Finite b304 policy selection candidate
 
-The current candidate extends the finite Runtime/Token policy transition owner
-with literal Extension Foundation and ORCH slots. The owner, typed contract, tests and
-fixture builder remain in the existing strict program. The program still
-contains 32 selected entries and the maintained lint census 54 files; the EF
-target is an inline source constant, not another entry file. Existing required
-test identities, compiler/runtime pins and frozen source files remain unchanged.
-The normal test runner discovers the additional cases in the same typed tests.
+The current local candidate binds the existing finite owner to one complete
+`docs-2026-12-03-managed-recovery-v3` record and its actual QUALIFIED event from
+Central main `4c83c7027499226cbc4607232c90b64c24f1414b` (PR #535).
+Record `sha256:dfcfdfb372460ef30c42a817eb7a3b16a0d0e7fcb13084744dbb839663d07c72`
+and event `sha256:2a75dde946ddb535814b92f71ae046965c773d05193a68b74418d1963d5ca77f`
+include exactly Runtime, Token, EF, ORCH and Platform. The former Runtime/Token,
+EF stable37 and ORCH v6 production bindings are superseded by this one literal;
+old records, events and provider captures remain unchanged historical evidence.
+No head, CLI or environment can supply a replacement target or member.
 
-Runtime, Token and EF retain their exact four-field selection from stable31 to
-a source-bound qualified generation 3 record. ORCH has a separate one-field
-pending-v3-to-v6 desired retarget; its observed stable31, pending status,
-generations, coordinates and all other policy fields remain unchanged. Runtime
-has closed dedicated-push and Nightly proof slots; Token, EF and ORCH have only
-the dedicated push. Full provider checks and
-jobs, original controller inputs, immutable callers and complete parser
-rejection lines are verified. Finalization rechecks current runs, the full check
-census and the consumer head after owner/controller reads. Its sole source
-result is pending with semantic and qualification status unverified; native
-failures remain in the retained observations.
+Runtime, Token, EF and Platform retain the exact four-field stable31 selection.
+ORCH retains its one-field pending-v3 desired retarget to the common cohort;
+its observed stable31, generations, pending status and coordinates remain exact.
+The five authority slots remain null. Runtime must finish actual adoption and
+observation before Token; the one-active-slot and ordinary per-cohort wave gates
+remain. Source verification retains complete native evidence, freshness,
+single-use, revocation and final authority rereads. A pending result still means
+semantics and qualification are unverified.
 
-The base-owned archive/stage modes permit only an exact new proof or one
-modified four-slot authority file. EF proof uses only
-`governance/evidence/docs-b304-policy-transition/ef.json`, and ORCH only
-`governance/evidence/docs-b304-policy-transition/orch.json`. Runtime must complete
-ordinary adoption and observation before Token activation. The EF slot is
-independent of that ordering, while the same single-active-slot limit and
-ordinary wave gate apply. A restrictive revocation preserves its record and
-remains possible after source advancement or expiry. New executable source is
-guarded before no-op/data classification. The Runtime/Token production target
-is the literal QUALIFIED `docs-2026-11-29-runtime-token-v3` record and event
-delivered by Central PR #489. EF retains its separate literal binding to the
-already QUALIFIED `docs-2026-11-29-stable37` record and event. ORCH's literal
-`docs-2026-11-29-orchestrator-v6` qualified record and QUALIFIED event already
-exist in the protected operation base at `1784dbe5`. This does not enable
-activation or selection: all four authority slots are still null, and the
-separately qualified V14 protected-source transition, current per-cohort wave
-and consumer admission gates remain outstanding. Head data, environment and
-CLI cannot supply a target or grant.
-
-The workflow change adds only these literal proof paths to the existing
-GitHub-script host block. The matching localized fixture additions remain in
-`scripts/docs-admission-workflow.test.mjs`; they exercise its existing workflow
-materializer, without adding a helper or responsibility. Migrating that legacy
-fixture host would expand this bounded path change. Its remaining untyped
-coverage is explicit; the finite owner and its new cases receive the existing
-strict TypeScript gate.
-
-See the [design and implementation checkpoint](development/docs-b304-policy-transition-wip.md)
-for the retained two-slot evidence, explicit EF and ORCH amendments, actual
-source size, review findings, validation limits and the finite composite
-source-delivery/restoration route. Consumer preparation, cohort qualification,
-live policy selection and source delivery retain their own ordinary gates.
+Actual common-cohort qualification is not source installation or fleet repair.
+The new exact S20 protected-source binding and qualification, then ordinary
+finite incident/archive/selection and consumer admission, remain pending. No
+consumer selection, observation or CANARY is created by this candidate.
+The Platform proof path joins only the existing base-owned archive/stage modes;
+protected executable edits still reject before no-op/data classification.
+The same strict TypeScript entries and source censuses cover the owner and its
+synthetic tests; no new helper, gate or compiler exclusion is introduced.
+Historical Dec1 provider captures keep their genuine timestamps. Explicitly
+synthetic unit targets are not current publication or consumer evidence.
 
 ## Bounded policy 3.3 runtime preparation
 
