@@ -63,7 +63,7 @@ function foreignRow(): Row {
   };
 }
 
-test("caller ignores unrelated future policy while retaining its exact row", () => {
+void test("caller ignores unrelated future policy while retaining its exact row", () => {
   const changed = structuredClone(policy);
   changed.repositories.push(foreignRow());
   assert.deepEqual(selectDocsCallerPolicy(changed, policySchema, caller), callerRow);
@@ -81,7 +81,7 @@ for (const [label, mutate] of Object.entries({
     row.admission_status = "future-pending-state";
   },
 })) {
-  test("caller schema rejects " + label, () => {
+  void test("caller schema rejects " + label, () => {
     const changed = structuredClone(policy);
     mutate(callerFor(changed));
     assert.throws(
@@ -91,7 +91,7 @@ for (const [label, mutate] of Object.entries({
   });
 }
 
-test("caller binding rejects an ID/name mismatch and a missing caller", () => {
+void test("caller binding rejects an ID/name mismatch and a missing caller", () => {
   assert.throws(
     () =>
       selectDocsCallerPolicy(policy, policySchema, {
@@ -108,7 +108,7 @@ test("caller binding rejects an ID/name mismatch and a missing caller", () => {
   );
 });
 
-test("duplicate identities anywhere reject before selecting the caller", () => {
+void test("duplicate identities anywhere reject before selecting the caller", () => {
   for (const duplicate of ["id", "name", "case-folded-name"]) {
     const changed = structuredClone(policy);
     const first = foreignRow();
@@ -117,22 +117,24 @@ test("duplicate identities anywhere reject before selecting the caller", () => {
       repository_id: 900000000002,
       repository: "agent-teams-ai/second-unrelated",
     };
-    if (duplicate === "id") second.repository_id = Number(first.repository_id);
-    else
+    if (duplicate === "id") {
+      second.repository_id = Number(first.repository_id);
+    } else {
       second.repository =
         duplicate === "name" ? String(first.repository) : String(first.repository).toUpperCase();
+    }
     changed.repositories.push(first, second);
     assert.throws(() => selectDocsCallerPolicy(changed, policySchema, caller), /must be unique/u);
   }
 });
 
-test("future unrelated rows cannot loosen the common policy envelope", () => {
+void test("future unrelated rows cannot loosen the common policy envelope", () => {
   const changed = structuredClone(policy);
   changed.future_envelope = true;
   assert.throws(() => selectDocsCallerPolicy(changed, policySchema, caller), /policy envelope/u);
 });
 
-test("caller closure retains opaque sibling records and the original document", () => {
+void test("caller closure retains opaque sibling records and the original document", () => {
   const expected = selectDocsCallerCohorts(registry, registrySchema, callerRow, selectedId);
   const changed = structuredClone(registry);
   changed.cohorts.push({
@@ -149,7 +151,7 @@ test("caller closure retains opaque sibling records and the original document", 
   assert.throws(() => validateSchema(changed, registrySchema, "Full publisher"));
 });
 
-test("selected, observed, desired and transitive origins define the caller closure", () => {
+void test("selected, observed, desired and transitive origins define the caller closure", () => {
   const last = registry.cohorts.at(-1);
   assert.ok(last !== undefined && typeof last.cohort_id === "string");
   const row = { ...callerRow, desired_cohort_id: last.cohort_id };
@@ -161,20 +163,27 @@ test("selected, observed, desired and transitive origins define the caller closu
     for (const key of ["upgrade_from", "rollback_to"]) {
       const edges = record[key];
       assert.ok(Array.isArray(edges));
-      for (const edge of edges) assert.ok(typeof edge === "string" && ids.has(edge));
+      for (const edge of edges) {
+        assert.ok(typeof edge === "string" && ids.has(edge));
+      }
     }
   }
 });
 
 for (const location of ["selected", "observed", "desired", "declared-migration-origin"]) {
-  test("caller closure rejects a missing " + location + " Cohort", () => {
+  void test("caller closure rejects a missing " + location + " Cohort", () => {
     const changed = structuredClone(registry);
     const row = { ...callerRow };
     let requested = selectedId;
-    if (location === "selected") requested = "docs-missing";
-    else if (location === "observed") row.observed_cohort_id = "docs-missing";
-    else if (location === "desired") row.desired_cohort_id = "docs-missing";
-    else recordFor(changed, selectedId).upgrade_from = ["docs-missing"];
+    if (location === "selected") {
+      requested = "docs-missing";
+    } else if (location === "observed") {
+      row.observed_cohort_id = "docs-missing";
+    } else if (location === "desired") {
+      row.desired_cohort_id = "docs-missing";
+    } else {
+      recordFor(changed, selectedId).upgrade_from = ["docs-missing"];
+    }
     assert.throws(
       () => selectDocsCallerCohorts(changed, registrySchema, row, requested),
       /unknown central Cohort/u,
@@ -182,7 +191,7 @@ for (const location of ["selected", "observed", "desired", "declared-migration-o
   });
 }
 
-test("applicable future fields and future migration contracts reject", () => {
+void test("applicable future fields and future migration contracts reject", () => {
   const changed = structuredClone(registry);
   recordFor(changed, selectedId).future_contract = true;
   assert.throws(
@@ -203,7 +212,7 @@ test("applicable future fields and future migration contracts reject", () => {
   );
 });
 
-test("global Cohort identity is unique even when duplicate records are unrelated", () => {
+void test("global Cohort identity is unique even when duplicate records are unrelated", () => {
   const changed = structuredClone(registry);
   changed.cohorts.push(
     { cohort_id: "docs-future-unrelated" },
@@ -215,7 +224,7 @@ test("global Cohort identity is unique even when duplicate records are unrelated
   );
 });
 
-test("every applicable event still uses the full immutable event schema", () => {
+void test("every applicable event still uses the full immutable event schema", () => {
   const changed = structuredClone(registry);
   const events = changed.events.filter((event) => event.cohort_id === selectedId);
   const event = events[0];
@@ -227,7 +236,7 @@ test("every applicable event still uses the full immutable event schema", () => 
   );
 });
 
-test("the common registry envelope is not widened by caller scoping", () => {
+void test("the common registry envelope is not widened by caller scoping", () => {
   const changed = structuredClone(registry);
   changed.future_envelope = true;
   assert.throws(
@@ -236,7 +245,7 @@ test("the common registry envelope is not widened by caller scoping", () => {
   );
 });
 
-test("caller validation requires explicit immutable schema inputs", () => {
+void test("caller validation requires explicit immutable schema inputs", () => {
   assert.throws(
     () => selectDocsCallerPolicy(policy, undefined, caller),
     /schema must be an object/u,
@@ -258,7 +267,7 @@ for (const [label, malformed] of Object.entries({
     ),
   },
 })) {
-  test("malformed caller data is a policy refusal: " + label, () => {
+  void test("malformed caller data is a policy refusal: " + label, () => {
     assert.throws(
       () => selectDocsCallerCohorts(malformed, registrySchema, callerRow, selectedId),
       DocsCallerPolicyError,
@@ -266,7 +275,7 @@ for (const [label, malformed] of Object.entries({
   });
 }
 
-test("null unrelated policy rows fail as policy data before caller selection", () => {
+void test("null unrelated policy rows fail as policy data before caller selection", () => {
   const malformed = { ...policy, repositories: [...policy.repositories, null] };
   assert.throws(
     () => selectDocsCallerPolicy(malformed, policySchema, caller),

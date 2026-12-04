@@ -924,7 +924,9 @@ function validateCohortRegistry(registry, options, applicableCohortIds) {
   records.forEach(validateCohortRecord);
   const cohortById = new Map(registry.cohorts.map((record) => [record.cohort_id, record]));
   for (const [index, record] of registry.cohorts.entries()) {
-    if (applicableCohortIds !== undefined && !applicableCohortIds.has(record.cohort_id)) continue;
+    if (applicableCohortIds !== undefined && !applicableCohortIds.has(record.cohort_id)) {
+      continue;
+    }
     for (const edge of [...record.upgrade_from, ...record.rollback_to]) {
       assert(
         cohortById.has(edge),

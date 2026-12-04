@@ -103,7 +103,9 @@ function checkedCallerPolicy(policy: unknown, schema: unknown, caller: Caller): 
     );
     ids.add(row.repository_id);
     names.add(row.repository.toLowerCase());
-    if (row.repository_id === caller.id) selected = row;
+    if (row.repository_id === caller.id) {
+      selected = row;
+    }
   }
   assert.ok(selected !== undefined, "Caller repository is absent from central Docs admission.");
   assert.equal(
@@ -149,13 +151,17 @@ function checkedCallerCohorts(
   for (const key of ["desired_cohort_id", "observed_cohort_id"]) {
     const id = policy[key];
     assert.ok(id === null || typeof id === "string", `Caller policy requires ${key}.`);
-    if (id !== null) pending.push(id);
+    if (id !== null) {
+      pending.push(id);
+    }
   }
   const applicable = new Set<string>();
   while (pending.length > 0) {
     const id = pending.pop();
     assert.ok(id !== undefined);
-    if (applicable.has(id)) continue;
+    if (applicable.has(id)) {
+      continue;
+    }
     const record = byId.get(id);
     assert.ok(record !== undefined, `Caller references unknown central Cohort ${id}.`);
     applicable.add(id);
@@ -174,6 +180,7 @@ function checkedCallerCohorts(
       required: ["cohort_id"],
       properties: { cohort_id: { enum: [...applicable] } },
     },
+    // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema keyword, not a Promise method.
     then: itemSchema(schema, key),
     else: common,
   });
