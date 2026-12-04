@@ -7,7 +7,6 @@ import { join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
-import Ajv2020 from "ajv/dist/2020.js";
 import { isAlias, isNode, parseDocument, visit } from "yaml";
 
 import {
@@ -23,8 +22,13 @@ import {
   QUALIFIED_DOCS_PROFILE_PATH,
   QUALIFIED_DOCS_SKILL_PATH,
   validateDocsProtocolExceptions,
-  validateDocsQualifiedCohorts,
+  validateDocsCallerQualifiedCohorts,
 } from "./docs-cohort-policy.mjs";
+import {
+  DocsCallerPolicyError,
+  selectDocsCallerCohorts,
+  selectDocsCallerPolicy,
+} from "./docs-caller-applicability.ts";
 import { installedPackageTreeDigest } from "./verify-docs-cohort-v2-receipt.mjs";
 import {
   docsQualificationNodeVersion,
@@ -124,7 +128,7 @@ function assert(condition, message) {
 }
 
 export function gateErrorCode(error) {
-  return error instanceof GatePolicyError
+  return error instanceof GatePolicyError || error instanceof DocsCallerPolicyError
     ? "DOCS_GATE_POLICY_REJECTED"
     : "DOCS_GATE_INFRASTRUCTURE_FAILURE";
 }
@@ -1177,31 +1181,12 @@ export function authorizeConsumerGate(input) {
       workflow.ref === `${workflow.repository}/${workflow.filePath}@${workflow.sha}`,
     "Called reusable workflow identity is not the exact trusted controller workflow.",
   );
-  if (input.policySchema !== undefined) {
-    const validate = new Ajv2020({ allErrors: true, strict: true }).compile(input.policySchema);
-    assert(
-      validate(input.policy),
-      `Central Docs policy schema validation failed: ${(validate.errors ?? [])
-        .map(({ instancePath, message }) => `${instancePath || "/"} ${message}`)
-        .join("; ")}`,
-    );
-  }
+  const policyEntry = selectDocsCallerPolicy(input.policy, input.policySchema, input.repository);
   if (input.exceptions !== undefined && input.exceptionsSchema !== undefined) {
     validateDocsProtocolExceptions(input.exceptions, input.exceptionsSchema, {
       asOf: input.asOf.slice(0, 10),
     });
   }
-  const lifecycle = validateDocsQualifiedCohorts(
-    input.registry,
-    input.registrySchema ?? {
-      $schema: "https://json-schema.org/draft/2020-12/schema",
-      type: "object",
-    },
-    { asOf: input.asOf },
-  );
-  const policyEntry = input.policy.repositories.find(
-    ({ repository_id: id }) => id === input.repository.id,
-  );
   assertRepositoryAuthority(policyEntry, input.repository);
   assertRepositoryTree(input.tree);
 
@@ -1209,6 +1194,13 @@ export function authorizeConsumerGate(input) {
     input.files[MANAGED_PROJECTION_PATH],
     MANAGED_PROJECTION_PATH,
     JSON_LIMITS[MANAGED_PROJECTION_PATH],
+  );
+  const lifecycle = validateDocsCallerQualifiedCohorts(
+    input.registry,
+    input.registrySchema,
+    policyEntry,
+    managed.cohortId,
+    { asOf: input.asOf },
   );
   const profile = parseJsonStrict(
     input.files[INTEGRATION_PROFILE_PATH],
@@ -1695,9 +1687,32 @@ async function authorizeCommand() {
     INTEGRATION_PROFILE_PATH,
     JSON_LIMITS[INTEGRATION_PROFILE_PATH],
   );
-  const runtimeClosurePath = registry.cohorts.find(
-    ({ cohort_id: cohortId }) => cohortId === managedProjection.cohortId,
-  )?.runtime_closure?.projection_path;
+  const policy = parseJsonStrict(
+    currentDocsAdmissionPolicySource(controllerDataSources),
+    "central Docs policy",
+    4 * 1024 * 1024,
+  );
+  const policySchema = parseJsonStrict(
+    policyV2SchemaSource,
+    "central Docs policy schema",
+    4 * 1024 * 1024,
+  );
+  const callerRepository = {
+    id: metadata.id,
+    fullName: metadata.full_name,
+    defaultBranch: metadata.default_branch,
+  };
+  const registrySchema = parseJsonStrict(
+    registrySchemaSource,
+    "central Cohort schema",
+    4 * 1024 * 1024,
+  );
+  // Apply the same caller boundary before reading its selected closure evidence.
+  // The pure authorization API checks its own inputs independently.
+  const policyEntry = selectDocsCallerPolicy(policy, policySchema, callerRepository);
+  selectDocsCallerCohorts(registry, registrySchema, policyEntry, managedProjection.cohortId);
+  const cohortById = new Map(registry.cohorts.map((record) => [record.cohort_id, record]));
+  const runtimeClosurePath = cohortById.get(managedProjection.cohortId).runtime_closure.projection_path;
   assert(
     typeof runtimeClosurePath === "string",
     "Managed Cohort has no central runtime closure evidence path.",
@@ -1712,17 +1727,9 @@ async function authorizeCommand() {
   );
   const authorization = authorizeConsumerGate({
     registry,
-    registrySchema: parseJsonStrict(registrySchemaSource, "central Cohort schema", 4 * 1024 * 1024),
-    policy: parseJsonStrict(
-      currentDocsAdmissionPolicySource(controllerDataSources),
-      "central Docs policy",
-      4 * 1024 * 1024,
-    ),
-    policySchema: parseJsonStrict(
-      policyV2SchemaSource,
-      "central Docs policy schema",
-      4 * 1024 * 1024,
-    ),
+    registrySchema,
+    policy,
+    policySchema,
     exceptions: parseJsonStrict(
       controllerDataSources["governance/docs-protocol-exceptions.json"],
       "central Docs exceptions",
@@ -1735,11 +1742,7 @@ async function authorizeCommand() {
     ),
     controllerDataSources,
     runtimeClosureSources: { [runtimeClosurePath]: runtimeClosureSource },
-    repository: {
-      id: metadata.id,
-      fullName: metadata.full_name,
-      defaultBranch: metadata.default_branch,
-    },
+    repository: callerRepository,
     workflowIdentity: {
       sha: process.env.JOB_WORKFLOW_SHA,
       ref: process.env.JOB_WORKFLOW_REF,

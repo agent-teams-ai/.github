@@ -6,6 +6,7 @@ import {
   DOCS_COHORT_V3_RETAINED_RUNTIME,
   docsCohortV3Runtime,
 } from "./docs-managed-runtime-policy.ts";
+import { DocsCallerPolicyError, selectDocsCallerCohorts } from "./docs-caller-applicability.ts";
 
 const TERMINAL_STATES = new Set(["SUPPORT_ENDED", "WITHDRAWN"]);
 const BLOCKED_STATES = new Set(["SUPPORT_ENDED", "SUSPENDED", "WITHDRAWN"]);
@@ -792,7 +793,7 @@ function validateCanaryEvidence(event, record, qualifiedEvent) {
   }
 }
 
-function validateEventChain(registry, cohortById, asOf) {
+function validateEventChain(registry, cohortById, asOf, applicableCohortIds) {
   const lastState = new Map();
   const lastEventById = new Map();
   const qualifiedEventById = new Map();
@@ -821,11 +822,16 @@ function validateEventChain(registry, cohortById, asOf) {
       cohortById.has(event.cohort_id),
       `Cohort event ${event.sequence} references an unknown cohort.`,
     );
-    const prior = lastState.get(event.cohort_id);
+    previousDigest = event.event_digest;
     assert(
       eventTime >= (lastTimeById.get(event.cohort_id) ?? Number.NEGATIVE_INFINITY),
       `${event.cohort_id} lifecycle effective_at cannot move backwards.`,
     );
+    lastTimeById.set(event.cohort_id, eventTime);
+    if (applicableCohortIds !== undefined && !applicableCohortIds.has(event.cohort_id)) {
+      continue;
+    }
+    const prior = lastState.get(event.cohort_id);
     if (prior === undefined) {
       assert(
         event.state === "PUBLISHED_UNQUALIFIED",
@@ -874,9 +880,7 @@ function validateEventChain(registry, cohortById, asOf) {
       );
     }
     lastState.set(event.cohort_id, event.state);
-    lastTimeById.set(event.cohort_id, eventTime);
     lastEventById.set(event.cohort_id, event);
-    previousDigest = event.event_digest;
   }
   const recommended = [...lastState.values()].filter((state) => state === "RECOMMENDED");
   assert(recommended.length <= 1, "At most one Docs Cohort may be RECOMMENDED.");
@@ -890,11 +894,37 @@ function validateEventChain(registry, cohortById, asOf) {
 
 export function validateDocsQualifiedCohorts(registry, schema, options = {}) {
   validateSchema(registry, schema, "Qualified Docs Cohort registry");
+  return validateCohortRegistry(registry, options);
+}
+
+// Consumption keeps the complete authenticated registry and original global
+// chain. Only record/transition semantics use the strictly validated caller closure.
+export function validateDocsCallerQualifiedCohorts(
+  registry,
+  schema,
+  policyEntry,
+  selectedId,
+  options = {},
+) {
+  const applicable = selectDocsCallerCohorts(registry, schema, policyEntry, selectedId);
+  try {
+    return validateCohortRegistry(registry, options, applicable);
+  } catch (error) {
+    throw new DocsCallerPolicyError(error instanceof Error ? error.message : String(error));
+  }
+}
+
+function validateCohortRegistry(registry, options, applicableCohortIds) {
   const ids = registry.cohorts.map(({ cohort_id: cohortId }) => cohortId);
   assert(new Set(ids).size === ids.length, "Qualified Docs Cohort IDs must be unique.");
-  registry.cohorts.forEach(validateCohortRecord);
+  const records =
+    applicableCohortIds === undefined
+      ? registry.cohorts
+      : registry.cohorts.filter(({ cohort_id: id }) => applicableCohortIds.has(id));
+  records.forEach(validateCohortRecord);
   const cohortById = new Map(registry.cohorts.map((record) => [record.cohort_id, record]));
   for (const [index, record] of registry.cohorts.entries()) {
+    if (applicableCohortIds !== undefined && !applicableCohortIds.has(record.cohort_id)) continue;
     for (const edge of [...record.upgrade_from, ...record.rollback_to]) {
       assert(
         cohortById.has(edge),
@@ -930,8 +960,9 @@ export function validateDocsQualifiedCohorts(registry, schema, options = {}) {
     registry,
     cohortById,
     asOf,
+    applicableCohortIds,
   );
-  for (const record of registry.cohorts) {
+  for (const record of records) {
     for (const target of [...record.upgrade_from, ...record.rollback_to]) {
       assert(
         qualificationEventById.has(target),
@@ -940,10 +971,19 @@ export function validateDocsQualifiedCohorts(registry, schema, options = {}) {
     }
   }
   assert(
-    registry.cohorts.every(({ cohort_id: cohortId }) => stateById.has(cohortId)),
+    records.every(({ cohort_id: cohortId }) => stateById.has(cohortId)),
     "Every immutable Cohort record requires lifecycle evidence.",
   );
-  return { cohortById, lastEventById, qualificationEventById, stateById, supportUntilById };
+  return {
+    cohortById:
+      applicableCohortIds === undefined
+        ? cohortById
+        : new Map(records.map((record) => [record.cohort_id, record])),
+    lastEventById,
+    qualificationEventById,
+    stateById,
+    supportUntilById,
+  };
 }
 
 export function isDocsCohortSelectableForRepository(record, state, repositoryId) {

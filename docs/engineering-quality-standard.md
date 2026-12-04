@@ -88,6 +88,24 @@ bounded vertical slices, and add abstractions or gates only for a demonstrated
 risk. This priority introduces no automatic ADR migration, extra approval ritual
 or requirement to build a universal platform before a useful feature.
 
+For substantive competitor research and long-lived architecture choices, use the
+[Engineering Research maintenance method](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/methodology/research-maintenance.md)
+as the shared advisory research route. Prioritize serious failure reports and
+their verified fixes by applicability, affected guarantee and cost of late
+refactoring, not popularity or feature count. Compare the current owner
+design, credible alternatives and the smallest adequate change; retain
+counterevidence, uncertainty and open questions. Route material findings to the
+existing owner plan and its smallest falsifying acceptance scenario. Use the
+[decision estimates](#owner-facing-architecture-decisions-and-estimates) for
+substantive choices; high confidence never grants acceptance authority.
+Keep the relevant research linked from the existing owner record, and link back
+to the owner from the research. Distinguish current guidance from immutable
+claim evidence and unaccepted proposals; accepted decisions stay owner-local.
+The shared method owns this reference convention, using ordinary Markdown and
+existing document IDs rather than a separate cross-repository registry.
+Do not turn this guidance into a Docs Protocol score schema, mandatory numeric
+threshold, new CI gate or universal review workflow.
+
 Repository agent instructions link here; they do not duplicate this priority.
 
 ## Library-first design and deliberate evolution
@@ -607,6 +625,66 @@ This format is a decision aid, **not** a new general architecture committee,
 new mandatory AI inference gate, additional FMS version or a requirement to
 evaluate three options for every routine implementation detail.
 
+## CI selection and project boundaries
+
+Owner direction, 2026-12-02: expensive PR checks must be selected by the
+components and dependencies affected by the change. This is a required
+engineering practice for new or changed CI, including native, browser, database,
+packaged and cross-repository E2E. Small repository-wide integrity checks may
+always run. An existing unfiltered expensive suite is an adoption gap, not a
+pattern to copy into new workflows.
+
+1. **Declare the inputs.** Each suite has an owning component, tested boundary
+   and explicit affected-input map. Include relevant contracts, migrations,
+   transitive dependencies, manifests/lockfiles, generated-source inputs,
+   toolchain/container pins, fixtures, test code and workflow/selector
+   configuration. A shared input may select several suites; a file extension
+   or directory alone is not proof of independence.
+2. **Inspect the complete change.** Bind selection to the actual event, base and
+   candidate revisions, and record the revision actually tested. For PRs use the
+   complete merge-base-to-head diff, not only the latest commit; include deleted
+   files and both sides of renames. Account for pagination and diff limits.
+   Missing history, incomplete input, unmapped changes or uncertain dependency
+   impact must select all potentially affected suites or fail classification,
+   never produce a successful omission.
+3. **Preserve selection authority.** Use reviewed selection logic and rules from
+   the trusted base or the repository's existing protected source. Changes to a
+   selector, input map or workflow are qualified under the previous trusted
+   rules or an explicitly reviewed successor; they cannot authorize their own
+   omission. Preserve fork isolation and token permissions. Do not run untrusted
+   PR code with privileged credentials to decide what is applicable.
+4. **Keep a reliable required result.** Required workflows must still report for
+   every relevant PR and, when used, merge-group event. Select expensive jobs
+   within that route. An always-evaluated final gate requires successful
+   classification and success from every selected job; failed, cancelled,
+   missing or unexpectedly skipped jobs fail the gate. Omitted suites need an
+   explicit input-bound `not affected` reason, which is not executed test
+   evidence. Top-level path filters must not strand required checks in Pending.
+5. **Keep product ownership explicit.** A product owns its frontend regressions.
+   Another repository may select a bounded consumer/integration check for an
+   affected public boundary, executed against the actual producer candidate,
+   with exact producer and counterpart revisions recorded. A fixed external
+   frontend tested only against its own
+   fixtures does not qualify a changed backend. Run such checks when their own
+   inputs or integration pins change, or in their owning scheduled/release
+   qualification; do not attach unrelated screens to every backend PR.
+6. **Qualify omissions before adoption.** Use deterministic cases for affected
+   and unrelated changes, shared inputs, deletions/renames, incomplete diffs,
+   selector changes and failed/skipped selected jobs. Verify the real required
+   result and all supported event routes. Reuse existing repository tooling or
+   a small reviewed input map; this rule does not call for a new CI framework.
+
+Existing required checks and accepted release/security qualification remain in
+force until the owning repository qualifies its replacement route. Document
+that adoption separately; publishing this rule does not install filters, change
+branch protection or certify existing CI. A selected PR subset does not replace
+whole-system release, load or soak evidence. A passing rerun also does not
+resolve an intermittent failure; retain the failure and fix its cause without
+weakening assertions or raising timeouts merely to obtain green CI.
+
+See [CI/CD practices](ci-cd-practices.md) for the implementation pattern and
+GitHub-specific limits.
+
 ## Change workflow and evidence
 
 1. Identify the assigned outcome, changed behavior, semantic owner, relevant decisions, API and
@@ -678,6 +756,7 @@ opens a PR with `gh` before a failed-run rerun/current-input attestation.
 | Get Modular construction and consumer adoption, when applicable | [Consumer Module Standard](https://github.com/agent-teams-ai/get-modular/blob/main/docs/architecture/common-assembly.md#consumer-module-standard); use the consumer's reviewed pin |
 | Shared technology choices and version selection | [Technology Stack Catalog](technology-stack.md); use the owning section and explicit consumer adoption. [Backend stack reference](backend-stack.md) owns backend responsibilities |
 | Reusable development tooling, purpose and availability | [Development tools catalog](development-tools.md), then the owning package README; [Engineering Foundation](https://github.com/agent-teams-ai/engineering-foundation) owns shared implementation, and consumer profiles own applicability and actual commands |
+| CI applicability and cross-project test ownership | [CI selection and project boundaries](#ci-selection-and-project-boundaries), with implementation guidance in [CI/CD practices](ci-cd-practices.md) |
 | Commit and PR authorship | [Maintained owner policy](../GOVERNANCE.md#commit-and-pull-request-authorship) and [canonical identity/status rule](../governance/commit-author-identity.json); preserve external human authorship |
 | Contributions and decisions | [Contribution rules](../CONTRIBUTING.md) and [governance boundaries](../GOVERNANCE.md) |
 | Security reporting and organization defaults | [Security policy](../SECURITY.md) and [security baseline](organization-security-baseline.md) |

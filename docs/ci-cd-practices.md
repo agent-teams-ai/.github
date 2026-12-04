@@ -1,6 +1,10 @@
 # CI/CD: reduce repeated work without weakening qualification
 
-This is a short engineering guide, **not** an organization-wide CI enforcement policy. Each repository owns its required checks, release gates and migration decisions. Adopt optimizations only with local evidence and negative tests.
+This guide explains the mandatory
+[CI selection and project boundaries](engineering-quality-standard.md#ci-selection-and-project-boundaries)
+rule and related delivery practices. Each repository owns its executable required
+checks, release gates and adoption. Adopt optimizations with local evidence and
+negative tests; this document does not install or change enforcement by itself.
 
 ## Prompt delivery for authorized documentation
 
@@ -30,9 +34,34 @@ checks before merge, continue through that route; the current [input-proof
 checkpoint](engineering-quality.md#shared-qualification-input-proof-checkpoint)
 is the owner route for a future qualified reduction of repeated work.
 
+## Applying change selection
+
+For required GitHub checks, retain an event route that always starts, then run a
+small trusted selector, conditional suites and an always-evaluated final gate.
+The gate distinguishes `not affected` from `passed`; it rejects a selected job
+that did not succeed. Do not rely on GitHub treating a skipped job as success.
+An error or incomplete diff cannot produce `not affected`.
+
+Use the existing workspace dependency graph where available, supplemented by
+explicit workflow, runtime, generated-input and integration dependencies. For a
+small repository a reviewed input map is sufficient. Keep the owning standard's
+complete-diff and trusted-selection requirements; a broad `docs/**` exclusion
+does not establish that agent instructions or policy have no effect.
+
+A reusable workflow's own `pull_request.paths` filter does not scope a caller's
+`workflow_call`. The caller must select that integration using its affected
+inputs and retain explicit producer/consumer revisions. Separate a product's
+own visual regressions from a check of its integration with a changed producer.
+
+GitHub's top-level path filtering can leave required checks Pending and has
+diff limits. Use it only where omitting the workflow cannot remove a required
+result or conceal relevant changes. Cover merge-group events when the repository
+uses a merge queue; scheduled, release and manual full runs retain their
+explicit purpose and evidence requirements.
+
 ## What pays off
 
-1. **Run impact-based qualification in the PR.** Start independent checks in parallel; put expensive native, OS, database and packaged E2E behind explicit changed-boundary classifiers. When classification is uncertain, include the check. Keep a stable required gate that fails when a selected job fails, is cancelled or is missing.
+1. **Apply the mandatory change-selection rule.** Use the [required input and ownership rules](engineering-quality-standard.md#ci-selection-and-project-boundaries) and the implementation pattern above. Start independent selected checks in parallel and report why each expensive suite ran or was not affected.
 2. **Do not repeat an already qualified PR tree after merge.** A push to `main` may use a small fresh smoke *only after* read-only verification of one associated merged PR, the exact merge commit, identical Git trees, a completed successful PR required gate and its authenticated workflow run. Check the new commit identity and a meaningful small contract on `main`. A matching file tree alone is insufficient proof of successful PR CI.
 3. **Fail closed for direct or unusual pushes.** No associated PR, a conflict-resolved different tree, cancelled/failed/pending checks, an API outage, an unfamiliar merge route or an intentional direct push must run full qualification. Releases, merge queues and publishing provenance have their own evidence requirements.
 4. **Use precise concurrency groups.** Supersede older heads of the *same PR*, not other PRs or release jobs. Do not let a `main` push cancel still-needed PR evidence or silently replace pending production checks.
@@ -45,6 +74,8 @@ is the owner route for a future qualified reduction of repeated work.
 - Disabling direct-`main` CI merely because most changes arrive through PRs
 - Relying on filenames alone to omit security, dependency, process-ownership or release-critical gates
 - A broad concurrency group that cancels another branch or a merge-queue check
+- Running an external product's unrelated visual suite for every backend PR
+- Treating a fixed consumer fixture as qualification of an untested producer candidate
 - Reusing privileged/untrusted cache content or bypassing required gates with a permissive skip
 - Adding a cross-repository CI framework before a small, measured local improvement
 
@@ -56,6 +87,9 @@ A practical first adopter is [the Orchestrator's PR-based proof path](https://gi
 
 ## References
 
+- [GitHub Actions path filters and diff limits](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore)
+- [GitHub Actions job conditions and skipped-check behavior](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions)
+- [GitHub Actions reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)
 - [GitHub Actions workflow concurrency](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency)
 - [GitHub Checks API: list checks for a commit](https://docs.github.com/en/rest/checks/runs#list-check-runs-for-a-git-reference)
 - [GitHub REST: PRs associated with a commit](https://docs.github.com/en/rest/commits/commits#list-pull-requests-associated-with-a-commit)

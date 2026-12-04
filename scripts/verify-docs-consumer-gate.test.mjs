@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 import { Script, createContext } from "node:vm";
 
 import { parseDocument, stringify as stringifyYaml } from "yaml";
+import { validateDocsProtocolPolicy } from "./governance-policy.mjs";
 import { verifyDocsCohortV2SupportingEvidence } from "./verify-docs-cohort-v2-receipt.mjs";
 import {
   docsQualificationNodeVersion,
@@ -18,6 +19,7 @@ import {
 import {
   cohortEventDigest,
   cohortRecordDigest,
+  validateDocsQualifiedCohorts,
   DOCS_COHORT_V2_DEPENDENCY_EDGES,
   DOCS_COHORT_V2_PACKAGES,
   DOCS_COHORT_V3_CURRENT_RUNTIME,
@@ -557,6 +559,23 @@ function fixture() {
   return {
     registry: registryValue,
     policy: policy(),
+    // These retained semantic fixtures explicitly choose their minimal schemas.
+    // Caller applicability regressions below also exercise the real owned schemas.
+    policySchema: {
+      $schema: "https://json-schema.org/draft/2020-12/schema",
+      $defs: {},
+      type: "object",
+      properties: { repositories: { type: "array", items: { type: "object" } } },
+    },
+    registrySchema: {
+      $schema: "https://json-schema.org/draft/2020-12/schema",
+      $defs: {},
+      type: "object",
+      properties: {
+        cohorts: { type: "array", items: { type: "object" } },
+        events: { type: "array", items: { type: "object" } },
+      },
+    },
     repository: { id: REPOSITORY_ID, fullName: REPOSITORY, defaultBranch: "main" },
     workflowIdentity: {
       sha: SHA,
@@ -952,7 +971,7 @@ test("authorizes Cohort v2 only through its explicit selected generation authori
   wrongObserved.policy.repositories[0].observed_cohort_generation = null;
   assert.throws(
     () => authorizeConsumerGate(wrongObserved),
-    /explicitly match the Cohort generation/u,
+    /Caller references unknown central Cohort other-cohort/u,
   );
 });
 
@@ -2845,7 +2864,7 @@ test("recomputed local stateDigest cannot authorize any managed projection mutat
       changed.files[managedPath] = `${JSON.stringify(value)}\n`;
       assert.throws(
         () => authorizeConsumerGate(changed),
-        /Managed projection (?:differs from the exact central immutable Cohort projection|selects an unknown central Cohort)/iu,
+        /(?:Managed projection differs from the exact central immutable Cohort projection|Caller references unknown central Cohort)/iu,
       );
     });
   }
@@ -3256,7 +3275,7 @@ test("declares the exact Node runtime before every owned Docs installation", asy
       assert.ok(
         steps.indexOf(nodes[0]) <
           steps.findIndex((step) =>
-            /(?:\bpnpm|"\$DOCS_COHORT_PNPM_V1_BIN") install/u.test(step.run ?? ""),
+            /(?:\bpnpm|"\$DOCS_COHORT_PNPM_(?:V1|CURRENT)_BIN") install/u.test(step.run ?? ""),
           ),
         `${file}:${name} selects Node before installation`,
       );
@@ -3542,3 +3561,269 @@ for (const [policyVersion, expectedNode, expectedPnpm] of [
     check(source, 2);
   });
 }
+
+async function strictCallerFixture() {
+  const input = cohortV3Fixture("3.2.0");
+  const retained = registry();
+  const initial = retained.cohorts[0];
+  initial.cohort_id = "docs-2026-08-16-v1-origin";
+  initial.record_digest = cohortRecordDigest(initial);
+  for (const event of retained.events) event.cohort_id = initial.cohort_id;
+  const generation2 = input.registry.cohorts[0];
+  generation2.upgrade_from = [initial.cohort_id];
+  generation2.rollback_to = [initial.cohort_id];
+  input.registry.cohorts.unshift(initial);
+  for (const record of input.registry.cohorts) {
+    for (const entry of record.packages) entry.provenance.workflow_run_attempt = 1;
+    if (record.cohort_generation === 2) delete record.schemas.consumer_plan;
+    record.record_digest = cohortRecordDigest(record);
+  }
+  input.registry.events.unshift(...retained.events);
+  // This constructs a fresh synthetic fixture; production never rewrites events.
+  for (const [index, event] of input.registry.events.entries()) {
+    event.sequence = index + 1;
+    event.previous_event_digest = input.registry.events[index - 1]?.event_digest ?? null;
+    event.event_digest = cohortEventDigest(event);
+  }
+  const profilePath = "architecture/foundation/docs-consumer-integration.json";
+  const integration = JSON.parse(input.files[profilePath]);
+  integration.cohort.recordDigest = input.registry.cohorts.at(-1).record_digest;
+  integration.cohort.qualificationEventDigest = input.registry.events.at(-1).event_digest;
+  input.files[profilePath] = JSON.stringify(integration) + "\n";
+  input.files["architecture/foundation/docs-protocol-managed-state.json"] = JSON.stringify(
+    canonicalManagedProjection(integration, integration.cohort, integration.repository),
+  ) + "\n";
+  const [policySource, policySchema, registrySchema] = await Promise.all(
+    [
+      "docs-protocol-policy-v2.json",
+      "docs-protocol-policy-v2.schema.json",
+      "docs-qualified-cohorts.schema.json",
+    ].map(async (path) => {
+      const source = await readFile(new URL("../governance/" + path, import.meta.url), "utf8");
+      return JSON.parse(source);
+    }),
+  );
+  const matches = policySource.repositories.filter((row) => row.repository_id === REPOSITORY_ID);
+  assert.equal(matches.length, 1);
+  const record = input.registry.cohorts.at(-1);
+  const qualification = input.registry.events.at(-1);
+  const packages = new Map(record.packages.map((entry) => [entry.name, entry]));
+  const row = {
+    ...matches[0],
+    ...input.policy.repositories[0],
+    cohort_binding_status: "bound",
+    exact_package_version: packages.get("@agent-teams/docs-protocol").version,
+    exact_foundation_version: packages.get("@agent-teams/engineering-foundation").version,
+    exact_cohort_v2_packages: Object.fromEntries(
+      [
+        ["repository_mutation", "@agent-teams/repository-mutation"],
+        ["document_authoring", "@agent-teams/document-authoring"],
+        ["docs_protocol", "@agent-teams/docs-protocol"],
+        ["docs_protocol_agent_teams", "@agent-teams/docs-protocol-agent-teams"],
+        ["engineering_foundation", "@agent-teams/engineering-foundation"],
+      ].map(([key, name]) => [key, packages.get(name).version]),
+    ),
+    observed_cohort_record_digest: record.record_digest,
+    observed_cohort_event_digest: qualification.event_digest,
+    reusable_workflow_revision: record.reusable_workflow.revision,
+    classification_evidence: null,
+  };
+  input.policy = { ...policySource, repositories: [row] };
+  input.policySchema = policySchema;
+  input.registrySchema = registrySchema;
+  return input;
+}
+
+function withUnrelatedFutureRollout(input) {
+  input.policy.repositories.push({
+    repository_id: 900000000001,
+    repository: "agent-teams-ai/future-unrelated",
+    admission_status: "future-pending-state",
+    desired_cohort_generation: 999,
+    future_contract: { version: 999 },
+  });
+  input.registry.cohorts.push({
+    cohort_id: "docs-future-unrelated",
+    cohort_generation: 999,
+    future_contract: { version: 999 },
+  });
+  for (const state of ["FUTURE_FIRST", "FUTURE_SECOND"]) {
+    const event = {
+      sequence: input.registry.events.length + 1,
+      cohort_id: "docs-future-unrelated",
+      state,
+      effective_at: input.asOf,
+      support_until: null,
+      evidence_references: ["test:unrelated-future"],
+      canary_evidence: [],
+      previous_event_digest: input.registry.events.at(-1).event_digest,
+      future_event_field: { version: 999 },
+    };
+    event.event_digest = cohortEventDigest(event);
+    input.registry.events.push(event);
+  }
+  return input;
+}
+
+test("caller authorization is unchanged by an unrelated future rollout", async () => {
+  const input = await strictCallerFixture();
+  const expected = authorizeConsumerGate(input);
+  const changed = withUnrelatedFutureRollout(structuredClone(input));
+  const originalRegistry = structuredClone(changed.registry);
+  assert.deepEqual(authorizeConsumerGate(changed), expected);
+  assert.deepEqual(changed.registry, originalRegistry);
+});
+
+for (const [label, mutate, pattern] of [
+  [
+    "missing unrelated event",
+    (input) => {
+      input.registry.events.splice(-2, 1);
+    },
+    /sequence must be contiguous/u,
+  ],
+  [
+    "reordered unrelated events",
+    (input) => {
+      const last = input.registry.events.length - 1;
+      [input.registry.events[last - 1], input.registry.events[last]] = [
+        input.registry.events[last],
+        input.registry.events[last - 1],
+      ];
+    },
+    /sequence must be contiguous/u,
+  ],
+  [
+    "tampered unrelated payload",
+    (input) => {
+      input.registry.events.at(-1).future_event_field.version = 1000;
+    },
+    /digest is invalid/u,
+  ],
+  [
+    "forged unrelated predecessor",
+    (input) => {
+      const event = input.registry.events.at(-1);
+      event.previous_event_digest = "sha256:" + "a".repeat(64);
+      event.event_digest = cohortEventDigest(event);
+    },
+    /chain predecessor is invalid/u,
+  ],
+  [
+    "future unrelated timestamp",
+    (input) => {
+      const event = input.registry.events.at(-1);
+      event.effective_at = "2099-01-01T00:00:00Z";
+      event.event_digest = cohortEventDigest(event);
+    },
+    /cannot be effective in the future/u,
+  ],
+  [
+    "backward unrelated timestamp",
+    (input) => {
+      const event = input.registry.events.at(-1);
+      event.effective_at = "2026-08-17T00:00:00Z";
+      event.event_digest = cohortEventDigest(event);
+    },
+    /effective_at cannot move backwards/u,
+  ],
+  [
+    "unknown unrelated event identity",
+    (input) => {
+      const event = input.registry.events.at(-1);
+      event.cohort_id = "docs-undeclared-unrelated";
+      event.event_digest = cohortEventDigest(event);
+    },
+    /references an unknown cohort/u,
+  ],
+]) {
+  test("caller retains global chain rejection: " + label, async () => {
+    const input = withUnrelatedFutureRollout(await strictCallerFixture());
+    mutate(input);
+    assert.throws(() => authorizeConsumerGate(input), (error) => {
+      assert.equal(gateErrorCode(error), "DOCS_GATE_POLICY_REJECTED");
+      return pattern.test(error.message);
+    });
+  });
+}
+
+for (const [label, mutate, pattern] of [
+  [
+    "caller schema",
+    (input) => {
+      input.policy.repositories[0].future_contract = true;
+    },
+    /Central Docs caller policy/u,
+  ],
+  [
+    "selected record schema",
+    (input) => {
+      input.registry.cohorts.at(-2).future_contract = true;
+    },
+    /Caller Cohort contracts/u,
+  ],
+  [
+    "selected workflow blob",
+    (input) => {
+      input.calledWorkflowBlobSha = "9".repeat(40);
+    },
+    /Executing workflow blob differs/u,
+  ],
+  [
+    "selected physical lock",
+    (input) => {
+      input.files["pnpm-lock.yaml"] = input.files["pnpm-lock.yaml"].replace(
+        INTEGRITY,
+        "sha512-" + "B".repeat(86) + "==",
+      );
+    },
+    /integrity differs/u,
+  ],
+]) {
+  test("unrelated future rollout cannot hide invalid " + label, async () => {
+    const input = withUnrelatedFutureRollout(await strictCallerFixture());
+    mutate(input);
+    assert.throws(() => authorizeConsumerGate(input), pattern);
+  });
+}
+
+test("unrelated future rollout cannot hide selected suspension", async () => {
+  const input = withUnrelatedFutureRollout(await strictCallerFixture());
+  const event = {
+    sequence: input.registry.events.length + 1,
+    cohort_id: input.policy.repositories[0].desired_cohort_id,
+    state: "SUSPENDED",
+    effective_at: input.asOf,
+    support_until: null,
+    evidence_references: ["test:selected-suspension"],
+    canary_evidence: [],
+    previous_event_digest: input.registry.events.at(-1).event_digest,
+  };
+  event.event_digest = cohortEventDigest(event);
+  input.registry.events.push(event);
+  assert.throws(() => authorizeConsumerGate(input), /neither selectable nor supported/u);
+});
+
+test("full publisher still rejects unrelated future policy and registry contracts", async () => {
+  const input = withUnrelatedFutureRollout(await strictCallerFixture());
+  assert.throws(
+    () => validateDocsProtocolPolicy(input.policy, input.policySchema),
+    /does not satisfy its JSON Schema/u,
+  );
+  assert.throws(
+    () => validateDocsQualifiedCohorts(input.registry, input.registrySchema, { asOf: input.asOf }),
+    /does not satisfy its JSON Schema/u,
+  );
+});
+
+test("unknown selected caller Cohort is a policy refusal, not transient infrastructure", async () => {
+  const input = await strictCallerFixture();
+  const path = "architecture/foundation/docs-protocol-managed-state.json";
+  const managed = JSON.parse(input.files[path]);
+  managed.cohortId = "docs-missing-selected";
+  input.files[path] = JSON.stringify(managed) + "\n";
+  assert.throws(() => authorizeConsumerGate(input), (error) => {
+    assert.equal(gateErrorCode(error), "DOCS_GATE_POLICY_REJECTED");
+    return /unknown central Cohort/u.test(error.message);
+  });
+});

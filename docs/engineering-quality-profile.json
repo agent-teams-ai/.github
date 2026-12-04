@@ -29,7 +29,7 @@
   },
   "toolchain": {
     "node": "26.11.1",
-    "pnpm": "11.18.0",
+    "pnpm": "11.28.10",
     "package": "stack-toolchain",
     "configPath": "toolchain.config.json",
     "dependencyPath": "devDependencies.stack-toolchain"
@@ -66,7 +66,13 @@
       "scripts/docs-b304-recovery-staging.ts",
       "scripts/docs-b304-recovery-staging.test.ts",
       "scripts/docs-managed-runtime-policy.ts",
-      "scripts/docs-managed-runtime-policy.test.ts"
+      "scripts/docs-managed-runtime-policy.test.ts",
+      "scripts/docs-b304-policy-types.ts",
+      "scripts/docs-b304-policy-transition.ts",
+      "scripts/docs-b304-policy-fixtures.ts",
+      "scripts/docs-b304-policy-transition.test.ts",
+      "scripts/docs-caller-applicability.ts",
+      "scripts/docs-caller-applicability.test.ts"
     ],
     "compilerManifest": "stack-toolchain/toolchain-manifest.json"
   },

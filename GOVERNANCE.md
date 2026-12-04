@@ -211,12 +211,43 @@ waiver and does not weaken immutable action-reference enforcement.
 
 ## Commit and pull request authorship
 
+### Contributor identity and agent environments
+
+Human contributors use their own configured Git name and email. Agents working
+for them preserve that person's attribution, including the original author of
+imported contributions and the actual committer. These identities may differ.
+Do not replace another contributor's identity with `777genius` or the owner's
+name/email merely because the repository belongs to this organization.
+
+The ChatGPT web setup workaround is for new work explicitly performed on behalf
+of the owner. Apply the owner identity recipe below only after confirming both
+the authenticated GitHub account `777genius` and the task's authorization to
+publish that owner's work. Use repository-local configuration when configuration
+is needed; never change global Git identity or rewrite existing contributor
+commits to satisfy this recipe.
+
+An agent can identify ChatGPT web from explicit execution-context information.
+The model name, a workspace path, `CODEX_HOME`, or missing `gh` alone does not
+establish that environment or the human actor. ChatGPT sessions belonging to
+other contributors use those contributors' identities. When context is unclear,
+preserve a valid existing identity and resolve missing actor information before
+publishing instead of guessing the owner's identity.
+
+This clarification does not change the identity checker: external human
+contributions retain their own attribution, while source commits attributed to
+the owner still satisfy the owner-specific requirements below in every tool.
+It does not grant repository access, replace required review, or exempt an
+agent from branch protection and CI.
+
+### Owner-generated commits
+
 The maintained owner requirement is defined once in
 [`governance/commit-author-identity.json`](governance/commit-author-identity.json).
-Organization automation generates proposed changes with the canonical local owner
-Git name/email. The human owner opens owner release PRs after inspecting the
-exact generated diff, head SHA and base SHA. An author-email merge flag cannot
-transfer PR authorship. Bot PRs must be replaced by a human-opened PR; rewriting
+Automation explicitly operating on behalf of `777genius` generates proposed
+changes with the canonical local owner Git name/email. The human owner opens
+owner release PRs after inspecting the exact generated diff, head SHA and base
+SHA. An author-email merge flag cannot transfer PR authorship. Bot PRs must be
+replaced by a human-opened PR; rewriting
 an external human contribution as the owner is forbidden. Known Bot/GitHub
 and known Codex/OpenAI source commit authors are rejected. Owner source commits
 require both raw author and committer to use the exact email

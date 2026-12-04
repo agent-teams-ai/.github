@@ -20,6 +20,9 @@ const INVENTORY_PATH = "governance/organization-repository-inventory.json";
 const B304_AUTHORITY_PATH = "governance/docs-b304-registry-recovery.json";
 const B304_PROOF_PATH = "governance/evidence/docs-b304-registry-recovery/runtime-20261126.json";
 const MANAGED_RUNTIME_PATH = "scripts/docs-managed-runtime-policy.ts";
+const B304_POLICY_AUTHORITY_PATH = "governance/docs-b304-policy-transition.json";
+const B304_POLICY_OWNER_PATH = "scripts/docs-b304-policy-transition.ts";
+const B304_POLICY_TYPES_PATH = "scripts/docs-b304-policy-types.ts";
 
 const workflow = await readFile(
   new URL("../.github/workflows/docs-admission-evidence.yml", import.meta.url),
@@ -120,6 +123,8 @@ async function fixture(mutate = () => {}) {
       [EXCEPTIONS_PATH]: `synthetic:${EXCEPTIONS_PATH}`,
       [INVENTORY_PATH]: `synthetic:${INVENTORY_PATH}`,
       [B304_AUTHORITY_PATH]: '{"schema_version":1,"authorization":null}',
+      [B304_POLICY_AUTHORITY_PATH]:
+        '{"schema_version":1,"runtime":null,"token":null,"ef":null,"orch":null,"platform":null}',
       "README.md": "unchanged",
     },
     mutateTree: () => {},
@@ -146,6 +151,39 @@ async function fixture(mutate = () => {}) {
           },
         }),
         getTree: async ({ tree_sha }) => ({ data: tree_sha === oldTree.sha ? oldTree : newTree }),
+        getBlob: async ({ file_sha }) => {
+          const matches = Object.entries(state.headFiles).filter(
+            ([, value]) => recoveryBlob(Buffer.from(value)) === file_sha,
+          );
+          assert.equal(matches.length, 1);
+          const [filePath] = matches[0];
+          assert.ok(
+            [
+              POLICY_PATH,
+              EXCEPTIONS_PATH,
+              INVENTORY_PATH,
+              B304_AUTHORITY_PATH,
+              B304_PROOF_PATH,
+              B304_POLICY_AUTHORITY_PATH,
+              "governance/evidence/docs-b304-policy-transition/runtime.json",
+              "governance/evidence/docs-b304-policy-transition/token.json",
+              "governance/evidence/docs-b304-policy-transition/ef.json",
+              "governance/evidence/docs-b304-policy-transition/orch.json",
+              "governance/evidence/docs-b304-policy-transition/platform.json",
+            ].includes(filePath),
+          );
+          state.contentCalls++;
+          const content = Buffer.from(state.headFiles[filePath]);
+          if (state.contentCalls === 2) state.afterMaterialize();
+          return {
+            data: {
+              encoding: state.blobEncoding ?? "base64",
+              content: content.toString("base64"),
+              size: state.blobSizeWrong ? content.length + 1 : content.length,
+              sha: state.contentShaWrong ? "f".repeat(40) : recoveryBlob(content),
+            },
+          };
+        },
       },
       repos: {
         compareCommits: async () => ({
@@ -160,28 +198,8 @@ async function fixture(mutate = () => {}) {
         }),
         get: async () => ({ data: state.controller }),
         getBranch: async () => ({ data: { commit: { sha: state.branch } } }),
-        getContent: async ({ path: filePath, ref }) => {
-          assert.equal(ref, pull.head.sha);
-          assert.ok(
-            [
-              POLICY_PATH,
-              EXCEPTIONS_PATH,
-              INVENTORY_PATH,
-              B304_AUTHORITY_PATH,
-              B304_PROOF_PATH,
-            ].includes(filePath),
-          );
-          state.contentCalls++;
-          const content = Buffer.from(state.headFiles[filePath]);
-          if (state.contentCalls === 2) state.afterMaterialize();
-          return {
-            data: {
-              type: "file",
-              encoding: "base64",
-              content: content.toString("base64"),
-              sha: state.contentShaWrong ? "f".repeat(40) : recoveryBlob(content),
-            },
-          };
+        getContent: async () => {
+          throw new Error("Use authenticated Git blob, not Contents API");
         },
       },
     },
@@ -392,6 +410,96 @@ const mutations = {
       },
     ];
   },
+  "ORCH finite proof modification": (s) => {
+    s.files = [
+      { filename: "governance/evidence/docs-b304-policy-transition/orch.json", status: "modified" },
+    ];
+  },
+  "ORCH finite proof rename": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/orch.json",
+        previous_filename: "docs/old-proof.json",
+        status: "renamed",
+      },
+    ];
+  },
+  "unrecognized ORCH finite proof path": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/orchestrator.json",
+        status: "added",
+      },
+    ];
+  },
+  "ORCH finite proof mixed with policy selection": (s) => {
+    s.files.push({
+      filename: "governance/evidence/docs-b304-policy-transition/orch.json",
+      status: "added",
+    });
+    s.context.payload.pull_request.changed_files++;
+  },
+  "Platform finite proof modification": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/platform.json",
+        status: "modified",
+      },
+    ];
+  },
+  "Platform finite proof rename": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/platform.json",
+        previous_filename: "docs/old-proof.json",
+        status: "renamed",
+      },
+    ];
+  },
+  "unrecognized Platform finite proof path": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/platform-other.json",
+        status: "added",
+      },
+    ];
+  },
+  "Platform finite proof mixed with policy selection": (s) => {
+    s.files.push({
+      filename: "governance/evidence/docs-b304-policy-transition/platform.json",
+      status: "added",
+    });
+    s.context.payload.pull_request.changed_files++;
+  },
+  "EF finite proof modification": (s) => {
+    s.files = [
+      { filename: "governance/evidence/docs-b304-policy-transition/ef.json", status: "modified" },
+    ];
+  },
+  "EF finite proof rename": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/ef.json",
+        previous_filename: "docs/old-proof.json",
+        status: "renamed",
+      },
+    ];
+  },
+  "unrecognized EF finite proof path": (s) => {
+    s.files = [
+      {
+        filename: "governance/evidence/docs-b304-policy-transition/extension-foundation.json",
+        status: "added",
+      },
+    ];
+  },
+  "EF finite proof mixed with policy selection": (s) => {
+    s.files.push({
+      filename: "governance/evidence/docs-b304-policy-transition/ef.json",
+      status: "added",
+    });
+    s.context.payload.pull_request.changed_files++;
+  },
   fork: (s) => {
     s.context.payload.pull_request.head.repo = { id: 99, full_name: "fork/central" };
   },
@@ -448,6 +556,28 @@ for (const [label, mutate] of Object.entries(mutations)) {
 }
 
 for (const [label, files] of [
+  ["finite policy owner", [{ filename: B304_POLICY_OWNER_PATH, status: "modified" }]],
+  ["finite policy types", [{ filename: B304_POLICY_TYPES_PATH, status: "modified" }]],
+  [
+    "finite policy rename away",
+    [
+      {
+        filename: "scripts/other.ts",
+        previous_filename: B304_POLICY_OWNER_PATH,
+        status: "renamed",
+      },
+    ],
+  ],
+  [
+    "finite policy rename into",
+    [
+      {
+        filename: B304_POLICY_TYPES_PATH,
+        previous_filename: "scripts/other.ts",
+        status: "renamed",
+      },
+    ],
+  ],
   ["modification", [{ filename: MANAGED_RUNTIME_PATH, status: "modified" }]],
   ["addition", [{ filename: MANAGED_RUNTIME_PATH, status: "added" }]],
   ["deletion", [{ filename: MANAGED_RUNTIME_PATH, status: "removed" }]],
@@ -538,16 +668,59 @@ test("inert pending receipt by itself supplies neither an admission tuple nor ex
   assert.equal(result.contentCalls, 0);
 });
 
-for (const [mode, filePath, status, content] of [
-  ["archive", B304_PROOF_PATH, "added", '{"inert":"unverified"}'],
+for (const [mode, filePath, status, content, verifier] of [
+  ["archive", B304_PROOF_PATH, "added", '{"inert":"unverified"}', "docs-b304-recovery-staging.ts"],
   [
     "stage",
     B304_AUTHORITY_PATH,
     "modified",
     '{"schema_version":1,"authorization":{"state":"active"}}',
+    "docs-b304-recovery-staging.ts",
+  ],
+  [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/runtime.json",
+    "added",
+    '{"inert":"runtime-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/token.json",
+    "added",
+    '{"inert":"token-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/ef.json",
+    "added",
+    '{"inert":"ef-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/orch.json",
+    "added",
+    '{"inert":"orch-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
+    "b304-policy-archive",
+    "governance/evidence/docs-b304-policy-transition/platform.json",
+    "added",
+    '{"inert":"platform-unverified"}',
+    "docs-b304-policy-transition.ts",
+  ],
+  [
+    "b304-policy-stage",
+    B304_POLICY_AUTHORITY_PATH,
+    "modified",
+    '{"schema_version":1,"runtime":{"state":"active"},"token":null,"ef":null,"orch":null,"platform":null}',
+    "docs-b304-policy-transition.ts",
   ],
 ]) {
-  test(`materializer routes only the exact B304 ${mode} bytes to base-owned typed verification`, async () => {
+  test(`materializer routes only the exact B304 ${mode} ${filePath} bytes to base-owned typed verification`, async () => {
     const result = await fixture((state) => {
       state.headFiles[POLICY_PATH] = "prior-policy";
       state.headFiles[filePath] = content;
@@ -561,7 +734,145 @@ for (const [mode, filePath, status, content] of [
     const execution = JSON.parse(result.writes.get(result.outputs.get("execution-path")));
     assert.deepEqual(execution.changed_files, [filePath]);
     assert.equal(execution.base, result.context.payload.pull_request.base.sha);
-    assert.match(workflow, /run: node scripts\/docs-b304-recovery-staging.ts/u);
+    assert.ok(workflow.includes("run: node scripts/" + verifier));
     assert.match(workflow, /fetch-depth: 0/u);
   });
+}
+
+test("full retained ORCH proof over one MiB materializes from its authenticated Git blob", async () => {
+  const { gunzipSync } = await import("node:zlib");
+  const capture = JSON.parse(
+    gunzipSync(
+      await readFile(
+        new URL(
+          "./fixtures/docs-b304-policy-transition/orch-skipped-provider-20261201.json.gz",
+          import.meta.url,
+        ),
+      ),
+    ).toString("utf8"),
+  );
+  const bytes = Buffer.from(JSON.stringify(capture.proof, null, 2) + "\n");
+  assert.equal(bytes.length, 1822825);
+  const filePath = "governance/evidence/docs-b304-policy-transition/orch.json";
+  const result = await fixture((state) => {
+    state.headFiles[POLICY_PATH] = "prior-policy";
+    state.headFiles[filePath] = bytes;
+    state.files = [{ filename: filePath, status: "added", sha: recoveryBlob(bytes) }];
+  });
+  assert.deepEqual(result.failures, []);
+  assert.equal(result.outputs.get("mode"), "b304-policy-archive");
+  assert.deepEqual(result.writes.get(result.outputs.get("candidate-path")), bytes);
+});
+for (const [label, change] of [
+  [
+    "wrong blob encoding",
+    (state) => {
+      state.blobEncoding = "none";
+    },
+  ],
+  [
+    "wrong provider blob size",
+    (state) => {
+      state.blobSizeWrong = true;
+    },
+  ],
+  [
+    "wrong tree blob size",
+    (state) => {
+      state.mutateTree = (tree) => {
+        tree.tree.find((entry) => entry.path === POLICY_PATH).size += 1;
+      };
+    },
+  ],
+]) {
+  test("materializer rejects " + label, async () => {
+    const result = await fixture(change);
+    assert.ok(result.failures.length > 0);
+    assert.equal(result.writes.size, 0);
+  });
+}
+
+for (const when of ["before", "during"]) {
+  test(
+    "metadata-only " + when + " materialization preserves exact admission authority",
+    async () => {
+      const result = await fixture((state) => {
+        const edit = () => {
+          state.live.updated_at = "2026-09-08T12:01:00Z";
+          state.live.title = "Updated review title";
+          state.live.body = "Updated review description";
+        };
+        if (when === "before") edit();
+        else state.afterMaterialize = edit;
+      });
+      assert.deepEqual(result.failures, []);
+      assert.equal(result.outputs.get("mode"), "admission");
+      assert.equal(result.writes.size, 4);
+      assert.equal(result.live.updated_at, "2026-09-08T12:01:00Z");
+    },
+  );
+}
+const metadataAuthorityChanges = {
+  id: (pull) => {
+    pull.id++;
+  },
+  number: (pull) => {
+    pull.number++;
+  },
+  state: (pull) => {
+    pull.state = "closed";
+  },
+  merged: (pull) => {
+    pull.merged = true;
+  },
+  commits: (pull) => {
+    pull.commits++;
+  },
+  changed_files: (pull) => {
+    pull.changed_files++;
+  },
+  base_sha: (pull) => {
+    pull.base.sha = "c".repeat(40);
+  },
+  head_sha: (pull) => {
+    pull.head.sha = "c".repeat(40);
+  },
+  base_ref: (pull) => {
+    pull.base.ref = "other";
+  },
+  head_ref: (pull) => {
+    pull.head.ref = "other";
+  },
+  base_repository_id: (pull) => {
+    pull.base.repo.id++;
+  },
+  head_repository_id: (pull) => {
+    pull.head.repo.id++;
+  },
+  base_repository_name: (pull) => {
+    pull.base.repo.full_name = "foreign/central";
+  },
+  head_repository_name: (pull) => {
+    pull.head.repo.full_name = "foreign/central";
+  },
+};
+for (const [field, change] of Object.entries(metadataAuthorityChanges)) {
+  for (const when of ["before", "during"]) {
+    test(
+      "metadata-only allowance still rejects " + field + " drift " + when + " materialization",
+      async () => {
+        const result = await fixture((state) => {
+          const edit = () => {
+            state.live.updated_at = "2026-09-08T12:01:00Z";
+            change(state.live);
+          };
+          if (when === "before") edit();
+          else state.afterMaterialize = edit;
+        });
+        assert.match(result.failures.join("\n"), /Stale admission event\/live PR tuple/u);
+        assert.equal(result.outputs.has("execution-path"), false);
+        assert.equal(result.writes.size, 0);
+      },
+    );
+  }
 }
