@@ -5,7 +5,7 @@
   "ef": null,
   "orch": {
     "id": "docs-b304-orch-common-selection-544-20261204",
-    "state": "active",
+    "state": "revoked",
     "valid_from": "2026-12-04T04:13:23Z",
     "expires_at": "2026-12-04T10:13:23Z",
     "controller": {
