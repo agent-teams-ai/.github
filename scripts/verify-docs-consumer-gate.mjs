@@ -1712,8 +1712,8 @@ async function authorizeCommand() {
   const policyEntry = selectDocsCallerPolicy(policy, policySchema, callerRepository);
   selectDocsCallerCohorts(registry, registrySchema, policyEntry, managedProjection.cohortId);
   const cohortById = new Map(registry.cohorts.map((record) => [record.cohort_id, record]));
-  const runtimeClosurePath =
-    cohortById.get(managedProjection.cohortId).runtime_closure.projection_path;
+  const selectedCohort = cohortById.get(managedProjection.cohortId);
+  const runtimeClosurePath = selectedCohort.runtime_closure.projection_path;
   assert(
     typeof runtimeClosurePath === "string",
     "Managed Cohort has no central runtime closure evidence path.",
