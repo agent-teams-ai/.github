@@ -575,6 +575,8 @@ export function assertQualityAdoption({
         "scripts/docs-b304-policy-transition.ts",
         "scripts/docs-b304-policy-fixtures.ts",
         "scripts/docs-b304-policy-transition.test.ts",
+        "scripts/docs-caller-applicability.ts",
+        "scripts/docs-caller-applicability.test.ts",
       ],
     },
     "strict compiler scope and settings must stay exact",
