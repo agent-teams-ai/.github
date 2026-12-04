@@ -224,12 +224,8 @@
             "digest": "sha256:ce5c20deb8ae1e6072bbb63c6f1771e3cdf040878ceb61479501abdf39e46d5e"
           },
           "eligible_after": "2026-12-03T13:58:40Z",
-          "upgrade_from": [
-            "docs-2026-10-03-stable31"
-          ],
-          "rollback_to": [
-            "docs-2026-10-03-stable31"
-          ],
+          "upgrade_from": ["docs-2026-10-03-stable31"],
+          "rollback_to": ["docs-2026-10-03-stable31"],
           "canary_repositories": [
             {
               "repository_id": 1314129620,
