@@ -11,8 +11,13 @@ Start with the [agent instructions](../AGENTS.md). This index routes organizatio
 | Adopt modular architecture | [Feature Module Standard index](architecture/feature-module-standard/README.md), [repository admission](repository-admission.md) |
 | Bootstrap or register a repository | [Repository admission](repository-admission.md), [registration](repository-registration.md) |
 | Select runtimes, libraries or tooling | [Technology Stack Catalog](technology-stack.md), [backend stack](backend-stack.md), [backend stack versions](backend-stack-versions.md), [development tools](development-tools.md), [Node compatibility](node-runtime-compatibility.md), [native readiness plan](architecture/native-readiness-plan.md) |
+| Author or update ordinary documentation | [Ordinary authoring contract](repository-admission.md#ordinary-authoring-and-independent-package-versions), [portable Docs guide](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/open-source-docs-protocol.md), then the repository's own documentation commands |
 | Verify CI, delivery or publication | [Engineering quality adoption](engineering-quality.md), [CI/CD practices](ci-cd-practices.md), [npm trusted publishing](npm-trusted-publishing.md), [security baseline](organization-security-baseline.md) |
 | Inspect documentation or runtime admission policy | [Decision index](decisions/README.md), [current Docs mapping](governance/docs-gen3-current-policy-mapping.md), [quality source successor state](governance/quality-source-successor-current-state.md), [registry recovery](docs-b304-registry-recovery.md), [portable runtime authority](node26-portable-authority-r322.md) |
+
+## External engineering references
+
+- [Shared competitor and technology research](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/README.md), including the [source-pinned Paradev implementation review](https://github.com/agent-teams-ai/engineering-research/blob/bac02d07ee3bce3a0b4b2efd318ce0510c9597e7/docs/competitors/competitor-watchlist.md#paradev-targeted-source-audit-2026-12-02) (PD-01–PD-18). Read the applicable owner route when planning Runtime, Orchestrator, Platform, Management, Frontend/UI or shared foundations. External examples are advisory, not a selected stack, new policy, adoption mandate or qualification; check current owner evidence and counterexamples first.
 
 ## Document organization
 

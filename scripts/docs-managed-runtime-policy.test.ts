@@ -49,7 +49,18 @@ await test("keeps historical, patched and offline semantic policies as separate 
       architecture: "x64",
     },
   });
-  for (const version of ["3.0.0", "3.1.0", "3.2.0"]) {
+  assert.deepEqual(docsCohortV3Runtime(identity("3.3.0")), {
+    selectedLane: "node-26-managed-qualified",
+    node: ">=26.12.1 <27",
+    pnpm: ">=11.17.0 <12",
+    qualificationRuntime: {
+      nodeVersion: "26.12.1",
+      pnpmVersion: "11.28.10",
+      platform: "linux",
+      architecture: "x64",
+    },
+  });
+  for (const version of ["3.0.0", "3.1.0", "3.2.0", "3.3.0"]) {
     const runtime = docsCohortV3Runtime(identity(version));
     assert.equal(Object.isFrozen(runtime), true);
     assert.equal(Object.isFrozen(runtime.qualificationRuntime), true);
@@ -66,6 +77,8 @@ await test("rejects unknown policy identities without a permissive version or ru
     identity("3.0.1"),
     identity("3.1.1"),
     identity("3.2.1"),
+    identity("3.3.1"),
+    identity("^3.3.0"),
     identity("4.0.0"),
     identity(3.1),
     identity("^3.1.0"),
@@ -101,6 +114,8 @@ await test("workflow runtime selection is closed over the authorized selected po
   assert.equal(docsQualificationPnpmVersion("cohort-v3", identity("3.0.0")), "11.20.0");
   assert.equal(docsQualificationPnpmVersion("cohort-v3", identity("3.1.0")), "11.20.0");
   assert.equal(docsQualificationPnpmVersion("cohort-v3", identity("3.2.0")), "11.24.0");
+  assert.equal(docsQualificationNodeVersion("cohort-v3", identity("3.3.0")), "26.12.1");
+  assert.equal(docsQualificationPnpmVersion("cohort-v3", identity("3.3.0")), "11.28.10");
   for (const profile of [undefined, "cohort-v4", "26.12.1", "${{ inputs.node }}"]) {
     assert.throws(
       () => docsQualificationNodeVersion(profile, identity("3.1.0")),

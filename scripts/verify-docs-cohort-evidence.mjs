@@ -7,7 +7,6 @@ import { pathToFileURL } from "node:url";
 import { promisify, isDeepStrictEqual } from "node:util";
 import YAML from "yaml";
 
-import { validateDocsProtocolWorkflow } from "./check-community-files.mjs";
 import {
   canonicalDocsManagedAssetDigests,
   docsRuntimeClosureEvidence,
@@ -21,6 +20,14 @@ import { loadJson } from "./governance-policy.mjs";
 import { POLICY_PATH, verifyRecoveryIncident } from "./docs-legacy-admission-recovery.mjs";
 import { PLATFORM_RECOVERY } from "./docs-platform-admission-recovery.mjs";
 import { isB304RegistryIncidentSource, requireB304Pending } from "./docs-b304-registry-incident.ts";
+import { isB304PolicyTransitionSource } from "./docs-b304-policy-transition.ts";
+
+import { docsQualificationPnpmVersion } from "./docs-managed-runtime-policy.ts";
+import {
+  portableCallerRevision,
+  verifyPortableAdmissionExecution,
+  PORTABLE_DOCS_WORKFLOW,
+} from "./docs-portable-consumer.ts";
 
 const execFileAsync = promisify(execFile);
 const SHA256_DIGEST = /^sha256:[0-9a-f]{64}$/u;
@@ -163,7 +170,7 @@ function provenanceStatement(attestations, packageEntry) {
   return JSON.parse(Buffer.from(matches[0].bundle.dsseEnvelope.payload, "base64").toString("utf8"));
 }
 
-async function verifyPackage(packageEntry, adapters, verifiedEntry) {
+export async function verifyPackage(packageEntry, adapters, verifiedEntry) {
   const specifier = `${packageEntry.name}@${packageEntry.version}`;
   const [metadata, times, attestations] = await Promise.all([
     adapters.npmView(specifier),
@@ -387,7 +394,15 @@ export async function resolvePublishedRuntimeClosure(
     "Runtime closure generation must be absent for v1 or explicitly 2 or 3.",
   );
   const v2 = cohortGeneration === 2 || cohortGeneration === 3;
-  const expectedPnpmVersion = v2 ? "11.20.0" : "11.18.0";
+  // Historical closures keep their original resolver. The new policy's physical
+  // CLI is separate from the immutable v2 normalized package-manager label.
+  const selectedPolicyIdentity = effectiveOptions.selectedPolicyIdentity;
+  const selectedPnpmVersion =
+    cohortGeneration === 3
+      ? docsQualificationPnpmVersion("cohort-v3", selectedPolicyIdentity)
+      : docsQualificationPnpmVersion(v2 ? "cohort-v2" : "legacy", selectedPolicyIdentity);
+  const expectedPnpmVersion =
+    selectedPnpmVersion === "11.28.10" ? selectedPnpmVersion : v2 ? "11.20.0" : "11.18.0";
   const pnpmBinary = effectiveOptions.pnpmBinary;
   assert(
     typeof pnpmBinary === "string" && isAbsolute(pnpmBinary),
@@ -421,12 +436,20 @@ export async function resolvePublishedRuntimeClosure(
           "ignore-scripts=true",
           "verify-store-integrity=true",
           "strict-peer-dependencies=true",
+          ...(expectedPnpmVersion === "11.28.10" ? ["manage-package-manager-versions=false"] : []),
           "",
         ].join("\n"),
       ),
     ]);
-    await withIsolatedNpmOptions({ cwd: root }, (isolatedOptions) =>
-      run(
+    await withIsolatedNpmOptions({ cwd: root }, async (isolatedOptions) => {
+      if (expectedPnpmVersion === "11.28.10") {
+        const { stdout } = await run(pnpmBinary, ["--version"], isolatedOptions);
+        assert(
+          stdout.trim() === expectedPnpmVersion,
+          "Runtime closure patched pnpm version drifted inside the execution project.",
+        );
+      }
+      await run(
         pnpmBinary,
         [
           "install",
@@ -438,8 +461,15 @@ export async function resolvePublishedRuntimeClosure(
           "--ignore-workspace",
         ],
         isolatedOptions,
-      ),
-    );
+      );
+      if (expectedPnpmVersion === "11.28.10") {
+        const { stdout } = await run(pnpmBinary, ["--version"], isolatedOptions);
+        assert(
+          stdout.trim() === expectedPnpmVersion,
+          "Runtime closure patched pnpm version drifted during resolution.",
+        );
+      }
+    });
     const lock = YAML.parse(await readFile(join(root, "pnpm-lock.yaml"), "utf8"));
     return v2
       ? docsRuntimeClosureV2Evidence(lock, packages)
@@ -449,7 +479,7 @@ export async function resolvePublishedRuntimeClosure(
   }
 }
 
-function trustedCohortPnpmBinary(cohortGeneration) {
+function trustedCohortPnpmBinary(cohortGeneration, selectedPolicyIdentity) {
   const v1 = process.env.DOCS_COHORT_PNPM_V1_BIN;
   const v2 = process.env.DOCS_COHORT_PNPM_V2_BIN;
   assert(
@@ -464,6 +494,18 @@ function trustedCohortPnpmBinary(cohortGeneration) {
     cohortGeneration === undefined || cohortGeneration === 2 || cohortGeneration === 3,
     "Unknown Cohort generation has no trusted pnpm binary.",
   );
+  if (
+    cohortGeneration === 3 &&
+    docsQualificationPnpmVersion("cohort-v3", selectedPolicyIdentity) === "11.28.10"
+  ) {
+    const current = process.env.DOCS_COHORT_PNPM_CURRENT_BIN;
+    assert(
+      typeof current === "string" && isAbsolute(current) && current !== v1 && current !== v2,
+      "Trusted current Cohort verification requires a distinct absolute patched pnpm binary path.",
+    );
+    return current;
+  }
+
   return cohortGeneration === 2 || cohortGeneration === 3 ? v2 : v1;
 }
 
@@ -1135,8 +1177,57 @@ export async function verifyAdmissionRevision(
   };
 }
 
-export async function verifyDocsAdmissionEvidence(policy, registry, schema, overrides = {}) {
-  const lifecycle = validateDocsQualifiedCohorts(registry, schema, { asOf: overrides.asOf });
+async function verifyPortableCurrentAdmission(entry, evidence, revision, check, caller, adapters) {
+  const workflowSha = portableCallerRevision(caller.toString("utf8"));
+  assert(workflowSha !== undefined, "Ordinary observation requires an explicit canonical caller.");
+  const controllerName = "agent-teams-ai/.github";
+  const controller = await adapters.getRepository(controllerName);
+  const branch = await adapters.getDefaultBranch(controllerName, controller.default_branch);
+  const snapshot = branch.commit?.sha;
+  assert(
+    /^(?!0{40}$)[a-f0-9]{40}$/u.test(snapshot ?? ""),
+    "Ordinary controller snapshot is absent.",
+  );
+  const [calledSource, currentSource, workflowIsAncestor, run] = await Promise.all([
+    adapters.readRepositoryFile(controllerName, PORTABLE_DOCS_WORKFLOW, workflowSha),
+    adapters.readRepositoryFile(controllerName, PORTABLE_DOCS_WORKFLOW, snapshot),
+    adapters.isCommitAncestor(controllerName, workflowSha, snapshot),
+    adapters.getWorkflowRun(entry.repository, workflowRunIdFromCheck(entry.repository, check)),
+  ]);
+  const jobs = await adapters.getWorkflowJobs(entry.repository, run.id, run.run_attempt);
+  verifyPortableAdmissionExecution({
+    repository: {
+      id: entry.repository_id,
+      fullName: entry.repository,
+      defaultBranch: evidence.default_branch,
+    },
+    revision,
+    integrationId: evidence.integration_id,
+    workflowId: evidence.workflow_id,
+    caller: caller.toString("utf8"),
+    check,
+    run,
+    jobs,
+    controller: {
+      repositoryId: controller.id,
+      repository: controller.full_name,
+      protected:
+        branch.protected === true && controller.archived === false && controller.disabled === false,
+      workflowIsAncestor,
+      calledSource: calledSource.toString("utf8"),
+      currentSource: currentSource.toString("utf8"),
+    },
+  });
+  return {
+    repository: entry.repository,
+    revision,
+    check: structuredClone(check),
+    run: structuredClone(run),
+    ordinaryController: { repository: controllerName, branch: controller.default_branch, snapshot },
+  };
+}
+
+export function createAdmissionEvidenceAdapters(overrides = {}) {
   const adapters = {
     currentTime: async () => new Date().toISOString().replace(/\.\d{3}Z$/u, "Z"),
     getRepository: async (repository) => {
@@ -1253,6 +1344,12 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
   adapters.readGitFile ??= adapters.readRepositoryFile;
   delete adapters.asOf;
   delete adapters.requireCredential;
+  return adapters;
+}
+
+export async function verifyDocsAdmissionEvidence(policy, registry, schema, overrides = {}) {
+  const lifecycle = validateDocsQualifiedCohorts(registry, schema, { asOf: overrides.asOf });
+  const adapters = createAdmissionEvidenceAdapters(overrides);
 
   const candidates = policy.repositories.filter(
     (entry) =>
@@ -1502,6 +1599,12 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
             head,
           );
         } else if (
+          matches.at(-1)?.conclusion === "failure" &&
+          overrides.b304PolicyRecovery &&
+          isB304PolicyTransitionSource(entry, head)
+        ) {
+          rowResult = await overrides.b304PolicyRecovery.verify(entry, head, adapters);
+        } else if (
           matches.length === 1 &&
           matches[0].conclusion === "failure" &&
           overrides.recovery
@@ -1528,60 +1631,80 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
             revision: head,
             checks: structuredClone(matches),
           });
-          // Select from the current committed projection, then validate its exact
-          // binding. Historical policy fields are never temporarily rewritten.
-          const bytes = await adapters.readRepositoryFile(
+          const currentCaller = await adapters.readRepositoryFile(
             entry.repository,
-            "architecture/foundation/docs-protocol-managed-state.json",
+            entry.caller_workflow_path,
             head,
           );
-          const currentId = JSON.parse(bytes.toString("utf8")).cohortId;
-          assert(
-            [entry.observed_cohort_id, entry.desired_cohort_id].includes(currentId),
-            `${entry.repository} current projection selects an unrelated Cohort.`,
-          );
-          const currentRecord = lifecycle.cohortById.get(currentId);
-          const currentQualification = lifecycle.qualificationEventById.get(currentId);
-          assert(
-            currentRecord !== undefined && currentQualification !== undefined,
-            `${entry.repository} current Cohort is not qualified.`,
-          );
-          const generation =
-            currentId === entry.desired_cohort_id
-              ? entry.desired_cohort_generation
-              : entry.observed_cohort_generation;
-          assert(
-            generation === currentRecord.cohort_generation,
-            `${entry.repository} current policy generation differs from its Cohort.`,
-          );
-          verifiedExecutions.push(
-            await verifyAdmissionRevision(
-              entry,
-              evidence,
-              currentRecord,
-              currentQualification,
-              {
-                binding: "current",
-                ...(currentId !== entry.observed_cohort_id ||
-                currentRecord.cohort_generation === 3 ||
-                (entry.cohort_binding_status === "rollout_pending" &&
-                  entry.desired_cohort_generation !== entry.observed_cohort_generation)
-                  ? {
-                      targetProjection: qualifiedCohortProjection(registry, currentId, {
-                        asOf: overrides.asOf,
-                      }),
-                    }
-                  : {}),
-                revision: head,
-                checkRunId: check.id,
-                checkRunUrl: check.html_url,
-                workflowRunId: workflowRunIdFromCheck(entry.repository, check),
+          if (portableCallerRevision(currentCaller.toString("utf8")) !== undefined) {
+            verifiedExecutions.push(
+              await verifyPortableCurrentAdmission(
+                entry,
+                evidence,
+                head,
                 check,
-              },
-              adapters,
-            ),
-          );
-          rowResult.cohort_id = currentId;
+                currentCaller,
+                adapters,
+              ),
+            );
+            delete rowResult.cohort_id;
+            rowResult.validation = "portable";
+          } else {
+            // Select from the current committed projection, then validate its exact
+            // binding. Historical policy fields are never temporarily rewritten.
+            const bytes = await adapters.readRepositoryFile(
+              entry.repository,
+              "architecture/foundation/docs-protocol-managed-state.json",
+              head,
+            );
+            const currentId = JSON.parse(bytes.toString("utf8")).cohortId;
+            assert(
+              [entry.observed_cohort_id, entry.desired_cohort_id].includes(currentId),
+              `${entry.repository} current projection selects an unrelated Cohort.`,
+            );
+            const currentRecord = lifecycle.cohortById.get(currentId);
+            const currentQualification = lifecycle.qualificationEventById.get(currentId);
+            assert(
+              currentRecord !== undefined && currentQualification !== undefined,
+              `${entry.repository} current Cohort is not qualified.`,
+            );
+            const generation =
+              currentId === entry.desired_cohort_id
+                ? entry.desired_cohort_generation
+                : entry.observed_cohort_generation;
+            assert(
+              generation === currentRecord.cohort_generation,
+              `${entry.repository} current policy generation differs from its Cohort.`,
+            );
+            verifiedExecutions.push(
+              await verifyAdmissionRevision(
+                entry,
+                evidence,
+                currentRecord,
+                currentQualification,
+                {
+                  binding: "current",
+                  ...(currentId !== entry.observed_cohort_id ||
+                  currentRecord.cohort_generation === 3 ||
+                  (entry.cohort_binding_status === "rollout_pending" &&
+                    entry.desired_cohort_generation !== entry.observed_cohort_generation)
+                    ? {
+                        targetProjection: qualifiedCohortProjection(registry, currentId, {
+                          asOf: overrides.asOf,
+                        }),
+                      }
+                    : {}),
+                  revision: head,
+                  checkRunId: check.id,
+                  checkRunUrl: check.html_url,
+                  workflowRunId: workflowRunIdFromCheck(entry.repository, check),
+                  check,
+                },
+                adapters,
+              ),
+            );
+            rowResult.cohort_id = currentId;
+          }
         }
       }
       stableHead =
@@ -1613,6 +1736,15 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
     );
   }
   for (const snapshot of verifiedExecutions) {
+    if (snapshot.ordinaryController) {
+      assert(
+        (await adapters.getDefaultBranchHead(
+          snapshot.ordinaryController.repository,
+          snapshot.ordinaryController.branch,
+        )) === snapshot.ordinaryController.snapshot,
+        "Ordinary controller authority changed during current admission observation.",
+      );
+    }
     assert(
       isDeepStrictEqual(
         await adapters.getWorkflowRun(snapshot.repository, snapshot.run.id),
@@ -1657,6 +1789,11 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
         entry,
         pending.source_head,
       );
+    } else if (
+      overrides.b304PolicyRecovery &&
+      isB304PolicyTransitionSource(entry, pending.source_head)
+    ) {
+      await overrides.b304PolicyRecovery.verify(entry, pending.source_head, adapters);
     } else {
       await verifyRecoveryIncident(
         await overrides.recovery.getCapability(),
@@ -1676,14 +1813,7 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
   return report;
 }
 
-export async function verifyDocsCohortEvidence(registry, schema, cohortId, overrides = {}) {
-  validateDocsQualifiedCohorts(registry, schema, { asOf: overrides.asOf });
-  const record = registry.cohorts.find(({ cohort_id: id }) => id === cohortId);
-  assert(record !== undefined, "Requested Qualified Docs Cohort does not exist.");
-  assert(
-    record.cohort_generation === undefined || record.rollback_to.length > 0,
-    `${record.cohort_id} V2/V3 Cohort must declare at least one explicit rollback target.`,
-  );
+export function createCohortEvidenceAdapters(overrides = {}) {
   const adapters = {
     npmView: (specifier) => npmJson(["view", specifier]),
     npmTimes: (name) => npmJson(["view", name, "time"]),
@@ -1696,7 +1826,10 @@ export async function verifyDocsCohortEvidence(registry, schema, cohortId, overr
     resolveRuntimeClosure: (packages, options) => {
       return resolvePublishedRuntimeClosure(packages, command, {
         ...options,
-        pnpmBinary: trustedCohortPnpmBinary(options.cohortGeneration),
+        pnpmBinary: trustedCohortPnpmBinary(
+          options.cohortGeneration,
+          options.selectedPolicyIdentity,
+        ),
       });
     },
     readRuntimeClosureEvidence: async (path) => {
@@ -1743,6 +1876,14 @@ export async function verifyDocsCohortEvidence(registry, schema, cohortId, overr
       return JSON.parse(stdout);
     },
     isDefaultBranchAncestor: defaultIsDefaultBranchAncestor,
+    isCommitAncestor: defaultIsCommitAncestor,
+    getRepositoryTree: async (repository, revision) => {
+      const { stdout } = await command("gh", [
+        "api",
+        `repos/${repository}/git/trees/${revision}?recursive=1`,
+      ]);
+      return JSON.parse(stdout);
+    },
     getCheckRuns: async (repository, revision) => {
       const { stdout } = await command("gh", [
         "api",
@@ -1795,6 +1936,18 @@ export async function verifyDocsCohortEvidence(registry, schema, cohortId, overr
   };
   delete adapters.asOf;
   delete adapters.verifyCanary;
+  return adapters;
+}
+
+export async function verifyDocsCohortEvidence(registry, schema, cohortId, overrides = {}) {
+  validateDocsQualifiedCohorts(registry, schema, { asOf: overrides.asOf });
+  const record = registry.cohorts.find(({ cohort_id: id }) => id === cohortId);
+  assert(record !== undefined, "Requested Qualified Docs Cohort does not exist.");
+  assert(
+    record.cohort_generation === undefined || record.rollback_to.length > 0,
+    `${record.cohort_id} V2/V3 Cohort must declare at least one explicit rollback target.`,
+  );
+  const adapters = createCohortEvidenceAdapters(overrides);
   const verifiedAttestations = await adapters.verifySignatures(record.packages);
   assert(
     Array.isArray(verifiedAttestations),
@@ -1814,6 +1967,7 @@ export async function verifyDocsCohortEvidence(registry, schema, cohortId, overr
   await verifyPublishedContents(record, registry, overrides.asOf, adapters);
   const runtimeClosure = await adapters.resolveRuntimeClosure(record.packages, {
     cohortGeneration: record.cohort_generation,
+    ...(record.cohort_generation === 3 ? { selectedPolicyIdentity: record.policy_identity } : {}),
   });
   const runtimeClosureSource = await adapters.readRuntimeClosureEvidence(
     record.runtime_closure.projection_path,
@@ -1869,6 +2023,7 @@ export async function verifyDocsCohortEvidence(registry, schema, cohortId, overr
     "utf8",
   );
   try {
+    const { validateDocsProtocolWorkflow } = await import("./check-community-files.mjs");
     validateDocsProtocolWorkflow(YAML.parse(workflowSource), workflowSource);
   } catch (error) {
     throw new Error("Reusable workflow revision does not satisfy the qualified safe closure.", {

@@ -33,6 +33,12 @@ import {
   reconcileB304Pending,
 } from "./docs-b304-registry-incident.ts";
 import {
+  prepareB304PolicyTransition,
+  readCompleteB304CheckRuns,
+  readB304SourceCommit,
+  readB304SourceFile,
+} from "./docs-b304-policy-transition.ts";
+import {
   parseIncidentJson,
   validateIRecordStructure,
   validateStagedIRecord,
@@ -245,6 +251,28 @@ export async function verifyDocsAdmissionChange(paths, overrides = {}) {
       return verifyB304RegistryIncident(b304Capability, entry, sourceHead, execution, adapters);
     },
   };
+  let b304PolicyCapability;
+  const b304PolicyRecovery = {
+    verify: async (entry, sourceHead, adapters) => {
+      b304PolicyCapability ??= await prepareB304PolicyTransition({
+        execution,
+        readBaseFile,
+        verifyController,
+        asOf: clock(),
+        basePolicyBytes,
+        proposedPolicyBytes: policyBytes,
+        registryBytes,
+        exceptionsBytes,
+      });
+      need(b304PolicyCapability, "Policy parser failure lacks trusted base transition authority.");
+      return b304PolicyCapability.verify(entry, sourceHead, {
+        ...adapters,
+        getCheckRuns: overrides.getCheckRuns ?? readCompleteB304CheckRuns,
+        getCommit: overrides.getCommit ?? readB304SourceCommit,
+        readGitFile: overrides.readGitFile ?? readB304SourceFile,
+      });
+    },
+  };
   // The only consumable incident record is a regular file in the exact base.
   // A PR-head record, candidate fixture or same-PR authority cannot enable it.
   const platformRecordBytes = await readBaseFile(PLATFORM_RECOVERY_AUTHORITY_PATH, execution.base);
@@ -356,6 +384,7 @@ export async function verifyDocsAdmissionChange(paths, overrides = {}) {
     recovery: { getCapability, execution: legacyExecution },
     platformRecovery,
     b304Recovery,
+    b304PolicyRecovery,
   });
   // Controller and authority are re-read after the whole fleet, including
   // unrelated rows; a moving base never reuses an earlier result.
@@ -363,7 +392,7 @@ export async function verifyDocsAdmissionChange(paths, overrides = {}) {
   if (capability) {
     report.recovery = finishAdmissionRecovery(capability, legacyExecution, clock());
   }
-  if (capability && !b304Capability) {
+  if (capability && !b304Capability && !b304PolicyCapability) {
     reconcileLegacyPending(report);
   }
   report.execution = execution;
@@ -419,10 +448,18 @@ export async function verifyDocsAdmissionChange(paths, overrides = {}) {
   }
   if (b304Capability) {
     report.b304_recovery = await finishB304AdmissionRecovery(b304Capability, execution, clock());
-    const legacyReport = reconcileB304Pending(report, report.b304_recovery);
-    if (capability) {
-      reconcileLegacyPending(legacyReport);
-    }
+  }
+  let legacyReport = report;
+  if (b304PolicyCapability) {
+    const finalized = await b304PolicyCapability.finalize(report, execution);
+    report.b304_policy_recovery = finalized.evidence;
+    legacyReport = finalized.legacyView;
+  }
+  if (b304Capability) {
+    legacyReport = reconcileB304Pending(legacyReport, report.b304_recovery);
+  }
+  if (capability && (b304Capability || b304PolicyCapability)) {
+    reconcileLegacyPending(legacyReport);
   }
   return report;
 }

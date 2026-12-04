@@ -224,11 +224,12 @@ function fixture() {
 function gen3Fixture(policyVersion = "3.0.0") {
   const base = fixture();
   const runtime = structuredClone(DOCS_COHORT_V3_CURRENT_RUNTIME);
-  if (["3.1.0", "3.2.0"].includes(policyVersion)) {
+  if (["3.1.0", "3.2.0", "3.3.0"].includes(policyVersion)) {
     runtime.node = ">=26.12.1 <27";
     runtime.qualificationRuntime.nodeVersion = "26.12.1";
   }
   if (policyVersion === "3.2.0") runtime.qualificationRuntime.pnpmVersion = "11.24.0";
+  if (policyVersion === "3.3.0") runtime.qualificationRuntime.pnpmVersion = "11.28.10";
   const registry = structuredClone(base.registry);
   const record = structuredClone(base.record);
   Object.assign(record, {
@@ -296,6 +297,7 @@ function acceptsConsumerPolicy(value) {
 for (const [policyVersion, pnpmVersion] of [
   ["3.1.0", "11.20.0"],
   ["3.2.0", "11.24.0"],
+  ["3.3.0", "11.28.10"],
 ]) {
   test(`policy ${policyVersion} admits only its correlated patched range and physical tuple`, () => {
     const { registry, record } = gen3Fixture(policyVersion);
