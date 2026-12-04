@@ -7,7 +7,11 @@ import { join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
-import { isAlias, isNode, parseDocument, visit } from "yaml";
+import {
+  DocsDataPolicyError,
+  parseJsonStrict as parseDocsJson,
+  parseYamlStrict as parseDocsYaml,
+} from "./docs-data-parsers.ts";
 
 import {
   canonicalDocsManagedAssetDigests,
@@ -34,6 +38,19 @@ import {
   docsQualificationNodeVersion,
   docsQualificationPnpmVersion,
 } from "./docs-managed-runtime-policy.ts";
+import {
+  authorizePortableDocs,
+  assertPortableCheckResult,
+  assertPortableInstallLock,
+  portableRegistryIdentity,
+  verifyPortableArtifact,
+  PORTABLE_DOCS_CALLER,
+  PORTABLE_DOCS_NODE,
+  PORTABLE_DOCS_PNPM,
+  PORTABLE_DOCS_WORKFLOW,
+  portableDocsCaller,
+} from "./docs-portable-consumer.ts";
+import { createCohortEvidenceAdapters, verifyPackage } from "./verify-docs-cohort-evidence.mjs";
 
 const CONTROLLER_REPOSITORY = "agent-teams-ai/.github";
 const REUSABLE_WORKFLOW_PATH = ".github/workflows/docs-protocol-check.yml";
@@ -128,7 +145,10 @@ function assert(condition, message) {
 }
 
 export function gateErrorCode(error) {
-  return error instanceof GatePolicyError || error instanceof DocsCallerPolicyError
+  return error instanceof GatePolicyError ||
+    error instanceof DocsCallerPolicyError ||
+    error instanceof DocsDataPolicyError ||
+    error?.code === "ERR_ASSERTION"
     ? "DOCS_GATE_POLICY_REJECTED"
     : "DOCS_GATE_INFRASTRUCTURE_FAILURE";
 }
@@ -213,146 +233,26 @@ function canonicalJson(value) {
     .join(",")}}`;
 }
 
-class JsonDuplicateScanner {
-  constructor(source, label) {
-    this.source = source;
-    this.label = label;
-    this.offset = 0;
-  }
-
-  scan() {
-    this.#value();
-    this.#space();
-    assert(this.offset === this.source.length, `${this.label} has trailing JSON input.`);
-  }
-
-  #space() {
-    while (/\s/u.test(this.source[this.offset] ?? "")) {
-      this.offset += 1;
-    }
-  }
-
-  #value() {
-    this.#space();
-    const character = this.source[this.offset];
-    if (character === "{") {
-      this.#object();
-      return;
-    }
-    if (character === "[") {
-      this.#array();
-      return;
-    }
-    if (character === '"') {
-      this.#string();
-      return;
-    }
-    const tail = this.source.slice(this.offset);
-    const literal =
-      /^(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/u.exec(tail)?.[0];
-    assert(literal !== undefined, `${this.label} is not valid JSON near byte ${this.offset}.`);
-    this.offset += literal.length;
-  }
-
-  #object() {
-    this.offset += 1;
-    const keys = new Set();
-    this.#space();
-    if (this.source[this.offset] === "}") {
-      this.offset += 1;
-      return;
-    }
-    while (true) {
-      this.#space();
-      assert(this.source[this.offset] === '"', `${this.label} object key is not a JSON string.`);
-      const key = this.#string();
-      assert(!keys.has(key), `${this.label} contains duplicate JSON key ${JSON.stringify(key)}.`);
-      keys.add(key);
-      this.#space();
-      assert(this.source[this.offset] === ":", `${this.label} object key has no value.`);
-      this.offset += 1;
-      this.#value();
-      this.#space();
-      if (this.source[this.offset] === "}") {
-        this.offset += 1;
-        return;
-      }
-      assert(
-        this.source[this.offset] === ",",
-        `${this.label} object entries are not comma-separated.`,
-      );
-      this.offset += 1;
-    }
-  }
-
-  #array() {
-    this.offset += 1;
-    this.#space();
-    if (this.source[this.offset] === "]") {
-      this.offset += 1;
-      return;
-    }
-    while (true) {
-      this.#value();
-      this.#space();
-      if (this.source[this.offset] === "]") {
-        this.offset += 1;
-        return;
-      }
-      assert(
-        this.source[this.offset] === ",",
-        `${this.label} array entries are not comma-separated.`,
-      );
-      this.offset += 1;
-    }
-  }
-
-  #string() {
-    const start = this.offset;
-    this.offset += 1;
-    while (this.offset < this.source.length) {
-      const character = this.source[this.offset];
-      if (character === '"') {
-        this.offset += 1;
-        return JSON.parse(this.source.slice(start, this.offset));
-      }
-      if (character === "\\") {
-        this.offset += 2;
-      } else {
-        assert(character.charCodeAt(0) >= 0x20, `${this.label} contains a control character.`);
-        this.offset += 1;
-      }
-    }
-    throw new Error(`${this.label} contains an unterminated JSON string.`);
-  }
-}
-
 export function parseJsonStrict(source, label, limit) {
-  assert(Buffer.byteLength(source) <= limit, `${label} exceeds its ${limit}-byte safety bound.`);
-  new JsonDuplicateScanner(source, label).scan();
-  return JSON.parse(source);
+  try {
+    return parseDocsJson(source, label, limit);
+  } catch (error) {
+    if (error instanceof DocsDataPolicyError) {
+      throw new GatePolicyError(error.message);
+    }
+    throw error;
+  }
 }
 
 export function parseYamlStrict(source, label, limit) {
-  assert(Buffer.byteLength(source) <= limit, `${label} exceeds its ${limit}-byte safety bound.`);
-  const document = parseDocument(source, {
-    maxAliasCount: 0,
-    prettyErrors: false,
-    strict: true,
-    uniqueKeys: true,
-  });
-  assert(
-    document.errors.length === 0,
-    `${label} is not strict duplicate-free YAML: ${document.errors.map(({ message }) => message).join("; ")}`,
-  );
-  visit(document, (_key, node) => {
-    assert(!isAlias(node), `${label} must not contain YAML aliases.`);
-    if (isNode(node)) {
-      assert(node.anchor === undefined, `${label} must not contain YAML anchors.`);
-      assert(node.tag === undefined, `${label} must not contain explicit YAML tags.`);
+  try {
+    return parseDocsYaml(source, label, limit);
+  } catch (error) {
+    if (error instanceof DocsDataPolicyError) {
+      throw new GatePolicyError(error.message);
     }
-  });
-  return document.toJS({ maxAliasCount: 0 });
+    throw error;
+  }
 }
 
 function exactObject(value) {
@@ -1607,6 +1507,132 @@ async function fetchRepositoryText(repository, path, ref, token, limit, label) {
   }
 }
 
+export async function authorizePortableCommand() {
+  const token = process.env.GITHUB_TOKEN;
+  const repository = process.env.GITHUB_REPOSITORY;
+  const callerSha = process.env.GITHUB_SHA;
+  const snapshot = process.env.CONTROLLER_SNAPSHOT_SHA;
+  const workflowSha = process.env.JOB_WORKFLOW_SHA;
+  assert(
+    token &&
+      repository &&
+      SHA.test(callerSha ?? "") &&
+      SHA.test(snapshot ?? "") &&
+      SHA.test(workflowSha ?? ""),
+    "Ordinary Docs authorization environment is incomplete.",
+  );
+  const metadata = await githubJson(`/repos/${repository}`, token);
+  const [policySource, schemaSource] = await Promise.all([
+    fetchRepositoryText(
+      CONTROLLER_REPOSITORY,
+      "governance/docs-protocol-policy-v2.json",
+      snapshot,
+      token,
+      4 * 1024 * 1024,
+      "current Docs registration",
+    ),
+    readFile(
+      join(process.env.TRUSTED_GOVERNANCE_ROOT, "governance/docs-protocol-policy-v2.schema.json"),
+      "utf8",
+    ),
+  ]);
+  assert(
+    metadata.id === Number(process.env.CALLER_REPOSITORY_ID) &&
+      metadata.full_name === repository &&
+      metadata.archived === false &&
+      metadata.disabled === false,
+    "Live ordinary caller identity differs from the authenticated job.",
+  );
+  const callerRepository = {
+    id: metadata.id,
+    fullName: metadata.full_name,
+    defaultBranch: metadata.default_branch,
+  };
+  const policy = parseJsonStrict(policySource, "Docs registration", 4 * 1024 * 1024);
+  const policySchema = parseJsonStrict(schemaSource, "Docs registration schema", 4 * 1024 * 1024);
+  const row = selectDocsCallerPolicy(policy, policySchema, callerRepository);
+  const tree = await githubJson(`/repos/${repository}/git/trees/${callerSha}?recursive=1`, token);
+  assert(
+    tree.truncated === false && Array.isArray(tree.tree),
+    "Ordinary caller Git tree is incomplete.",
+  );
+  assert(typeof row.profile_path === "string", "Ordinary registered profile path is absent.");
+  const paths = ["package.json", "pnpm-lock.yaml", row.profile_path, PORTABLE_DOCS_CALLER];
+  const files = {};
+  for (const path of paths) {
+    const matches = tree.tree.filter((entry) => entry.path === path);
+    assert(
+      matches.length === 1 && matches[0].type === "blob" && matches[0].mode === "100644",
+      `${String(path)} is not one regular file.`,
+    );
+    files[path] = await fetchBlob(
+      repository,
+      matches[0].sha,
+      token,
+      path === "pnpm-lock.yaml" ? LOCKFILE_LIMIT : 512 * 1024,
+      path,
+    );
+  }
+  const controller = await githubJson(`/repos/${CONTROLLER_REPOSITORY}`, token);
+  const branch = await githubJson(
+    `/repos/${CONTROLLER_REPOSITORY}/branches/${controller.default_branch}`,
+    token,
+  );
+  assert(branch.commit?.sha === snapshot, "Controller moved before ordinary authorization.");
+  const [calledSource, currentSource, ancestry] = await Promise.all([
+    fetchRepositoryText(
+      CONTROLLER_REPOSITORY,
+      PORTABLE_DOCS_WORKFLOW,
+      workflowSha,
+      token,
+      256 * 1024,
+      "called ordinary workflow",
+    ),
+    fetchRepositoryText(
+      CONTROLLER_REPOSITORY,
+      PORTABLE_DOCS_WORKFLOW,
+      snapshot,
+      token,
+      256 * 1024,
+      "current ordinary workflow",
+    ),
+    githubJson(`/repos/${CONTROLLER_REPOSITORY}/compare/${workflowSha}...${snapshot}`, token),
+  ]);
+  const authorization = authorizePortableDocs({
+    policy,
+    policySchema,
+    repository: callerRepository,
+    workflowIdentity: {
+      sha: workflowSha,
+      ref: process.env.JOB_WORKFLOW_REF,
+      repository: process.env.JOB_WORKFLOW_REPOSITORY,
+      filePath: process.env.JOB_WORKFLOW_FILE_PATH,
+    },
+    calledWorkflowBlobSha: gitBlobSha(calledSource),
+    callerSha,
+    controllerSnapshotSha: snapshot,
+    controllerSource: {
+      repositoryId: controller.id,
+      repository: controller.full_name,
+      defaultBranchProtected:
+        branch.protected === true && controller.archived === false && controller.disabled === false,
+      snapshotSha: branch.commit.sha,
+      workflowIsAncestor:
+        ["ahead", "identical"].includes(ancestry.status) &&
+        ancestry.merge_base_commit?.sha === workflowSha,
+      workflowBlobSha: gitBlobSha(currentSource),
+    },
+    tree: tree.tree,
+    files,
+  });
+  await writeFile(
+    process.env.AUTHORIZATION_PATH,
+    `${canonicalJson({ authorization, authorizationDigest: authorizationDigest(authorization) })}\n`,
+    { mode: 0o600 },
+  );
+  console.log(`Authorized ordinary portable Docs for ${repository} at ${callerSha}.`);
+}
+
 async function authorizeCommand() {
   const root = process.env.TRUSTED_GOVERNANCE_ROOT;
   const token = process.env.GITHUB_TOKEN;
@@ -2219,6 +2245,169 @@ async function prepareInstallCommand() {
   ]);
 }
 
+async function readPortableAuthorization() {
+  const authorization = await readAuthorization();
+  assert(
+    authorization.qualificationProfile === "portable" &&
+      authorization.qualificationPackageManager === `pnpm@${PORTABLE_DOCS_PNPM}` &&
+      authorization.workflowIdentity?.filePath === PORTABLE_DOCS_WORKFLOW,
+    "Ordinary command requires its explicit authorized portable workflow.",
+  );
+  assert(
+    process.versions.node === PORTABLE_DOCS_NODE &&
+      process.platform === "linux" &&
+      process.arch === "x64",
+    "Ordinary qualification requires the exact tested host runtime.",
+  );
+  return authorization;
+}
+
+export async function preparePortableInstallCommand() {
+  const authorization = await readPortableAuthorization();
+  const directory = resolve(process.env.TRUSTED_INSTALL_ROOT);
+  // Refuse a reused directory: no consumer hooks, workspace or cached manifest
+  // may become authority for the isolated package execution.
+  await mkdir(directory, { mode: 0o700 });
+  await Promise.all([
+    writeFile(
+      join(directory, "package.json"),
+      `${JSON.stringify(
+        {
+          name: "agent-teams-docs-portable-check",
+          version: "0.0.0",
+          private: true,
+          packageManager: authorization.qualificationPackageManager,
+          devDependencies: { [authorization.coordinate.name]: authorization.coordinate.version },
+        },
+        null,
+        2,
+      )}\n`,
+      { flag: "wx", mode: 0o600 },
+    ),
+    writeFile(
+      join(directory, ".npmrc"),
+      [
+        "registry=https://registry.npmjs.org/",
+        "@agent-teams:registry=https://registry.npmjs.org/",
+        "ignore-scripts=true",
+        "verify-store-integrity=true",
+        "strict-peer-dependencies=true",
+        "engine-strict=true",
+        "manage-package-manager-versions=false",
+        "",
+      ].join("\n"),
+      { flag: "wx", mode: 0o600 },
+    ),
+    writeFile(join(directory, "pnpm-workspace.yaml"), "packages:\n  - .\n", {
+      flag: "wx",
+      mode: 0o600,
+    }),
+  ]);
+}
+
+export async function verifyPortableInstallCommand() {
+  const authorization = await readPortableAuthorization();
+  const directory = resolve(process.env.TRUSTED_INSTALL_ROOT);
+  const { stdout: manager } = await execFileAsync("pnpm", ["--version"], { cwd: directory });
+  assert(
+    manager.trim() === PORTABLE_DOCS_PNPM,
+    "Ordinary install used a different package manager.",
+  );
+  const lockSource = await readFile(join(directory, "pnpm-lock.yaml"), "utf8");
+  assertPortableInstallLock(lockSource, authorization.coordinate);
+  const root = await qualificationInstalledPackageRoot(directory, authorization.coordinate);
+  assert(
+    root.startsWith(`${directory}${sep}node_modules${sep}`),
+    "Portable package escapes its isolated install.",
+  );
+  const cli = await realpath(join(root, "dist", "cli.js"));
+  assert(
+    cli.startsWith(`${root}${sep}`) && (await lstat(cli)).isFile(),
+    "Portable CLI is not inside the exact installed package.",
+  );
+  const adapters = createCohortEvidenceAdapters();
+  const proof = await verifyPortableArtifact(authorization.coordinate, {
+    ...adapters,
+    verifyPackage: (publication, audit) => verifyPackage(publication, adapters, audit),
+  });
+  await writeFile(
+    process.env.INSTALL_EVIDENCE_PATH,
+    `${canonicalJson({
+      schemaVersion: 1,
+      authorizationDigest: authorizationDigest(authorization),
+      coordinate: authorization.coordinate,
+      lockDigest: sha256(lockSource),
+      treeDigest: await installedPackageTreeDigest(root, authorization.coordinate.name),
+      proof,
+    })}\n`,
+    { mode: 0o600 },
+  );
+  console.log(
+    `Verified producer-qualified portable ${authorization.coordinate.name}@${authorization.coordinate.version}.`,
+  );
+}
+
+export async function runPortableCheckCommand() {
+  const authorization = await readPortableAuthorization();
+  const directory = resolve(process.env.TRUSTED_INSTALL_ROOT);
+  const evidence = parseJsonStrict(
+    await readFile(process.env.INSTALL_EVIDENCE_PATH, "utf8"),
+    "portable installed evidence",
+    1024 * 1024,
+  );
+  assert(
+    evidence.authorizationDigest === authorizationDigest(authorization) &&
+      canonicalJson(evidence.coordinate) === canonicalJson(authorization.coordinate),
+    "Portable installation evidence differs from authorization.",
+  );
+  const lockSource = await readFile(join(directory, "pnpm-lock.yaml"), "utf8");
+  assert(
+    sha256(lockSource) === evidence.lockDigest,
+    "Portable native lock changed after installation.",
+  );
+  assertPortableInstallLock(lockSource, authorization.coordinate);
+  const root = await qualificationInstalledPackageRoot(directory, authorization.coordinate);
+  assert(
+    root.startsWith(`${directory}${sep}node_modules${sep}`) &&
+      (await installedPackageTreeDigest(root, authorization.coordinate.name)) ===
+        evidence.treeDigest,
+    "Portable installed bytes changed before execution.",
+  );
+  const cli = await realpath(join(root, "dist", "cli.js"));
+  assert(
+    cli.startsWith(`${root}${sep}`) && (await lstat(cli)).isFile(),
+    "Portable CLI escaped its exact package.",
+  );
+  await verifyCheckoutCommand();
+  const { stdout } = await execFileAsync(
+    process.execPath,
+    [
+      cli,
+      "check",
+      "--consumer",
+      resolve(process.env.CONSUMER_CHECKOUT),
+      "--profile",
+      authorization.profilePath,
+      "--json",
+    ],
+    { cwd: directory, encoding: "utf8", timeout: 300_000, maxBuffer: 8 * 1024 * 1024 },
+  );
+  const result = parseJsonStrict(stdout, "released portable Docs result", 8 * 1024 * 1024);
+  assertPortableCheckResult(result);
+  await verifyCheckoutCommand();
+  const adapters = createCohortEvidenceAdapters();
+  assert(
+    portableRegistryIdentity(
+      await adapters.npmView(
+        `${authorization.coordinate.name}@${authorization.coordinate.version}`,
+      ),
+      authorization.coordinate,
+    ) === evidence.proof.registryIdentity,
+    "Portable package availability or quarantine changed during validation.",
+  );
+  console.log(stdout.trim());
+}
+
 async function verifyInstallCommand() {
   const authorization = await readAuthorization();
   const directory = resolve(process.env.TRUSTED_INSTALL_ROOT);
@@ -2435,7 +2624,21 @@ const isEntrypoint =
   resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 if (isEntrypoint) {
   const commands = new Map([
+    [
+      "render-portable-caller",
+      async () => {
+        assert(
+          process.argv.length === 4,
+          "Rendering requires exactly one reviewed immutable source revision.",
+        );
+        process.stdout.write(portableDocsCaller(process.argv[3]));
+      },
+    ],
     ["authorize", authorizeCommand],
+    ["authorize-portable", authorizePortableCommand],
+    ["prepare-portable-install", preparePortableInstallCommand],
+    ["verify-portable-install", verifyPortableInstallCommand],
+    ["run-portable-check", runPortableCheckCommand],
     ["verify-checkout", verifyCheckoutCommand],
     ["verify-controller-snapshot", verifyControllerSnapshotCommand],
     ["prepare-install", prepareInstallCommand],
@@ -2445,9 +2648,7 @@ if (isEntrypoint) {
   ]);
   const command = commands.get(process.argv[2]);
   if (command === undefined) {
-    console.error(
-      "Usage: verify-docs-consumer-gate.mjs <authorize|verify-checkout|verify-controller-snapshot|prepare-install|verify-install-lock|verify-install|run-qualification-v3>",
-    );
+    console.error(`Usage: verify-docs-consumer-gate.mjs <${[...commands.keys()].join("|")}>`);
     process.exitCode = 2;
   } else {
     try {

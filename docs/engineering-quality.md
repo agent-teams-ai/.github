@@ -13,6 +13,11 @@ roots, Core/Assembly adoption or SDK grants. The small strict compiler project
 covers the input-proof and verifier-authority helpers, bounded quality-process
 execution, the canonical test runner, and their typed tests. Legacy JavaScript remains
 untyped; `typedCoverage: false` still describes the repository honestly.
+The ordinary Docs successor adds the shared strict data parsers, portable
+artifact/caller authority and their typed tests to that same explicit project.
+Its existing JavaScript hosts retain I/O and command dispatch; the new pure
+validation has no separate compiler project or lint exception. The source census
+also includes the new inputless reusable workflow and all changed native tests.
 
 `pnpm quality:doctor` reports installed tool pins. `pnpm quality:typecheck`
 uses public `stack-toolchain typecheck` on the owning strict
@@ -600,9 +605,12 @@ that code remains outside the strict TypeScript program. No new source entry,
 compiler exclusion or frozen authority change is introduced. Synthetic locks
 prove selection and rejecting behavior, not real pnpm closure equivalence.
 
-## Caller-applicable Docs validation preparation
+## Caller-applicable Docs validation checkpoint (6987b0d)
 
-Issue #515 continues the independent per-target rollout behavior in PR #496.
+The reviewed `6987b0d` checkpoint of PR #496 continues the independent per-target
+rollout behavior for issue #515. This section records that checkpoint; the
+ordinary-authoring successor described above adds its separate portable workflow
+and artifact reuse, with source qualification and consumer adoption still pending.
 The consumer gate validates the common authenticated policy/registry envelope
 and globally unique repository IDs/names and Cohort IDs, then strictly validates
 its exact caller row and the selected, observed, desired and transitively declared
@@ -611,14 +619,14 @@ The complete original event list still supplies every sequence, predecessor,
 canonical digest and timestamp check; events are never projected or renumbered.
 Publisher validation retains the full registry and all record/lifecycle semantics.
 
-The new owned TypeScript helper and its tests join the existing strict program,
-lint, format and native test census (34 strict entries and 56 maintained lint
-files). The existing large JavaScript gate and lifecycle validator receive only
+At that checkpoint, the owned TypeScript helper and its tests joined the existing
+strict program, lint, format and native test census (34 strict entries and 56
+maintained lint files). The existing large JavaScript gate and lifecycle validator receive only
 localized adapters; their unrelated code is not newly claimed as statically typed.
 Schemas are explicit trusted inputs. Legacy semantic test fixtures declare their
 own structural schemas; caller-scope regressions also use the real owned schemas.
 
-This candidate changes no workflow, cohort, admission row, evidence receipt,
+That checkpoint changed no workflow, cohort, admission row, evidence receipt,
 source guard, protected ref or lock. Source21's ordinary route still preserves
 its predecessor protections and cannot admit these protected edits by itself.
 The existing owner qualification route must bind the exact changed inputs and
@@ -630,5 +638,5 @@ PR #510's full-document legacy-reader compatibility preflight stays separate.
 Do not infer caller-scoped capability from a generation or schema number; B304
 keeps its actual whole-document contract until its explicitly qualified
 successor is adopted. Generally qualified artifact reuse without a new per-repo
-ceremony is another remaining part of #515; existing canary restrictions and
+ceremony was still pending at this checkpoint; existing canary restrictions and
 all receipt, OIDC, workflow, provenance, runtime and native-lock checks remain.

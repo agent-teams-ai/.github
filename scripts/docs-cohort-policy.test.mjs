@@ -38,7 +38,9 @@ import {
   verifyDocsAdmissionEvidence,
   verifyDocsCohortEvidence,
   verifyInstalledPackageSignatures,
+  verifyPackage,
 } from "./verify-docs-cohort-evidence.mjs";
+import { verifyPortableArtifact, PORTABLE_PRODUCER_ACTION } from "./docs-portable-consumer.ts";
 import {
   validateCohortLifecycleChangedFiles,
   validateEmergencyCohortAppend,
@@ -4068,4 +4070,160 @@ test("policy schema and governance preserve observed2 through desired3 then trut
   assert.equal(row.v3_qualification_coordinates.cohort_schema_version, 2);
   bind(origin, origin, "bound");
   assert.doesNotThrow(check);
+});
+
+function portableProducerAdapters(reconcile) {
+  const record = cohort();
+  const entry = record.packages[1];
+  entry.version = "0.7.1";
+  entry.provenance.registry_attestation_url =
+    "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.1";
+  if (reconcile) entry.provenance.reconciliation = { workflow_run_attempt: 2, release_job_id: 777 };
+  record.packages = [entry];
+  const adapters = verifierAdapters(record);
+  const view = adapters.npmView;
+  adapters.npmView = async (specifier) => ({
+    ...(await view(specifier)),
+    name: entry.name,
+    version: entry.version,
+    engines: { node: ">=26.12.1 <27" },
+  });
+  const jobs = adapters.getWorkflowAttemptJobs;
+  adapters.getWorkflowAttemptJobs = async (...args) =>
+    (await jobs(...args)).map((job) => ({
+      ...job,
+      run_id: 123,
+      conclusion: reconcile && args[2] === 1 ? "failure" : "success",
+      steps: [
+        {
+          name: `Run actions/checkout@${"b".repeat(40)}`,
+          status: "completed",
+          conclusion: "success",
+        },
+        {
+          name: `Run ${PORTABLE_PRODUCER_ACTION}`,
+          status: "completed",
+          conclusion: "success",
+        },
+      ],
+    }));
+  adapters.getLatestWorkflowRun = async () =>
+    adapters.getWorkflowRun("agent-teams-ai/engineering-foundation", 123, 2);
+  adapters.isCommitAncestor = async () => true;
+  adapters.getRepositoryTree = async () => ({
+    truncated: false,
+    tree: [
+      { path: ".changeset", type: "tree", mode: "040000" },
+      { path: ".changeset/README.md", type: "blob", mode: "100644" },
+      { path: ".changeset/config.json", type: "blob", mode: "100644" },
+      ...[
+        "scripts/public-docs-release-e2e.mjs",
+        "scripts/public-docs-install-e2e.mjs",
+        "scripts/registry-install-policy.mjs",
+        "scripts/release-publish.mjs",
+        "scripts/publishable-packages.mjs",
+        "scripts/release-publish-registry-version.mjs",
+      ].map((path) => ({ path, type: "blob", mode: "100644", sha: "b".repeat(40) })),
+    ],
+  });
+  adapters.readRepositoryFile = async (_repo, path, revision) => {
+    assert.ok(
+      revision === "1".repeat(40) || revision === "3cdb6dae33772e3c8623432c5764da69bea5484a",
+    );
+    const files = {
+      "package.json": {
+        scripts: {
+          "release:publish":
+            "pnpm build && node scripts/release-publish.mjs && pnpm public-docs-release:e2e",
+          "public-docs-release:e2e": "node scripts/public-docs-release-e2e.mjs",
+        },
+      },
+      "packages/docs-protocol/package.json": { name: entry.name, version: entry.version },
+      "packages/docs-protocol-mcp/package.json": {
+        name: "@agent-teams/docs-protocol-mcp",
+        version: "0.2.14",
+      },
+      "architecture/foundation/open-source-docs-release.json": {
+        schemaVersion: 1,
+        registry: "https://registry.npmjs.org/",
+        packages: { cli: { name: entry.name }, mcp: { name: "@agent-teams/docs-protocol-mcp" } },
+      },
+      ".github/workflows/release.yml": {
+        jobs: {
+          release: {
+            steps: [
+              { uses: `actions/checkout@${"b".repeat(40)}` },
+              {
+                uses: PORTABLE_PRODUCER_ACTION,
+                with: { publish: "pnpm release:publish" },
+              },
+            ],
+          },
+        },
+      },
+    };
+    assert.ok(Object.hasOwn(files, path));
+    return Buffer.from(JSON.stringify(files[path]));
+  };
+  return {
+    entry,
+    adapters,
+    execute: () =>
+      verifyPortableArtifact(
+        { name: entry.name, version: entry.version, integrity: entry.integrity },
+        {
+          ...adapters,
+          verifyPackage: (publication, audit) => verifyPackage(publication, adapters, audit),
+        },
+      ),
+  };
+}
+
+test("portable artifact reuse invokes retained exact provenance and attempt verification", async () => {
+  for (const reconciliation of [false, true]) {
+    const fixture = portableProducerAdapters(reconciliation);
+    const result = await fixture.execute();
+    assert.equal(result.publication.provenance.workflow_run_attempt, 1);
+    assert.equal(result.qualificationAttempt, reconciliation ? 2 : 1);
+    assert.equal(
+      result.publication.provenance.reconciliation?.release_job_id,
+      reconciliation ? 777 : undefined,
+    );
+  }
+});
+
+test("portable reuse cannot weaken retained signature, protected source or run binding", async () => {
+  for (const mutation of [
+    (f) => {
+      f.adapters.fetchJson = async () => ({ attestations: [] });
+    },
+    (f) => {
+      f.adapters.getDefaultBranch = async () => ({ protected: false });
+    },
+    (f) => {
+      f.adapters.isDefaultBranchAncestor = async () => false;
+    },
+    (f) => {
+      const read = f.adapters.getWorkflowRun;
+      f.adapters.getWorkflowRun = async (...args) => ({
+        ...(await read(...args)),
+        path: ".github/workflows/unqualified.yml",
+      });
+    },
+    (f) => {
+      const read = f.adapters.getWorkflowRun;
+      f.adapters.getWorkflowRun = async (...args) => ({ ...(await read(...args)), run_attempt: 9 });
+    },
+    (f) => {
+      const read = f.adapters.getWorkflowRun;
+      f.adapters.getWorkflowRun = async (...args) => ({
+        ...(await read(...args)),
+        head_sha: "9".repeat(40),
+      });
+    },
+  ]) {
+    const fixture = portableProducerAdapters(true);
+    mutation(fixture);
+    await assert.rejects(fixture.execute());
+  }
 });

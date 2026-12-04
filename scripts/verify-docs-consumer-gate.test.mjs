@@ -3244,6 +3244,15 @@ test("declares the exact Node runtime before every owned Docs installation", asy
   // Workflow configuration evidence; this does not execute actions/setup-node.
   const launchers = [
     [
+      "docs-protocol-authoring.yml",
+      {
+        "trusted-authorize": "26.12.1",
+        "trusted-structural": "26.12.1",
+        "trusted-qualification": "26.12.1",
+        "docs-protocol-check": "26.12.1",
+      },
+    ],
+    [
       "docs-protocol-check.yml",
       {
         "trusted-authorize": "24.22.3",
@@ -3283,114 +3292,195 @@ test("declares the exact Node runtime before every owned Docs installation", asy
   }
 });
 
-test("executes the reusable OIDC resolver and rejects changed identities before checkout", async () => {
+for (const workflowFile of ["docs-protocol-check.yml", "docs-protocol-authoring.yml"]) {
+  test(`${workflowFile} executes its OIDC resolver and rejects changed identities before checkout`, async () => {
+    const workflow = parseDocument(
+      await readFile(new URL(`../.github/workflows/${workflowFile}`, import.meta.url), "utf8"),
+      { strict: true, uniqueKeys: true },
+    ).toJS();
+    const program = new Script(
+      `(async () => {\n${workflow.jobs["trusted-authorize"].steps[0].with.script}\n})()`,
+    );
+    const calledSha = "a".repeat(40),
+      controllerSha = "b".repeat(40),
+      callerSha = "c".repeat(40);
+    const workflowRef = `agent-teams-ai/.github/.github/workflows/${workflowFile}@${calledSha}`;
+    const claims = {
+      iss: "https://token.actions.githubusercontent.com",
+      aud: "agent-teams-docs-gate",
+      repository: "agent-teams-ai/agent-runtime",
+      repository_id: "1314129620",
+      sha: callerSha,
+      ref: "refs/heads/main",
+      job_workflow_sha: calledSha,
+      job_workflow_ref: workflowRef,
+    };
+    const run = async (changes = {}, repositoryChanges = {}, revision = controllerSha) => {
+      const outputs = new Map(),
+        reads = [];
+      const sandbox = createContext({
+        Buffer,
+        context: {
+          repo: { owner: "agent-teams-ai", repo: "agent-runtime" },
+          sha: callerSha,
+          ref: "refs/heads/main",
+        },
+        process: { env: { CALLER_REPOSITORY_ID: "1314129620" } },
+        core: {
+          getIDToken: async (audience) => {
+            assert.equal(audience, "agent-teams-docs-gate");
+            return `header.${Buffer.from(JSON.stringify({ ...claims, ...changes })).toString("base64url")}.signature`;
+          },
+          setOutput: (key, value) => outputs.set(key, value),
+        },
+        github: {
+          rest: {
+            repos: {
+              get: async (args) => {
+                assert.deepEqual(structuredClone(args), {
+                  owner: "agent-teams-ai",
+                  repo: ".github",
+                });
+                reads.push("repository");
+                return {
+                  data: {
+                    id: 1316243981,
+                    full_name: "agent-teams-ai/.github",
+                    default_branch: "main",
+                    archived: false,
+                    disabled: false,
+                    ...repositoryChanges,
+                  },
+                };
+              },
+              getBranch: async (args) => {
+                assert.deepEqual(structuredClone(args), {
+                  owner: "agent-teams-ai",
+                  repo: ".github",
+                  branch: "main",
+                });
+                reads.push("branch");
+                return { data: { commit: { sha: revision } } };
+              },
+            },
+          },
+        },
+      });
+      await program.runInContext(sandbox, { timeout: 1000 });
+      return { outputs, reads };
+    };
+    const accepted = await run();
+    assert.deepEqual(Object.fromEntries(accepted.outputs), {
+      "workflow-sha": calledSha,
+      "workflow-ref": workflowRef,
+      "workflow-repository": "agent-teams-ai/.github",
+      "workflow-file-path": `.github/workflows/${workflowFile}`,
+      "controller-sha": controllerSha,
+    });
+    assert.deepEqual(accepted.reads, ["repository", "branch"]);
+    for (const changes of [
+      { iss: "https://foreign.invalid" },
+      { aud: "other" },
+      { repository: "foreign/consumer" },
+      { repository_id: "7" },
+      { sha: controllerSha },
+      { ref: "refs/heads/other" },
+      { job_workflow_sha: "0".repeat(40) },
+      { job_workflow_sha: "main" },
+      { job_workflow_ref: workflowRef.replace(".github/.github/", ".github/other/") },
+      { job_workflow_ref: workflowRef.replace(calledSha, controllerSha) },
+    ]) {
+      await assert.rejects(() => run(changes), /exact pinned controller workflow/u);
+    }
+    for (const changes of [
+      { id: 7 },
+      { full_name: "foreign/.github" },
+      { archived: true },
+      { disabled: true },
+    ]) {
+      await assert.rejects(() => run({}, changes), /controller repository identity/u);
+    }
+    await assert.rejects(() => run({}, {}, "0".repeat(40)), /immutable commit SHA/u);
+  });
+}
+
+test("ordinary caller rendering works outside the Central checkout and rejects mutable refs", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "docs-ordinary-host-"));
+  const execute = promisify(execFile);
+  const script = new URL("./verify-docs-consumer-gate.mjs", import.meta.url);
+  try {
+    const { stdout, stderr } = await execute(
+      process.execPath,
+      [script.pathname, "render-portable-caller", SHA],
+      { cwd: directory },
+    );
+    assert.equal(stdout, CALLER.replace("docs-protocol-check.yml", "docs-protocol-authoring.yml"));
+    assert.equal(stderr, "");
+    await assert.rejects(
+      execute(process.execPath, [script.pathname, "render-portable-caller", "main"], {
+        cwd: directory,
+      }),
+      (error) => error.code === 1 && /DOCS_GATE_POLICY_REJECTED/u.test(error.stderr),
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("ordinary reusable workflow retains capability isolation and the actual native gate", async () => {
   const workflow = parseDocument(
     await readFile(
-      new URL("../.github/workflows/docs-protocol-check.yml", import.meta.url),
+      new URL("../.github/workflows/docs-protocol-authoring.yml", import.meta.url),
       "utf8",
     ),
     { strict: true, uniqueKeys: true },
   ).toJS();
-  const program = new Script(
-    `(async () => {\n${workflow.jobs["trusted-authorize"].steps[0].with.script}\n})()`,
+  assert.deepEqual(workflow.on, { workflow_call: {} });
+  assert.deepEqual(workflow.permissions, { contents: "read" });
+  assert.deepEqual(Object.keys(workflow.jobs).sort(), [
+    "docs-protocol-check",
+    "trusted-authorize",
+    "trusted-qualification",
+    "trusted-structural",
+  ]);
+  for (const [name, job] of Object.entries(workflow.jobs)) {
+    assert.deepEqual(
+      job.permissions,
+      name === "trusted-authorize"
+        ? { contents: "read", "id-token": "write" }
+        : { contents: "read" },
+    );
+    assert.equal(job["runs-on"], "ubuntu-24.04");
+    assert.equal(job["timeout-minutes"], 15);
+    assert.ok(!JSON.stringify(job.env ?? {}).includes("runner.temp"));
+    for (const step of job.steps) {
+      assert.equal(step["continue-on-error"], undefined);
+      if (step.uses?.startsWith("actions/checkout@"))
+        assert.equal(step.with["persist-credentials"], false);
+    }
+  }
+  const qualification = workflow.jobs["trusted-qualification"];
+  assert.deepEqual(qualification.needs, ["trusted-authorize", "trusted-structural"]);
+  const byName = new Map(qualification.steps.map((step) => [step.name, step]));
+  const initializer = byName.get("Initialize isolated qualification paths");
+  assert.match(initializer.run, /RUNNER_TEMP/u);
+  assert.match(initializer.run, /GITHUB_ENV/u);
+  assert.ok(
+    qualification.steps.indexOf(initializer) <
+      qualification.steps.findIndex((step) => step.run?.includes("prepare-portable-install")),
   );
-  const calledSha = "a".repeat(40),
-    controllerSha = "b".repeat(40),
-    callerSha = "c".repeat(40);
-  const workflowRef = `agent-teams-ai/.github/.github/workflows/docs-protocol-check.yml@${calledSha}`;
-  const claims = {
-    iss: "https://token.actions.githubusercontent.com",
-    aud: "agent-teams-docs-gate",
-    repository: "agent-teams-ai/agent-runtime",
-    repository_id: "1314129620",
-    sha: callerSha,
-    ref: "refs/heads/main",
-    job_workflow_sha: calledSha,
-    job_workflow_ref: workflowRef,
-  };
-  const run = async (changes = {}, repositoryChanges = {}, revision = controllerSha) => {
-    const outputs = new Map(),
-      reads = [];
-    const sandbox = createContext({
-      Buffer,
-      context: {
-        repo: { owner: "agent-teams-ai", repo: "agent-runtime" },
-        sha: callerSha,
-        ref: "refs/heads/main",
-      },
-      process: { env: { CALLER_REPOSITORY_ID: "1314129620" } },
-      core: {
-        getIDToken: async (audience) => {
-          assert.equal(audience, "agent-teams-docs-gate");
-          return `header.${Buffer.from(JSON.stringify({ ...claims, ...changes })).toString("base64url")}.signature`;
-        },
-        setOutput: (key, value) => outputs.set(key, value),
-      },
-      github: {
-        rest: {
-          repos: {
-            get: async (args) => {
-              assert.deepEqual(structuredClone(args), { owner: "agent-teams-ai", repo: ".github" });
-              reads.push("repository");
-              return {
-                data: {
-                  id: 1316243981,
-                  full_name: "agent-teams-ai/.github",
-                  default_branch: "main",
-                  archived: false,
-                  disabled: false,
-                  ...repositoryChanges,
-                },
-              };
-            },
-            getBranch: async (args) => {
-              assert.deepEqual(structuredClone(args), {
-                owner: "agent-teams-ai",
-                repo: ".github",
-                branch: "main",
-              });
-              reads.push("branch");
-              return { data: { commit: { sha: revision } } };
-            },
-          },
-        },
-      },
-    });
-    await program.runInContext(sandbox, { timeout: 1000 });
-    return { outputs, reads };
-  };
-  const accepted = await run();
-  assert.deepEqual(Object.fromEntries(accepted.outputs), {
-    "workflow-sha": calledSha,
-    "workflow-ref": workflowRef,
-    "workflow-repository": "agent-teams-ai/.github",
-    "workflow-file-path": ".github/workflows/docs-protocol-check.yml",
-    "controller-sha": controllerSha,
-  });
-  assert.deepEqual(accepted.reads, ["repository", "branch"]);
-  for (const changes of [
-    { iss: "https://foreign.invalid" },
-    { aud: "other" },
-    { repository: "foreign/consumer" },
-    { repository_id: "7" },
-    { sha: controllerSha },
-    { ref: "refs/heads/other" },
-    { job_workflow_sha: "0".repeat(40) },
-    { job_workflow_sha: "main" },
-    { job_workflow_ref: workflowRef.replace(".github/.github/", ".github/other/") },
-    { job_workflow_ref: workflowRef.replace(calledSha, controllerSha) },
-  ]) {
-    await assert.rejects(() => run(changes), /exact pinned controller workflow/u);
-  }
-  for (const changes of [
-    { id: 7 },
-    { full_name: "foreign/.github" },
-    { archived: true },
-    { disabled: true },
-  ]) {
-    await assert.rejects(() => run({}, changes), /controller repository identity/u);
-  }
-  await assert.rejects(() => run({}, {}, "0".repeat(40)), /immutable commit SHA/u);
+  const released = byName.get("Run released portable Docs validation without credentials");
+  assert.equal(
+    released.run,
+    'node "$TRUSTED_GOVERNANCE_ROOT/scripts/verify-docs-consumer-gate.mjs" run-portable-check',
+  );
+  assert.equal(released.env.GITHUB_TOKEN, undefined);
+  assert.equal(released.if, undefined);
+  assert.equal(byName.get("Verify portable native lock and producer qualification").if, undefined);
+  const semantic = workflow.jobs["docs-protocol-check"];
+  assert.deepEqual(semantic.needs, ["trusted-authorize", "trusted-qualification"]);
+  assert.equal(semantic.steps.at(-1).run, "pnpm docs:protocol:check");
+  assert.equal(semantic.steps.at(-1).if, undefined);
 });
 
 test("later controller main changes only mutable lifecycle data, never pinned validator code", async () => {
