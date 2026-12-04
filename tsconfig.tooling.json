@@ -90,6 +90,21 @@
     "scripts/runtime-admission-source-successor-v21.test.ts",
     "scripts/runtime-admission-source-successor-v21.ts",
     "scripts/runtime-admission-source-successor-v21-provider.test.ts",
-    "scripts/runtime-admission-source-successor-v21-transport.ts"
+    "scripts/runtime-admission-source-successor-v21-transport.ts",
+    "scripts/docs-caller-applicability.ts",
+    "scripts/docs-caller-applicability.test.ts",
+    "scripts/docs-data-parsers.ts",
+    "scripts/docs-portable-consumer.ts",
+    "scripts/docs-portable-consumer.test.ts",
+    "scripts/runtime-admission-source-successor-v22-bootstrap.ts",
+    "scripts/runtime-admission-source-successor-v22-execution.ts",
+    "scripts/runtime-admission-source-successor-v22-installation.ts",
+    "scripts/runtime-admission-source-successor-v22-provider.test.ts",
+    "scripts/runtime-admission-source-successor-v22-provider.ts",
+    "scripts/runtime-admission-source-successor-v22-target.ts",
+    "scripts/runtime-admission-source-successor-v22-test-fixtures.ts",
+    "scripts/runtime-admission-source-successor-v22-transport.ts",
+    "scripts/runtime-admission-source-successor-v22.test.ts",
+    "scripts/runtime-admission-source-successor-v22.ts"
   ]
 }
