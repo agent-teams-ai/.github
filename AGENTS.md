@@ -101,6 +101,8 @@ adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
 
+For PR reviewer assignment and agent self-review, follow the [review assignment policy](GOVERNANCE.md#pull-request-review-assignment).
+
 Preserve the actual contributor's Git identity and existing authorship. Do not
 configure another contributor as the repository owner. Follow
 [contributor identity and agent environments](GOVERNANCE.md#contributor-identity-and-agent-environments)
