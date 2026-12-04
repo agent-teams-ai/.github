@@ -1883,7 +1883,7 @@ async function operationPull(
 }
 function pullSnapshot(pull: PolicyMapping): unknown {
   return {
-    ...select(pull, "id number state merged commits changed_files updated_at"),
+    ...select(pull, "id number state merged commits changed_files"),
     base: select(pull["base"], "sha ref"),
     head: select(pull["head"], "sha ref"),
   };

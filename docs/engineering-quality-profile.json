@@ -105,7 +105,18 @@
       "scripts/runtime-admission-source-successor-v20.test.ts",
       "scripts/runtime-admission-source-successor-v20-provider.ts",
       "scripts/runtime-admission-source-successor-v20-target.ts",
-      "scripts/runtime-admission-source-successor-v20-tests.ts"
+      "scripts/runtime-admission-source-successor-v20-tests.ts",
+      "scripts/runtime-admission-source-successor-v21-bootstrap.ts",
+      "scripts/runtime-admission-source-successor-v21-execution.ts",
+      "scripts/runtime-admission-source-successor-v21-installation.ts",
+      "scripts/runtime-admission-source-successor-v21-provider.ts",
+      "scripts/runtime-admission-source-successor-v21-target.ts",
+      "scripts/runtime-admission-source-successor-v21-test-fixtures.ts",
+      "scripts/runtime-admission-source-successor-v21-tests.ts",
+      "scripts/runtime-admission-source-successor-v21.test.ts",
+      "scripts/runtime-admission-source-successor-v21.ts",
+      "scripts/runtime-admission-source-successor-v21-provider.test.ts",
+      "scripts/runtime-admission-source-successor-v21-transport.ts"
     ],
     "compilerManifest": "stack-toolchain/toolchain-manifest.json"
   },
