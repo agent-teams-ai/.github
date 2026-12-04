@@ -3,7 +3,11 @@
 Required organization baseline, accepted by owner direction on 2026-12-01.
 This standard applies to **every SDK owned by Agent Teams**. Engineering
 Foundation owns the reusable development mechanisms and the
-[Universal SDK authoring guide](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/universal-sdk.md).
+[candidate Universal SDK authoring guide](https://github.com/agent-teams-ai/engineering-foundation/blob/1701ebdba93cf217cd43f2c0049d2b4b8ebcca06/docs/reference/universal-sdk.md).
+Its final qualification and main-branch delivery remain pending in the existing
+[Foundation #511](https://github.com/agent-teams-ai/engineering-foundation/pull/511). The
+[current Foundation delivery plan](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/development/sdk-engineering-delivery-plan.md)
+owns the work's scope and delivery route.
 The [decision record](decisions/0021-universal-sdk-engineering-standard.md)
 explains why this is a shared engineering route and how it was selected.
 

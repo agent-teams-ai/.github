@@ -7,8 +7,6 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import type { Schema } from "ajv/dist/2020.js";
 import {
   B304_POLICY_AUTHORITY_PATH as AUTHORITY,
-  B304_POLICY_EF_BOUND_TARGET,
-  B304_POLICY_ORCH_BOUND_TARGET,
   B304_POLICY_PROOF_PATHS,
   B304_POLICY_VERIFIER_PATH as VERIFIER,
   b304PolicyDecisionText,
@@ -25,8 +23,7 @@ import type {
 
 export const CENTRAL = "agent-teams-ai/.github";
 export const SOURCE = "57e3f5b91a9a0699b50d3553009b13112e0b1823";
-export const EF_REGISTRY_SOURCE = "b83d72c9bf53226700e40af6a167672602390c7c";
-export const ORCH_REGISTRY_SOURCE = "1784dbe5fcf41e1f3329e8aa0c563fc4346f7f4b";
+export const COMMON_REGISTRY_SOURCE = "4c83c7027499226cbc4607232c90b64c24f1414b";
 export const CONTROLLER = "a9d0b5edc5a98337276a1f213dc8663fdb295beb";
 export const RUNNER = "b30455e32cf5d54ade6d8301637701347e4ce57c";
 export const POLICY = "governance/docs-protocol-policy-v2.json";
@@ -145,7 +142,9 @@ export function parserMessage(errors: unknown[]): string {
   );
 }
 
-// Future authority, target and Central operation values are explicitly synthetic.
+// Authority, target and Central operation values below are explicitly synthetic.
+// The common ID is structural test input, not the real Dec3 record/event or qualification.
+// Nov28 timestamps deliberately retain compatibility with genuine historical provider captures.
 // The original provider captures are independent immutable test inputs.
 function syntheticTarget(registry: PolicyMapping): PolicyTargetBinding {
   const original = rows(registry["cohorts"])
@@ -160,13 +159,16 @@ function syntheticTarget(registry: PolicyMapping): PolicyTargetBinding {
     );
   assert.ok(publication);
   const cohort = structuredClone(original);
-  cohort["cohort_id"] = "docs-2026-11-28-synthetic-runtime-token";
+  cohort["cohort_id"] = "docs-2026-12-03-managed-recovery-v3";
   cohort["canary_repositories"] = [
     { repository: "agent-teams-ai/agent-runtime", repository_id: 1314129620 },
     { repository: "agent-teams-ai/agent-teams-token", repository_id: 1348461381 },
+    { repository: "agent-teams-ai/extension-foundation", repository_id: 1333298097 },
+    { repository: "agent-teams-ai/agent-teams-orchestrator", repository_id: 1310245598 },
+    { repository: "agent-teams-ai/agent-teams-platform", repository_id: 1319378484 },
   ];
   cohort["evidence_references"] = [
-    "governance/evidence/docs-cohorts/docs-2026-11-28-synthetic-runtime-token/qualification.json",
+    "governance/evidence/docs-cohorts/synthetic-common-five-unit-only/qualification.json",
   ];
   cohort["candidate_digest"] = digest(Buffer.from("synthetic candidate, not a published package"));
   cohort["record_digest"] = cohortHash("cohortRecordDigest", cohort);
@@ -252,14 +254,16 @@ export function leaves(files: Map<string, Buffer>): Buffer {
 function syntheticConsumerValue(
   value: unknown,
   originalHead: string,
-  slot: "ef" | "orch",
+  slot: "ef" | "orch" | "platform",
 ): unknown {
   const repository =
     slot === "ef"
       ? "agent-teams-ai/extension-foundation"
-      : "agent-teams-ai/agent-teams-orchestrator";
-  const id = slot === "ef" ? 1333298097 : 1310245598;
-  const head = (slot === "ef" ? "6" : "8").repeat(40);
+      : slot === "orch"
+        ? "agent-teams-ai/agent-teams-orchestrator"
+        : "agent-teams-ai/agent-teams-platform";
+  const id = slot === "ef" ? 1333298097 : slot === "orch" ? 1310245598 : 1319378484;
+  const head = (slot === "ef" ? "6" : slot === "orch" ? "8" : "5").repeat(40);
   if (typeof value === "string") {
     return value
       .replaceAll("agent-teams-ai/agent-teams-token", repository)
@@ -292,12 +296,12 @@ export function fixture(slot: PolicySlot = "runtime") {
   };
   const originalHead = string(retainedCapture.source["head"]);
   const inputs =
-    slot === "ef" || slot === "orch"
+    slot === "ef" || slot === "orch" || slot === "platform"
       ? object(syntheticConsumerValue(retainedCapture, originalHead, slot))
       : retainedCapture;
   const source = object(inputs["source"]),
     provider = object(inputs["provider"]);
-  if (slot === "ef" || slot === "orch") {
+  if (slot === "ef" || slot === "orch" || slot === "platform") {
     source["tree"] = (slot === "ef" ? "7" : "9").repeat(40);
     for (const kind of ["files", "extra_files"]) {
       for (const file of rows(source[kind]).map(object)) {
@@ -343,19 +347,11 @@ export function fixture(slot: PolicySlot = "runtime") {
         ? 1348461381
         : slot === "ef"
           ? 1333298097
-          : 1310245598;
-  const registry = parse(
-      git(
-        REGISTRY,
-        slot === "orch" ? ORCH_REGISTRY_SOURCE : slot === "ef" ? EF_REGISTRY_SOURCE : SOURCE,
-      ),
-    ),
-    binding =
-      slot === "ef"
-        ? structuredClone(B304_POLICY_EF_BOUND_TARGET)
-        : slot === "orch"
-          ? structuredClone(B304_POLICY_ORCH_BOUND_TARGET)
-          : syntheticTarget(registry);
+          : slot === "orch"
+            ? 1310245598
+            : 1319378484;
+  const registry = parse(git(REGISTRY)),
+    binding = syntheticTarget(registry);
   const before = git(POLICY),
     exceptions = git(EXCEPTIONS);
   const verifierBytes = readFileSync(new URL("./docs-b304-policy-transition.ts", import.meta.url));
@@ -393,7 +389,7 @@ export function fixture(slot: PolicySlot = "runtime") {
       }
       const capturedBytes = retained(prefix + "-" + suffix + ".log.gz");
       const bytes =
-        slot === "ef" || slot === "orch"
+        slot === "ef" || slot === "orch" || slot === "platform"
           ? Buffer.from(
               string(syntheticConsumerValue(capturedBytes.toString("utf8"), originalHead, slot)),
             )
@@ -493,6 +489,7 @@ export function fixture(slot: PolicySlot = "runtime") {
     token: null,
     ef: null,
     orch: null,
+    platform: null,
   };
   authority[slot] = record;
   const comment: PolicyMapping = {};
@@ -649,7 +646,7 @@ export function fixture(slot: PolicySlot = "runtime") {
     base.set(AUTHORITY, encode(authority));
   };
   sync();
-  const owner = createB304PolicyTransitionOwner(slot === "ef" || slot === "orch" ? null : binding);
+  const owner = createB304PolicyTransitionOwner(binding);
   return {
     slot,
     providerEvidence:
@@ -657,7 +654,9 @@ export function fixture(slot: PolicySlot = "runtime") {
         ? "synthetic-token-to-ef-unit-fixture"
         : slot === "orch"
           ? "synthetic-token-to-orch-unit-fixture"
-          : "retained-provider-capture",
+          : slot === "platform"
+            ? "synthetic-token-to-platform-unit-fixture"
+            : "retained-provider-capture",
     source,
     sourceFiles,
     allSourceFiles,
@@ -806,7 +805,7 @@ export function staging(f: Fixture, mode: "archive" | "stage" = "stage") {
     stagedHead = new Map(f.base);
   originalBase.set(
     AUTHORITY,
-    encode({ schema_version: 1, runtime: null, token: null, ef: null, orch: null }),
+    encode({ schema_version: 1, runtime: null, token: null, ef: null, orch: null, platform: null }),
   );
   stagedHead.set(AUTHORITY, originalBase.get(AUTHORITY) ?? Buffer.alloc(0));
   stagedHead.set(file, candidate);

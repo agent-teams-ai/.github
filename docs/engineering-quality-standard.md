@@ -88,6 +88,24 @@ bounded vertical slices, and add abstractions or gates only for a demonstrated
 risk. This priority introduces no automatic ADR migration, extra approval ritual
 or requirement to build a universal platform before a useful feature.
 
+For substantive competitor research and long-lived architecture choices, use the
+[Engineering Research maintenance method](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/methodology/research-maintenance.md)
+as the shared advisory research route. Prioritize serious failure reports and
+their verified fixes by applicability, affected guarantee and cost of late
+refactoring, not popularity or feature count. Compare the current owner
+design, credible alternatives and the smallest adequate change; retain
+counterevidence, uncertainty and open questions. Route material findings to the
+existing owner plan and its smallest falsifying acceptance scenario. Use the
+[decision estimates](#owner-facing-architecture-decisions-and-estimates) for
+substantive choices; high confidence never grants acceptance authority.
+Keep the relevant research linked from the existing owner record, and link back
+to the owner from the research. Distinguish current guidance from immutable
+claim evidence and unaccepted proposals; accepted decisions stay owner-local.
+The shared method owns this reference convention, using ordinary Markdown and
+existing document IDs rather than a separate cross-repository registry.
+Do not turn this guidance into a Docs Protocol score schema, mandatory numeric
+threshold, new CI gate or universal review workflow.
+
 Repository agent instructions link here; they do not duplicate this priority.
 
 ## Library-first design and deliberate evolution
