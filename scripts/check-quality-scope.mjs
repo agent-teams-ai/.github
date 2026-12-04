@@ -162,6 +162,17 @@ function assertWorkflow(workflowText) {
   const workflow = parseYaml(workflowText);
   const steps = workflow?.jobs?.check?.steps;
   assert.ok(Array.isArray(steps), "CI check job steps are missing");
+  const packageManagers = steps.filter((step) => step?.uses?.startsWith("pnpm/action-setup@"));
+  assert.deepEqual(
+    packageManagers,
+    [
+      {
+        uses: "pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115",
+        with: { version: "11.28.10" },
+      },
+    ],
+    "CI must retain the reviewed patched package-manager bootstrap and runtime",
+  );
   assert.equal(
     steps.filter((step) => step?.with?.["node-version-file"] === ".node-version").length,
     1,
@@ -303,7 +314,7 @@ export function assertRuntimeToolAdoption(renovateTool) {
       name: "central-renovate-validation",
       version: "0.0.0",
       private: true,
-      packageManager: "pnpm@11.18.0",
+      packageManager: "pnpm@11.28.10",
       engines: {
         node: ">=24.18.0 <25",
       },
@@ -354,6 +365,12 @@ export function assertQualityAdoption({
     "Foundation dependency must use the exact released pin",
   );
   assert.equal(manifest.type, "module", "TypeScript tooling must keep the ESM package contract");
+  assert.equal(manifest.packageManager, "pnpm@11.28.10", "Use the exact reviewed package manager");
+  assert.equal(
+    manifest.engines?.pnpm,
+    ">=11.28.10 <12",
+    "Do not admit an affected package manager",
+  );
   assert.equal(manifest.devDependencies?.renovate, undefined, "Renovate must remain isolated");
   assert.deepEqual(
     workspacePolicy.packages,
@@ -440,7 +457,7 @@ export function assertQualityAdoption({
       },
       toolchain: {
         node: "26.11.1",
-        pnpm: "11.18.0",
+        pnpm: "11.28.10",
         package: "stack-toolchain",
         configPath: "toolchain.config.json",
         dependencyPath: "devDependencies.stack-toolchain",

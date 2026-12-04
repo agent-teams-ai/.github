@@ -40,13 +40,16 @@ attachment modules, fixture-first package boundaries and repository bootstrap.
   Keycloak owns authentication; Identity owns AccountId, bindings and lifecycle;
   products retain local principals, membership, permissions and credentials.
   Neither cloud account nor Identity is a prerequisite for Fully Local.
-- Parallel [Evolution-Ready #472](https://github.com/agent-teams-ai/.github/pull/472),
+- The earlier [Evolution-Ready #472](https://github.com/agent-teams-ai/.github/pull/472),
   [Orchestrator #114](https://github.com/agent-teams-ai/agent-teams-orchestrator/pull/114),
   [Runtime #265](https://github.com/agent-teams-ai/agent-runtime/pull/265) and
   [Platform #67](https://github.com/agent-teams-ai/agent-teams-platform/pull/67)
-  already delegate detailed sync here. Respect their branches. [Catalog #474](https://github.com/agent-teams-ai/.github/pull/474)
-  and [bootstrap #448](https://github.com/agent-teams-ai/.github/pull/448)
-  own their separate proposals; do not duplicate or edit their files.
+  are merged historical deliveries. Follow the maintained
+  [evolution guidance](evolution-readiness.md) and each product owner's current
+  accepted decisions; the PR links retain provenance, not active work assignments.
+  The [Technology Stack Catalog](../technology-stack.md) owns current artifact
+  discovery. [Bootstrap #448](https://github.com/agent-teams-ai/.github/pull/448)
+  remains a separate proposal; do not duplicate its work.
 - Follow [organization vision](ecosystem-vision.md), [engineering quality](../engineering-quality-standard.md),
   FMS, applicable Get Modular CMS and existing owner conformance. Legacy
   777genius Desktop is a behavior reference, not an integration target.
@@ -201,8 +204,8 @@ PowerSync Service switched from FSL to Apache-2.0 in
 and [terms](https://powersync.com/legal/licensing-terms) distinguish current
 Open Edition from historical FSL and paid Enterprise features. Check exact
 component license and transitive dependencies/NOTICE, stable channel, native
-binaries, compatibility and image digest before adoption. Use Catalog #474's
-proposed owner route if accepted; never copy changing version pins into every
+binaries, compatibility and image digest before adoption. Use the maintained
+[Technology Stack Catalog](../technology-stack.md); never copy changing version pins into every
 product. Refresh newest eligible release at spike start, pin exact tested
 artifacts; no moving production dependency or auto-adoption. No commercial
 SDK/host or paid feature is allowed in first fixture. Self-hosting still costs
@@ -482,7 +485,7 @@ remain distinct from design self-review.
 
 | Repository/owner | Record at next applicable design | Explicit non-scope |
 | --- | --- | --- |
-| .github | This proposed guide, later link from canonical architecture index after parallel #472 integration; owner-approved applicable defaults only | new immutable standard/CI gate |
+| .github | Discover this dated proposal through the architecture index; follow the current Sync Foundation owner and accepted product decisions | new immutable standard/CI gate |
 | engineering-research | Own follow-up engine benchmark/license evidence if commissioned; reference this plan | duplicate policy or implementation |
 | Orchestrator | Existing persistence/deployment/feature owners: classifications, explicit Target, command receipts, logical transfer, first note/draft projection; frontend SDK | generic table sync, task/Run multi-master |
 | Agent Runtime | Provider capability offline, execution identity/generation, result provenance, owner-approved local provider/effect E2E | another operation journal or runtime ownership |
@@ -492,12 +495,13 @@ remain distinct from design self-review.
 | Get Modular / Extension Foundation / LMU | reuse applicable existing composition/trust/update contract and keep data outside replaceable generation | synchronization inside any of these libraries |
 | Engineering Foundation | existing source boundary, packed fixture and conformance route; only extract new development fixture if justified | runtime sync package |
 
-Notify active product PRs rather than edit their concurrent branches; owning
-product acceptance and code adoption remain separate. Central index/quality
-files overlap #472/#448/#474, so this draft deliberately adds two independent architecture
-documents; no edits to their in-flight files. Product teams should link this exact
-proposal, not treat it as already accepted. After central acceptance, link in
-existing architecture index and relevant owner design docs with scoped review.
+Route applicable follow-through through the current product owners; product
+acceptance and code adoption remain separate. The architecture index links the
+current Sync Foundation implementation owner and these two dated design
+documents. The earlier #472/#474 deliveries are merged; their old PR links do
+not assign new work or require waiting for those branches. Product teams may
+cite this proposal as decision context, then use their current accepted owner
+records for implementation authority. No parallel product branch is changed.
 
 ## 13. Design review rounds (author review, not independent approval)
 
