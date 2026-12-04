@@ -364,11 +364,13 @@ or fine-grained token with repository metadata, Contents read, Actions read,
 and Checks read permissions only. Missing or inaccessible private-repository
 scope fails closed; no secret value is committed.
 
-Before recommendation, only one organization-owned canary may be
-`rollout_pending`. After the target reaches `RECOMMENDED`, multiple consumers
-may form one parallel rollout wave when every row has the same desired Cohort
-and an explicit upgrade edge from its observed Cohort. Mixed-target waves fail
-closed. A central suspension may temporarily coexist with fleet rows still
+Before recommendation, only one organization-owned canary per desired Cohort
+may be `rollout_pending`. Once that target reaches `RECOMMENDED`, multiple
+consumers may select it with explicit upgrade edges from their observed Cohorts.
+Independent desired Cohorts may progress concurrently, subject to each target's
+eligibility and each repository's migration edge and live evidence.
+
+A central suspension may temporarily coexist with fleet rows still
 observing that Cohort; this is explicit remediation state, while consumer gates
 fail closed.
 
