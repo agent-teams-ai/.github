@@ -2425,3 +2425,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // this source themselves. Awaiting those imports here creates an ESM cycle.
   void main();
 }
+
+// V20 admission-owner negative canary; intentionally changes a protected executable.
