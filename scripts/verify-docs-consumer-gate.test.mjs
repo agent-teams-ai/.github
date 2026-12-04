@@ -3590,9 +3590,10 @@ async function strictCallerFixture() {
   integration.cohort.recordDigest = input.registry.cohorts.at(-1).record_digest;
   integration.cohort.qualificationEventDigest = input.registry.events.at(-1).event_digest;
   input.files[profilePath] = JSON.stringify(integration) + "\n";
-  input.files["architecture/foundation/docs-protocol-managed-state.json"] = JSON.stringify(
-    canonicalManagedProjection(integration, integration.cohort, integration.repository),
-  ) + "\n";
+  input.files["architecture/foundation/docs-protocol-managed-state.json"] =
+    JSON.stringify(
+      canonicalManagedProjection(integration, integration.cohort, integration.repository),
+    ) + "\n";
   const [policySource, policySchema, registrySchema] = await Promise.all(
     [
       "docs-protocol-policy-v2.json",
@@ -3740,10 +3741,13 @@ for (const [label, mutate, pattern] of [
   test("caller retains global chain rejection: " + label, async () => {
     const input = withUnrelatedFutureRollout(await strictCallerFixture());
     mutate(input);
-    assert.throws(() => authorizeConsumerGate(input), (error) => {
-      assert.equal(gateErrorCode(error), "DOCS_GATE_POLICY_REJECTED");
-      return pattern.test(error.message);
-    });
+    assert.throws(
+      () => authorizeConsumerGate(input),
+      (error) => {
+        assert.equal(gateErrorCode(error), "DOCS_GATE_POLICY_REJECTED");
+        return pattern.test(error.message);
+      },
+    );
   });
 }
 
@@ -3822,8 +3826,11 @@ test("unknown selected caller Cohort is a policy refusal, not transient infrastr
   const managed = JSON.parse(input.files[path]);
   managed.cohortId = "docs-missing-selected";
   input.files[path] = JSON.stringify(managed) + "\n";
-  assert.throws(() => authorizeConsumerGate(input), (error) => {
-    assert.equal(gateErrorCode(error), "DOCS_GATE_POLICY_REJECTED");
-    return /unknown central Cohort/u.test(error.message);
-  });
+  assert.throws(
+    () => authorizeConsumerGate(input),
+    (error) => {
+      assert.equal(gateErrorCode(error), "DOCS_GATE_POLICY_REJECTED");
+      return /unknown central Cohort/u.test(error.message);
+    },
+  );
 });
