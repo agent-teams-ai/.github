@@ -103,6 +103,85 @@ to the owner from the research. Distinguish current guidance from immutable
 claim evidence and unaccepted proposals; accepted decisions stay owner-local.
 The shared method owns this reference convention, using ordinary Markdown and
 existing document IDs rather than a separate cross-repository registry.
+
+### Cross-repository documentation links
+
+Use ordinary Markdown links. Do not introduce a custom URI scheme, generated
+central registry, second documentation catalog, or mandatory documentation
+website. The link target and its label must make the role of the reference clear.
+
+Use these link forms deliberately:
+
+| Purpose | Link target | Meaning |
+| --- | --- | --- |
+| Current owner guidance or live decision | Default-branch path, e.g. `blob/main/docs/...` | Follow current content; navigation, not immutable evidence |
+| Exact research, code, test, or review evidence | Full Git commit SHA, path, and stable anchor | Reproduces the exact source observed when the claim was made |
+| Accepted decision | Owner repository's ADR path and stable ADR ID | Normative decision, subject to its explicit lifecycle |
+| Unresolved question | Owner repository's OD path and stable OD ID | Current uncertainty; not an accepted requirement |
+| Change/review history | GitHub PR or issue URL | Discussion and delivery history; not proof of current adoption |
+
+Rules:
+
+1. **Use the owner's canonical home.** Link to the document in the repository
+   that owns the fact or decision. A research report may link to an owner
+   decision, but must not copy or redefine it. Use the existing stable document
+   ID (ADR/OD or document metadata ID) in prose where available.
+2. **Pin evidence, not navigation.** Research claims, benchmark results,
+   source-code observations and test evidence use a full 40-character commit
+   SHA, repository path and anchor where available. A short SHA is acceptable
+   only in explanatory prose; do not use it as the URL revision. GitHub
+   permalinks are immutable to that commit.
+3. **Keep current routes current.** For owner guidance and active decisions use
+   the default-branch path, with a descriptive link label. Do not pin a mutable
+   owner decision to a research commit or mistake a `main` URL for evidence.
+4. **Make anchors intentional.** Prefer stable explicit HTML heading IDs for
+   externally referenced sections. Do not casually rename or remove a used
+   anchor. When a section must move or be renamed, preserve an alias/redirect
+   anchor where supported, or update every known owner reference in the same
+   change and record the intentional break.
+5. **Describe the destination.** Link text names the subject and role, e.g.
+   `[CrewAI CR-6 — memory deletion evidence]`, not `here`, `link`, a bare
+   URL, or an unexplained acronym. Avoid repeating the same link in one
+   document; put optional background links in a further-reading section.
+6. **Update references when evidence changes.** A new research snapshot does
+   not mutate an old permalink. Preserve the old snapshot for historical
+   reproducibility. In the same research update, inspect the affected owner
+   routes and update current owner documents to the new snapshot only when the
+   underlying claim still applies. If the finding is corrected, withdrawn or
+   superseded, mark that explicitly in the owner record; do not merely replace
+   the URL and erase why the old requirement existed.
+7. **Do not infer adoption from links.** A research link is evidence, a PR link
+   is history, an OD is unresolved, and only the owning accepted ADR or
+   contract establishes the corresponding decision. Merging a research or
+   routing PR does not implement or qualify the referenced behavior.
+8. **Check links at the right layer.** Run the consumer's Docs Protocol for
+   local Markdown paths, anchors, metadata and navigation. Use the existing
+   scheduled external-link checker for HTTP availability. A successful HTTP
+   response does not prove that a page is current, authoritative or semantically
+   relevant; review those properties when updating the source claim.
+9. **Treat moved or retired documents explicitly.** Preserve historical
+   commit-pinned references. For current navigation, update the owning index
+   and known incoming references; use the document lifecycle's
+   `supersedes`/`superseded_by` or `resolved_by` relationships rather than
+   silently rewriting accepted history.
+
+Recommended pattern:
+
+```markdown
+**Evidence:** [CrewAI CR-6 — memory deletion behavior
+(source snapshot: `<full-commit-sha>`)](<immutable-GitHub-permalink>)
+
+**Current owner requirement:** [OD-053 — Agent Working Memory](<owner-main-link>)
+
+**Accepted architecture:** [ADR-0073 — Agent Context boundary](<owner-ADR-link>)
+```
+
+Do not add a cross-repository registry or automated stale-link service for this
+workflow. Existing stable IDs, Git permalinks, owner indexes, Docs Protocol and
+the scheduled link checker are the smallest adequate system. Reconsider a
+resolver only if independently measured broken/stale-reference volume justifies
+a shared service.
+
 Do not turn this guidance into a Docs Protocol score schema, mandatory numeric
 threshold, new CI gate or universal review workflow.
 
