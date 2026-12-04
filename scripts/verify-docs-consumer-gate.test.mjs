@@ -3574,7 +3574,12 @@ async function strictCallerFixture() {
   generation2.rollback_to = [initial.cohort_id];
   input.registry.cohorts.unshift(initial);
   for (const record of input.registry.cohorts) {
-    for (const entry of record.packages) entry.provenance.workflow_run_attempt = 1;
+    for (const entry of record.packages) {
+      entry.provenance.workflow_run_id = 11;
+      entry.provenance.workflow_run_attempt = 1;
+      entry.provenance.workflow_run_url =
+        "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/11";
+    }
     if (record.cohort_generation === 2) delete record.schemas.consumer_plan;
     record.record_digest = cohortRecordDigest(record);
   }
@@ -3781,7 +3786,7 @@ for (const [label, mutate, pattern] of [
         "sha512-" + "B".repeat(86) + "==",
       );
     },
-    /integrity differs/u,
+    /v2 physical resolution is not exact/u,
   ],
 ]) {
   test("unrelated future rollout cannot hide invalid " + label, async () => {
