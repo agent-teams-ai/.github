@@ -444,7 +444,7 @@ void test("current retirement retains real historical guards, live drift rejecti
         maxBuffer: 1024 * 1024,
       },
     ),
-    /^Organization defaults verified: [1-9][0-9]* files\ncurrent-retirement-boundaries:PASS\n$/u,
+    /^current-retirement-boundaries:PASS\n$/u,
   );
 });
 

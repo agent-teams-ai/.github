@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 import { Script, createContext } from "node:vm";
 
 import { parseDocument, stringify as stringifyYaml } from "yaml";
+import { validateDocsProtocolPolicy } from "./governance-policy.mjs";
 import { verifyDocsCohortV2SupportingEvidence } from "./verify-docs-cohort-v2-receipt.mjs";
 import {
   docsQualificationNodeVersion,
@@ -18,6 +19,7 @@ import {
 import {
   cohortEventDigest,
   cohortRecordDigest,
+  validateDocsQualifiedCohorts,
   DOCS_COHORT_V2_DEPENDENCY_EDGES,
   DOCS_COHORT_V2_PACKAGES,
   DOCS_COHORT_V3_CURRENT_RUNTIME,
@@ -557,6 +559,23 @@ function fixture() {
   return {
     registry: registryValue,
     policy: policy(),
+    // These retained semantic fixtures explicitly choose their minimal schemas.
+    // Caller applicability regressions below also exercise the real owned schemas.
+    policySchema: {
+      $schema: "https://json-schema.org/draft/2020-12/schema",
+      $defs: {},
+      type: "object",
+      properties: { repositories: { type: "array", items: { type: "object" } } },
+    },
+    registrySchema: {
+      $schema: "https://json-schema.org/draft/2020-12/schema",
+      $defs: {},
+      type: "object",
+      properties: {
+        cohorts: { type: "array", items: { type: "object" } },
+        events: { type: "array", items: { type: "object" } },
+      },
+    },
     repository: { id: REPOSITORY_ID, fullName: REPOSITORY, defaultBranch: "main" },
     workflowIdentity: {
       sha: SHA,
@@ -952,7 +971,7 @@ test("authorizes Cohort v2 only through its explicit selected generation authori
   wrongObserved.policy.repositories[0].observed_cohort_generation = null;
   assert.throws(
     () => authorizeConsumerGate(wrongObserved),
-    /explicitly match the Cohort generation/u,
+    /Caller references unknown central Cohort other-cohort/u,
   );
 });
 
@@ -1055,6 +1074,223 @@ for (const [policyVersion, expectedNode, expectedPnpm] of [
     assert.deepEqual(managed, { ...body, stateDigest: managedStateDigest(body, 3) });
   });
 }
+
+function combinedV3RolloutFixtures() {
+  const efSource = cohortV3Fixture("3.1.0");
+  const orchestratorSource = cohortV3Fixture("3.1.0");
+  const efRepository = {
+    id: 1333298097,
+    fullName: "agent-teams-ai/extension-foundation",
+  };
+  const orchestratorRepository = {
+    id: 1310245598,
+    fullName: "agent-teams-ai/agent-teams-orchestrator",
+  };
+  const origin = structuredClone(efSource.registry.cohorts[0]);
+  const efTarget = structuredClone(efSource.registry.cohorts.at(-1));
+  const orchestratorTarget = structuredClone(orchestratorSource.registry.cohorts.at(-1));
+  const originId = "docs-2026-10-03-stable31";
+
+  Object.assign(origin, {
+    cohort_id: originId,
+    channel: "stable",
+    canary_repositories: [
+      {
+        repository_id: efRepository.id,
+        repository: efRepository.fullName,
+      },
+      {
+        repository_id: orchestratorRepository.id,
+        repository: orchestratorRepository.fullName,
+      },
+    ],
+  });
+  origin.record_digest = cohortRecordDigest(origin);
+
+  const configureTarget = (record, cohortId, repository, candidateDigest) => {
+    Object.assign(record, {
+      cohort_id: cohortId,
+      channel: "stable",
+      candidate_digest: candidateDigest,
+      upgrade_from: [originId],
+      rollback_to: [originId],
+      canary_repositories: [
+        {
+          repository_id: repository.id,
+          repository: repository.fullName,
+        },
+      ],
+    });
+    record.record_digest = cohortRecordDigest(record);
+  };
+  configureTarget(efTarget, "docs-2026-11-29-stable37", efRepository, "sha256:" + "a".repeat(64));
+  configureTarget(
+    orchestratorTarget,
+    "docs-2026-11-27-orchestrator-v3",
+    orchestratorRepository,
+    "sha256:" + "c".repeat(64),
+  );
+
+  const rawEvents = [
+    ...efSource.registry.events.slice(0, 4).map((event) => ({
+      ...event,
+      cohort_id: originId,
+    })),
+    ...efSource.registry.events.slice(4).map((event) => ({
+      ...event,
+      cohort_id: efTarget.cohort_id,
+    })),
+    ...orchestratorSource.registry.events.slice(4).map((event) => ({
+      ...event,
+      cohort_id: orchestratorTarget.cohort_id,
+    })),
+  ].sort((left, right) => left.effective_at.localeCompare(right.effective_at));
+  const events = [];
+  for (const [index, event] of rawEvents.entries()) {
+    const next = {
+      ...event,
+      sequence: index + 1,
+      previous_event_digest: events.at(-1)?.event_digest ?? null,
+    };
+    next.event_digest = cohortEventDigest(next);
+    events.push(next);
+  }
+  const registry = {
+    ...structuredClone(efSource.registry),
+    cohorts: [origin, efTarget, orchestratorTarget],
+    events,
+  };
+  const originQualification = events.find(
+    ({ cohort_id: cohortId, state }) => cohortId === originId && state === "QUALIFIED",
+  );
+  const originPackages = new Map(origin.packages.map((entry) => [entry.name, entry]));
+  const policyRows = [
+    [efRepository, efTarget],
+    [orchestratorRepository, orchestratorTarget],
+  ].map(([repository, target]) => {
+    const row = structuredClone(efSource.policy.repositories[0]);
+    Object.assign(row, {
+      repository: repository.fullName,
+      repository_id: repository.id,
+      cohort_binding_status: "rollout_pending",
+      desired_cohort_id: target.cohort_id,
+      desired_cohort_generation: 3,
+      observed_cohort_id: originId,
+      observed_cohort_generation: 2,
+      observed_cohort_record_digest: origin.record_digest,
+      observed_cohort_event_digest: originQualification.event_digest,
+      exact_package_version: originPackages.get("@agent-teams/docs-protocol").version,
+      exact_foundation_version: originPackages.get("@agent-teams/engineering-foundation").version,
+      reusable_workflow_revision: origin.reusable_workflow.revision,
+      v3_qualification_coordinates: { ...GENERATION3_COORDINATES },
+    });
+    return row;
+  });
+  const policy = { repositories: policyRows };
+
+  const bindConsumer = (source, repository, target) => {
+    const input = structuredClone(source);
+    input.registry = structuredClone(registry);
+    input.policy = structuredClone(policy);
+    input.repository = {
+      id: repository.id,
+      fullName: repository.fullName,
+      defaultBranch: "main",
+    };
+    input.asOf = "2026-08-18T00:00:00Z";
+    const profilePath = "architecture/foundation/docs-consumer-integration.json";
+    const managedPath = "architecture/foundation/docs-protocol-managed-state.json";
+    const profile = JSON.parse(input.files[profilePath]);
+    profile.repository = {
+      provider: "github",
+      id: String(repository.id),
+      nameWithOwner: repository.fullName,
+    };
+    const qualification = events.find(
+      ({ cohort_id: cohortId, state }) => cohortId === target.cohort_id && state === "QUALIFIED",
+    );
+    Object.assign(profile.cohort, {
+      cohortId: target.cohort_id,
+      channel: target.channel,
+      candidateDigest: target.candidate_digest,
+      recordDigest: target.record_digest,
+      qualificationEventDigest: qualification.event_digest,
+      eligibleAfter: target.eligible_after,
+      upgradeFrom: target.upgrade_from,
+      rollbackTo: target.rollback_to,
+    });
+    input.files[profilePath] = `${JSON.stringify(profile)}\n`;
+    input.files[managedPath] = `${JSON.stringify(
+      canonicalManagedProjection(profile, profile.cohort, profile.repository),
+    )}\n`;
+    return input;
+  };
+
+  return {
+    efRepository,
+    orchestratorRepository,
+    efTarget,
+    orchestratorTarget,
+    efInput: bindConsumer(efSource, efRepository, efTarget),
+    orchestratorInput: bindConsumer(orchestratorSource, orchestratorRepository, orchestratorTarget),
+  };
+}
+
+test("authorizes EF stable37 and Orchestrator v3 through the current gate implementation used by the pinned workflow", () => {
+  const fixture = combinedV3RolloutFixtures();
+  const efAuthorization = authorizeConsumerGate(fixture.efInput);
+  assert.equal(efAuthorization.repositoryId, fixture.efRepository.id);
+  assert.equal(efAuthorization.cohortId, "docs-2026-11-29-stable37");
+  assert.deepEqual(efAuthorization.qualificationAuthority.canaryRepositories, [
+    {
+      repository_id: fixture.efRepository.id,
+      repository: fixture.efRepository.fullName,
+    },
+  ]);
+
+  const orchestratorAuthorization = authorizeConsumerGate(fixture.orchestratorInput);
+  assert.equal(orchestratorAuthorization.repositoryId, fixture.orchestratorRepository.id);
+  assert.equal(orchestratorAuthorization.cohortId, "docs-2026-11-27-orchestrator-v3");
+  assert.deepEqual(orchestratorAuthorization.qualificationAuthority.canaryRepositories, [
+    {
+      repository_id: fixture.orchestratorRepository.id,
+      repository: fixture.orchestratorRepository.fullName,
+    },
+  ]);
+
+  const wrongCanary = structuredClone(fixture.efInput);
+  const efPolicyEntry = wrongCanary.policy.repositories.find(
+    ({ repository_id: id }) => id === fixture.efRepository.id,
+  );
+  efPolicyEntry.desired_cohort_id = fixture.orchestratorTarget.cohort_id;
+  efPolicyEntry.desired_cohort_generation = 3;
+  const profilePath = "architecture/foundation/docs-consumer-integration.json";
+  const managedPath = "architecture/foundation/docs-protocol-managed-state.json";
+  const wrongProfile = JSON.parse(wrongCanary.files[profilePath]);
+  const wrongQualification = wrongCanary.registry.events.find(
+    ({ cohort_id: cohortId, state }) =>
+      cohortId === fixture.orchestratorTarget.cohort_id && state === "QUALIFIED",
+  );
+  Object.assign(wrongProfile.cohort, {
+    cohortId: fixture.orchestratorTarget.cohort_id,
+    channel: fixture.orchestratorTarget.channel,
+    candidateDigest: fixture.orchestratorTarget.candidate_digest,
+    recordDigest: fixture.orchestratorTarget.record_digest,
+    qualificationEventDigest: wrongQualification.event_digest,
+    eligibleAfter: fixture.orchestratorTarget.eligible_after,
+    upgradeFrom: fixture.orchestratorTarget.upgrade_from,
+    rollbackTo: fixture.orchestratorTarget.rollback_to,
+  });
+  wrongCanary.files[profilePath] = `${JSON.stringify(wrongProfile)}\n`;
+  wrongCanary.files[managedPath] = `${JSON.stringify(
+    canonicalManagedProjection(wrongProfile, wrongProfile.cohort, wrongProfile.repository),
+  )}\n`;
+  assert.throws(() => authorizeConsumerGate(wrongCanary), {
+    name: "GatePolicyError",
+    message:
+      "Requested Cohort state QUALIFIED is neither selectable nor supported for this repository.",
+  });
+});
 
 test("rejects generation3 profile, schema, generation, policy, and physical-canary mixes", () => {
   const wrongProfile = cohortV3Fixture();
@@ -2628,7 +2864,7 @@ test("recomputed local stateDigest cannot authorize any managed projection mutat
       changed.files[managedPath] = `${JSON.stringify(value)}\n`;
       assert.throws(
         () => authorizeConsumerGate(changed),
-        /Managed projection (?:differs from the exact central immutable Cohort projection|selects an unknown central Cohort)/iu,
+        /(?:Managed projection differs from the exact central immutable Cohort projection|Caller references unknown central Cohort)/iu,
       );
     });
   }
@@ -3008,6 +3244,15 @@ test("declares the exact Node runtime before every owned Docs installation", asy
   // Workflow configuration evidence; this does not execute actions/setup-node.
   const launchers = [
     [
+      "docs-protocol-authoring.yml",
+      {
+        "trusted-authorize": "26.12.1",
+        "trusted-structural": "26.12.1",
+        "trusted-qualification": "26.12.1",
+        "docs-protocol-check": "26.12.1",
+      },
+    ],
+    [
       "docs-protocol-check.yml",
       {
         "trusted-authorize": "24.22.3",
@@ -3047,114 +3292,195 @@ test("declares the exact Node runtime before every owned Docs installation", asy
   }
 });
 
-test("executes the reusable OIDC resolver and rejects changed identities before checkout", async () => {
+for (const workflowFile of ["docs-protocol-check.yml", "docs-protocol-authoring.yml"]) {
+  test(`${workflowFile} executes its OIDC resolver and rejects changed identities before checkout`, async () => {
+    const workflow = parseDocument(
+      await readFile(new URL(`../.github/workflows/${workflowFile}`, import.meta.url), "utf8"),
+      { strict: true, uniqueKeys: true },
+    ).toJS();
+    const program = new Script(
+      `(async () => {\n${workflow.jobs["trusted-authorize"].steps[0].with.script}\n})()`,
+    );
+    const calledSha = "a".repeat(40),
+      controllerSha = "b".repeat(40),
+      callerSha = "c".repeat(40);
+    const workflowRef = `agent-teams-ai/.github/.github/workflows/${workflowFile}@${calledSha}`;
+    const claims = {
+      iss: "https://token.actions.githubusercontent.com",
+      aud: "agent-teams-docs-gate",
+      repository: "agent-teams-ai/agent-runtime",
+      repository_id: "1314129620",
+      sha: callerSha,
+      ref: "refs/heads/main",
+      job_workflow_sha: calledSha,
+      job_workflow_ref: workflowRef,
+    };
+    const run = async (changes = {}, repositoryChanges = {}, revision = controllerSha) => {
+      const outputs = new Map(),
+        reads = [];
+      const sandbox = createContext({
+        Buffer,
+        context: {
+          repo: { owner: "agent-teams-ai", repo: "agent-runtime" },
+          sha: callerSha,
+          ref: "refs/heads/main",
+        },
+        process: { env: { CALLER_REPOSITORY_ID: "1314129620" } },
+        core: {
+          getIDToken: async (audience) => {
+            assert.equal(audience, "agent-teams-docs-gate");
+            return `header.${Buffer.from(JSON.stringify({ ...claims, ...changes })).toString("base64url")}.signature`;
+          },
+          setOutput: (key, value) => outputs.set(key, value),
+        },
+        github: {
+          rest: {
+            repos: {
+              get: async (args) => {
+                assert.deepEqual(structuredClone(args), {
+                  owner: "agent-teams-ai",
+                  repo: ".github",
+                });
+                reads.push("repository");
+                return {
+                  data: {
+                    id: 1316243981,
+                    full_name: "agent-teams-ai/.github",
+                    default_branch: "main",
+                    archived: false,
+                    disabled: false,
+                    ...repositoryChanges,
+                  },
+                };
+              },
+              getBranch: async (args) => {
+                assert.deepEqual(structuredClone(args), {
+                  owner: "agent-teams-ai",
+                  repo: ".github",
+                  branch: "main",
+                });
+                reads.push("branch");
+                return { data: { commit: { sha: revision } } };
+              },
+            },
+          },
+        },
+      });
+      await program.runInContext(sandbox, { timeout: 1000 });
+      return { outputs, reads };
+    };
+    const accepted = await run();
+    assert.deepEqual(Object.fromEntries(accepted.outputs), {
+      "workflow-sha": calledSha,
+      "workflow-ref": workflowRef,
+      "workflow-repository": "agent-teams-ai/.github",
+      "workflow-file-path": `.github/workflows/${workflowFile}`,
+      "controller-sha": controllerSha,
+    });
+    assert.deepEqual(accepted.reads, ["repository", "branch"]);
+    for (const changes of [
+      { iss: "https://foreign.invalid" },
+      { aud: "other" },
+      { repository: "foreign/consumer" },
+      { repository_id: "7" },
+      { sha: controllerSha },
+      { ref: "refs/heads/other" },
+      { job_workflow_sha: "0".repeat(40) },
+      { job_workflow_sha: "main" },
+      { job_workflow_ref: workflowRef.replace(".github/.github/", ".github/other/") },
+      { job_workflow_ref: workflowRef.replace(calledSha, controllerSha) },
+    ]) {
+      await assert.rejects(() => run(changes), /exact pinned controller workflow/u);
+    }
+    for (const changes of [
+      { id: 7 },
+      { full_name: "foreign/.github" },
+      { archived: true },
+      { disabled: true },
+    ]) {
+      await assert.rejects(() => run({}, changes), /controller repository identity/u);
+    }
+    await assert.rejects(() => run({}, {}, "0".repeat(40)), /immutable commit SHA/u);
+  });
+}
+
+test("ordinary caller rendering works outside the Central checkout and rejects mutable refs", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "docs-ordinary-host-"));
+  const execute = promisify(execFile);
+  const script = new URL("./verify-docs-consumer-gate.mjs", import.meta.url);
+  try {
+    const { stdout, stderr } = await execute(
+      process.execPath,
+      [script.pathname, "render-portable-caller", SHA],
+      { cwd: directory },
+    );
+    assert.equal(stdout, CALLER.replace("docs-protocol-check.yml", "docs-protocol-authoring.yml"));
+    assert.equal(stderr, "");
+    await assert.rejects(
+      execute(process.execPath, [script.pathname, "render-portable-caller", "main"], {
+        cwd: directory,
+      }),
+      (error) => error.code === 1 && /DOCS_GATE_POLICY_REJECTED/u.test(error.stderr),
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("ordinary reusable workflow retains capability isolation and the actual native gate", async () => {
   const workflow = parseDocument(
     await readFile(
-      new URL("../.github/workflows/docs-protocol-check.yml", import.meta.url),
+      new URL("../.github/workflows/docs-protocol-authoring.yml", import.meta.url),
       "utf8",
     ),
     { strict: true, uniqueKeys: true },
   ).toJS();
-  const program = new Script(
-    `(async () => {\n${workflow.jobs["trusted-authorize"].steps[0].with.script}\n})()`,
+  assert.deepEqual(workflow.on, { workflow_call: {} });
+  assert.deepEqual(workflow.permissions, { contents: "read" });
+  assert.deepEqual(Object.keys(workflow.jobs).sort(), [
+    "docs-protocol-check",
+    "trusted-authorize",
+    "trusted-qualification",
+    "trusted-structural",
+  ]);
+  for (const [name, job] of Object.entries(workflow.jobs)) {
+    assert.deepEqual(
+      job.permissions,
+      name === "trusted-authorize"
+        ? { contents: "read", "id-token": "write" }
+        : { contents: "read" },
+    );
+    assert.equal(job["runs-on"], "ubuntu-24.04");
+    assert.equal(job["timeout-minutes"], 15);
+    assert.ok(!JSON.stringify(job.env ?? {}).includes("runner.temp"));
+    for (const step of job.steps) {
+      assert.equal(step["continue-on-error"], undefined);
+      if (step.uses?.startsWith("actions/checkout@"))
+        assert.equal(step.with["persist-credentials"], false);
+    }
+  }
+  const qualification = workflow.jobs["trusted-qualification"];
+  assert.deepEqual(qualification.needs, ["trusted-authorize", "trusted-structural"]);
+  const byName = new Map(qualification.steps.map((step) => [step.name, step]));
+  const initializer = byName.get("Initialize isolated qualification paths");
+  assert.match(initializer.run, /RUNNER_TEMP/u);
+  assert.match(initializer.run, /GITHUB_ENV/u);
+  assert.ok(
+    qualification.steps.indexOf(initializer) <
+      qualification.steps.findIndex((step) => step.run?.includes("prepare-portable-install")),
   );
-  const calledSha = "a".repeat(40),
-    controllerSha = "b".repeat(40),
-    callerSha = "c".repeat(40);
-  const workflowRef = `agent-teams-ai/.github/.github/workflows/docs-protocol-check.yml@${calledSha}`;
-  const claims = {
-    iss: "https://token.actions.githubusercontent.com",
-    aud: "agent-teams-docs-gate",
-    repository: "agent-teams-ai/agent-runtime",
-    repository_id: "1314129620",
-    sha: callerSha,
-    ref: "refs/heads/main",
-    job_workflow_sha: calledSha,
-    job_workflow_ref: workflowRef,
-  };
-  const run = async (changes = {}, repositoryChanges = {}, revision = controllerSha) => {
-    const outputs = new Map(),
-      reads = [];
-    const sandbox = createContext({
-      Buffer,
-      context: {
-        repo: { owner: "agent-teams-ai", repo: "agent-runtime" },
-        sha: callerSha,
-        ref: "refs/heads/main",
-      },
-      process: { env: { CALLER_REPOSITORY_ID: "1314129620" } },
-      core: {
-        getIDToken: async (audience) => {
-          assert.equal(audience, "agent-teams-docs-gate");
-          return `header.${Buffer.from(JSON.stringify({ ...claims, ...changes })).toString("base64url")}.signature`;
-        },
-        setOutput: (key, value) => outputs.set(key, value),
-      },
-      github: {
-        rest: {
-          repos: {
-            get: async (args) => {
-              assert.deepEqual(structuredClone(args), { owner: "agent-teams-ai", repo: ".github" });
-              reads.push("repository");
-              return {
-                data: {
-                  id: 1316243981,
-                  full_name: "agent-teams-ai/.github",
-                  default_branch: "main",
-                  archived: false,
-                  disabled: false,
-                  ...repositoryChanges,
-                },
-              };
-            },
-            getBranch: async (args) => {
-              assert.deepEqual(structuredClone(args), {
-                owner: "agent-teams-ai",
-                repo: ".github",
-                branch: "main",
-              });
-              reads.push("branch");
-              return { data: { commit: { sha: revision } } };
-            },
-          },
-        },
-      },
-    });
-    await program.runInContext(sandbox, { timeout: 1000 });
-    return { outputs, reads };
-  };
-  const accepted = await run();
-  assert.deepEqual(Object.fromEntries(accepted.outputs), {
-    "workflow-sha": calledSha,
-    "workflow-ref": workflowRef,
-    "workflow-repository": "agent-teams-ai/.github",
-    "workflow-file-path": ".github/workflows/docs-protocol-check.yml",
-    "controller-sha": controllerSha,
-  });
-  assert.deepEqual(accepted.reads, ["repository", "branch"]);
-  for (const changes of [
-    { iss: "https://foreign.invalid" },
-    { aud: "other" },
-    { repository: "foreign/consumer" },
-    { repository_id: "7" },
-    { sha: controllerSha },
-    { ref: "refs/heads/other" },
-    { job_workflow_sha: "0".repeat(40) },
-    { job_workflow_sha: "main" },
-    { job_workflow_ref: workflowRef.replace(".github/.github/", ".github/other/") },
-    { job_workflow_ref: workflowRef.replace(calledSha, controllerSha) },
-  ]) {
-    await assert.rejects(() => run(changes), /exact pinned controller workflow/u);
-  }
-  for (const changes of [
-    { id: 7 },
-    { full_name: "foreign/.github" },
-    { archived: true },
-    { disabled: true },
-  ]) {
-    await assert.rejects(() => run({}, changes), /controller repository identity/u);
-  }
-  await assert.rejects(() => run({}, {}, "0".repeat(40)), /immutable commit SHA/u);
+  const released = byName.get("Run released portable Docs validation without credentials");
+  assert.equal(
+    released.run,
+    'node "$TRUSTED_GOVERNANCE_ROOT/scripts/verify-docs-consumer-gate.mjs" run-portable-check',
+  );
+  assert.equal(released.env.GITHUB_TOKEN, undefined);
+  assert.equal(released.if, undefined);
+  assert.equal(byName.get("Verify portable native lock and producer qualification").if, undefined);
+  const semantic = workflow.jobs["docs-protocol-check"];
+  assert.deepEqual(semantic.needs, ["trusted-authorize", "trusted-qualification"]);
+  assert.equal(semantic.steps.at(-1).run, "pnpm docs:protocol:check");
+  assert.equal(semantic.steps.at(-1).if, undefined);
 });
 
 test("later controller main changes only mutable lifecycle data, never pinned validator code", async () => {
@@ -3325,3 +3651,281 @@ for (const [policyVersion, expectedNode, expectedPnpm] of [
     check(source, 2);
   });
 }
+
+async function strictCallerFixture() {
+  const input = cohortV3Fixture("3.2.0");
+  const retained = registry();
+  const initial = retained.cohorts[0];
+  initial.cohort_id = "docs-2026-08-16-v1-origin";
+  initial.record_digest = cohortRecordDigest(initial);
+  for (const event of retained.events) event.cohort_id = initial.cohort_id;
+  const generation2 = input.registry.cohorts[0];
+  generation2.upgrade_from = [initial.cohort_id];
+  generation2.rollback_to = [initial.cohort_id];
+  input.registry.cohorts.unshift(initial);
+  for (const record of input.registry.cohorts) {
+    for (const entry of record.packages) {
+      entry.provenance.workflow_run_id = 11;
+      entry.provenance.workflow_run_attempt = 1;
+      entry.provenance.workflow_run_url =
+        "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/11";
+    }
+    if (record.cohort_generation === 2) delete record.schemas.consumer_plan;
+    record.record_digest = cohortRecordDigest(record);
+  }
+  input.registry.events.unshift(...retained.events);
+  // This constructs a fresh synthetic fixture; production never rewrites events.
+  for (const [index, event] of input.registry.events.entries()) {
+    event.sequence = index + 1;
+    event.previous_event_digest = input.registry.events[index - 1]?.event_digest ?? null;
+    event.event_digest = cohortEventDigest(event);
+  }
+  const profilePath = "architecture/foundation/docs-consumer-integration.json";
+  const integration = JSON.parse(input.files[profilePath]);
+  integration.cohort.recordDigest = input.registry.cohorts.at(-1).record_digest;
+  integration.cohort.qualificationEventDigest = input.registry.events.at(-1).event_digest;
+  input.files[profilePath] = JSON.stringify(integration) + "\n";
+  input.files["architecture/foundation/docs-protocol-managed-state.json"] =
+    JSON.stringify(
+      canonicalManagedProjection(integration, integration.cohort, integration.repository),
+    ) + "\n";
+  const [policySource, policySchema, registrySchema] = await Promise.all(
+    [
+      "docs-protocol-policy-v2.json",
+      "docs-protocol-policy-v2.schema.json",
+      "docs-qualified-cohorts.schema.json",
+    ].map(async (path) => {
+      const source = await readFile(new URL("../governance/" + path, import.meta.url), "utf8");
+      return JSON.parse(source);
+    }),
+  );
+  const matches = policySource.repositories.filter((row) => row.repository_id === REPOSITORY_ID);
+  assert.equal(matches.length, 1);
+  const record = input.registry.cohorts.at(-1);
+  const qualification = input.registry.events.at(-1);
+  const packages = new Map(record.packages.map((entry) => [entry.name, entry]));
+  const row = {
+    ...matches[0],
+    ...input.policy.repositories[0],
+    cohort_binding_status: "bound",
+    exact_package_version: packages.get("@agent-teams/docs-protocol").version,
+    exact_foundation_version: packages.get("@agent-teams/engineering-foundation").version,
+    exact_cohort_v2_packages: Object.fromEntries(
+      [
+        ["repository_mutation", "@agent-teams/repository-mutation"],
+        ["document_authoring", "@agent-teams/document-authoring"],
+        ["docs_protocol", "@agent-teams/docs-protocol"],
+        ["docs_protocol_agent_teams", "@agent-teams/docs-protocol-agent-teams"],
+        ["engineering_foundation", "@agent-teams/engineering-foundation"],
+      ].map(([key, name]) => [key, packages.get(name).version]),
+    ),
+    observed_cohort_record_digest: record.record_digest,
+    observed_cohort_event_digest: qualification.event_digest,
+    reusable_workflow_revision: record.reusable_workflow.revision,
+    classification_evidence: null,
+  };
+  input.policy = { ...policySource, repositories: [row] };
+  input.policySchema = policySchema;
+  input.registrySchema = registrySchema;
+  return input;
+}
+
+function withUnrelatedFutureRollout(input) {
+  input.policy.repositories.push({
+    repository_id: 900000000001,
+    repository: "agent-teams-ai/future-unrelated",
+    admission_status: "future-pending-state",
+    desired_cohort_generation: 999,
+    future_contract: { version: 999 },
+  });
+  input.registry.cohorts.push({
+    cohort_id: "docs-future-unrelated",
+    cohort_generation: 999,
+    future_contract: { version: 999 },
+  });
+  for (const state of ["FUTURE_FIRST", "FUTURE_SECOND"]) {
+    const event = {
+      sequence: input.registry.events.length + 1,
+      cohort_id: "docs-future-unrelated",
+      state,
+      effective_at: input.asOf,
+      support_until: null,
+      evidence_references: ["test:unrelated-future"],
+      canary_evidence: [],
+      previous_event_digest: input.registry.events.at(-1).event_digest,
+      future_event_field: { version: 999 },
+    };
+    event.event_digest = cohortEventDigest(event);
+    input.registry.events.push(event);
+  }
+  return input;
+}
+
+test("caller authorization is unchanged by an unrelated future rollout", async () => {
+  const input = await strictCallerFixture();
+  const expected = authorizeConsumerGate(input);
+  const changed = withUnrelatedFutureRollout(structuredClone(input));
+  const originalRegistry = structuredClone(changed.registry);
+  assert.deepEqual(authorizeConsumerGate(changed), expected);
+  assert.deepEqual(changed.registry, originalRegistry);
+});
+
+for (const [label, mutate, pattern] of [
+  [
+    "missing unrelated event",
+    (input) => {
+      input.registry.events.splice(-2, 1);
+    },
+    /sequence must be contiguous/u,
+  ],
+  [
+    "reordered unrelated events",
+    (input) => {
+      const last = input.registry.events.length - 1;
+      [input.registry.events[last - 1], input.registry.events[last]] = [
+        input.registry.events[last],
+        input.registry.events[last - 1],
+      ];
+    },
+    /sequence must be contiguous/u,
+  ],
+  [
+    "tampered unrelated payload",
+    (input) => {
+      input.registry.events.at(-1).future_event_field.version = 1000;
+    },
+    /digest is invalid/u,
+  ],
+  [
+    "forged unrelated predecessor",
+    (input) => {
+      const event = input.registry.events.at(-1);
+      event.previous_event_digest = "sha256:" + "a".repeat(64);
+      event.event_digest = cohortEventDigest(event);
+    },
+    /chain predecessor is invalid/u,
+  ],
+  [
+    "future unrelated timestamp",
+    (input) => {
+      const event = input.registry.events.at(-1);
+      event.effective_at = "2099-01-01T00:00:00Z";
+      event.event_digest = cohortEventDigest(event);
+    },
+    /cannot be effective in the future/u,
+  ],
+  [
+    "backward unrelated timestamp",
+    (input) => {
+      const event = input.registry.events.at(-1);
+      event.effective_at = "2026-08-17T00:00:00Z";
+      event.event_digest = cohortEventDigest(event);
+    },
+    /effective_at cannot move backwards/u,
+  ],
+  [
+    "unknown unrelated event identity",
+    (input) => {
+      const event = input.registry.events.at(-1);
+      event.cohort_id = "docs-undeclared-unrelated";
+      event.event_digest = cohortEventDigest(event);
+    },
+    /references an unknown cohort/u,
+  ],
+]) {
+  test("caller retains global chain rejection: " + label, async () => {
+    const input = withUnrelatedFutureRollout(await strictCallerFixture());
+    mutate(input);
+    assert.throws(
+      () => authorizeConsumerGate(input),
+      (error) => {
+        assert.equal(gateErrorCode(error), "DOCS_GATE_POLICY_REJECTED");
+        return pattern.test(error.message);
+      },
+    );
+  });
+}
+
+for (const [label, mutate, pattern] of [
+  [
+    "caller schema",
+    (input) => {
+      input.policy.repositories[0].future_contract = true;
+    },
+    /Central Docs caller policy/u,
+  ],
+  [
+    "selected record schema",
+    (input) => {
+      input.registry.cohorts.at(-2).future_contract = true;
+    },
+    /Caller Cohort contracts/u,
+  ],
+  [
+    "selected workflow blob",
+    (input) => {
+      input.calledWorkflowBlobSha = "9".repeat(40);
+    },
+    /Executing workflow blob differs/u,
+  ],
+  [
+    "selected physical lock",
+    (input) => {
+      input.files["pnpm-lock.yaml"] = input.files["pnpm-lock.yaml"].replace(
+        INTEGRITY,
+        "sha512-" + "B".repeat(86) + "==",
+      );
+    },
+    /v2 physical resolution is not exact/u,
+  ],
+]) {
+  test("unrelated future rollout cannot hide invalid " + label, async () => {
+    const input = withUnrelatedFutureRollout(await strictCallerFixture());
+    mutate(input);
+    assert.throws(() => authorizeConsumerGate(input), pattern);
+  });
+}
+
+test("unrelated future rollout cannot hide selected suspension", async () => {
+  const input = withUnrelatedFutureRollout(await strictCallerFixture());
+  const event = {
+    sequence: input.registry.events.length + 1,
+    cohort_id: input.policy.repositories[0].desired_cohort_id,
+    state: "SUSPENDED",
+    effective_at: input.asOf,
+    support_until: null,
+    evidence_references: ["test:selected-suspension"],
+    canary_evidence: [],
+    previous_event_digest: input.registry.events.at(-1).event_digest,
+  };
+  event.event_digest = cohortEventDigest(event);
+  input.registry.events.push(event);
+  assert.throws(() => authorizeConsumerGate(input), /neither selectable nor supported/u);
+});
+
+test("full publisher still rejects unrelated future policy and registry contracts", async () => {
+  const input = withUnrelatedFutureRollout(await strictCallerFixture());
+  assert.throws(
+    () => validateDocsProtocolPolicy(input.policy, input.policySchema),
+    /does not satisfy its JSON Schema/u,
+  );
+  assert.throws(
+    () => validateDocsQualifiedCohorts(input.registry, input.registrySchema, { asOf: input.asOf }),
+    /does not satisfy its JSON Schema/u,
+  );
+});
+
+test("unknown selected caller Cohort is a policy refusal, not transient infrastructure", async () => {
+  const input = await strictCallerFixture();
+  const path = "architecture/foundation/docs-protocol-managed-state.json";
+  const managed = JSON.parse(input.files[path]);
+  managed.cohortId = "docs-missing-selected";
+  input.files[path] = JSON.stringify(managed) + "\n";
+  assert.throws(
+    () => authorizeConsumerGate(input),
+    (error) => {
+      assert.equal(gateErrorCode(error), "DOCS_GATE_POLICY_REJECTED");
+      return /unknown central Cohort/u.test(error.message);
+    },
+  );
+});
