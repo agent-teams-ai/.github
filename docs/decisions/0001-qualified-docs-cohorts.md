@@ -92,10 +92,15 @@ later CI observations.
 18. Admission evidence is live proof, not a self-consistent JSON claim. The
     committed snapshot remains immutable while hosted CI proves it is an ancestor
     of a stable current default-branch HEAD and resolves that HEAD's exact
-    check/workflow run, caller bytes, and managed projection. Canary remediation
-    is serialized before recommendation; a `RECOMMENDED` target may roll out as
-    one parallel, single-target wave with explicit source edges. Suspension
-    remains immediately appendable.
+    check/workflow run, caller bytes, and managed projection. The structural single-wave restriction in `validateDocsProtocolPolicy` is
+    removed; cross-document rollout eligibility remains in
+    `validateDocsGovernanceReferences`. Canary remediation is serialized per
+    desired Cohort before recommendation; a `RECOMMENDED` target may roll out to
+    multiple repositories with explicit source edges. Independent desired
+    Cohorts may progress concurrently, subject to each repository's exact
+    migration edge, target eligibility, and live evidence.
+    Registry appends retain their existing stale-base and hash-chain checks.
+    Suspension remains immediately appendable.
 19. The reusable gate obtains a GitHub OIDC token with a dedicated audience and
     binds `job_workflow_ref` plus `job_workflow_sha` to the exact Cohort-pinned
     controller workflow before checking out validator code. The token is also

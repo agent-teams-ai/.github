@@ -1029,10 +1029,19 @@ void test("inert archive preserves the whole original two-execution proof and cr
   assert.equal(parse(value.state.originalBase.get(AUTHORITY) ?? Buffer.alloc(0))["runtime"], null);
 });
 
-void test("activation still rejects the existing pending Orchestrator wave", async () => {
+void test("staging accepts an independent Runtime target and preserves pending Orchestrator policy", async () => {
   const f = fixture(),
     value = staging(f);
-  await assert.rejects(value.run(), /one desired-Cohort wave/u);
+  const orchestrator = rowFor(parse(f.input.basePolicyBytes), 1310245598);
+  assert.equal(orchestrator["cohort_binding_status"], "rollout_pending");
+  assert.notEqual(orchestrator["desired_cohort_id"], f.entry["desired_cohort_id"]);
+  const result = await value.run();
+  assert.equal(object(result["verification"])["classification"], "authorization_staged");
+  assert.equal(result["qualification"], "unverified");
+  assert.deepEqual(value.state.stagedHead.get(POLICY), f.input.basePolicyBytes);
+  const operationPolicy = value.state.operationFiles.get(POLICY);
+  assert.ok(operationPolicy);
+  assert.deepEqual(rowFor(parse(operationPolicy), 1310245598), orchestrator);
 });
 
 void test("synthetic completed Orchestrator permits only the separate exact Runtime selection operation", async () => {
@@ -1355,9 +1364,11 @@ void test("EF read-only adapters accept only its fixed repository and existing m
   assert.equal(f.calls.length, prior);
 });
 
-void test("EF activation retains the ordinary wave gate until synthetic Orchestrator completion", async () => {
+void test("EF staging accepts independent pending targets and completed Orchestrator", async () => {
   const pending = fixture("ef");
-  await assert.rejects(staging(pending).run(), /one desired-Cohort wave/u);
+  const pendingResult = await staging(pending).run();
+  assert.equal(object(pendingResult["verification"])["classification"], "authorization_staged");
+  assert.equal(pendingResult["qualification"], "unverified");
   const completed = fixture("ef");
   completeOrchestrator(completed);
   const value = staging(completed);
@@ -2143,8 +2154,10 @@ void test("Platform uses the shared five-member target through its own closed au
     object((await archive.run())["verification"])["classification"],
     "incident_archived",
   );
-  const awaitingWave = fixture("platform");
-  await assert.rejects(staging(awaitingWave).run(), /one desired-Cohort wave/u);
+  const independent = fixture("platform");
+  const independentResult = await staging(independent).run();
+  assert.equal(object(independentResult["verification"])["classification"], "authorization_staged");
+  assert.equal(independentResult["qualification"], "unverified");
   const completed = fixture("platform");
   completeOrchestrator(completed);
   const activation = staging(completed);
