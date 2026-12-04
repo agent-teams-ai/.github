@@ -38,7 +38,9 @@ import {
   verifyDocsAdmissionEvidence,
   verifyDocsCohortEvidence,
   verifyInstalledPackageSignatures,
+  verifyPackage,
 } from "./verify-docs-cohort-evidence.mjs";
+import { verifyPortableArtifact, PORTABLE_PRODUCER_ACTION } from "./docs-portable-consumer.ts";
 import {
   validateCohortLifecycleChangedFiles,
   validateEmergencyCohortAppend,
@@ -480,16 +482,16 @@ test("keeps append-only enforcement trusted and bootstrap-aware", () => {
   assert.match(appendOnlyWorkflow, /check-cohort-emergency-append\.mjs/u);
   assert.match(
     appendOnlyWorkflow,
-    /outputs\.mode == 'full'[\s\S]*DOCS_COHORT_PNPM_V1_BIN[\s\S]*install/u,
+    /outputs\.mode == 'full'[\s\S]*DOCS_COHORT_PNPM_CURRENT_BIN[\s\S]*install/u,
   );
   assert.doesNotMatch(appendOnlyWorkflow, /pull_request\.head\.repo/u);
   assert.match(
     appendOnlyWorkflow,
-    /"\$DOCS_COHORT_PNPM_V1_BIN" install --frozen-lockfile --ignore-scripts\s+--ignore-pnpmfile/u,
+    /"\$DOCS_COHORT_PNPM_CURRENT_BIN" install --frozen-lockfile --ignore-scripts\s+--ignore-pnpmfile/u,
   );
   assert.doesNotMatch(
     appendOnlyWorkflow,
-    /"\$DOCS_COHORT_PNPM_V1_BIN" install[\s\S]{0,160}--ignore-workspace/u,
+    /"\$DOCS_COHORT_PNPM_CURRENT_BIN" install[\s\S]{0,160}--ignore-workspace/u,
   );
   assert.match(
     appendOnlyWorkflow,
@@ -509,12 +511,31 @@ test("keeps append-only enforcement trusted and bootstrap-aware", () => {
   );
   assert.match(
     appendOnlyWorkflow,
-    /test "\$\(cd "\$RUNNER_TEMP" && "\$DOCS_COHORT_PNPM_V1_BIN" --version\)" = "11\.18\.0"/u,
+    /test "\$\(cd "\$probe_root" && "\$DOCS_COHORT_PNPM_V1_BIN" --version\)" = "11\.18\.0"/u,
   );
   assert.match(
     appendOnlyWorkflow,
-    /test "\$\(cd "\$RUNNER_TEMP" && "\$DOCS_COHORT_PNPM_V2_BIN" --version\)" = "11\.20\.0"/u,
+    /test "\$\(cd "\$probe_root" && "\$DOCS_COHORT_PNPM_V2_BIN" --version\)" = "11\.20\.0"/u,
   );
+  assert.match(
+    appendOnlyWorkflow,
+    /version: 11\.28\.10[\s\S]*dest: \$\{\{ runner\.temp \}\}\/docs-cohort-pnpm-current/u,
+  );
+  assert.match(
+    appendOnlyWorkflow,
+    /test "\$\(cd "\$probe_root" && "\$DOCS_COHORT_PNPM_CURRENT_BIN" --version\)" = "11\.28\.10"/u,
+  );
+  assert.match(
+    appendOnlyWorkflow,
+    /DOCS_COHORT_PNPM_CURRENT_BIN: \$\{\{ steps\.pnpm-current\.outputs\.bin_dest \}\}\/pnpm/u,
+  );
+  assert.match(appendOnlyWorkflow, /mktemp -d "\$RUNNER_TEMP\/docs-cohort-pnpm-probe\.XXXXXX"/u);
+  assert.match(
+    appendOnlyWorkflow,
+    /manage-package-manager-versions=false.*"\$probe_root\/\.npmrc"/u,
+  );
+  assert.match(appendOnlyWorkflow, /test ! -e "\$probe_root\/package\.json"/u);
+  const pnpmCurrentSetup = appendOnlyWorkflow.indexOf("- id: pnpm-current");
   const pnpmV1Setup = appendOnlyWorkflow.indexOf("- id: pnpm-v1");
   const setupNode = appendOnlyWorkflow.indexOf("uses: actions/setup-node@");
   const pnpmV2Setup = appendOnlyWorkflow.indexOf("- id: pnpm-v2");
@@ -522,17 +543,19 @@ test("keeps append-only enforcement trusted and bootstrap-aware", () => {
   const baseInstall = appendOnlyWorkflow.indexOf("Install trusted base dependencies");
   assert.ok(
     pnpmV1Setup >= 0 &&
-      pnpmV1Setup < setupNode &&
-      setupNode < pnpmV2Setup &&
+      pnpmCurrentSetup >= 0 &&
+      pnpmCurrentSetup < setupNode &&
+      setupNode < pnpmV1Setup &&
+      pnpmV1Setup < pnpmV2Setup &&
       pnpmV2Setup < baseInstall,
-    "setup-node cache resolution must see only v1 pnpm before the separate v2 binary is installed",
+    "setup-node cache resolution uses patched pnpm before historical resolver installation",
   );
-  const pnpmV1SetupStep = appendOnlyWorkflow.slice(pnpmV1Setup, setupNode);
+  const pnpmV1SetupStep = appendOnlyWorkflow.slice(pnpmV1Setup, pnpmV2Setup);
   const pnpmV2SetupStep = appendOnlyWorkflow.slice(pnpmV2Setup, verifyPnpm);
-  assert.doesNotMatch(
+  assert.match(
     pnpmV1SetupStep,
-    /package_json_file:/u,
-    "v1 setup must keep the matching root packageManager authority",
+    /package_json_file: governance\/docs-qualified-cohorts\.schema\.json/u,
+    "historical v1 setup must not read the current root packageManager authority",
   );
   assert.match(
     pnpmV2SetupStep,
@@ -583,7 +606,13 @@ test("keeps admission credentials out of PR-head execution", () => {
   assert.match(admissionWorkflow, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/u);
   assert.match(admissionWorkflow, /pull\.head\.repo\.full_name !==/u);
   assert.match(admissionWorkflow, /Admission changes from forks are not eligible/u);
-  assert.match(admissionWorkflow, /getContent[\s\S]*ref: pull\.head\.sha/u);
+  assert.match(admissionWorkflow, /tree\(pull\.head\.sha\)/u);
+  assert.match(
+    admissionWorkflow,
+    /async function loadHead\(filePath\)[\s\S]*newTree\.get\(filePath\)/u,
+  );
+  assert.match(admissionWorkflow, /github\.rest\.git\.getBlob\([\s\S]*file_sha: entry\.sha/u);
+  assert.match(admissionWorkflow, /digest !== response\.data\.sha \|\| digest !== entry\.sha/u);
   assert.match(
     admissionWorkflow,
     /GH_TOKEN: \$\{\{ secrets\.DOCS_GOVERNANCE_READ_TOKEN \|\| github\.token \}\}/u,
@@ -1702,7 +1731,10 @@ function cohortV2EvidenceFixture(generation = 2) {
   const adapters = verifierAdapters(record, {
     asOf: "2026-08-20T00:00:00Z",
     resolveRuntimeClosure: async (_packages, options) => {
-      assert.deepEqual(options, { cohortGeneration: generation });
+      assert.deepEqual(options, {
+        cohortGeneration: generation,
+        ...(generation === 3 ? { selectedPolicyIdentity: record.policy_identity } : {}),
+      });
       return closure;
     },
     readRuntimeClosureEvidence: async () => closure.source,
@@ -3536,7 +3568,43 @@ test("permits desired/observed staging only across an explicit migration edge", 
       validateDocsGovernanceReferences(staged, exceptions, unauthorized, securityPolicy, {
         asOf: "2026-08-19T04:00:00Z",
       }),
-    /parallel organization-owned rollout wave requires a RECOMMENDED Cohort/u,
+    /Parallel organization-owned rollouts to the same Cohort require a RECOMMENDED Cohort/u,
+  );
+
+  // A distinct qualified target has its own canary budget, not a fleet-wide lock.
+  const independentTarget = structuredClone(successor);
+  independentTarget.cohort_id = "docs-2026-08-19-rc3";
+  independentTarget.canary_repositories = [
+    { repository_id: secondConsumer.repository_id, repository: secondConsumer.repository },
+  ];
+  independentTarget.record_digest = cohortRecordDigest(independentTarget);
+  staged.cohorts.push(independentTarget);
+  appendEvent(independentTarget.cohort_id, "PUBLISHED_UNQUALIFIED", "2026-08-18T04:00:00Z");
+  appendEvent(independentTarget.cohort_id, "VERIFIED", "2026-08-18T05:00:00Z");
+  appendEvent(independentTarget.cohort_id, "COOLDOWN", "2026-08-18T06:00:00Z");
+  appendEvent(independentTarget.cohort_id, "QUALIFIED", "2026-08-19T04:00:00Z");
+  const independent = structuredClone(unauthorized);
+  independent.repositories.find(
+    ({ repository_id }) => repository_id === secondConsumer.repository_id,
+  ).desired_cohort_id = independentTarget.cohort_id;
+  assert.doesNotThrow(() =>
+    validateDocsGovernanceReferences(staged, exceptions, independent, securityPolicy, {
+      asOf: "2026-08-19T04:00:00Z",
+    }),
+  );
+  const wrongCanary = structuredClone(independent);
+  wrongCanary.repositories.find(
+    ({ repository_id }) => repository_id === consumer.repository_id,
+  ).desired_cohort_id = independentTarget.cohort_id;
+  wrongCanary.repositories.find(
+    ({ repository_id }) => repository_id === secondConsumer.repository_id,
+  ).desired_cohort_id = successor.cohort_id;
+  assert.throws(
+    () =>
+      validateDocsGovernanceReferences(staged, exceptions, wrongCanary, securityPolicy, {
+        asOf: "2026-08-19T04:00:00Z",
+      }),
+    /rollout target is not currently selectable/u,
   );
 
   const rollback = structuredClone(policy);
@@ -3655,7 +3723,7 @@ test("allows a parallel rollout wave only after the target is RECOMMENDED", () =
       validateDocsGovernanceReferences(canaryOnly, exceptions, policy, securityPolicy, {
         asOf: canary.effective_at,
       }),
-    /parallel organization-owned rollout wave requires a RECOMMENDED Cohort/u,
+    /Parallel organization-owned rollouts to the same Cohort require a RECOMMENDED Cohort/u,
   );
 });
 
@@ -3817,11 +3885,90 @@ test("generation3 lock-only resolver preserves the three-root pnpm11.20 closure 
       );
       return { stdout: "", stderr: "" };
     },
-    { cohortGeneration: 3, pnpmBinary: "/trusted/pnpm-v2" },
+    {
+      cohortGeneration: 3,
+      selectedPolicyIdentity: f.record.policy_identity,
+      pnpmBinary: "/trusted/pnpm-v2",
+    },
   );
   assert.equal(roots.packageManager, "pnpm@11.20.0");
   assert.equal(Object.keys(roots.devDependencies).length, 3);
   assert.deepEqual(closure, f.closure);
+});
+
+test("policy3.3 closure executes patched physical pnpm with a distinct v2 normalized label", async () => {
+  const f = cohortV2EvidenceFixture(3);
+  const resolverOptions = {
+    cohortGeneration: 3,
+    selectedPolicyIdentity: { ...f.record.policy_identity, version: "3.3.0" },
+    pnpmBinary: "/trusted/pnpm-current",
+  };
+  let versions = 0;
+  let installs = 0;
+  const closure = await resolvePublishedRuntimeClosure(
+    f.record.packages,
+    async (program, args, options) => {
+      assert.equal(program, "/trusted/pnpm-current");
+      if (args[0] === "--version") {
+        versions += 1;
+        if (versions > 1) {
+          const manifest = JSON.parse(await readFile(join(options.cwd, "package.json"), "utf8"));
+          assert.equal(manifest.packageManager, "pnpm@11.28.10");
+          assert.match(
+            await readFile(join(options.cwd, ".npmrc"), "utf8"),
+            /^manage-package-manager-versions=false$/mu,
+          );
+        }
+        return { stdout: "11.28.10\n", stderr: "" };
+      }
+      installs += 1;
+      assert.ok(
+        ["--lockfile-only", "--ignore-scripts", "--ignore-pnpmfile", "--ignore-workspace"].every(
+          (flag) => args.includes(flag),
+        ),
+      );
+      await writeFile(join(options.cwd, "pnpm-lock.yaml"), YAML.stringify(f.lock));
+      return { stdout: "", stderr: "" };
+    },
+    resolverOptions,
+  );
+  assert.equal(versions, 3);
+  assert.equal(installs, 1);
+  assert.equal(closure.authority.package_manager, "pnpm@11.20.0");
+  assert.deepEqual(closure, f.closure);
+  // Synthetic lock equality is not evidence that real CLI outputs are equal.
+  // Reject a historical binary or project-induced/late physical version drift.
+  for (const driftAt of [1, 2, 3]) {
+    let versionCalls = 0;
+    let installCalls = 0;
+    await assert.rejects(
+      resolvePublishedRuntimeClosure(
+        f.record.packages,
+        async (_program, args, options) => {
+          if (args[0] === "--version") {
+            versionCalls += 1;
+            return { stdout: versionCalls === driftAt ? "11.20.0\n" : "11.28.10\n", stderr: "" };
+          }
+          installCalls += 1;
+          await writeFile(join(options.cwd, "pnpm-lock.yaml"), YAML.stringify(f.lock));
+          return { stdout: "", stderr: "" };
+        },
+        resolverOptions,
+      ),
+      /pnpm binary version is not exact|patched pnpm version drifted/u,
+    );
+    assert.equal(installCalls, driftAt === 3 ? 1 : 0);
+  }
+  await assert.rejects(
+    resolvePublishedRuntimeClosure(
+      f.record.packages,
+      async () => {
+        throw new Error("must reject before execution");
+      },
+      { ...resolverOptions, selectedPolicyIdentity: undefined },
+    ),
+    /policy identity/u,
+  );
 });
 
 test("policy schema and governance preserve observed2 through desired3 then truthful rollback2", async () => {
@@ -3923,4 +4070,160 @@ test("policy schema and governance preserve observed2 through desired3 then trut
   assert.equal(row.v3_qualification_coordinates.cohort_schema_version, 2);
   bind(origin, origin, "bound");
   assert.doesNotThrow(check);
+});
+
+function portableProducerAdapters(reconcile) {
+  const record = cohort();
+  const entry = record.packages[1];
+  entry.version = "0.7.1";
+  entry.provenance.registry_attestation_url =
+    "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.1";
+  if (reconcile) entry.provenance.reconciliation = { workflow_run_attempt: 2, release_job_id: 777 };
+  record.packages = [entry];
+  const adapters = verifierAdapters(record);
+  const view = adapters.npmView;
+  adapters.npmView = async (specifier) => ({
+    ...(await view(specifier)),
+    name: entry.name,
+    version: entry.version,
+    engines: { node: ">=26.12.1 <27" },
+  });
+  const jobs = adapters.getWorkflowAttemptJobs;
+  adapters.getWorkflowAttemptJobs = async (...args) =>
+    (await jobs(...args)).map((job) => ({
+      ...job,
+      run_id: 123,
+      conclusion: reconcile && args[2] === 1 ? "failure" : "success",
+      steps: [
+        {
+          name: `Run actions/checkout@${"b".repeat(40)}`,
+          status: "completed",
+          conclusion: "success",
+        },
+        {
+          name: `Run ${PORTABLE_PRODUCER_ACTION}`,
+          status: "completed",
+          conclusion: "success",
+        },
+      ],
+    }));
+  adapters.getLatestWorkflowRun = async () =>
+    adapters.getWorkflowRun("agent-teams-ai/engineering-foundation", 123, 2);
+  adapters.isCommitAncestor = async () => true;
+  adapters.getRepositoryTree = async () => ({
+    truncated: false,
+    tree: [
+      { path: ".changeset", type: "tree", mode: "040000" },
+      { path: ".changeset/README.md", type: "blob", mode: "100644" },
+      { path: ".changeset/config.json", type: "blob", mode: "100644" },
+      ...[
+        "scripts/public-docs-release-e2e.mjs",
+        "scripts/public-docs-install-e2e.mjs",
+        "scripts/registry-install-policy.mjs",
+        "scripts/release-publish.mjs",
+        "scripts/publishable-packages.mjs",
+        "scripts/release-publish-registry-version.mjs",
+      ].map((path) => ({ path, type: "blob", mode: "100644", sha: "b".repeat(40) })),
+    ],
+  });
+  adapters.readRepositoryFile = async (_repo, path, revision) => {
+    assert.ok(
+      revision === "1".repeat(40) || revision === "3cdb6dae33772e3c8623432c5764da69bea5484a",
+    );
+    const files = {
+      "package.json": {
+        scripts: {
+          "release:publish":
+            "pnpm build && node scripts/release-publish.mjs && pnpm public-docs-release:e2e",
+          "public-docs-release:e2e": "node scripts/public-docs-release-e2e.mjs",
+        },
+      },
+      "packages/docs-protocol/package.json": { name: entry.name, version: entry.version },
+      "packages/docs-protocol-mcp/package.json": {
+        name: "@agent-teams/docs-protocol-mcp",
+        version: "0.2.14",
+      },
+      "architecture/foundation/open-source-docs-release.json": {
+        schemaVersion: 1,
+        registry: "https://registry.npmjs.org/",
+        packages: { cli: { name: entry.name }, mcp: { name: "@agent-teams/docs-protocol-mcp" } },
+      },
+      ".github/workflows/release.yml": {
+        jobs: {
+          release: {
+            steps: [
+              { uses: `actions/checkout@${"b".repeat(40)}` },
+              {
+                uses: PORTABLE_PRODUCER_ACTION,
+                with: { publish: "pnpm release:publish" },
+              },
+            ],
+          },
+        },
+      },
+    };
+    assert.ok(Object.hasOwn(files, path));
+    return Buffer.from(JSON.stringify(files[path]));
+  };
+  return {
+    entry,
+    adapters,
+    execute: () =>
+      verifyPortableArtifact(
+        { name: entry.name, version: entry.version, integrity: entry.integrity },
+        {
+          ...adapters,
+          verifyPackage: (publication, audit) => verifyPackage(publication, adapters, audit),
+        },
+      ),
+  };
+}
+
+test("portable artifact reuse invokes retained exact provenance and attempt verification", async () => {
+  for (const reconciliation of [false, true]) {
+    const fixture = portableProducerAdapters(reconciliation);
+    const result = await fixture.execute();
+    assert.equal(result.publication.provenance.workflow_run_attempt, 1);
+    assert.equal(result.qualificationAttempt, reconciliation ? 2 : 1);
+    assert.equal(
+      result.publication.provenance.reconciliation?.release_job_id,
+      reconciliation ? 777 : undefined,
+    );
+  }
+});
+
+test("portable reuse cannot weaken retained signature, protected source or run binding", async () => {
+  for (const mutation of [
+    (f) => {
+      f.adapters.fetchJson = async () => ({ attestations: [] });
+    },
+    (f) => {
+      f.adapters.getDefaultBranch = async () => ({ protected: false });
+    },
+    (f) => {
+      f.adapters.isDefaultBranchAncestor = async () => false;
+    },
+    (f) => {
+      const read = f.adapters.getWorkflowRun;
+      f.adapters.getWorkflowRun = async (...args) => ({
+        ...(await read(...args)),
+        path: ".github/workflows/unqualified.yml",
+      });
+    },
+    (f) => {
+      const read = f.adapters.getWorkflowRun;
+      f.adapters.getWorkflowRun = async (...args) => ({ ...(await read(...args)), run_attempt: 9 });
+    },
+    (f) => {
+      const read = f.adapters.getWorkflowRun;
+      f.adapters.getWorkflowRun = async (...args) => ({
+        ...(await read(...args)),
+        head_sha: "9".repeat(40),
+      });
+    },
+  ]) {
+    const fixture = portableProducerAdapters(true);
+    mutation(fixture);
+    await assert.rejects(fixture.execute());
+  }
 });

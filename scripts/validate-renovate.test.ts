@@ -46,7 +46,7 @@ async function disposable(t: TestContext): Promise<string> {
 }
 
 void test("pnpm 11 reads the actual engine, peer and exact-save policies from workspace YAML", async () => {
-  assert.equal((await pnpm(["--version"])).stdout.trim(), "11.18.0");
+  assert.equal((await pnpm(["--version"])).stdout.trim(), "11.28.10");
   for (const cwd of [repository, tool]) {
     for (const setting of ["engineStrict", "strictPeerDependencies", "saveExact"]) {
       const result = await pnpm(["config", "get", setting], cwd);
@@ -118,7 +118,7 @@ void test("check-time dependency drift fails without an implicit installation", 
     name: "missing-bootstrap-witness",
     version: "0.0.0",
     private: true,
-    packageManager: "pnpm@11.18.0",
+    packageManager: "pnpm@11.28.10",
     scripts: { proof: "node -e \"throw Error('must not run')\"" },
     dependencies: { "dependency-drift-witness": "file:./dependency" },
   };
@@ -188,7 +188,7 @@ void test("real incompatible dependency rejects only when the adopted engine pol
       name: "engine-policy-witness",
       version: "0.0.0",
       private: true,
-      packageManager: "pnpm@11.18.0",
+      packageManager: "pnpm@11.28.10",
       dependencies: { "incompatible-engine-witness": "file:./incompatible" },
     }),
   );

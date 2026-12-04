@@ -356,7 +356,7 @@ test("v8 binds base checkout and native tools and its actual command propagates 
   });
   assert.equal(
     steps.find((step) => step.uses?.startsWith("pnpm/action-setup@")).with.version,
-    "11.18.0",
+    "11.28.10",
   );
   assert.equal(
     steps.find((step) => step.uses?.startsWith("actions/setup-node@")).with["node-version"],

@@ -29,7 +29,7 @@
   },
   "toolchain": {
     "node": "26.11.1",
-    "pnpm": "11.18.0",
+    "pnpm": "11.28.10",
     "package": "stack-toolchain",
     "configPath": "toolchain.config.json",
     "dependencyPath": "devDependencies.stack-toolchain"
@@ -70,7 +70,12 @@
       "scripts/docs-b304-policy-types.ts",
       "scripts/docs-b304-policy-transition.ts",
       "scripts/docs-b304-policy-fixtures.ts",
-      "scripts/docs-b304-policy-transition.test.ts"
+      "scripts/docs-b304-policy-transition.test.ts",
+      "scripts/docs-caller-applicability.ts",
+      "scripts/docs-caller-applicability.test.ts",
+      "scripts/docs-data-parsers.ts",
+      "scripts/docs-portable-consumer.ts",
+      "scripts/docs-portable-consumer.test.ts"
     ],
     "compilerManifest": "stack-toolchain/toolchain-manifest.json"
   },
