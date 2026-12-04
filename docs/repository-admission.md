@@ -301,9 +301,9 @@ The bounded current adapter recognizes either exact development graph below
 with root Foundation schema 3 and quality source-coverage schema 5:
 
 | Engineering Foundation | Feature Module Standard tooling | Stack Toolchain |
-| --- | --- | --- |
-| `4.0.2` | `0.4.3` | `0.3.1` |
-| `4.0.3` | `0.4.4` | `0.4.0` |
+| ---------------------- | ------------------------------- | --------------- |
+| `4.0.2`                | `0.4.3`                         | `0.3.1`         |
+| `4.0.3`                | `0.4.4`                         | `0.4.0`         |
 
 The retained legacy configuration and reviewed Stack 0.1.1 contract remain
 unchanged.
@@ -405,28 +405,72 @@ repositories, truncated trees, unsafe blob modes, content identity mismatches or
 movement during a configuration observation fail the audit. A local fixture
 cannot establish that a real credential sees the complete private inventory.
 
-## Docs Protocol modes
-
-For ordinary repository documentation, use the
-[portable Docs Protocol](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/open-source-docs-protocol.md)
-with a repository-owned profile and checks in the existing native CI route.
-Choose an exact compatible, artifact-qualified package version, retain package
-provenance and the native lockfile, and exercise the actual documented workflow
-with appropriate positive and rejecting cases. The portable route does not
-require a per-repository Cohort admission or waiting for the single central
-`RECOMMENDED` version. Each repository owns its compatible update.
-
-Use the managed organization mode below where centralized policy enforcement
-and admission evidence are required. Existing managed consumers retain their
-current bindings and mandatory checks until the owner qualifies a replacement
-and explicitly migrates them. Choosing portable mode for a new repository does
-not remove its other bootstrap, identity or engineering requirements, and this
-document does not change executable policy or required-check settings.
-
 ## Admission contract
 
-This contract applies to managed organization admission. It is separate from
-the portable repository-local documentation route above. The repository owner must:
+Ordinary documentation authoring uses the released
+[portable Docs Protocol](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/open-source-docs-protocol.md)
+and the repository's own semantic checks. This does not remove applicable
+bootstrap, identity or engineering requirements. Managed Cohort installation,
+migration, promotion and restoration are separate opt-in operations. An existing managed
+consumer changes its ordinary gate only through the qualified replacement and
+explicit local adoption below; changing guidance alone does not retire its
+installed caller or required check.
+
+### Ordinary authoring and independent package versions
+
+The inputless `.github/workflows/docs-protocol-authoring.yml` successor retains
+the required result `docs-protocol / docs-protocol-check`. Its authenticated
+registration uses the existing repository ID/name, active organization ownership,
+profile path and required consumer role. The exact canonical caller is rendered
+by `node scripts/verify-docs-consumer-gate.mjs render-portable-caller <source-sha>`.
+The called workflow must be an immutable ancestor of the protected controller
+default branch, with the same current workflow bytes. No consumer-controlled
+workflow input or failed managed-check fallback selects this route.
+
+The consumer pins one stable exact Docs development dependency and its native
+pnpm lock. The trusted job installs that coordinate separately from consumer
+configuration, with scripts and pnpm hooks disabled. It verifies the installed
+SRI, cryptographic npm provenance, protected producer source and original release
+attempt. A failed publishing attempt needs its real later successful
+reconciliation; the original signed attempt remains unchanged. The successful
+producer release job must execute the source-owned publish route ending in the
+public Docs install/CLI/MCP E2E, with both stable public target packages present.
+Fresh exact npm metadata must still expose the same artifact without deprecation.
+This reuses Engineering Foundation's release qualification and withdrawal owner;
+it creates no second version registry or expiring Actions-log requirement.
+
+The current `RECOMMENDED` package coordinate is the setup default. Another exact
+producer-qualified release may be used when its engines and inert profile are
+compatible and the actual checks pass. Ordinary authoring needs no desired or
+observed Cohort change, named managed canary, or managed generation migration.
+The trusted released CLI validates the real repository with a complete catalog;
+the separate non-OIDC job runs its existing `pnpm docs:protocol:check`. Invalid
+metadata, unresolved references, incompatible profiles, missing producer proof
+or failed native semantics keep the required result unsuccessful.
+
+For an existing managed consumer, first qualify and install the complete
+controller source replacement using the existing source/evidence owners. Keep
+live v2 registration and all old readers unchanged during that code-only step.
+Then review a local adoption against its fresh default branch: retain exact
+managed records and receipts as historical evidence, retire their active caller
+binding, prove that no effective managed recovery authority is active, and keep
+the existing authoring and migration negative controls. Update assertions and
+agent guidance to identify the current ordinary caller and any retained managed
+test fixture honestly. Pin the qualified ordinary caller, execute the actual
+native checks, and read back resulting-main checks and enforcement. Every
+currently enforced required context remains required through replacement; any
+existing enforcement gap needs its own explicit owner action and readback.
+
+The admission observer verifies an exact current ordinary caller and all four
+successful capability jobs independently of the historical managed snapshot.
+It does not rewrite that snapshot or label it current managed qualification.
+Future compatible Docs versions need their normal local pin/lock update and
+actual checks, without a new fleet admission ceremony. Managed operations keep
+their own lifecycle authority and the contract below.
+
+### Managed Cohort operations
+
+For explicit managed adoption, the repository owner must:
 
 1. select the current `RECOMMENDED` Qualified Cohort from
    `governance/docs-qualified-cohorts.json`, never an independent npm tag;
@@ -516,11 +560,13 @@ or fine-grained token with repository metadata, Contents read, Actions read,
 and Checks read permissions only. Missing or inaccessible private-repository
 scope fails closed; no secret value is committed.
 
-Before recommendation, only one organization-owned canary may be
-`rollout_pending`. After the target reaches `RECOMMENDED`, multiple consumers
-may form one parallel rollout wave when every row has the same desired Cohort
-and an explicit upgrade edge from its observed Cohort. Mixed-target waves fail
-closed. A central suspension may temporarily coexist with fleet rows still
+Before recommendation, only one organization-owned canary per desired Cohort
+may be `rollout_pending`. Once that target reaches `RECOMMENDED`, multiple
+consumers may select it with explicit upgrade edges from their observed Cohorts.
+Independent desired Cohorts may progress concurrently, subject to each target's
+eligibility and each repository's migration edge and live evidence.
+
+A central suspension may temporarily coexist with fleet rows still
 observing that Cohort; this is explicit remediation state, while consumer gates
 fail closed.
 
@@ -654,11 +700,14 @@ other required checks; use the owner merge guard, restore exact original
 protection immediately, and verify full main CI. This check cannot authorize
 its own installation, modification or a rollback.
 
-Renovate cannot propose Foundation or Docs Protocol independently. Their exact
-pair changes only through a centrally qualified Cohort proposal with an explicit
-upgrade or rollback edge.
+For active managed installations, Renovate cannot change the Foundation/Docs
+pair independently; it changes through a centrally qualified Cohort proposal
+with an explicit upgrade or rollback edge. An explicitly adopted ordinary
+authoring consumer may update its portable Docs pin and lock independently under
+the producer and native-check contract above. Foundation adoption remains owned
+by that repository's separate quality and architecture contracts.
 
-Before any consumer rollout, publish and live-verify the first real Cohort,
+Before any managed consumer rollout, publish and live-verify the first real Cohort,
 append its lifecycle events, update each caller to the required exact inputs and
 reviewed workflow revision, and record desired/observed admission evidence.
 There is no organization write controller or continuous compliance claim in

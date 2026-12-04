@@ -6,7 +6,7 @@ export interface DocsManagedRuntime {
   readonly pnpm: ">=11.17.0 <12";
   readonly qualificationRuntime: Readonly<{
     nodeVersion: "26.11.1" | "26.12.1";
-    pnpmVersion: "11.20.0" | "11.24.0";
+    pnpmVersion: "11.20.0" | "11.24.0" | "11.28.10";
     platform: "linux";
     architecture: "x64";
   }>;
@@ -49,6 +49,18 @@ const OFFLINE_POLICY_RUNTIME: DocsManagedRuntime = Object.freeze({
   }),
 });
 
+const PATCHED_OFFLINE_POLICY_RUNTIME: DocsManagedRuntime = Object.freeze({
+  selectedLane: "node-26-managed-qualified",
+  node: ">=26.12.1 <27",
+  pnpm: ">=11.17.0 <12",
+  qualificationRuntime: Object.freeze({
+    nodeVersion: "26.12.1",
+    pnpmVersion: "11.28.10",
+    platform: "linux",
+    architecture: "x64",
+  }),
+});
+
 /** Select only an explicit published-policy identity; runtime ranges are not selectors. */
 export function docsCohortV3Runtime(identity: unknown): DocsManagedRuntime {
   assert.ok(
@@ -76,6 +88,8 @@ export function docsCohortV3Runtime(identity: unknown): DocsManagedRuntime {
       return PATCHED_RUNTIME;
     case "3.2.0":
       return OFFLINE_POLICY_RUNTIME;
+    case "3.3.0":
+      return PATCHED_OFFLINE_POLICY_RUNTIME;
     default:
       throw new Error("Cohort v3 policy identity version is not admitted.");
   }
@@ -85,7 +99,7 @@ export function docsCohortV3Runtime(identity: unknown): DocsManagedRuntime {
 export function docsQualificationPnpmVersion(
   qualificationProfile: unknown,
   selectedPolicyIdentity?: unknown,
-): "11.18.0" | "11.20.0" | "11.24.0" {
+): "11.18.0" | "11.20.0" | "11.24.0" | "11.28.10" {
   switch (qualificationProfile) {
     case "none":
     case "legacy":

@@ -5,6 +5,12 @@ import test from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { compileFunction } from "node:vm";
 import { verifyRecoveryIncident } from "./docs-legacy-admission-recovery.mjs";
+import {
+  portableCallerRevision,
+  portableDocsCaller,
+  verifyPortableAdmissionExecution,
+  PORTABLE_DOCS_WORKFLOW,
+} from "./docs-portable-consumer.ts";
 
 // Execute the actual admission functions without installing unrelated Renovate
 // dependencies. Lifecycle/schema validation is an injected boundary here; the
@@ -35,6 +41,9 @@ const makeVerifier = compileFunction(
     "isDeepStrictEqual",
     "qualifiedCohortProjection",
     "verifyRecoveryIncident",
+    "portableCallerRevision",
+    "verifyPortableAdmissionExecution",
+    "PORTABLE_DOCS_WORKFLOW",
   ],
 );
 const digest = (bytes) => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
@@ -218,6 +227,9 @@ function fixture() {
     isDeepStrictEqual,
     (_registry, id) => targetProjection(id),
     verifyRecoveryIncident,
+    portableCallerRevision,
+    verifyPortableAdmissionExecution,
+    PORTABLE_DOCS_WORKFLOW,
   );
   return {
     entry,
@@ -250,6 +262,130 @@ for (const binding of ["a", "b"]) {
     assert.deepEqual(f.entry, before);
   });
 }
+
+function ordinaryFixture() {
+  const f = fixture();
+  const controller = "agent-teams-ai/.github";
+  const sourceRevision = "c".repeat(40);
+  const controllerHead = "d".repeat(40);
+  const callerPath = ".github/workflows/docs-protocol.yml";
+  const originalRead = f.adapters.readRepositoryFile;
+  const originalRun = f.adapters.getWorkflowRun;
+  const originalChecks = f.adapters.getCheckRuns;
+  const originalRepository = f.adapters.getRepository;
+  f.entry.caller_workflow_path = callerPath;
+  f.evidence.caller_workflow_path = callerPath;
+  f.adapters.getRepository = async (repository) =>
+    repository === controller
+      ? {
+          id: 1316243981,
+          full_name: controller,
+          default_branch: "main",
+          archived: false,
+          disabled: false,
+        }
+      : originalRepository(repository);
+  f.adapters.getDefaultBranch = async () => ({ protected: true, commit: { sha: controllerHead } });
+  f.adapters.getDefaultBranchHead = async (repository) =>
+    repository === controller ? controllerHead : f.current;
+  f.adapters.readRepositoryFile = async (repository, path, revision) => {
+    if (repository === controller) return Buffer.from("reviewed ordinary workflow\n");
+    if (revision === f.current) {
+      assert.equal(
+        path,
+        callerPath,
+        "Ordinary observation must not reinterpret historical managed state as current.",
+      );
+      return Buffer.from(portableDocsCaller(sourceRevision));
+    }
+    return originalRead(repository, path, revision);
+  };
+  f.adapters.getCheckRuns = async (repository, revision) =>
+    (await originalChecks(repository, revision)).map((check) => ({
+      ...check,
+      status: "completed",
+    }));
+  f.adapters.getWorkflowRun = async (repository, id) => {
+    const run = await originalRun(repository, id);
+    return id === 22
+      ? {
+          ...run,
+          html_url: `https://github.com/${f.entry.repository}/actions/runs/22`,
+          referenced_workflows: [
+            {
+              sha: sourceRevision,
+              path: `${controller}/${PORTABLE_DOCS_WORKFLOW}@${sourceRevision}`,
+            },
+          ],
+        }
+      : run;
+  };
+  const steps = {
+    "trusted-authorize": [
+      "Resolve trusted controller snapshot and called-workflow identity",
+      "Authorize exact consumer snapshot without executing consumer code",
+    ],
+    "trusted-structural": [
+      "Bind checkout bytes to central authorization",
+      "Confirm current controller authority stayed stable through structural validation",
+    ],
+    "trusted-qualification": [
+      "Verify portable native lock and producer qualification",
+      "Run released portable Docs validation without credentials",
+      "Confirm current controller authority stayed stable through qualification",
+    ],
+    "docs-protocol-check": [
+      "Install consumer dependencies in the untrusted context",
+      "Run repository semantic documentation gate",
+    ],
+  };
+  f.adapters.getWorkflowJobs = async () =>
+    Object.entries(steps).map(([role, names], index) => ({
+      id: index === 3 ? 12 : 101 + index,
+      run_id: 22,
+      run_attempt: 1,
+      head_sha: f.current,
+      name: `docs-protocol / ${role}`,
+      status: "completed",
+      conclusion: "success",
+      html_url: `https://github.com/${f.entry.repository}/actions/runs/22/job/${index === 3 ? 12 : 101 + index}`,
+      steps: names.map((name) => ({ name, status: "completed", conclusion: "success" })),
+    }));
+  return f;
+}
+
+test("current ordinary admission preserves historical managed evidence and the live v2 row", async () => {
+  const f = ordinaryFixture();
+  const before = structuredClone(f.entry);
+  const report = await f.execute();
+  assert.deepEqual(report.historical_verified, [123]);
+  assert.deepEqual(report.current_verified, [
+    { repository_id: 123, revision: f.current, validation: "portable" },
+  ]);
+  assert.deepEqual(report.recovery_pending, []);
+  assert.deepEqual(f.entry, before);
+});
+
+test("ordinary observer rejects a missing real qualification step without managed fallback", async () => {
+  const f = ordinaryFixture();
+  const getJobs = f.adapters.getWorkflowJobs;
+  f.adapters.getWorkflowJobs = async (...args) =>
+    (await getJobs(...args)).map((job) => ({
+      ...job,
+      steps: job.steps.filter(
+        (step) => step.name !== "Verify portable native lock and producer qualification",
+      ),
+    }));
+  await assert.rejects(f.execute, /Ordinary required step did not actually succeed/u);
+});
+
+test("ordinary observer rejects controller movement during final readback", async () => {
+  const f = ordinaryFixture();
+  const getHead = f.adapters.getDefaultBranchHead;
+  f.adapters.getDefaultBranchHead = async (repository) =>
+    repository === "agent-teams-ai/.github" ? "e".repeat(40) : getHead(repository);
+  await assert.rejects(f.execute, /controller authority changed/u);
+});
 
 const negatives = {
   "unrelated target": (f) => f.setCurrent("c"),
