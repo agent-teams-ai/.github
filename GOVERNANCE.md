@@ -376,20 +376,41 @@ Before the plugin merge, independently read the authenticated User/777genius,
 the live open non-draft User/777genius PR, its exact reviewed head and base,
 and the complete head-bound source commit list. Apply the same owner-only
 source identity rules as the CLI guard; preserve external contributions through
-the contributor-preserving flow. The ordinary route requires successful checks
-on that head. An owner PR-only exception is usable only after its compatible
-policy and source are qualified and the exact grant is installed and read back,
-within the assigned delivery scope described by the native owner delivery
-route. Both routes require no unresolved blocking review findings. Never merge
-Bot staging PRs.
+the contributor-preserving flow.
+
+Choose the merge path from the **live target repository ruleset**, not from a
+generic assumption that every PR needs another human reviewer:
+
+- **Ordinary protected route:** use it when the required approval can be
+  supplied by an eligible reviewer and all required checks on the exact head
+  have succeeded.
+- **Existing owner ruleset bypass:** when the authenticated owner is explicitly
+  listed as a bypass actor in the live ruleset, the PR is authored by that same
+  owner, and the owner explicitly directs the merge, the agent may use the
+  connected GitHub plugin's merge operation to exercise that already-configured
+  owner authority. This is not an independent approval and must never be
+  recorded as one. Do not ask the owner to add a second maintainer merely to
+  approve the owner's own PR when the existing ruleset already grants the owner
+  this bypass.
+- **Owner PR-only source-delivery grant:** this is a separate, narrower mechanism
+  for the native delivery workflow. Use it only after its compatible policy and
+  source are qualified and the exact grant is installed and read back, within
+  the assigned delivery scope described by the native owner delivery route.
+
+For every path, first complete exact-head self-review, verify source identity,
+all required status checks, and zero unresolved blocking findings. The owner
+ruleset bypass may waive only the approval restriction that GitHub actually
+allows that bypass actor to waive; it is not permission to ignore failed,
+pending, missing or stale required checks, source identity, release gates,
+external-contributor authorship, or task scope. Never merge Bot staging PRs.
 
 Use squash with `expected_head_sha` set to the full reviewed head SHA and an
 explicit Conventional Commit title and complete body including issue references.
-Keep branch protection and required checks unchanged during the merge. Do not
-invent or broaden a bypass; the conditional native owner route above is the only
-exception described here and does not relax source identity or release gates.
-The plugin may let GitHub select the final author email when it cannot set it.
-Prefer the canonical owner email, but this missing input does not prevent merge.
+Keep branch protection, rulesets and required checks unchanged during the merge.
+Do not create, broaden or persist a bypass; use only the exact owner bypass
+already present in the freshly read ruleset. The plugin may let GitHub select the
+final author email when it cannot set it. Prefer the canonical owner email, but
+this missing input does not prevent merge.
 
 Afterward independently read the merged PR and actual final commit. Verify
 merged state, author account, raw author/email, committer, exact message and
