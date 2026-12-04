@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import test from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import {
   B304_POLICY_AUTHORITY_PATH as AUTHORITY,
   B304_POLICY_BOUND_TARGET,
-  B304_POLICY_EF_BOUND_TARGET,
-  B304_POLICY_ORCH_BOUND_TARGET,
   B304_POLICY_PROOF_PATHS,
   createB304PolicyTransitionOwner,
   isB304PolicyTransitionSource,
@@ -23,8 +27,7 @@ import {
   EXCEPTIONS,
   LEGACY,
   RUNNER,
-  EF_REGISTRY_SOURCE,
-  ORCH_REGISTRY_SOURCE,
+  COMMON_REGISTRY_SOURCE,
   blob,
   digest,
   encode,
@@ -76,19 +79,19 @@ async function rejectAuthority(
 void test("production binding matches the qualified source and refuses supplied targets", async () => {
   const binding = B304_POLICY_BOUND_TARGET;
   assert.ok(binding);
-  const registry = parse(git(REGISTRY, "14a30449f4dc9736fd680b62aa3ea86567cc10e5"));
+  const registry = parse(git(REGISTRY, COMMON_REGISTRY_SOURCE));
   const cohort = rows(registry["cohorts"])
     .map(object)
-    .filter((row) => row["cohort_id"] === "docs-2026-11-29-runtime-token-v3");
+    .filter((row) => row["cohort_id"] === "docs-2026-12-03-managed-recovery-v3");
   const qualification = rows(registry["events"])
     .map(object)
     .filter(
       (row) =>
-        row["cohort_id"] === "docs-2026-11-29-runtime-token-v3" && row["state"] === "QUALIFIED",
+        row["cohort_id"] === "docs-2026-12-03-managed-recovery-v3" && row["state"] === "QUALIFIED",
     );
   assert.deepEqual(cohort, [binding.cohort]);
   assert.deepEqual(qualification, [binding.qualified_event]);
-  for (const slot of ["runtime", "token"] as const) {
+  for (const slot of ["runtime", "token", "ef", "orch", "platform"] as const) {
     const f = fixture(slot);
     await assert.rejects(prepareB304PolicyTransition(f.input), /exact source-defined target/u);
     await assert.rejects(createB304PolicyTransitionOwner(null).prepare(f.input), /UNBOUND/u);
@@ -110,7 +113,14 @@ void test("absent and exactly inert installed authority mint no recovery closure
   f.overrides.set(BASE + ":" + AUTHORITY, null);
   assert.equal(await f.owner.prepare(f.input), undefined);
   f.overrides.delete(BASE + ":" + AUTHORITY);
-  f.setAuthority({ schema_version: 1, runtime: null, token: null, ef: null, orch: null });
+  f.setAuthority({
+    schema_version: 1,
+    runtime: null,
+    token: null,
+    ef: null,
+    orch: null,
+    platform: null,
+  });
   assert.equal(await f.owner.prepare(f.input), undefined);
   assert.equal(await prepareB304PolicyTransition(f.input), undefined);
   assert.equal(
@@ -1019,10 +1029,19 @@ void test("inert archive preserves the whole original two-execution proof and cr
   assert.equal(parse(value.state.originalBase.get(AUTHORITY) ?? Buffer.alloc(0))["runtime"], null);
 });
 
-void test("activation still rejects the existing pending Orchestrator wave", async () => {
+void test("staging accepts an independent Runtime target and preserves pending Orchestrator policy", async () => {
   const f = fixture(),
     value = staging(f);
-  await assert.rejects(value.run(), /one desired-Cohort wave/u);
+  const orchestrator = rowFor(parse(f.input.basePolicyBytes), 1310245598);
+  assert.equal(orchestrator["cohort_binding_status"], "rollout_pending");
+  assert.notEqual(orchestrator["desired_cohort_id"], f.entry["desired_cohort_id"]);
+  const result = await value.run();
+  assert.equal(object(result["verification"])["classification"], "authorization_staged");
+  assert.equal(result["qualification"], "unverified");
+  assert.deepEqual(value.state.stagedHead.get(POLICY), f.input.basePolicyBytes);
+  const operationPolicy = value.state.operationFiles.get(POLICY);
+  assert.ok(operationPolicy);
+  assert.deepEqual(rowFor(parse(operationPolicy), 1310245598), orchestrator);
 });
 
 void test("synthetic completed Orchestrator permits only the separate exact Runtime selection operation", async () => {
@@ -1126,31 +1145,25 @@ void test("revoked slots cannot be cleared, reused or reactivated and active gra
   }
 });
 
-void test("EF source binding is the complete genuine stable37 record and original qualification", () => {
-  const registry = parse(git(REGISTRY, EF_REGISTRY_SOURCE));
-  const cohort = rows(registry["cohorts"])
-    .map(object)
-    .find((row) => row["cohort_id"] === "docs-2026-11-29-stable37");
-  const qualified = rows(registry["events"])
-    .map(object)
-    .find((row) => row["cohort_id"] === "docs-2026-11-29-stable37" && row["state"] === "QUALIFIED");
-  assert.deepEqual(B304_POLICY_EF_BOUND_TARGET, { cohort, qualified_event: qualified });
+void test("the common binding keeps the genuine five-member policy3.3 qualification", () => {
   assert.equal(
-    B304_POLICY_EF_BOUND_TARGET.cohort["record_digest"],
-    "sha256:fa6937ad34db0433252e7ba259fb80549b12dd6cdfbfa5f6828681dac1a0d430",
+    B304_POLICY_BOUND_TARGET.cohort["record_digest"],
+    "sha256:dfcfdfb372460ef30c42a817eb7a3b16a0d0e7fcb13084744dbb839663d07c72",
   );
   assert.equal(
-    B304_POLICY_EF_BOUND_TARGET.qualified_event["event_digest"],
-    "sha256:5c294164f8fa69c52ce3cc3a3d6749b86dfa053cc497cb4341549f07843a7c48",
+    B304_POLICY_BOUND_TARGET.qualified_event["event_digest"],
+    "sha256:2a75dde946ddb535814b92f71ae046965c773d05193a68b74418d1963d5ca77f",
   );
-  assert.deepEqual(B304_POLICY_EF_BOUND_TARGET.cohort["canary_repositories"], [
-    { repository_id: 1333298097, repository: "agent-teams-ai/extension-foundation" },
-  ]);
-  assert.throws(
-    () => createB304PolicyTransitionOwner(B304_POLICY_EF_BOUND_TARGET),
-    /canary/u,
-    "an EF target cannot be injected into the Runtime/Token factory input",
+  assert.deepEqual(
+    rows(B304_POLICY_BOUND_TARGET.cohort["canary_repositories"])
+      .map(object)
+      .map((member) => Number(member["repository_id"]))
+      .toSorted((left, right) => left - right),
+    [1310245598, 1314129620, 1319378484, 1333298097, 1348461381],
   );
+  const wrongMembership = structuredClone(B304_POLICY_BOUND_TARGET);
+  rows(wrongMembership.cohort["canary_repositories"]).pop();
+  assert.throws(() => createB304PolicyTransitionOwner(wrongMembership), /canary/u);
 });
 
 void test("synthetic EF recovery uses its own source target while both other authority slots stay null", async () => {
@@ -1166,7 +1179,7 @@ void test("synthetic EF recovery uses its own source target while both other aut
         row["conclusion"] === "failure" && !string(row["name"]).startsWith("docs-protocol / "),
     ),
   );
-  const capability = await prepareB304PolicyTransition(f.input);
+  const capability = await f.owner.prepare(f.input);
   assert.ok(capability);
   const pending = await capability.verify(f.entry, f.head, f.adapters);
   assert.equal(pending.repository_id, 1333298097);
@@ -1184,19 +1197,14 @@ void test("synthetic EF recovery uses its own source target while both other aut
   await assert.rejects(capability.finalize(report, f.execution), /consumed/u);
 });
 
-void test("EF and Runtime/Token target identities cannot cross their closed slots", async () => {
-  const ef = fixture("ef");
-  const runtime = fixture();
-  editAuthority(ef, (document) => {
-    object(object(document["ef"])["operation"])["target"] = runtime.binding;
-  });
-  await assert.rejects(ef.owner.prepare(ef.input), /canary/u);
-  for (const slot of ["runtime", "token"] as const) {
+void test("a shared target never permits authority to cross its closed source slot", async () => {
+  for (const slot of ["runtime", "token", "ef", "orch", "platform"] as const) {
     const f = fixture(slot);
     editAuthority(f, (document) => {
-      object(object(document[slot])["operation"])["target"] = B304_POLICY_EF_BOUND_TARGET;
+      document[slot === "runtime" ? "token" : "runtime"] = document[slot];
+      document[slot] = null;
     });
-    await assert.rejects(f.owner.prepare(f.input), /canary/u);
+    await assert.rejects(f.owner.prepare(f.input), /fixed authority slot/u);
   }
 });
 
@@ -1254,7 +1262,7 @@ void test("synthetic EF still permits only its exact four-field desired selectio
   assert.deepEqual(f.entry, {
     ...before,
     cohort_binding_status: "rollout_pending",
-    desired_cohort_id: "docs-2026-11-29-stable37",
+    desired_cohort_id: "docs-2026-12-03-managed-recovery-v3",
     desired_cohort_generation: 3,
     v3_qualification_coordinates: {
       profile_schema_version: 4,
@@ -1287,6 +1295,7 @@ void test("synthetic EF archive has one exact proof path, no Nightly slot and no
     token: null,
     ef: null,
     orch: null,
+    platform: null,
   });
   await assert.rejects(
     f.owner.stage(
@@ -1355,9 +1364,11 @@ void test("EF read-only adapters accept only its fixed repository and existing m
   assert.equal(f.calls.length, prior);
 });
 
-void test("EF activation retains the ordinary wave gate until synthetic Orchestrator completion", async () => {
+void test("EF staging accepts independent pending targets and completed Orchestrator", async () => {
   const pending = fixture("ef");
-  await assert.rejects(staging(pending).run(), /one desired-Cohort wave/u);
+  const pendingResult = await staging(pending).run();
+  assert.equal(object(pendingResult["verification"])["classification"], "authorization_staged");
+  assert.equal(pendingResult["qualification"], "unverified");
   const completed = fixture("ef");
   completeOrchestrator(completed);
   const value = staging(completed);
@@ -1417,42 +1428,34 @@ void test("the EF slot cannot be cleared, reused, reactivated or renewed", async
   }
 });
 
-void test("ORCH binds the genuine v6 qualification while the historical14a base has no v6 record", () => {
-  const registry = parse(git(REGISTRY, ORCH_REGISTRY_SOURCE));
+void test("the common target is genuine merged data and absent from the historical14a base", () => {
+  const registry = parse(git(REGISTRY, COMMON_REGISTRY_SOURCE));
   const cohort = rows(registry["cohorts"])
     .map(object)
-    .find((row) => row["cohort_id"] === "docs-2026-11-29-orchestrator-v6");
+    .find((row) => row["cohort_id"] === "docs-2026-12-03-managed-recovery-v3");
   const event = rows(registry["events"])
     .map(object)
-    .find(
-      (row) =>
-        row["cohort_id"] === "docs-2026-11-29-orchestrator-v6" && row["state"] === "QUALIFIED",
-    );
-  assert.deepEqual(B304_POLICY_ORCH_BOUND_TARGET, { cohort, qualified_event: event });
+    .find((row) => row["cohort_id"] === cohort?.["cohort_id"] && row["state"] === "QUALIFIED");
+  assert.deepEqual(B304_POLICY_BOUND_TARGET, { cohort, qualified_event: event });
   assert.equal(
-    B304_POLICY_ORCH_BOUND_TARGET.cohort["record_digest"],
-    "sha256:ba7404460d532f93d3f4802da3be3269a0beb43d5947d12da610f27cd7c1c830",
-  );
-  assert.equal(
-    B304_POLICY_ORCH_BOUND_TARGET.qualified_event["event_digest"],
-    "sha256:809e2e874afe183455a444337b3012592c74c38c22f6f9946a5e28f3700e0663",
-  );
-  assert.deepEqual(B304_POLICY_ORCH_BOUND_TARGET.cohort["canary_repositories"], [
-    { repository: "agent-teams-ai/agent-teams-orchestrator", repository_id: 1310245598 },
-  ]);
-  const current = parse(git(REGISTRY, "14a30449f4dc9736fd680b62aa3ea86567cc10e5"));
-  assert.equal(
-    rows(current["cohorts"])
+    rows(parse(git(REGISTRY, "14a30449f4dc9736fd680b62aa3ea86567cc10e5"))["cohorts"])
       .map(object)
       .some((row) => row["cohort_id"] === cohort?.["cohort_id"]),
     false,
   );
-  assert.throws(() => createB304PolicyTransitionOwner(B304_POLICY_ORCH_BOUND_TARGET), /canary/u);
+  assert.doesNotThrow(() => createB304PolicyTransitionOwner(B304_POLICY_BOUND_TARGET));
 });
 
-void test("the four-slot inert authority is closed and the prior three-slot shape cannot activate anything", async () => {
+void test("the five-slot inert authority is closed and prior authority shapes cannot activate anything", async () => {
   const f = fixture("orch");
-  f.setAuthority({ schema_version: 1, runtime: null, token: null, ef: null, orch: null });
+  f.setAuthority({
+    schema_version: 1,
+    runtime: null,
+    token: null,
+    ef: null,
+    orch: null,
+    platform: null,
+  });
   assert.equal(await prepareB304PolicyTransition(f.input), undefined);
   assert.equal(
     f.state.calls.some((name) => name === "checks" || name === "decision"),
@@ -1460,7 +1463,15 @@ void test("the four-slot inert authority is closed and the prior three-slot shap
   );
   for (const value of [
     { schema_version: 1, runtime: null, token: null, ef: null },
-    { schema_version: 1, runtime: null, token: null, ef: null, orch: null, arbitrary: null },
+    {
+      schema_version: 1,
+      runtime: null,
+      token: null,
+      ef: null,
+      orch: null,
+      platform: null,
+      arbitrary: null,
+    },
   ]) {
     f.setAuthority(value);
     await assert.rejects(prepareB304PolicyTransition(f.input), /closed/u);
@@ -1478,7 +1489,10 @@ void test("synthetic ORCH recovery retargets only the real pending-v3 desired fi
   assert.equal(before["desired_cohort_id"], "docs-2026-11-27-orchestrator-v3");
   assert.equal(before["desired_cohort_generation"], 3);
   assert.equal(before["cohort_binding_status"], "rollout_pending");
-  assert.deepEqual(f.entry, { ...before, desired_cohort_id: "docs-2026-11-29-orchestrator-v6" });
+  assert.deepEqual(f.entry, {
+    ...before,
+    desired_cohort_id: "docs-2026-12-03-managed-recovery-v3",
+  });
   assert.deepEqual(
     Object.entries(before)
       .filter(([key]) => !isDeepStrictEqual(before[key], f.entry[key]))
@@ -1489,7 +1503,7 @@ void test("synthetic ORCH recovery retargets only the real pending-v3 desired fi
     assert.equal(f.authority[slot], null);
   }
   const checks = structuredClone(f.native.checks);
-  const capability = await prepareB304PolicyTransition(f.input);
+  const capability = await f.owner.prepare(f.input);
   assert.ok(capability);
   const pending = await capability.verify(f.entry, f.head, f.adapters);
   assert.equal(pending.repository_id, 1310245598);
@@ -1610,7 +1624,7 @@ void test("ORCH selection requires the genuine qualified target in the exact bas
     } else if (kind === "changed-record") {
       const cohort = rows(registry["cohorts"])
         .map(object)
-        .find((value) => value["cohort_id"] === "docs-2026-11-29-orchestrator-v6");
+        .find((value) => value["cohort_id"] === f.binding.cohort["cohort_id"]);
       assert.ok(cohort);
       cohort["channel"] = "head-supplied";
     }
@@ -1649,6 +1663,7 @@ void test("synthetic ORCH archive and activation preserve one pending wave witho
     token: null,
     ef: null,
     orch: null,
+    platform: null,
   });
 });
 
@@ -1742,3 +1757,564 @@ void test("ORCH read-only adapters admit its exact managed paths but no Nightly 
   await assert.rejects(readB304SourceCommit("agent-teams-ai/foreign", HEAD, f.read));
   assert.equal(f.calls.length, prior);
 });
+
+// Actual provider data; the future Central authority remains a synthetic unit input.
+function capturedOrchestrator() {
+  const capture = parse(
+    gunzipSync(
+      readFileSync(
+        new URL(
+          "./fixtures/docs-b304-policy-transition/orch-skipped-provider-20261201.json.gz",
+          import.meta.url,
+        ),
+      ),
+    ),
+  );
+  const f = fixture("orch"),
+    proof = object(capture["proof"]),
+    source = object(proof["source"]),
+    push = object(object(proof["executions"])["dedicated_push"]);
+  Object.assign(f.proof, structuredClone(proof));
+  f.native.checks = structuredClone(rows(proof["checks"]).map(object));
+  f.native.run = structuredClone(object(push["run"]));
+  f.native.attempt = structuredClone(object(push["attempt"]));
+  f.native.jobs = structuredClone(rows(push["jobs"]).map(object));
+  const provider = new Map<
+    number,
+    { run: PolicyMapping; attempt: PolicyMapping; jobs: PolicyMapping[] }
+  >([[Number(f.native.run["id"]), f.native]]);
+  for (const row of rows(capture["nondefault_pushes"]).map(object)) {
+    const run = object(row["normal"]),
+      jobs = object(row["jobs"]);
+    assert.equal(jobs["total_count"], rows(jobs["jobs"]).length);
+    provider.set(Number(run["id"]), {
+      run: structuredClone(run),
+      attempt: structuredClone(object(row["attempt"])),
+      jobs: structuredClone(rows(jobs["jobs"]).map(object)),
+    });
+  }
+  f.head = string(source["source_head"]);
+  f.state.sourceHead = f.head;
+  f.state.now = "2026-12-01T20:00:00Z";
+  f.input = { ...f.input, asOf: f.state.now };
+  Object.assign(f.record, {
+    incident: structuredClone(source),
+    valid_from: "2026-12-01T00:00:00Z",
+    expires_at: "2026-12-02T00:00:00Z",
+  });
+  f.sourceFiles.clear();
+  f.allSourceFiles.clear();
+  for (const file of rows(capture["source_files"]).map(object)) {
+    const path = string(file["path"]),
+      bytes = Buffer.from(string(file["content"]));
+    assert.equal(blob(bytes), file["sha"]);
+    const historical = rows(capture["historical_source_files"])
+      .map(object)
+      .find((entry) => entry["path"] === path);
+    assert.ok(historical);
+    assert.equal(historical["sha"], file["sha"]);
+    assert.equal(historical["content"], file["content"]);
+    f.sourceFiles.set(path, bytes);
+    f.allSourceFiles.set(path, bytes);
+  }
+  f.logs.clear();
+  for (const row of rows(capture["logs"]).map(object)) {
+    f.logs.set(Number(row["job_id"]), Buffer.from(string(row["content"])));
+  }
+  const observed = async (event: string, id: number) => {
+    f.state.calls.push(event + ":" + id);
+    await f.state.during(event + ":" + id);
+    const value = provider.get(id);
+    assert.ok(value);
+    return value;
+  };
+  Object.assign(f.adapters, {
+    getWorkflowRun: async (_repo: string, id: number) =>
+      structuredClone((await observed("run", id)).run),
+    getWorkflowRunAttempt: async (_repo: string, id: number, attempt: number) => {
+      const value = await observed("attempt", id);
+      assert.equal(attempt, value.attempt["run_attempt"]);
+      return structuredClone(value.attempt);
+    },
+    getWorkflowJobs: async (_repo: string, id: number, attempt: number) => {
+      const value = await observed("jobs", id);
+      assert.equal(attempt, value.run["run_attempt"]);
+      return structuredClone(value.jobs);
+    },
+    getCommit: async (repository: string, revision: string) => {
+      assert.equal(repository, f.repository);
+      assert.equal(revision, f.head);
+      return { sha: f.head, tree: { sha: source["source_tree"] } };
+    },
+  });
+  f.sync();
+  const skipped = provider.get(46464473085);
+  assert.ok(skipped);
+  return { f, capture, provider, skipped };
+}
+type CapturedOrchestrator = ReturnType<typeof capturedOrchestrator>;
+
+void test("actual ORCH full384 census retains two non-executing pushes and the one original failure", async () => {
+  const { f, capture } = capturedOrchestrator();
+  assert.deepEqual(
+    rows(capture["check_pages"]).map((page) => object(page)["count"]),
+    [100, 100, 100, 84],
+  );
+  assert.equal(f.native.checks.length, 384);
+  const bytes = encode(f.proof);
+  assert.equal(bytes.length, 1822825);
+  assert.ok(bytes.length > 1024 * 1024 && bytes.length < 2 * 1024 * 1024);
+  const original = structuredClone(f.native.checks),
+    archived = await staging(f, "archive").run();
+  assert.equal(object(archived["verification"])["classification"], "incident_archived");
+  assert.equal(archived["capability_created"], false);
+  const activated = await staging(f).run();
+  assert.equal(object(activated["verification"])["classification"], "authorization_staged");
+  assert.equal(activated["capability_created"], false);
+  const { capability, pending } = await verified(f);
+  assert.equal(pending.semantics, "unverified");
+  assert.equal(pending.qualification, "unverified");
+  await capability.verify(f.entry, f.head, f.adapters);
+  const final = await capability.finalize({ recovery_pending: [pending] }, f.execution);
+  assert.equal(rows(final.evidence["recovery_pending"])[0], pending);
+  assert.deepEqual(f.native.checks, original);
+  assert.deepEqual(rows(f.proof["checks"]), original);
+  assert.equal(f.native.run["conclusion"], "failure");
+  for (const id of [46464473085, 46467718801]) {
+    assert.ok(f.state.calls.filter((event) => event === "run:" + id).length >= 3);
+    assert.ok(f.state.calls.includes("attempt:" + id));
+    assert.ok(f.state.calls.includes("jobs:" + id));
+  }
+});
+
+for (const [label, change] of [
+  [
+    "default branch",
+    ({ skipped }) => {
+      skipped.run["head_branch"] = "main";
+    },
+  ],
+  [
+    "wrong event",
+    ({ skipped }) => {
+      skipped.run["event"] = "pull_request";
+    },
+  ],
+  [
+    "failed run",
+    ({ skipped }) => {
+      skipped.run["conclusion"] = "failure";
+    },
+  ],
+  [
+    "incomplete run",
+    ({ skipped }) => {
+      skipped.run["status"] = "in_progress";
+    },
+  ],
+  [
+    "new attempt",
+    ({ skipped }) => {
+      skipped.run["run_attempt"] = 2;
+    },
+  ],
+  [
+    "foreign head",
+    ({ skipped }) => {
+      skipped.run["head_sha"] = HEAD;
+    },
+  ],
+  [
+    "foreign repository",
+    ({ skipped }) => {
+      object(skipped.run["repository"])["id"] = 1;
+    },
+  ],
+  [
+    "foreign head repository",
+    ({ skipped }) => {
+      object(skipped.run["head_repository"])["id"] = 1;
+    },
+  ],
+  [
+    "wrong workflow",
+    ({ skipped }) => {
+      skipped.run["workflow_id"] = 1;
+    },
+  ],
+  [
+    "different path",
+    ({ skipped }) => {
+      skipped.run["path"] = ".github/workflows/ci.yml";
+    },
+  ],
+  [
+    "attempt drift",
+    ({ skipped }) => {
+      skipped.attempt["head_branch"] = "another-branch";
+    },
+  ],
+  [
+    "failed attempt",
+    ({ skipped }) => {
+      skipped.attempt["conclusion"] = "failure";
+    },
+  ],
+  [
+    "missing job",
+    ({ skipped }) => {
+      skipped.jobs.pop();
+    },
+  ],
+  [
+    "failed job",
+    ({ skipped }) => {
+      object(skipped.jobs[0])["conclusion"] = "failure";
+    },
+  ],
+  [
+    "duplicate job role",
+    ({ skipped }) => {
+      object(skipped.jobs[0])["name"] = object(skipped.jobs[1])["name"];
+    },
+  ],
+  [
+    "executed step",
+    ({ skipped }) => {
+      object(skipped.jobs[0])["steps"] = [
+        { name: "Executed", number: 1, status: "completed", conclusion: "success" },
+      ];
+    },
+  ],
+  [
+    "job/check mismatch",
+    ({ skipped }) => {
+      object(skipped.jobs[0])["id"] = 999999999;
+    },
+  ],
+  [
+    "failed check",
+    ({ f }) => {
+      for (const checks of [f.native.checks, rows(f.proof["checks"]).map(object)]) {
+        const row = checks.find((entry) => entry["id"] === 142009274476);
+        assert.ok(row);
+        row["conclusion"] = "failure";
+      }
+      f.sync();
+    },
+  ],
+  [
+    "missing check role",
+    ({ f }) => {
+      f.native.checks = f.native.checks.filter((row) => row["id"] !== 142009274476);
+      f.proof["checks"] = structuredClone(f.native.checks);
+      f.sync();
+    },
+  ],
+  [
+    "duplicate check role",
+    ({ f }) => {
+      const row = f.native.checks.find((value) => value["id"] === 142009274476);
+      assert.ok(row);
+      row["name"] = "docs-protocol / trusted-structural";
+      f.proof["checks"] = structuredClone(f.native.checks);
+      f.sync();
+    },
+  ],
+  [
+    "prior failed check in same run",
+    ({ f }) => {
+      const row = f.native.checks.find((value) => value["id"] === 142009274476);
+      assert.ok(row);
+      f.native.checks.push({
+        ...row,
+        id: 900000000001,
+        conclusion: "failure",
+        html_url:
+          "https://github.com/agent-teams-ai/agent-teams-orchestrator/actions/runs/46464473085/job/900000000001",
+      });
+      f.proof["checks"] = structuredClone(f.native.checks);
+      f.sync();
+    },
+  ],
+] satisfies readonly [string, (value: CapturedOrchestrator) => void][]) {
+  void test("non-executing push refuses " + label, async () => {
+    const captured = capturedOrchestrator();
+    change(captured);
+    await assert.rejects(verified(captured.f), (error: unknown) => {
+      assert.ok(error instanceof Error);
+      assert.doesNotMatch(error.message, /inactive|expired|proof fields/u);
+      assert.match(
+        error.message,
+        /non-default|non-executing|original checks|attempt|role|jobs|job|push|run/u,
+      );
+      return true;
+    });
+  });
+}
+for (const kind of ["run", "attempt", "jobs", "census", "source-head"] as const) {
+  void test("final recheck retains non-executing push " + kind + " evidence", async () => {
+    const { f, skipped } = capturedOrchestrator(),
+      { capability, pending } = await verified(f);
+    await capability.verify(f.entry, f.head, f.adapters);
+    f.state.during = async (event) => {
+      if (event !== "permission") {
+        return;
+      }
+      if (kind === "run") {
+        skipped.run["run_attempt"] = 2;
+      }
+      if (kind === "attempt") {
+        skipped.attempt["head_branch"] = "main";
+      }
+      if (kind === "jobs") {
+        object(skipped.jobs[0])["conclusion"] = "failure";
+      }
+      if (kind === "census") {
+        f.native.checks.push({ ...object(f.native.checks[0]), id: 900000000002 });
+      }
+      if (kind === "source-head") {
+        f.state.sourceHead = HEAD;
+      }
+    };
+    await assert.rejects(capability.finalize({ recovery_pending: [pending] }, f.execution));
+  });
+}
+void test("proof alone has a bounded two-MiB budget while authority remains one MiB", async () => {
+  const { f } = capturedOrchestrator(),
+    archive = staging(f, "archive"),
+    tooLarge = Buffer.concat([Buffer.alloc(2 * 1024 * 1024, 0x20), encode(f.proof)]);
+  archive.state.candidate = tooLarge;
+  archive.state.stagedHead.set(B304_POLICY_PROOF_PATHS.orch, tooLarge);
+  await assert.rejects(archive.run(), /bounded|size|large/u);
+  f.base.set(AUTHORITY, Buffer.concat([Buffer.alloc(1024 * 1024, 0x20), encode(f.authority)]));
+  await assert.rejects(f.owner.prepare(f.input), /bounded|size|large/u);
+});
+
+void test("materialized proof files use two MiB while authority and envelope files retain one MiB", () => {
+  const directory = mkdtempSync(join(tmpdir(), "b304-policy-input-bounds-")),
+    candidate = join(directory, "candidate.json"),
+    envelope = join(directory, "envelope.json"),
+    cli = fileURLToPath(new URL("./docs-b304-policy-transition.ts", import.meta.url));
+  try {
+    for (const [mode, candidateSize, envelopeSize, expected] of [
+      [
+        "archive",
+        1024 * 1024 + 1,
+        2,
+        /closed fields: schema_version source source_files checks executions/u,
+      ],
+      ["archive", 2 * 1024 * 1024 + 1, 2, /bounded regular materialized input/u],
+      ["stage", 1024 * 1024 + 1, 2, /bounded regular materialized input/u],
+      ["archive", 2, 1024 * 1024 + 1, /bounded regular materialized input/u],
+    ] as const) {
+      writeFileSync(candidate, "{}" + " ".repeat(candidateSize - 2));
+      writeFileSync(envelope, "{}" + " ".repeat(envelopeSize - 2));
+      const result = spawnSync(process.execPath, [cli], {
+        cwd: fileURLToPath(new URL("../", import.meta.url)),
+        env: {
+          PATH: process.env["PATH"],
+          DOCS_B304_POLICY_MODE: mode,
+          DOCS_B304_POLICY_CANDIDATE_PATH: candidate,
+          DOCS_ADMISSION_EXECUTION_PATH: envelope,
+        },
+        encoding: "utf8",
+        timeout: 15000,
+        maxBuffer: 1024 * 1024,
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.signal, null);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, expected);
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+void test("Platform uses the shared five-member target through its own closed authority slot", async () => {
+  const f = fixture("platform");
+  assert.equal(f.providerEvidence, "synthetic-token-to-platform-unit-fixture");
+  assert.equal(isB304PolicyTransitionSource(f.entry, f.head), true);
+  assert.equal(
+    isB304PolicyTransitionSource({ ...f.entry, repository_id: 1319378485 }, f.head),
+    false,
+  );
+  const before = rowFor(parse(f.input.basePolicyBytes), f.id);
+  assert.equal(before["desired_cohort_id"], "docs-2026-10-03-stable31");
+  assert.equal(f.entry["desired_cohort_id"], "docs-2026-12-03-managed-recovery-v3");
+  assert.equal(f.entry["observed_cohort_id"], before["observed_cohort_id"]);
+  const { capability, pending } = await verified(f);
+  assert.equal(pending.repository_id, 1319378484);
+  assert.equal(pending.qualification, "unverified");
+  await capability.verify(f.entry, f.head, f.adapters);
+  await capability.finalize({ recovery_pending: [pending], failures: [] }, f.execution);
+  const archive = staging(fixture("platform"), "archive");
+  assert.equal(
+    object((await archive.run())["verification"])["classification"],
+    "incident_archived",
+  );
+  const independent = fixture("platform");
+  const independentResult = await staging(independent).run();
+  assert.equal(object(independentResult["verification"])["classification"], "authorization_staged");
+  assert.equal(independentResult["qualification"], "unverified");
+  const completed = fixture("platform");
+  completeOrchestrator(completed);
+  const activation = staging(completed);
+  assert.equal(
+    object((await activation.run())["verification"])["classification"],
+    "authorization_staged",
+  );
+  const wrong = fixture("platform");
+  editAuthority(wrong, (document) => {
+    document["runtime"] = document["platform"];
+    document["platform"] = null;
+  });
+  await assert.rejects(wrong.owner.prepare(wrong.input), /fixed authority slot/u);
+  const idle = fixture("platform");
+  idle.setAuthority({
+    schema_version: 1,
+    runtime: null,
+    token: null,
+    ef: null,
+    orch: null,
+    platform: null,
+  });
+  assert.equal(await prepareB304PolicyTransition(idle.input), undefined);
+  idle.setAuthority({ schema_version: 1, runtime: null, token: null, ef: null, orch: null });
+  await assert.rejects(idle.owner.prepare(idle.input), /closed/u);
+});
+
+void test("Platform source reader admits managed files and refuses unsupported Nightly before IO", async () => {
+  const f = sourceReaderFixture("agent-teams-ai/agent-teams-platform");
+  assert.deepEqual(await readB304SourceFile(f.repository, f.path, HEAD, f.read), f.bytes);
+  const prior = f.calls.length;
+  await assert.rejects(
+    readB304SourceFile(f.repository, ".github/workflows/ci-nightly.yml", HEAD, f.read),
+  );
+  assert.equal(f.calls.length, prior);
+});
+
+void test("metadata-only separate operation changes preserve finite staging authority", async () => {
+  const f = fixture();
+  completeOrchestrator(f);
+  const value = staging(f);
+  let reads = 0;
+  f.state.during = async (event) => {
+    if (event === "staging-controller" && ++reads === 2) {
+      value.state.operationPull.updated_at = "2026-11-28T21:31:00Z";
+      object(value.state.operationPull)["title"] = "Updated review title";
+      object(value.state.operationPull)["body"] = "Updated review description";
+    }
+  };
+  const result = await value.run();
+  assert.ok(reads >= 2);
+  assert.equal(object(result["verification"])["classification"], "authorization_staged");
+  assert.equal(result["capability_created"], false);
+  assert.equal(value.state.operationPull.updated_at, "2026-11-28T21:31:00Z");
+});
+const metadataOperationChanges: ReadonlyArray<readonly [string, (pull: PolicyMapping) => void]> = [
+  [
+    "id",
+    (pull) => {
+      pull["id"] = Number(pull["id"]) + 1;
+    },
+  ],
+  [
+    "number",
+    (pull) => {
+      pull["number"] = Number(pull["number"]) + 1;
+    },
+  ],
+  [
+    "state",
+    (pull) => {
+      pull["state"] = "closed";
+    },
+  ],
+  [
+    "merged",
+    (pull) => {
+      pull["merged"] = true;
+    },
+  ],
+  [
+    "commits",
+    (pull) => {
+      pull["commits"] = Number(pull["commits"]) + 1;
+    },
+  ],
+  [
+    "changed_files",
+    (pull) => {
+      pull["changed_files"] = 2;
+    },
+  ],
+  [
+    "base_sha",
+    (pull) => {
+      object(pull["base"])["sha"] = HEAD;
+    },
+  ],
+  [
+    "head_sha",
+    (pull) => {
+      object(pull["head"])["sha"] = HEAD;
+    },
+  ],
+  [
+    "base_ref",
+    (pull) => {
+      object(pull["base"])["ref"] = "other";
+    },
+  ],
+  [
+    "head_ref",
+    (pull) => {
+      object(pull["head"])["ref"] = "other";
+    },
+  ],
+  [
+    "base_repository_id",
+    (pull) => {
+      object(object(pull["base"])["repo"])["id"] = 1;
+    },
+  ],
+  [
+    "head_repository_id",
+    (pull) => {
+      object(object(pull["head"])["repo"])["id"] = 1;
+    },
+  ],
+  [
+    "base_repository_name",
+    (pull) => {
+      object(object(pull["base"])["repo"])["full_name"] = "foreign/central";
+    },
+  ],
+  [
+    "head_repository_name",
+    (pull) => {
+      object(object(pull["head"])["repo"])["full_name"] = "foreign/central";
+    },
+  ],
+];
+for (const [field, change] of metadataOperationChanges) {
+  void test(
+    "metadata-only allowance still rejects separate operation " + field + " drift",
+    async () => {
+      const f = fixture();
+      completeOrchestrator(f);
+      const value = staging(f);
+      let reads = 0;
+      f.state.during = async (event) => {
+        if (event === "staging-controller" && ++reads === 2) {
+          value.state.operationPull.updated_at = "2026-11-28T21:31:00Z";
+          change(object(value.state.operationPull));
+        }
+      };
+      await assert.rejects(value.run(), /policy PR|operation|Central repository/u);
+      assert.ok(reads >= 2);
+    },
+  );
+}

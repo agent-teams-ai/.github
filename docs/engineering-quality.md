@@ -13,6 +13,11 @@ roots, Core/Assembly adoption or SDK grants. The small strict compiler project
 covers the input-proof and verifier-authority helpers, bounded quality-process
 execution, the canonical test runner, and their typed tests. Legacy JavaScript remains
 untyped; `typedCoverage: false` still describes the repository honestly.
+The ordinary Docs successor adds the shared strict data parsers, portable
+artifact/caller authority and their typed tests to that same explicit project.
+Its existing JavaScript hosts retain I/O and command dispatch; the new pure
+validation has no separate compiler project or lint exception. The source census
+also includes the new inputless reusable workflow and all changed native tests.
 
 `pnpm quality:doctor` reports installed tool pins. `pnpm quality:typecheck`
 uses public `stack-toolchain typecheck` on the owning strict
@@ -555,55 +560,83 @@ regression, final dependency audit and native E2E remain separate obligations.
 
 ## Finite b304 policy selection candidate
 
-The current candidate extends the finite Runtime/Token policy transition owner
-with literal Extension Foundation and ORCH slots. The owner, typed contract, tests and
-fixture builder remain in the existing strict program. The program still
-contains 32 selected entries and the maintained lint census 54 files; the EF
-target is an inline source constant, not another entry file. Existing required
-test identities, compiler/runtime pins and frozen source files remain unchanged.
-The normal test runner discovers the additional cases in the same typed tests.
+The current local candidate binds the existing finite owner to one complete
+`docs-2026-12-03-managed-recovery-v3` record and its actual QUALIFIED event from
+Central main `4c83c7027499226cbc4607232c90b64c24f1414b` (PR #535).
+Record `sha256:dfcfdfb372460ef30c42a817eb7a3b16a0d0e7fcb13084744dbb839663d07c72`
+and event `sha256:2a75dde946ddb535814b92f71ae046965c773d05193a68b74418d1963d5ca77f`
+include exactly Runtime, Token, EF, ORCH and Platform. The former Runtime/Token,
+EF stable37 and ORCH v6 production bindings are superseded by this one literal;
+old records, events and provider captures remain unchanged historical evidence.
+No head, CLI or environment can supply a replacement target or member.
 
-Runtime, Token and EF retain their exact four-field selection from stable31 to
-a source-bound qualified generation 3 record. ORCH has a separate one-field
-pending-v3-to-v6 desired retarget; its observed stable31, pending status,
-generations, coordinates and all other policy fields remain unchanged. Runtime
-has closed dedicated-push and Nightly proof slots; Token, EF and ORCH have only
-the dedicated push. Full provider checks and
-jobs, original controller inputs, immutable callers and complete parser
-rejection lines are verified. Finalization rechecks current runs, the full check
-census and the consumer head after owner/controller reads. Its sole source
-result is pending with semantic and qualification status unverified; native
-failures remain in the retained observations.
+Runtime, Token, EF and Platform retain the exact four-field stable31 selection.
+ORCH retains its one-field pending-v3 desired retarget to the common cohort;
+its observed stable31, generations, pending status and coordinates remain exact.
+The five authority slots remain null. Runtime must finish actual adoption and
+observation before Token; the one-active-slot and ordinary per-cohort wave gates
+remain. Source verification retains complete native evidence, freshness,
+single-use, revocation and final authority rereads. A pending result still means
+semantics and qualification are unverified.
 
-The base-owned archive/stage modes permit only an exact new proof or one
-modified four-slot authority file. EF proof uses only
-`governance/evidence/docs-b304-policy-transition/ef.json`, and ORCH only
-`governance/evidence/docs-b304-policy-transition/orch.json`. Runtime must complete
-ordinary adoption and observation before Token activation. The EF slot is
-independent of that ordering, while the same single-active-slot limit and
-ordinary wave gate apply. A restrictive revocation preserves its record and
-remains possible after source advancement or expiry. New executable source is
-guarded before no-op/data classification. The Runtime/Token production target
-is the literal QUALIFIED `docs-2026-11-29-runtime-token-v3` record and event
-delivered by Central PR #489. EF retains its separate literal binding to the
-already QUALIFIED `docs-2026-11-29-stable37` record and event. ORCH's literal
-`docs-2026-11-29-orchestrator-v6` qualified record and QUALIFIED event already
-exist in the protected operation base at `1784dbe5`. This does not enable
-activation or selection: all four authority slots are still null, and the
-separately qualified V14 protected-source transition, current per-cohort wave
-and consumer admission gates remain outstanding. Head data, environment and
-CLI cannot supply a target or grant.
+Actual common-cohort qualification is not source installation or fleet repair.
+The new exact S20 protected-source binding and qualification, then ordinary
+finite incident/archive/selection and consumer admission, remain pending. No
+consumer selection, observation or CANARY is created by this candidate.
+The Platform proof path joins only the existing base-owned archive/stage modes;
+protected executable edits still reject before no-op/data classification.
+The same strict TypeScript entries and source censuses cover the owner and its
+synthetic tests; no new helper, gate or compiler exclusion is introduced.
+Historical Dec1 provider captures keep their genuine timestamps. Explicitly
+synthetic unit targets are not current publication or consumer evidence.
 
-The workflow change adds only these literal proof paths to the existing
-GitHub-script host block. The matching localized fixture additions remain in
-`scripts/docs-admission-workflow.test.mjs`; they exercise its existing workflow
-materializer, without adding a helper or responsibility. Migrating that legacy
-fixture host would expand this bounded path change. Its remaining untyped
-coverage is explicit; the finite owner and its new cases receive the existing
-strict TypeScript gate.
+## Bounded policy 3.3 runtime preparation
 
-See the [design and implementation checkpoint](development/docs-b304-policy-transition-wip.md)
-for the retained two-slot evidence, explicit EF and ORCH amendments, actual
-source size, review findings, validation limits and the finite composite
-source-delivery/restoration route. Consumer preparation, cohort qualification,
-live policy selection and source delivery retain their own ordinary gates.
+The existing strict runtime selector adds exactly policy `3.3.0`, Node `26.12.1`
+and physical pnpm `11.28.10` on Linux x64. Historical tuples retain their exact
+meaning. The maintained [generation 3 mapping](governance/docs-gen3-current-policy-mapping.md#bounded-policy-33-preparation)
+describes physical CLI selection separately from the immutable closure v2
+protocol label and records pending producer and trusted-CI evidence.
+
+The existing large JavaScript evidence verifier and its integration fixtures
+receive localized resolver selection and execution checks. A migration of their
+unrelated network/provenance code would materially expand this correction;
+that code remains outside the strict TypeScript program. No new source entry,
+compiler exclusion or frozen authority change is introduced. Synthetic locks
+prove selection and rejecting behavior, not real pnpm closure equivalence.
+
+## Caller-applicable Docs validation checkpoint (6987b0d)
+
+The reviewed `6987b0d` checkpoint of PR #496 continues the independent per-target
+rollout behavior for issue #515. This section records that checkpoint; the
+ordinary-authoring successor described above adds its separate portable workflow
+and artifact reuse, with source qualification and consumer adoption still pending.
+The consumer gate validates the common authenticated policy/registry envelope
+and globally unique repository IDs/names and Cohort IDs, then strictly validates
+its exact caller row and the selected, observed, desired and transitively declared
+migration Cohorts. Unrelated future rollout records remain opaque to this reader.
+The complete original event list still supplies every sequence, predecessor,
+canonical digest and timestamp check; events are never projected or renumbered.
+Publisher validation retains the full registry and all record/lifecycle semantics.
+
+At that checkpoint, the owned TypeScript helper and its tests joined the existing
+strict program, lint, format and native test census (34 strict entries and 56
+maintained lint files). The existing large JavaScript gate and lifecycle validator receive only
+localized adapters; their unrelated code is not newly claimed as statically typed.
+Schemas are explicit trusted inputs. Legacy semantic test fixtures declare their
+own structural schemas; caller-scope regressions also use the real owned schemas.
+
+That checkpoint changed no workflow, cohort, admission row, evidence receipt,
+source guard, protected ref or lock. Source21's ordinary route still preserves
+its predecessor protections and cannot admit these protected edits by itself.
+The existing owner qualification route must bind the exact changed inputs and
+new helper, prove rejecting helper/entrypoint mutations, and install a reviewed
+reader before real consumer adoption can use this behavior. Native unit or CI
+success is not that source or cohort qualification.
+
+PR #510's full-document legacy-reader compatibility preflight stays separate.
+Do not infer caller-scoped capability from a generation or schema number; B304
+keeps its actual whole-document contract until its explicitly qualified
+successor is adopted. Generally qualified artifact reuse without a new per-repo
+ceremony was still pending at this checkpoint; existing canary restrictions and
+all receipt, OIDC, workflow, provenance, runtime and native-lock checks remain.
