@@ -19,6 +19,12 @@
   package placement, reuse checks, source-first testing and extraction triggers;
   no new repository or package is admitted by this guide.
 
+- [Synchronization foundation](https://github.com/agent-teams-ai/sync-foundation/blob/main/docs/plans/initial-implementation-plan.md) -
+  current implementation owner and qualification route; the dated
+  [offline-first proposal](offline-first-sync-foundation-plan.md) and
+  [library comparison](sync-foundation-library-design.md) retain design context,
+  without selecting product adoption or replacing the owner's accepted decisions.
+
 - [Source-backed implementation priorities](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/lessons/preimplementation-decisions.md) -
   competitor evidence and concrete follow-through in the owning repositories.
 
