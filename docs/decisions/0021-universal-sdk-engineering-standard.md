@@ -29,9 +29,10 @@ shared development infrastructure. Treating those as the same dependency would
 put development tooling in runtime or force generation onto ordinary libraries.
 The owner therefore directed on 2026-12-01: finish the usable Universal SDK
 route and E2E first, make it required and discoverable for all owned SDKs and
-community authors, then adopt that route in Sync Foundation. This task explicitly
-authorizes the standard and the named adoption; it does not assert fleet-wide
-conformance or authorize unrelated migrations.
+community authors, then adopt that route in Sync Foundation's embedded-library profile
+and Identity's service-SDK profile. This task explicitly authorizes the standard
+and these named adoptions; it does not assert fleet-wide conformance or authorize
+unrelated migrations.
 
 ## Decision
 
