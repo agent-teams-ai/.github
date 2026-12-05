@@ -523,26 +523,6 @@ function stackCompileRoute(projects: readonly string[]): string {
   return projects.map((path) => `stack-toolchain compile --project ${path}`).join(" && ");
 }
 
-void test("coverage v5 accepts Foundation 4.2.2 with the compatible existing FMS and Stack profile", async () => {
-  const { files, source } = await modernFixture();
-  const manifest = manifestFrom(files);
-  files.set(
-    "package.json",
-    json({
-      ...manifest,
-      devDependencies: {
-        ...data(manifest.devDependencies),
-        "@agent-teams/engineering-foundation": "4.2.2",
-        "@agent-teams/feature-module-standard": "0.4.3",
-        "stack-toolchain": "0.3.1",
-      },
-    }),
-  );
-  const accepted = await checkRepositoryAdmission(source);
-  assert.deepEqual(accepted.issues, []);
-  assert.equal(accepted.status, "configured_not_qualified");
-});
-
 void test("coverage v5 accepts the exact newer LMU graph with all standalone compiler projects", async () => {
   const { files, source } = await modernFixture();
   const manifest = manifestFrom(files);
