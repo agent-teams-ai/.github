@@ -43,9 +43,11 @@ also routes here. GitHub does not inject organization agent files automatically.
 Existing SDKs remain subject to this requirement; a link does not certify their
 current conformance. Their next assigned SDK implementation, contract or tooling
 change must reconcile the applicable adoption and evidence gaps. A cross-repository
-migration still needs an assigned scope. The first assigned adopter for this
-delivery is Sync Foundation; this record does not claim the remaining fleet has
-already migrated. Immutable FMS/CMS versions, accepted product decisions and
+migration still needs an assigned scope. Sync Foundation is the first assigned **E — embedded library** adopter.
+Identity is the assigned **S — service SDK** pilot, retaining its own Buf
+contract and native generators while adopting Foundation's shared generation
+observation. These are bounded profile adoptions, not a fleet migration; this
+record does not claim the remaining SDKs have already migrated. Immutable FMS/CMS versions, accepted product decisions and
 release-owned baselines change only through their existing owner procedures.
 
 ## Select only the needed profiles
