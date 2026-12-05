@@ -110,6 +110,20 @@ and its [delivery plan](native-readiness-plan.md). Prefer low-friction portable
 boundaries without adding wire contracts to ordinary features. Qualification
 of selected targets and consumer adoption remain separate evidence.
 
+### Shared memory SDK and library direction
+
+Owner clarification, 2026-12-05: plan memory as a separate, independently reusable,
+product-neutral SDK/library. Agent Teams and other applications are intended
+consumers; planned use does not establish implementation or adoption.
+Repository and package names, public APIs, providers/engines, authoritative stores
+and deployment topology remain open. Existing product authority, Agent Context,
+Run coordination, execution and notification responsibilities remain with their owners.
+
+Use the [multi-agent memory study](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/studies/agent-memory-multi-agent-architecture-2026-11-30.md)
+and [always-on questions to revisit](https://github.com/agent-teams-ai/engineering-research/blob/1f33e2a3c0132f82243bc24288b741923270c320/docs/studies/always-on-agents-open-questions-2026-12-05.md#questions-to-revisit)
+to investigate the unresolved boundaries and alternatives. These are research
+reminders, not accepted contracts, implementation assignments or new release gates.
+
 ## Management and shared administration
 
 Owner decision, 2026-12-02: adopt an open-source, product-neutral Management
