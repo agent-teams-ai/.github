@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.tooling.json",
+  "include": [
+    "scripts/runtime-admission-source-successor-v23-bootstrap.ts",
+    "scripts/runtime-admission-source-successor-v23-execution.ts",
+    "scripts/runtime-admission-source-successor-v23-installation.ts",
+    "scripts/runtime-admission-source-successor-v23-provider.ts",
+    "scripts/runtime-admission-source-successor-v23-target.ts",
+    "scripts/runtime-admission-source-successor-v23-test-fixtures.ts",
+    "scripts/runtime-admission-source-successor-v23.test.ts",
+    "scripts/runtime-admission-source-successor-v23.ts",
+    "scripts/runtime-admission-source-successor-v23-provider.test.ts",
+    "scripts/runtime-admission-source-successor-v23-transport.ts",
+    "scripts/runtime-admission-source-successor-v23-tests.ts"
+  ]
+}
