@@ -555,6 +555,20 @@ Mark planned work honestly; a plan is not an installable package. Repository
 agent instructions must route to this guidance explicitly; placing a file in
 the organization `.github` repository does not automatically load it elsewhere.
 
+### Universal SDK engineering
+
+Owner direction, 2026-12-01: every organization-owned SDK must follow the
+[Universal SDK engineering standard](universal-sdk-standard.md). It routes
+embedded libraries, service clients and native bindings through the reusable
+development mechanisms and practical authoring guide owned by Engineering
+Foundation. Select the applicable profiles, prove useful behavior from installed
+artifacts, and keep language/target support and consumer adoption explicit.
+Foundation remains development-only; the standard does not impose a common
+runtime, generator or business API. SDK repository instructions and contributor
+navigation must link the standard and their actual adoption record. Preserve
+existing owner contracts and pins; reconcile missing adoption in assigned SDK
+work rather than claiming automatic fleet conformance.
+
 ## Clean Architecture and ownership
 
 - Put invariants and policy with their semantic owner. Application use cases

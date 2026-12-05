@@ -297,13 +297,14 @@ qualification ledgers. Do not fabricate a qualified repository record.
 
 ### Coverage v5 and the current Stack adapter
 
-The bounded current adapter recognizes either exact development graph below
+The bounded current adapter recognizes the exact development graphs below
 with root Foundation schema 3 and quality source-coverage schema 5:
 
 | Engineering Foundation | Feature Module Standard tooling | Stack Toolchain |
 | ---------------------- | ------------------------------- | --------------- |
 | `4.0.2`                | `0.4.3`                         | `0.3.1`         |
 | `4.0.3`                | `0.4.4`                         | `0.4.0`         |
+| `4.2.2`                | `0.4.3`                         | `0.3.1`         |
 
 The retained legacy configuration and reviewed Stack 0.1.1 contract remain
 unchanged.

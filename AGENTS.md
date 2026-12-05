@@ -49,6 +49,13 @@ Before choosing or duplicating reusable development tooling, read the
 [development tools catalog](docs/development-tools.md) and follow its link to
 the owning guide. Check availability and repository adoption before using a tool.
 
+For every organization-owned SDK, follow the required
+[Universal SDK engineering standard](docs/universal-sdk-standard.md) and the
+linked Foundation authoring guide. Select the embedded, service and/or native
+profiles that apply, keep Foundation development-only, and record actual
+installed-artifact E2E and local adoption. This route does not certify existing
+SDKs or assign unrelated migrations.
+
 Before choosing or updating shared technologies, read the
 [Technology Stack Catalog](docs/technology-stack.md) and its owning section.
 Check the newest eligible release in its approved channel, reuse existing
