@@ -179,3 +179,5 @@ if (
     process.exitCode = 1;
   }
 }
+
+// Source23 preinstallation runtime-negative control.
