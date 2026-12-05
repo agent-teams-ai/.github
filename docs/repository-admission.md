@@ -305,7 +305,12 @@ with root Foundation schema 3 and quality source-coverage schema 5:
 | `4.0.2`                | `0.4.3`                         | `0.3.1`         |
 | `4.0.3`                | `0.4.4`                         | `0.4.0`         |
 | `4.2.2`                | `0.4.3`                         | `0.3.1`         |
-The `4.2.2 / 0.4.3 / 0.3.1` tuple reuses the already-qualified FMS and Stack profiles while adding Foundation's public SDK-generation observer. It is development-only and does not change the consumer's runtime or source contracts. The central checker recognizes this exact tuple; arbitrary partial upgrades remain rejected.
+
+The `4.2.2 / 0.4.3 / 0.3.1` tuple reuses the already-qualified FMS and Stack
+profiles while adding Foundation's public SDK-generation observer. It is
+development-only and does not change the consumer's runtime or source contracts.
+The central checker recognizes this exact tuple; arbitrary partial upgrades
+remain rejected.
 
 
 The retained legacy configuration and reviewed Stack 0.1.1 contract remain
