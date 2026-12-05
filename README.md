@@ -139,3 +139,5 @@ and secret mappings without copying checkout, setup, or runtime steps.
 Organization-wide community health, repository policy, and dependency automation configuration.
 
 See the [organization documentation map](docs/README.md) for task-oriented navigation.
+
+<!-- Source23 installed-main positive control. -->
