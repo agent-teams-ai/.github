@@ -555,7 +555,6 @@ Mark planned work honestly; a plan is not an installable package. Repository
 agent instructions must route to this guidance explicitly; placing a file in
 the organization `.github` repository does not automatically load it elsewhere.
 
-## Clean Architecture and ownership
 ### Universal SDK engineering
 
 Owner direction, 2026-12-01: every organization-owned SDK must follow the
@@ -570,6 +569,7 @@ navigation must link the standard and their actual adoption record. Preserve
 existing owner contracts and pins; reconcile missing adoption in assigned SDK
 work rather than claiming automatic fleet conformance.
 
+## Clean Architecture and ownership
 
 - Put invariants and policy with their semantic owner. Application use cases
   coordinate through narrow contracts; adapters implement external IO; outer
