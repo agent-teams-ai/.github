@@ -17,6 +17,11 @@ not automatically inherit those artifacts or required checks.
 For every assigned task, follow the [task-scope boundary](docs/engineering-quality-standard.md#task-scope-and-obvious-corrections).
 A plan or open decision does not assign additional work to an agent.
 
+For substantial delivery tasks, follow the
+[coherent increments and parallel delivery rule](docs/engineering-quality-standard.md#coherent-delivery-increments-and-productive-parallelism).
+Use the owning plan, preserve the same PR for a cohesive workstream, and
+continue independent authorized work during CI without weakening final gates.
+
 For CI work, follow the mandatory
 [change selection and project boundaries](docs/engineering-quality-standard.md#ci-selection-and-project-boundaries)
 rule and the [implementation guide](docs/ci-cd-practices.md#applying-change-selection).
