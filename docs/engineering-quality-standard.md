@@ -807,6 +807,12 @@ for each routine edit. Use only the fields useful for the assigned risk.
 
 ### Deliver one coherent increment per PR
 
+For obvious low-risk documentation corrections, use the existing
+[prompt documentation delivery route](ci-cd-practices.md#prompt-delivery-for-authorized-documentation).
+Prefer direct delivery when the live rules and local authority already permit
+it; otherwise finish the existing PR. This is not a new bypass or an exemption
+for authority-bearing documentation.
+
 - Prefer one existing PR and a sequence of focused, immediately pushed commits
   for a coherent workstream, including its implementation, rejecting tests and
   owning documentation. Commit at meaningful checkpoints; do not withhold

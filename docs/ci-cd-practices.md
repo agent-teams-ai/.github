@@ -9,11 +9,33 @@ negative tests; this document does not install or change enforcement by itself.
 ## Prompt delivery for authorized documentation
 
 For documentation work already assigned by the owner, commit and push the
-smallest coherent change promptly. Use a direct non-force push to main when
-the assigned delivery route and active repository rules permit it. Otherwise
-reuse a PR for the same task, or create one coherent PR when required; do not
-attach changes to another agent's active workstream. Merge through the ordinary
-protected route as soon as its requirements are satisfied.
+smallest coherent change promptly. Owner direction, 2026-12-07: prefer direct
+non-force delivery to main for obvious low-risk documentation corrections
+when the repository's existing authorized route permits it. Do not open a
+separate PR or wait for a pre-merge CI run that this route does not require.
+
+- Eligible content: spelling, wording that preserves meaning, broken navigation
+  links, and factual status corrections proved by the existing accepted source.
+  Inspect the complete diff, current main, file modes, authorship and applicable
+  local documentation checks. If the file is an executable input or the change
+  could alter authority, contract, behavior or release eligibility, it is not an
+  obvious low-risk correction merely because the file is Markdown.
+- Use direct main only when the actual actor, live rules and accepted local
+  delivery policy permit that operation. Preserve other writers' changes,
+  use a fresh base, never force-push, and verify the resulting commit and its
+  actual main CI. No branch-protection setting, grant or required check is
+  removed or broadened by this preference.
+- If a coherent PR is already open for the change, finish that PR rather than
+  duplicating its patch on main. Merge promptly through the authorized route.
+  An independently required approval or required pre-merge check still
+  applies unless a separately accepted and installed delivery route explicitly
+  permits that precise operation. An actor's generic bypass capability is not
+  itself permission to ignore required checks. The existing native owner
+  PR-only route does not authorize direct pushes.
+- New plans, substantive ADR/contract changes, agent execution instructions,
+  governance, security/admission policy and release rules use their owning
+  review and qualification route. A plan that documents a new decision does
+  not accept that decision. Keep scope and accepted document identities intact.
 
 Do not add discretionary waiting periods, wait for nonrequired checks merely
 because they exist, repeat checks on unchanged qualified inputs, or invent new
@@ -66,6 +88,48 @@ explicit purpose and evidence requirements.
 3. **Fail closed for direct or unusual pushes.** No associated PR, a conflict-resolved different tree, cancelled/failed/pending checks, an API outage, an unfamiliar merge route or an intentional direct push must run full qualification. Releases, merge queues and publishing provenance have their own evidence requirements.
 4. **Use precise concurrency groups.** Supersede older heads of the *same PR*, not other PRs or release jobs. Do not let a `main` push cancel still-needed PR evidence or silently replace pending production checks.
 5. **Cache only immutable inputs.** Key dependency caches to lockfiles and platform/tool versions; allow a cold rebuild. Treat cache entries as untrusted and never cache credentials. Use workflow artifacts for exact build outputs and receipts; bind reusable binaries to source commit, platform and digest rather than reusing unverified bytes.
+
+## Optimize the critical path in GitHub Actions
+
+Use the current GitHub Actions workflows and existing runner capacity first.
+Do not add a new CI service, general-purpose scheduler or custom cache
+platform merely to reduce waiting. Inspect representative completed runs:
+time to first actionable failure, end-to-end required-gate time, actual
+queue delay where available, job/step durations and repeated work across
+identical inputs. Report measured and estimated savings separately.
+
+In priority order, prefer:
+
+1. Coherent PRs and the existing focused local checks before expensive
+   remote qualification. Push meaningful commits promptly. Continue other
+   assigned independent work while required checks run; do not create new
+   scope just to stay busy.
+2. A small trusted affected-input selector, preserving required result
+   names, transitive dependencies and explicit rejecting cases. Start
+   fast independent diagnostics early. Keep full qualification for
+   changes whose effects are unknown and for release/admission paths
+   where their existing authority requires it.
+3. Remove redundant install, build and verification work inside each
+   job first. If measured repetition across jobs dominates, prepare
+   once per compatible platform/runtime/input identity and reuse the
+   exact verified artifact only where the owning contracts admit it.
+   Preserve intentionally independent builds, cold-install checks,
+   platform-specific outputs and negative controls. Missing or
+   mismatched artifacts take the full path or fail closed.
+4. Supersede only obsolete runs on the same PR, retaining required
+   protected-main and release evidence. Use native auto-merge where
+   enabled and authorized to remove manual handoff delay after required
+   checks and approvals succeed; otherwise use the existing merge route.
+5. Reuse a successful exact-tree PR qualification on main only through
+   the qualified evidence path above. Direct or unverified main pushes,
+   changed merge trees and pending/failed PR gates take the applicable
+   full main path. Never reuse pre-merge evidence as a completed
+   publication or deployment check.
+
+Measure the smallest candidate improvement before and after on comparable
+inputs. Prefer one change with demonstrable benefit to several overlapping
+CI abstractions; if a qualified existing mechanism already does the work,
+reuse it. No optimization is a prerequisite for unrelated product delivery.
 
 ## Antipatterns
 
