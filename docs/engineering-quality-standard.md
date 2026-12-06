@@ -778,6 +778,87 @@ weakening assertions or raising timeouts merely to obtain green CI.
 See [CI/CD practices](ci-cd-practices.md) for the implementation pattern and
 GitHub-specific limits.
 
+## Coherent delivery increments and productive parallelism
+
+Owner direction, 2026-12-06: optimize completed, qualified outcomes rather than
+the number of commits or pull requests. Use this rule for assigned work in
+organization-owned repositories; other owner projects may explicitly adopt it
+through their existing agent instructions. It changes delivery organization,
+not product scope, versioned contracts, release authority or required checks.
+
+### Plan the remaining work once
+
+For a substantial assignment, reconcile the current owner plan against exact
+source, accepted decisions, open PRs, executed evidence and known failures.
+Distinguish implemented, qualified, published and consumer-adopted states.
+Use the existing plan or roadmap, not another canonical backlog. Identify the
+remaining coherent increments and dependencies before opening competing PRs.
+
+For each increment record its outcome, owner, allowed paths and shared-file
+owner; upstream prerequisite and downstream consumer; existing mechanism to
+reuse; excluded work; positive, rejecting and recovery cases as applicable;
+focused commands and final integration/merge gates; exact evidence and rollback.
+Estimate handwritten implementation and test LOC separately, complexity,
+expected reliability and confidence using the existing
+[estimate rule](#owner-facing-architecture-decisions-and-estimates). Identify
+the highest-risk unknown and a falsifying check. Update estimates when evidence
+changes. This is a compact execution map, not a second architecture review
+for each routine edit. Use only the fields useful for the assigned risk.
+
+### Deliver one coherent increment per PR
+
+- Prefer one existing PR and a sequence of focused, immediately pushed commits
+  for a coherent workstream, including its implementation, rejecting tests and
+  owning documentation. Commit at meaningful checkpoints; do not withhold
+  working changes merely to reduce CI invocations. Do not create separate PRs
+  for every helper, test, editorial fix or review finding in that workstream.
+- Split only at a real ownership, independent rollback, release/security,
+  reviewability or dependency boundary. A cohesive PR may contain several
+  related changes; a mixed mega-PR, unrelated migration and speculative cleanup
+  are not cohesive. Use separate repositories when the capability owners differ.
+  Keep dependent PRs based on the reviewed predecessor; do not fake integration
+  by testing an old base or a stub.
+- Use one integration owner for shared contracts, public barrels, root scripts,
+  lockfiles and workflow configuration. Parallelize non-overlapping increments
+  and read-only review; writers must not concurrently change the same authority.
+  Reuse an existing branch/PR and do not assign another agent to its write scope
+  without explicit handoff. Integrate each reviewed checkpoint before a
+  dependent writer consumes it.
+- Iterate focused checks and self-review on the same PR. Group actionable
+  in-scope fixes into meaningful commits, then recheck the affected boundaries.
+  Inspect the complete final diff, not just the last fix. Keep independent review
+  requirements and the [review assignment policy](../GOVERNANCE.md#pull-request-review-assignment).
+  An automated comment, a skipped review or a self-review is not independent
+  approval. Never report an unexecuted check as successful.
+
+### Keep making progress while checks execute
+
+CI, runner queues, deployment and propagation are not reasons to stop other
+authorized work. While a job executes, continue independently scoped coding,
+tests, review, documentation or evidence analysis. Do not invent more work,
+expand scope, push no-op commits, cancel another lane, repeatedly poll or rerun
+an unchanged active job merely to appear busy. If every remaining step depends
+on the same running gate, record its exact run and the next action; use an
+available authorized continuation or the normal completion notification.
+Do not promise autonomous follow-up where no such mechanism is available.
+
+Use the existing [CI selection rules](#ci-selection-and-project-boundaries)
+and [CI/CD practices](ci-cd-practices.md) to reduce repeated expensive work.
+Run focused checks during iteration; preserve all required final exact-head,
+integration, release and post-merge checks. Reuse prior evidence only under
+the owning accepted input and reuse rules. Pending, cancelled or skipped
+required checks are not PASS. An intermittent failure needs a causal diagnosis
+and correction, not timeout inflation, weaker assertions or a green retry.
+Use only the repository's existing authorized merge route; this rule grants
+no early-merge, approval or branch-protection exception.
+
+For persistent delivery delays, measure elapsed lead time, queue and runner
+time, repeated jobs on unchanged inputs, review churn and failed qualification
+causes from real runs. Prefer the smallest demonstrably useful correction in
+the owning workflow or tooling, without a new scheduler, registry, protocol or
+mandatory review ceremony. Do not make CI optimization a prerequisite for
+independent product progress or automatically rewrite every repository's CI.
+
 ## Change workflow and evidence
 
 1. Identify the assigned outcome, changed behavior, semantic owner, relevant decisions, API and
@@ -823,7 +904,9 @@ GitHub-specific limits.
 Keep process proportional to a demonstrated risk. Do not add approval rituals,
 passive cooldowns, repeated full CI on unchanged inputs or an abstract platform
 for hypothetical use. Required gates and real external restrictions still apply.
-Prefer small reviewable changes with independent rollback over a large mixed PR.
+Prefer coherent, reviewable increments with independent rollback; avoid both
+fragmented micro-PRs and a large mixed PR. Follow the
+[coherent delivery rule](#coherent-delivery-increments-and-productive-parallelism).
 
 When authenticated `gh` is available, owner-generated agent squash merges use the
 [fresh owner PR actor guard](../scripts/merge-owner-pr.mjs): explicit repository,

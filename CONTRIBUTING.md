@@ -47,7 +47,10 @@ user of an AI tool. Repository access, required reviews and CI still apply.
 
 ## Pull Requests
 
-- Keep one coherent concern per pull request.
+- Keep one coherent concern per pull request. Follow the
+  [coherent delivery rule](docs/engineering-quality-standard.md#coherent-delivery-increments-and-productive-parallelism):
+  use focused commits within the existing PR, and split only at a meaningful
+  ownership, review, dependency or rollback boundary.
 - Use a Conventional Commit style pull request title.
 - Include the verification commands and results.
 - State compatibility, migration, security, and rollback impact when applicable.
