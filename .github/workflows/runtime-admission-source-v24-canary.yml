@@ -1,0 +1,29 @@
+{
+  "name": "Runtime and Admission Source Canary V24",
+  "on": {
+    "push": {
+      "branches": [
+        "qualification/runtime-admission-positive-v24",
+        "qualification/runtime-admission-runtime-negative-v24",
+        "qualification/runtime-admission-admission-negative-v24"
+      ]
+    }
+  },
+  "permissions": {
+    "actions": "read",
+    "contents": "read",
+    "pull-requests": "read",
+    "statuses": "write"
+  },
+  "jobs": {
+    "source": {
+      "uses": "agent-teams-ai/.github/.github/workflows/runtime-admission-source-successor-v24.yml@3ded011a2f191694b9ad8bb817ce632420d40ef5",
+      "permissions": {
+        "actions": "read",
+        "contents": "read",
+        "pull-requests": "read",
+        "statuses": "write"
+      }
+    }
+  }
+}
