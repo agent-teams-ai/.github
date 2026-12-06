@@ -1,0 +1,715 @@
+{
+  "cohort_id": "docs-2026-12-01-stable38",
+  "status": "proposed",
+  "evidenceClass": "proposed-lifecycle-append-from-hosted-trusted-validation",
+  "recordDigest": "sha256:fc4456676c4eec3884718684c45b807544850c5ee5c747f994a7f180af69c1d5",
+  "candidateDigest": "sha256:cd3c7d8ac9dd31e7bb5970f5744a0370123a2d82841553a3f3b2d031fb1ed763",
+  "runtimeClosureDigest": "sha256:84522bc4ffb87c9230884dd0d80375794977d37feb2a553d27a93636b0d607dc",
+  "verifiedEventDigest": "sha256:ebb2acb2489bc138625e530cd782b1b0fc40b4f6bcba7d4176e7eec0bb1fb2d2",
+  "qualificationEventDigest": "sha256:5b4c86c82cfac78c1fe84423ed4909601b8db7382ecdf67286e21e3618192e27",
+  "proposedEvents": [
+    {
+      "sequence": 215,
+      "state": "VERIFIED",
+      "effective_at": "2026-12-01T20:29:09Z",
+      "event_digest": "sha256:ebb2acb2489bc138625e530cd782b1b0fc40b4f6bcba7d4176e7eec0bb1fb2d2"
+    },
+    {
+      "sequence": 216,
+      "state": "QUALIFIED",
+      "effective_at": "2026-12-01T20:29:09Z",
+      "event_digest": "sha256:5b4c86c82cfac78c1fe84423ed4909601b8db7382ecdf67286e21e3618192e27"
+    }
+  ],
+  "timeSemantics": "Both ordered lifecycle events use the genuine selected A1 trusted job completion time. They do not claim two executions or final B checks.",
+  "publicationSource": {
+    "revision": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+    "tree": "25bcc5afa22db7a0bda223c3a903de91ccec927e",
+    "path": "governance/evidence/docs-cohorts/docs-2026-12-01-stable38/publication.json",
+    "publicationEventDigest": "sha256:197edc2bc5f636fb0668e5f09e9c4caf2535cf4ee493fc8c2c2f35046d740462",
+    "files": [
+      {
+        "path": "governance/docs-qualified-cohorts.json",
+        "bytes": 732281,
+        "gitBlob": "74ff58350e059d6e01ee35b3fc029417e339631c",
+        "sha256": "sha256:7bc3c2a5a40a5b24f04962a81b9c1aa84c0189f73cc74c0f01dc01e5cfa4f47c"
+      },
+      {
+        "path": "governance/docs-runtime-closures/sha256-84522bc4ffb87c9230884dd0d80375794977d37feb2a553d27a93636b0d607dc.json",
+        "bytes": 29249,
+        "gitBlob": "990a998027367680c8564d7b7e0ab5206a5e0d27",
+        "sha256": "sha256:84522bc4ffb87c9230884dd0d80375794977d37feb2a553d27a93636b0d607dc"
+      },
+      {
+        "path": "governance/evidence/docs-cohorts/docs-2026-12-01-stable38/candidate-input.json",
+        "bytes": 11215,
+        "gitBlob": "3f195c055718f1cd96c26f3cad81ad48ed34160d",
+        "sha256": "sha256:cd3c7d8ac9dd31e7bb5970f5744a0370123a2d82841553a3f3b2d031fb1ed763"
+      },
+      {
+        "path": "governance/evidence/docs-cohorts/docs-2026-12-01-stable38/publication.json",
+        "bytes": 2260,
+        "gitBlob": "5dbd56c43bcc952d4ec33aa0ed8c774271944727",
+        "sha256": "sha256:c64aa2304b1c56c81658ed9a47508d6ddd945e0a396547e2a478052ac4d80e4d"
+      },
+      {
+        "path": "governance/evidence/docs-cohorts/docs-2026-12-01-stable38/input-observations.json",
+        "bytes": 134423,
+        "gitBlob": "3d30b5bf9aeee1435bd7914fa26cb78783390d93",
+        "sha256": "sha256:dc7eebc10d28e89131ea272545ccf492f8b5d05959df0c09edbdfb4a43b49d19"
+      },
+      {
+        "path": "governance/evidence/docs-cohorts/docs-2026-12-01-stable38/signature-audit.json",
+        "bytes": 233247,
+        "gitBlob": "e32a5f480ae692e9d639a9d1405c3c7c912a1257",
+        "sha256": "sha256:8887a7af9e1d70af14255508a0cedc8bdc72ceb912d38be93c3c3ffec414d664"
+      }
+    ]
+  },
+  "hostedValidation": {
+    "source": "Authenticated provider response content and complete decoded original job logs retained locally; capture files are independently hashed. JSON captures include observation metadata and are not original HTTP byte streams.",
+    "repository": "agent-teams-ai/.github",
+    "repositoryId": 1316243981,
+    "pullRequest": 508,
+    "pullRequestId": 5593686896,
+    "workflowId": 335855222,
+    "workflowPath": ".github/workflows/docs-cohort-append-only.yml",
+    "workflowRunId": 46735314644,
+    "workflowRunAttempt": 1,
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "providerRunHead": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+    "providerJobHead": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+    "providerCheckHead": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+    "testedCandidate": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+    "executionCheckoutBase": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+    "jobId": 142957488613,
+    "jobName": "trusted-validation",
+    "checkRunId": 142957488613,
+    "integrationId": 15368,
+    "checkSuiteId": 126400639543,
+    "startedAt": "2026-12-01T20:28:22Z",
+    "completedAt": "2026-12-01T20:29:09Z",
+    "runUrl": "https://github.com/agent-teams-ai/.github/actions/runs/46735314644/attempts/1",
+    "jobUrl": "https://github.com/agent-teams-ai/.github/actions/runs/46735314644/job/142957488613",
+    "checkUrl": "https://github.com/agent-teams-ai/.github/actions/runs/46735314644/job/142957488613",
+    "mode": "full",
+    "changedCohorts": 1,
+    "providerRunPullRequests": [
+      {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/pulls/508",
+        "id": 5593686896,
+        "number": 508,
+        "head": {
+          "ref": "chore/docs-ef-stable38",
+          "sha": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+          "repo": {
+            "id": 1316243981,
+            "url": "https://api.github.com/repos/agent-teams-ai/.github",
+            "name": ".github"
+          }
+        },
+        "base": {
+          "ref": "main",
+          "sha": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+          "repo": {
+            "id": 1316243981,
+            "url": "https://api.github.com/repos/agent-teams-ai/.github",
+            "name": ".github"
+          }
+        }
+      }
+    ],
+    "completeJobSteps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-01T20:28:23Z",
+        "completed_at": "2026-12-01T20:28:26Z"
+      },
+      {
+        "name": "Run actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-01T20:28:26Z",
+        "completed_at": "2026-12-01T20:28:30Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-01T20:28:30Z",
+        "completed_at": "2026-12-01T20:28:32Z"
+      },
+      {
+        "name": "Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-01T20:28:32Z",
+        "completed_at": "2026-12-01T20:28:39Z"
+      },
+      {
+        "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-01T20:28:39Z",
+        "completed_at": "2026-12-01T20:28:43Z"
+      },
+      {
+        "name": "Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-01T20:28:43Z",
+        "completed_at": "2026-12-01T20:28:45Z"
+      },
+      {
+        "name": "Verify trusted package-manager binaries",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-01T20:28:45Z",
+        "completed_at": "2026-12-01T20:28:46Z"
+      },
+      {
+        "name": "Install trusted base dependencies with Cohort v1 pnpm",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-01T20:28:46Z",
+        "completed_at": "2026-12-01T20:28:48Z"
+      },
+      {
+        "name": "Validate negative emergency append without network dependencies",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 9,
+        "started_at": "2026-12-01T20:28:48Z",
+        "completed_at": "2026-12-01T20:28:48Z"
+      },
+      {
+        "name": "Validate untrusted head with trusted base code",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-01T20:28:48Z",
+        "completed_at": "2026-12-01T20:28:48Z"
+      },
+      {
+        "name": "Verify live evidence for every appended Cohort record or event",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-01T20:28:48Z",
+        "completed_at": "2026-12-01T20:29:06Z"
+      },
+      {
+        "name": "Post Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-01T20:29:06Z",
+        "completed_at": "2026-12-01T20:29:06Z"
+      },
+      {
+        "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-12-01T20:29:06Z",
+        "completed_at": "2026-12-01T20:29:06Z"
+      },
+      {
+        "name": "Post Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-01T20:29:06Z",
+        "completed_at": "2026-12-01T20:29:06Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-01T20:29:06Z",
+        "completed_at": "2026-12-01T20:29:07Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23,
+        "started_at": "2026-12-01T20:29:07Z",
+        "completed_at": "2026-12-01T20:29:07Z"
+      }
+    ],
+    "logEvidence": {
+      "checkout": "2026-12-01T20:28:30.9325077Z   ref: 6621fe57f25f4fbb44afb81733b6edaba2495832",
+      "checkoutCommand": "2026-12-01T20:28:32.3937326Z [command]/usr/bin/git checkout --progress --force 6621fe57f25f4fbb44afb81733b6edaba2495832",
+      "candidate": "2026-12-01T20:28:48.7149418Z   DOCS_COHORT_EVIDENCE_REF: edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+      "structural": "2026-12-01T20:28:48.7014882Z Qualified Docs Cohort head is schema-valid, lifecycle-valid, digest-bound, and append-only against the trusted base.",
+      "live": "2026-12-01T20:29:06.2520143Z Qualified Docs Cohort live evidence verified for 1 changed Cohort(s).",
+      "sourceNode": "2026-12-01T20:28:42.5881544Z node: v24.21.0",
+      "sourcePnpmV1": "2026-12-01T20:28:38.9743237Z Successfully updated pnpm to v11.18.0",
+      "sourcePnpmV2": "2026-12-01T20:28:44.8640853Z Successfully updated pnpm to v11.20.0",
+      "baseDependencyInstall": "2026-12-01T20:28:48.3856401Z Done in 1.8s using pnpm v11.18.0"
+    },
+    "logCapture": {
+      "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/jobs/142957488613/logs",
+      "captureFile": "job-142957488613.log",
+      "bytes": 34791,
+      "sha256": "sha256:040c0c217b0d420a690a4fc16af3b7f074855d00adeeba942e911b316f7f098f",
+      "encoding": "Original decoded UTF-8 job log; BOM and terminal newline preserved."
+    },
+    "actor": "cubic-dev-ai[bot]",
+    "executionRuntime": {
+      "node": "24.21.0",
+      "baseDependencyPnpm": "11.18.0",
+      "cohortV2V3Pnpm": "11.20.0",
+      "meaning": "Physical trusted A1 authority runtime observed in the original job. This is separate from the cohort target qualification runtime and consumer execution."
+    },
+    "rawCaptures": {
+      "run-46735314644-attempt1.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/runs/46735314644/attempts/1",
+        "captureFile": "run-46735314644-attempt1.json",
+        "bytes": 15780,
+        "sha256": "sha256:9f95f5d5d22dbbf597d0f6e972568fa7f12849ee37cf9f6b81d7e478cec1e638",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "run-46735314644-latest.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/runs/46735314644",
+        "captureFile": "run-46735314644-latest.json",
+        "bytes": 15847,
+        "sha256": "sha256:b58751ae67d0c5dbc368568e3846e53f17c27e6faed02fa6fdc82b377aee925d",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "jobs-46735314644-attempt1-page1.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/runs/46735314644/attempts/1/jobs?per_page=100&page=1",
+        "captureFile": "jobs-46735314644-attempt1-page1.json",
+        "bytes": 6157,
+        "sha256": "sha256:41a814bfad8c48f5ee5de97fcb9492065a51d026cef4e8fb89a8495054a87a20",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "job-142957488613.log": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/jobs/142957488613/logs",
+        "captureFile": "job-142957488613.log",
+        "bytes": 34791,
+        "sha256": "sha256:040c0c217b0d420a690a4fc16af3b7f074855d00adeeba942e911b316f7f098f",
+        "encoding": "Original decoded UTF-8 job log; BOM and terminal newline preserved."
+      },
+      "run-46735230103-attempt1.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/runs/46735230103/attempts/1",
+        "captureFile": "run-46735230103-attempt1.json",
+        "bytes": 15520,
+        "sha256": "sha256:429385c9341aef9c680c00763ff5140a93fce79182ccd3ca0f181aa4903116c4",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "run-46735230103-latest.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/runs/46735230103",
+        "captureFile": "run-46735230103-latest.json",
+        "bytes": 15587,
+        "sha256": "sha256:b3bba155577eecf1bba69b52e84f15fb3abc6967d084d9faf510d4f1cd1b31e1",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "jobs-46735230103-attempt1-page1.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/runs/46735230103/attempts/1/jobs?per_page=100&page=1",
+        "captureFile": "jobs-46735230103-attempt1-page1.json",
+        "bytes": 6157,
+        "sha256": "sha256:2c266f44b2cc8ce07bc3ebe69c0b781794eaedacdda8b1db125beb248062bb6e",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "job-142957179390.log": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/jobs/142957179390/logs",
+        "captureFile": "job-142957179390.log",
+        "bytes": 34791,
+        "sha256": "sha256:26243a0c3f348201e1c53005c64f72bc6d3c33606447259de222b212713b2632",
+        "encoding": "Original decoded UTF-8 job log; BOM and terminal newline preserved."
+      },
+      "pull-final-before-B.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/pulls/508",
+        "captureFile": "pull-final-before-B.json",
+        "bytes": 27120,
+        "sha256": "sha256:9fef0d68b1a93cdea62d20679000137435e0ea0edaaeea8a0595bd81efcb3adb",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "pull-files.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/pulls/508/files?per_page=100",
+        "captureFile": "pull-files.json",
+        "bytes": 65213,
+        "sha256": "sha256:c14ff8c4dd4e8fda80f52754256a5206d52a683c344ec802dede0e8e178a411f",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "main-final-before-B.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/branches/main",
+        "captureFile": "main-final-before-B.json",
+        "bytes": 6340,
+        "sha256": "sha256:37e7aec1fdd1a7fa1402861f20074ed35182b52f516430ab69c6cecdbcda23c8",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "overlap-PR500-final-before-B.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/pulls/500",
+        "captureFile": "overlap-PR500-final-before-B.json",
+        "bytes": 29771,
+        "sha256": "sha256:75a4619ab43a87f8442b63a94801afd74283344feb9777a433409cc779e589ae",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "commit.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/git/commits/edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+        "captureFile": "commit.json",
+        "bytes": 1811,
+        "sha256": "sha256:5a34d31538b4e97c980798d649b8ff1916b5f6e5229289be971ac3e48723aefe",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "census-at-B-page1.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/commits/edc7c35737b9fbf22e1b6036fad7a81a6bbf324a/check-runs?filter=all&per_page=100&page=1",
+        "captureFile": "census-at-B-page1.json",
+        "bytes": 525078,
+        "sha256": "sha256:eb84cf8c77132aa4d549d827b75d0015691373e44db905d99de41b2604c3dbd7",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "runs-at-B-page1.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/runs?head_sha=edc7c35737b9fbf22e1b6036fad7a81a6bbf324a&per_page=100&page=1",
+        "captureFile": "runs-at-B-page1.json",
+        "bytes": 1527545,
+        "sha256": "sha256:df43c3873740bea255c1fd94ac0654bdfc9bdb1fb4a920c31fb909db20b1a3f5",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "statuses-at-B.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/commits/edc7c35737b9fbf22e1b6036fad7a81a6bbf324a/status",
+        "captureFile": "statuses-at-B.json",
+        "bytes": 6730,
+        "sha256": "sha256:f0f6ba0be4c97badf3a6a7e110bed2f65f075f1c352e906085bb6d864b4c1381",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "main-ruleset-at-B.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/rulesets/19979783",
+        "captureFile": "main-ruleset-at-B.json",
+        "bytes": 2734,
+        "sha256": "sha256:bf4217c7d900b8faf18e0dbe24f9e6e9f223d333089be9ea7e740671f77d34b8",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      },
+      "identity-ruleset-at-B.json": {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/rulesets/24363205",
+        "captureFile": "identity-ruleset-at-B.json",
+        "bytes": 1418,
+        "sha256": "sha256:e655e33c9b12e09139da8ea9ff5faa8b8ec823ee48193e0703b125a73477ebfb",
+        "encoding": "Authenticated API response content reserialized with observation metadata; not original HTTP response bytes."
+      }
+    },
+    "checkSelection": {
+      "totalCount": 98,
+      "selectedCheckRunId": 142957488613,
+      "directCheckCaptureAvailable": false,
+      "meaning": "Exact original job check selected by ID, App, head, suite, URL and timestamps from the complete 98-entry check collection."
+    },
+    "trustedSources": [
+      {
+        "path": ".github/workflows/docs-cohort-append-only.yml",
+        "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+        "blob": "c50e7490b7a9d0aba3d80ef09a7b892197614ea5",
+        "sha256": "sha256:a3c9b67042268e0fdc1a847017e8a5de634375c80aee7ef79939ae0e92fb08bf",
+        "bytes": 11516
+      },
+      {
+        "path": "governance/docs-qualified-cohorts.schema.json",
+        "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+        "blob": "d28a003c629e493f0e361842da071dda77b8b7f6",
+        "sha256": "sha256:e7a71c01dba7966f87cafb4cc4f893d113d17cc754e702d20f17903196205939",
+        "bytes": 31354
+      },
+      {
+        "path": "scripts/check-cohort-append-only.mjs",
+        "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+        "blob": "0eb0776edd5c2cff591cc67e47709d85c93825a7",
+        "sha256": "sha256:4f43318b687db1c19dc6c35787d312904e5d48388cdb98594bfabfb343511ad7",
+        "bytes": 2996
+      },
+      {
+        "path": "scripts/verify-docs-cohort-evidence.mjs",
+        "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+        "blob": "f7e3d76923ad7c853f568c8a5f6dc4da6b8ce32c",
+        "sha256": "sha256:66094fbc09227fa65a1b26206b2605bc02a754f89eaa6dbc2a1f3569ca766108",
+        "bytes": 75954
+      },
+      {
+        "path": "scripts/docs-cohort-policy.mjs",
+        "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+        "blob": "95a9b9b50e0d6a648e64e4253b5128b438f88d86",
+        "sha256": "sha256:7f56855e23cb6a1a2e956b6f770b9498dd210abe752e083aee46f31863497f5a",
+        "bytes": 55832
+      },
+      {
+        "path": "scripts/docs-managed-runtime-policy.ts",
+        "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+        "blob": "ca4886e31035611ca7a32521c40c141ff6aab114",
+        "sha256": "sha256:6a97e05d2b5e2b3e319954aa8f4254c8bb10b7af7fbb0b4865fb79778e0ef6bf",
+        "bytes": 4132
+      },
+      {
+        "path": "package.json",
+        "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+        "blob": "5ab4bcd5e495d684c9a235c90272b94689dca154",
+        "sha256": "sha256:aec03062f4fdc4fe7e9959249d29249ce614a50ed00e6585d1fa5ee690beb58d",
+        "bytes": 2493
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "revision": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+        "blob": "c624f55d7ef1820c3c176eb2c228f2be7342fb68",
+        "sha256": "sha256:73e67625b6f57f1cbec7d9fdce52768c54460206c415ba46f2fbf3e598c8b749",
+        "bytes": 52446
+      }
+    ],
+    "sourceBoundary": "The complete protected-base/A1 diff contains exactly six inert data files: registry, one content-addressed runtime closure, and four new cohort evidence files. All tracked executable, dependency, schema, policy and workflow sources are unchanged."
+  },
+  "corroboratingAutomaticExecution": {
+    "repository": "agent-teams-ai/.github",
+    "repositoryId": 1316243981,
+    "pullRequest": 508,
+    "pullRequestId": 5593686896,
+    "workflowId": 335855222,
+    "workflowPath": ".github/workflows/docs-cohort-append-only.yml",
+    "workflowRunId": 46735230103,
+    "workflowRunAttempt": 1,
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "providerRunHead": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+    "providerJobHead": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+    "providerCheckHead": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+    "testedCandidate": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+    "executionCheckoutBase": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+    "jobId": 142957179390,
+    "jobName": "trusted-validation",
+    "checkRunId": 142957179390,
+    "integrationId": 15368,
+    "checkSuiteId": 126400405935,
+    "startedAt": "2026-12-01T20:18:48Z",
+    "completedAt": "2026-12-01T20:19:41Z",
+    "runUrl": "https://github.com/agent-teams-ai/.github/actions/runs/46735230103/attempts/1",
+    "jobUrl": "https://github.com/agent-teams-ai/.github/actions/runs/46735230103/job/142957179390",
+    "checkUrl": "https://github.com/agent-teams-ai/.github/actions/runs/46735230103/job/142957179390",
+    "mode": "full",
+    "changedCohorts": 1,
+    "providerRunPullRequests": [
+      {
+        "url": "https://api.github.com/repos/agent-teams-ai/.github/pulls/508",
+        "id": 5593686896,
+        "number": 508,
+        "head": {
+          "ref": "chore/docs-ef-stable38",
+          "sha": "edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+          "repo": {
+            "id": 1316243981,
+            "url": "https://api.github.com/repos/agent-teams-ai/.github",
+            "name": ".github"
+          }
+        },
+        "base": {
+          "ref": "main",
+          "sha": "6621fe57f25f4fbb44afb81733b6edaba2495832",
+          "repo": {
+            "id": 1316243981,
+            "url": "https://api.github.com/repos/agent-teams-ai/.github",
+            "name": ".github"
+          }
+        }
+      }
+    ],
+    "completeJobSteps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-01T20:18:49Z",
+        "completed_at": "2026-12-01T20:18:53Z"
+      },
+      {
+        "name": "Run actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-01T20:18:53Z",
+        "completed_at": "2026-12-01T20:18:58Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-01T20:18:58Z",
+        "completed_at": "2026-12-01T20:19:00Z"
+      },
+      {
+        "name": "Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-01T20:19:00Z",
+        "completed_at": "2026-12-01T20:19:09Z"
+      },
+      {
+        "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-01T20:19:09Z",
+        "completed_at": "2026-12-01T20:19:14Z"
+      },
+      {
+        "name": "Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-01T20:19:14Z",
+        "completed_at": "2026-12-01T20:19:16Z"
+      },
+      {
+        "name": "Verify trusted package-manager binaries",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-01T20:19:16Z",
+        "completed_at": "2026-12-01T20:19:18Z"
+      },
+      {
+        "name": "Install trusted base dependencies with Cohort v1 pnpm",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-01T20:19:18Z",
+        "completed_at": "2026-12-01T20:19:19Z"
+      },
+      {
+        "name": "Validate negative emergency append without network dependencies",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 9,
+        "started_at": "2026-12-01T20:19:19Z",
+        "completed_at": "2026-12-01T20:19:19Z"
+      },
+      {
+        "name": "Validate untrusted head with trusted base code",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-01T20:19:19Z",
+        "completed_at": "2026-12-01T20:19:20Z"
+      },
+      {
+        "name": "Verify live evidence for every appended Cohort record or event",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-01T20:19:20Z",
+        "completed_at": "2026-12-01T20:19:37Z"
+      },
+      {
+        "name": "Post Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-01T20:19:37Z",
+        "completed_at": "2026-12-01T20:19:37Z"
+      },
+      {
+        "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-12-01T20:19:37Z",
+        "completed_at": "2026-12-01T20:19:38Z"
+      },
+      {
+        "name": "Post Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-01T20:19:38Z",
+        "completed_at": "2026-12-01T20:19:38Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-01T20:19:38Z",
+        "completed_at": "2026-12-01T20:19:38Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23,
+        "started_at": "2026-12-01T20:19:38Z",
+        "completed_at": "2026-12-01T20:19:38Z"
+      }
+    ],
+    "logEvidence": {
+      "checkout": "2026-12-01T20:18:58.9639367Z   ref: 6621fe57f25f4fbb44afb81733b6edaba2495832",
+      "checkoutCommand": "2026-12-01T20:19:00.5844698Z [command]/usr/bin/git checkout --progress --force 6621fe57f25f4fbb44afb81733b6edaba2495832",
+      "candidate": "2026-12-01T20:19:20.1039347Z   DOCS_COHORT_EVIDENCE_REF: edc7c35737b9fbf22e1b6036fad7a81a6bbf324a",
+      "structural": "2026-12-01T20:19:20.0909360Z Qualified Docs Cohort head is schema-valid, lifecycle-valid, digest-bound, and append-only against the trusted base.",
+      "live": "2026-12-01T20:19:37.6475785Z Qualified Docs Cohort live evidence verified for 1 changed Cohort(s).",
+      "sourceNode": "2026-12-01T20:19:13.7675340Z node: v24.21.0",
+      "sourcePnpmV1": "2026-12-01T20:19:09.5377024Z Successfully updated pnpm to v11.18.0",
+      "sourcePnpmV2": "2026-12-01T20:19:16.3069097Z Successfully updated pnpm to v11.20.0",
+      "baseDependencyInstall": "2026-12-01T20:19:19.7809286Z Done in 1.7s using pnpm v11.18.0"
+    },
+    "logCapture": {
+      "url": "https://api.github.com/repos/agent-teams-ai/.github/actions/jobs/142957179390/logs",
+      "captureFile": "job-142957179390.log",
+      "bytes": 34791,
+      "sha256": "sha256:26243a0c3f348201e1c53005c64f72bc6d3c33606447259de222b212713b2632",
+      "encoding": "Original decoded UTF-8 job log; BOM and terminal newline preserved."
+    },
+    "actor": "777genius",
+    "executionRuntime": {
+      "node": "24.21.0",
+      "baseDependencyPnpm": "11.18.0",
+      "cohortV2V3Pnpm": "11.20.0",
+      "meaning": "Physical trusted A1 authority runtime observed in the original job. This is separate from the cohort target qualification runtime and consumer execution."
+    },
+    "usedForLifecycleTime": false,
+    "meaning": "A separate already-existing event-triggered A1 run, not a rerun of the selected run. Its own original log independently confirms full successful qualification of the identical candidate. The provider capture does not expose the event subtype."
+  },
+  "targetQualificationRuntime": {
+    "node_version": "26.12.1",
+    "pnpm_version": "11.24.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "meaning": "Immutable cohort target runtime from the publication record; distinct from physical A1 authority and local assembly runtimes."
+  },
+  "localAssembly": {
+    "assembledAt": "2026-12-01T20:42:56.154Z",
+    "runtime": {
+      "node": "v26.12.1",
+      "platform": "linux",
+      "architecture": "x64",
+      "pnpmInvoked": false,
+      "runtimeClosureResolved": false
+    },
+    "sourceSha256": "sha256:b896617250bf455dcc1b9f21f743e74a93c0d13cc81dd7b8520201d1fb1b187e",
+    "meaning": "Offline capture verification and existing owner-function data assembly only. No local result substitutes for hosted validation."
+  },
+  "canaryRepositories": [
+    {
+      "repository_id": 1333298097,
+      "repository": "agent-teams-ai/extension-foundation"
+    }
+  ],
+  "canaryExecuted": false,
+  "consumerFinalChecksCompleted": false,
+  "defaultBranchDeliveryClaimed": false,
+  "finalCandidateChecksCompleted": false,
+  "verificationScope": "Records genuine full hosted A1 validation of the immutable publication candidate. This JSON is audit documentation, not an independently admitted run receipt. The proposed B lifecycle append needs its own fresh current-base hosted checks and ordinary protected merge; EF policy enrollment, physical consumer adoption and CANARY remain separate."
+}
