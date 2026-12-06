@@ -71,6 +71,45 @@ acknowledgment, redelivery, idempotency and retention remain explicit adapter an
 product contracts. Dapr pub/sub, actors and workflow are not alternate owners
 of these selected responsibilities.
 
+## ORM-first persistence and direct-driver exceptions
+
+Owner direction recorded on 2026-12-06: use a maintained, qualified ORM for
+ordinary application persistence in owned products where one is applicable.
+Prefer stable/GA versions. A prerelease ORM requires a specific owner-approved
+exception; choosing ORM-first does not select a release candidate.
+
+For the Node/PostgreSQL reference, Drizzle remains the preferred ORM candidate.
+Use its typed schema, query and migration facilities where they satisfy the
+owning contract. `pg` may remain its underlying driver. Do not confuse driver
+installation with permission to implement ordinary repositories using raw SQL.
+
+Direct driver calls or raw SQL are exceptions only when a concrete operation
+cannot be expressed safely through the admitted ORM, or an existing explicitly
+accepted contingency is still necessary because the ORM failed qualification.
+Examples may include physical connection custody, transaction outcome
+reconciliation, native database administration, or an irreducible SQL feature.
+Prefer the ORM's supported parameterized SQL escape hatch when sufficient.
+Record the exact operation, reason, owner, evidence and replacement/exit
+condition in the existing repository adoption record or ADR. Do not invent a
+generic repository, SQL framework, second ORM or cancellation manager.
+
+Audit existing direct-driver repositories and replace ordinary persistence
+with a single qualified ORM implementation through reviewed consumer PRs.
+Preserve accepted fallbacks until their replacement passes strict compiler,
+migration, exact-value, concurrency, transaction, isolation/RLS, receipt and
+recovery tests as applicable. Never disable strict library checks, conceal
+vendor defects, delete working persistence before replacement, or rewrite
+released migrations merely to adopt an ORM. No blanket migration of tooling,
+legacy references or non-database libraries is implied. If stable Drizzle
+cannot qualify, compare a small set of maintained stable ORM candidates at the
+same owning boundary before proposing a successor decision.
+
+Check the [version evidence](backend-stack-versions.md#drizzle-qualification--first-shared-candidate)
+and the [existing dashboard](https://github.com/agent-teams-ai/.github/issues/473)
+before extending a contingency; a known failed package is not qualified.
+Local agents and CI must follow the existing adoption and dependency-policy
+route, not a new competing version registry.
+
 ## Application and transport boundaries
 
 Application use cases depend on narrow owned ports. Fastify, Connect, generated

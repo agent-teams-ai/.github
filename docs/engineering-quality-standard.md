@@ -794,6 +794,10 @@ GitHub-specific limits.
    pre-release channels and their qualification requirements. Retain exact
    approved versions, lockfiles and integrity evidence; freshness alone does
    not authorize an unrelated upgrade of a pinned protocol.
+   For database persistence, apply the
+   [ORM-first and direct-driver exception rule](backend-stack.md#orm-first-persistence-and-direct-driver-exceptions).
+   Check recorded qualification outcomes before extending a fallback; prefer
+   a qualified stable ORM and record any direct-driver exception with its exit.
 4. Test the changed contract and credible failure modes. Choose unit, property,
    integration, concurrency, migration or E2E tests according to the risk.
    Include rejecting fixtures for new enforced boundaries. Do not add tests
