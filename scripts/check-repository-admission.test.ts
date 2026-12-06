@@ -542,6 +542,75 @@ void test("coverage v5 accepts the published Foundation 4.2.2 SDK graph without 
   assert.equal(accepted.status, "configured_not_qualified");
 });
 
+// Structural candidate coverage only; actual publication and installed graph qualification are separate gates.
+void test("coverage v5 accepts only the exact patched Stack 0.5.0 SDK graph", async () => {
+  const { files, source } = await modernFixture();
+  const manifest = manifestFrom(files);
+  const graph = {
+    "@agent-teams/engineering-foundation": "4.2.2",
+    "@agent-teams/feature-module-standard": "0.4.3",
+    "stack-toolchain": "0.5.0",
+  };
+  const select = (dependencies: Record<string, string>) => {
+    files.set("package.json", json({ ...manifest, devDependencies: dependencies }));
+  };
+  select(graph);
+  const accepted = await checkRepositoryAdmission(source);
+  assert.deepEqual(accepted.issues, []);
+  assert.equal(accepted.status, "configured_not_qualified");
+  for (const [name, version] of [
+    ["@agent-teams/engineering-foundation", "4.0.2"],
+    ["@agent-teams/engineering-foundation", "4.0.3"],
+    ["@agent-teams/engineering-foundation", "^4.2.2"],
+    ["@agent-teams/feature-module-standard", "0.4.4"],
+    ["@agent-teams/feature-module-standard", "^0.4.3"],
+    ["stack-toolchain", "0.4.0"],
+    ["stack-toolchain", "0.5.1"],
+    ["stack-toolchain", "^0.5.0"],
+  ] as const) {
+    select({ ...graph, [name]: version });
+    const rejected = await checkRepositoryAdmission(source);
+    assert.equal(rejected.status, "incomplete", name + "=" + version);
+    assert.ok(rejected.issues.some((entry) => entry.message.includes("reviewed Foundation")));
+  }
+  select(graph);
+  files.set(
+    "foundation.config.yaml",
+    json({ ...fixtureDocument(files, "foundation.config.yaml"), schemaVersion: 2 }),
+  );
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((entry) =>
+      entry.message.includes("reviewed Foundation"),
+    ),
+  );
+});
+
+void test("patched Stack admission retains actual compiler and topology requirements", async () => {
+  const { files, source } = await modernFixture();
+  const manifest = manifestFrom(files);
+  files.set(
+    "package.json",
+    json({
+      ...manifest,
+      devDependencies: {
+        "@agent-teams/engineering-foundation": "4.2.2",
+        "@agent-teams/feature-module-standard": "0.4.3",
+        "stack-toolchain": "0.5.0",
+      },
+      scripts: { ...manifest.scripts, typecheck: "stack-toolchain typecheck --help" },
+    }),
+  );
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((entry) =>
+      entry.message.includes("actual strict compiler/build"),
+    ),
+  );
+  files.delete("architecture/topology.json");
+  const rejected = await checkRepositoryAdmission(source);
+  assert.equal(rejected.status, "incomplete");
+  assert.ok(rejected.issues.some((entry) => entry.path === "architecture/topology.json"));
+});
+
 void test("coverage v5 accepts the exact newer LMU graph with all standalone compiler projects", async () => {
   const { files, source } = await modernFixture();
   const manifest = manifestFrom(files);

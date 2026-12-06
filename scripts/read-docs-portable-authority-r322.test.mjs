@@ -467,7 +467,7 @@ test("current G census is independently pinned and agrees with actual Oxlint sel
     sha256: "sha256:8bc75ef356c9a4c2e2eb1031e54b59e73d52c6b955232519ab844f1593ec4e4b",
   };
   verifyPortableBlob(live, current);
-  assert.equal(pre.length, 123);
+  assert.equal(pre.length, 134);
   for (const source of [
     "scripts/docs-caller-applicability.ts",
     "scripts/docs-caller-applicability.test.ts",
@@ -485,16 +485,27 @@ test("current G census is independently pinned and agrees with actual Oxlint sel
     "scripts/runtime-admission-source-successor-v22.test.ts",
     "scripts/runtime-admission-source-successor-v22.ts",
     "scripts/runtime-admission-source-successor-v23-bootstrap.ts",
+    "scripts/runtime-admission-source-successor-v24-bootstrap.ts",
     "scripts/runtime-admission-source-successor-v23-execution.ts",
+    "scripts/runtime-admission-source-successor-v24-execution.ts",
     "scripts/runtime-admission-source-successor-v23-installation.ts",
+    "scripts/runtime-admission-source-successor-v24-installation.ts",
     "scripts/runtime-admission-source-successor-v23-provider.test.ts",
+    "scripts/runtime-admission-source-successor-v24-provider.test.ts",
     "scripts/runtime-admission-source-successor-v23-provider.ts",
+    "scripts/runtime-admission-source-successor-v24-provider.ts",
     "scripts/runtime-admission-source-successor-v23-target.ts",
+    "scripts/runtime-admission-source-successor-v24-target.ts",
     "scripts/runtime-admission-source-successor-v23-test-fixtures.ts",
+    "scripts/runtime-admission-source-successor-v24-test-fixtures.ts",
     "scripts/runtime-admission-source-successor-v23-tests.ts",
+    "scripts/runtime-admission-source-successor-v24-tests.ts",
     "scripts/runtime-admission-source-successor-v23-transport.ts",
+    "scripts/runtime-admission-source-successor-v24-transport.ts",
     "scripts/runtime-admission-source-successor-v23.test.ts",
+    "scripts/runtime-admission-source-successor-v24.test.ts",
     "scripts/runtime-admission-source-successor-v23.ts",
+    "scripts/runtime-admission-source-successor-v24.ts",
   ]) {
     assert.ok(pre.includes(source), "Current source omitted from lint: " + source);
   }
