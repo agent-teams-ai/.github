@@ -63,6 +63,10 @@ qualification evidence, and pin the tested version. For backend choices,
 also read the [backend stack reference](docs/backend-stack.md).
 Apply the target repository's explicit adoption and existing decisions;
 do not install the entire stack or change unrelated pins.
+For application persistence, follow the
+[ORM-first and direct-driver exception rule](docs/backend-stack.md#orm-first-persistence-and-direct-driver-exceptions)
+and inspect recorded qualification failures before extending an existing fallback.
+Prefer a qualified stable ORM; do not introduce a prerelease by default.
 
 For feature-module architecture:
 
