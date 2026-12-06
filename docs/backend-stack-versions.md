@@ -25,7 +25,7 @@ metadata on each relevant task even if this table has not yet been updated.
 | Protobuf ES / Buf stable | @bufbuild/protobuf and protoc-gen-es 2.17.0; @bufbuild/buf 1.75.0 | [Protobuf](https://www.npmjs.com/package/@bufbuild/protobuf), [Buf](https://www.npmjs.com/package/@bufbuild/buf); observed Identity graph. Keep generation and wire tests coupled. |
 | PostgreSQL stable | 19.0 new-major candidate; 18.7 existing 18.x candidate | [19 GA](https://www.postgresql.org/about/news/postgresql-19-released-3449/), [18.7](https://www.postgresql.org/docs/18/release-18-7.html). Identity's actual 18.7 test evidence is not qualification of 19. |
 | node-postgres stable | pg 8.23.1 | [npm](https://www.npmjs.com/package/pg?activeTab=versions); observed in Orchestrator main and Identity candidate. Keep transaction ownership and precise codecs. |
-| Drizzle ORM / Kit, stable preferred | ORM 0.45.4 / Kit 0.31.11; RC.6 separately unqualified | [ORM versions](https://www.npmjs.com/package/drizzle-orm?activeTab=versions), [Kit versions](https://www.npmjs.com/package/drizzle-kit?activeTab=versions). Stable and RC.6 compiler failures retained below; no admitted replacement yet. |
+| MikroORM, stable (selected 2026-12-06) | core, postgresql and migrations 7.2.13; CLI only if needed | [Release](https://github.com/mikro-orm/mikro-orm/releases/tag/v7.2.13), [core](https://www.npmjs.com/package/@mikro-orm/core), [postgresql](https://www.npmjs.com/package/@mikro-orm/postgresql), [migrations](https://www.npmjs.com/package/@mikro-orm/migrations). Newest observed stable family; exact consumer qualification pending. |
 | Embedded PostgreSQL wrapper, provisional beta | embedded-postgres 19.0.0-beta.20; 18.7.0-beta.19 for 18.x | [npm](https://www.npmjs.com/package/embedded-postgres?activeTab=versions). Actual engine/platform payload, offline lifecycle and restore qualification required; not released product pins. |
 | Dapr stable | 1.19.2 | [Release](https://github.com/dapr/dapr/releases/tag/v1.19.2). Actual private invocation boundary and topology qualification required. |
 | NATS server stable | 2.15.3 | [Release](https://github.com/nats-io/nats-server/releases/tag/v2.15.3). JetStream durability and local lifecycle qualification required. |
@@ -40,6 +40,33 @@ deployment images, the owning profile selects the exact versions, image
 digests and artifact integrity after reviewing its deployment requirements.
 Do not infer a qualified image from a release tag. LangGraph is not selected;
 do not install or assign an adoption version by default.
+
+### MikroORM — selected stable ORM
+
+The owner selected MikroORM on 2026-12-06 for new TypeScript/PostgreSQL
+application persistence and feature-by-feature replacement of existing
+ordinary direct-driver repositories. Drizzle is historical evidence, not a
+second selectable default. See the [ORM-first rule](backend-stack.md#orm-first-persistence-and-direct-driver-exceptions).
+
+Use the newest eligible stable published family at adoption time; 7.2.13 is
+the latest stable release observed on 2026-12-06 (published 2026-11-27).
+Use exact matching core, PostgreSQL driver, migrations and CLI versions
+where applicable, checking published peer metadata, frozen install and
+registry integrity. Never use a floating tag or automatically select dev/RC.
+No consumer runtime qualification is claimed yet. The existing first
+consumer task is [Orchestrator #161](https://github.com/agent-teams-ai/agent-teams-orchestrator/issues/161).
+
+Check strict TypeScript 7.0.2 with library checks enabled, Node 24/26,
+actual PostgreSQL, explicit entity metadata without a second reflection
+compiler, transaction/connection custody, rollback, current tenant/RLS,
+outbox, receipt/revision/fencing, exact values and timestamps, migrations,
+ambiguous commit, cancellation and recovery as applicable. Qualify operation
+scope and no shared mutable identity map. Check actual SQL bind behavior
+and safe redaction in [upstream #8001](https://github.com/mikro-orm/mikro-orm/issues/8001);
+SQL formatting and driver bind parameters are not interchangeable evidence.
+If the exact stable family fails an applicable check, retain the failure and
+existing bounded fallback; do not weaken the gate or choose another ORM
+without owner direction.
 
 ### Drizzle qualification — first shared candidate
 
@@ -72,21 +99,12 @@ reproduction on TypeScript 5.9.3 and a candidate fix. A report that RC.5
 lacks these three errors does not qualify RC.5 or authorize its adoption.
 Preserve the exact failure evidence in the existing dashboard.
 
-Evaluate a new eligible stable Drizzle release or a verified upstream fix
-once it is available. If stable Drizzle is not viable, compare maintained
-stable ORM alternatives against the same strict compiler and real
-PostgreSQL semantics before an owner decision. Do not force an RC,
-downgrade TypeScript, disable library checks, add irrelevant dialect
-drivers, patch declarations to hide the defect, or rerun an identical
-failed package tuple.
-
-Cover actual adapter imports, migrations if used, rollback, concurrency,
-receipt/revision/fencing, precision, error redaction, ambiguous commit and
-migration integrity as applicable. Retain one checked-out client and the
-existing semantic transaction owner where required. Keep ORM types inside
-persistence adapters and existing direct-driver contingencies only until
-their qualified replacement. Follow the
-[ORM-first rule](backend-stack.md#orm-first-persistence-and-direct-driver-exceptions).
+The owner has superseded the earlier Drizzle candidate with MikroORM.
+Retain these failed-version observations for provenance and migration
+planning; do not rerun Drizzle qualification or adopt Drizzle for new work
+unless the owner explicitly reopens the technology decision. Existing
+accepted repository pins and contingencies need a reviewed local successor,
+not a silent catalog replacement.
 
 ## Repository synchronization
 
