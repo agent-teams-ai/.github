@@ -9,7 +9,7 @@
   not a new immutable standard or product adoption.
 
 - [Modules / LMU / plugins delegation handoff (2026-12-06)](modules-lmu-plugins-delegation-handoff-2026-12-06.md) -
-  dated, nonnormative eight-lane assignment cards linked to existing owning plans,
+  dated, nonnormative four module-program assignment cards and external dependency context linked to existing owning plans,
   exact open PRs and E2E evidence; not a second delivery backlog.
 
 - [Native and AOT readiness](../engineering-quality-standard.md#native-and-aot-readiness) -
