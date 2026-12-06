@@ -117,7 +117,9 @@ cannot be expressed safely through the admitted ORM, or an existing explicitly
 accepted contingency is still necessary because the ORM failed qualification.
 Examples may include physical connection custody, transaction outcome
 reconciliation, native database administration, or an irreducible SQL feature.
-Prefer the ORM's supported SQL escape hatch with safe value handling when sufficient; qualify actual driver bind parameters when the owning contract requires them.
+Prefer the ORM's supported SQL escape hatch with safe value handling when
+sufficient; qualify actual driver bind parameters when the owning contract
+requires them.
 Record the exact operation, reason, owner, evidence and replacement/exit
 condition in the existing repository adoption record or ADR. Do not invent a
 generic repository, SQL framework, second ORM or cancellation manager.
@@ -129,9 +131,10 @@ migration, exact-value, concurrency, transaction, isolation/RLS, receipt and
 recovery tests as applicable. Never disable strict library checks, conceal
 vendor defects, delete working persistence before replacement, or rewrite
 released migrations merely to adopt an ORM. No blanket migration of tooling,
-legacy references or non-database libraries is implied. The shared ORM selection above supersedes the historical Drizzle preference.
+legacy references or non-database libraries is implied. The shared ORM
+selection above supersedes the historical Drizzle preference.
 
-Check the [version evidence](backend-stack-versions.md#drizzle-qualification--first-shared-candidate)
+Check the [selected MikroORM version evidence](backend-stack-versions.md#mikroorm--selected-stable-orm)
 and the [existing dashboard](https://github.com/agent-teams-ai/.github/issues/473)
 before extending a contingency; a known failed package is not qualified.
 Local agents and CI must follow the existing adoption and dependency-policy
