@@ -796,8 +796,11 @@ GitHub-specific limits.
    not authorize an unrelated upgrade of a pinned protocol.
    For database persistence, apply the
    [ORM-first and direct-driver exception rule](backend-stack.md#orm-first-persistence-and-direct-driver-exceptions).
-   Check recorded qualification outcomes before extending a fallback; prefer
-   a qualified stable ORM and record any direct-driver exception with its exit.
+   Use the centrally selected MikroORM for new TypeScript/PostgreSQL application
+   persistence. Check the newest stable family and its qualification before
+   adoption; pin exact versions. Do not add new raw-driver CRUD or a competing
+   ORM. Record each approved native exception and its exit; retain existing
+   fallbacks only within their reviewed scope.
 4. Test the changed contract and credible failure modes. Choose unit, property,
    integration, concurrency, migration or E2E tests according to the risk.
    Include rejecting fixtures for new enforced boundaries. Do not add tests
