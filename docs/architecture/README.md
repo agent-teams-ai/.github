@@ -8,6 +8,10 @@
   owner direction, repository responsibilities, planned consumers and delivery sequence;
   not a new immutable standard or product adoption.
 
+- [Modules / LMU / plugins delegation handoff (2026-12-06)](modules-lmu-plugins-delegation-handoff-2026-12-06.md) -
+  dated, nonnormative eight-lane assignment cards linked to existing owning plans,
+  exact open PRs and E2E evidence; not a second delivery backlog.
+
 - [Native and AOT readiness](../engineering-quality-standard.md#native-and-aot-readiness) -
   common practices for low-cost portability and real target qualification;
   [scoped delivery plan](native-readiness-plan.md) with owner follow-ups.
