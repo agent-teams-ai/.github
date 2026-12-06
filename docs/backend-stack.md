@@ -44,7 +44,7 @@ shows actual source pins separately from recommended candidates.
 | RPC contracts | Protobuf and Buf for public APIs and genuine service boundaries. Generated transport types stay behind adapters; local application interfaces do not require `.proto` definitions. |
 | Private service invocation | Standard gRPC/Protobuf through Dapr service invocation for real process boundaries. Dapr is an invocation adapter in this profile, not the public product API, business state store or workflow engine. |
 | Durable asynchronous delivery | NATS JetStream through the official SDK for the service language; Node.js uses the official modular SDK, behind an owned adapter with durable pull consumers. No Moleculer Channels layer, Channels fork or custom queue implementation. |
-| Application persistence | Native PostgreSQL for server and fully local backend profiles. In Node, asynchronous `node-postgres` and Drizzle stay inside context-owned persistence adapters. |
+| Application persistence | Native PostgreSQL for server and fully local backend profiles. In TypeScript, MikroORM is the selected ORM; `node-postgres` remains its underlying driver or an explicitly justified native exception. Both stay inside context-owned persistence adapters. |
 | Durable workflows | Temporal behind the owning application's replaceable workflow port. Contexts retain business-state authority; the engine records workflow progress and recovery. |
 | Realtime delivery | Centrifugo behind the application's delivery port. Authoritative reads, snapshots and access decisions remain with their owning application contracts. |
 | Server deployment | Docker Compose for server development and small self-hosted installations; Kubernetes for the large hosted profile. Product repositories own topology, capacity, security and operational qualification. |
@@ -78,17 +78,48 @@ ordinary application persistence in owned products where one is applicable.
 Prefer stable/GA versions. A prerelease ORM requires a specific owner-approved
 exception; choosing ORM-first does not select a release candidate.
 
-For the Node/PostgreSQL reference, Drizzle remains the preferred ORM candidate.
-Use its typed schema, query and migration facilities where they satisfy the
-owning contract. `pg` may remain its underlying driver. Do not confuse driver
-installation with permission to implement ordinary repositories using raw SQL.
+**Owner selection, 2026-12-06: MikroORM is the required ORM for new
+TypeScript/PostgreSQL application persistence.** The current stable family and
+qualification status are in the [backend version catalog](backend-stack-versions.md).
+Drizzle is superseded as the shared ORM choice; do not start new Drizzle,
+Prisma, TypeORM, direct-pg CRUD, or standalone query-builder repositories as
+alternatives. A different ORM requires an explicit owner decision.
+
+Use MikroORM's public typed entity/schema, query, transaction and migration
+facilities where applicable. Prefer explicit `defineEntity` or EntitySchema
+inside the owning persistence adapter. Keep domain aggregates, application
+ports and public contracts independent of ORM types. Use explicit entity
+registration at composition and an operation-scoped EntityManager, with
+one owned connection lifecycle per applicable Host/database configuration.
+Do not introduce a global mutable EntityManager, an ORM/pool per agent, or
+a second repository framework. Preserve feature-owned schema, migrations
+and transaction semantics; use the existing domain-to-persistence mapping.
+
+Before new persistence work, qualify the newest compatible stable published
+MikroORM package family, pin its exact versions together in the consumer's
+catalog/lockfile and retain existing strict compiler and native PostgreSQL
+checks. Do not commit floating tags, RC or dev builds. If qualification
+fails, record the exact failure and continue independent work; do not
+silently choose another ORM or expand a raw-driver fallback. Existing local
+ADRs must record the reviewed successor choice before changing their pins.
+The selection applies immediately to new persistence design, not as proof
+that any package is already admitted or installed.
+
+Existing repositories migrate by feature in separate reviewed changes.
+Do not extend their raw-driver CRUD or introduce new direct-driver features
+while waiting for adoption, except a narrow explicitly approved exception.
+Existing working code and essential maintenance remain supported until
+their qualified replacement. `pg` may remain the ORM driver; its presence
+does not permit bypassing MikroORM.
 
 Direct driver calls or raw SQL are exceptions only when a concrete operation
 cannot be expressed safely through the admitted ORM, or an existing explicitly
 accepted contingency is still necessary because the ORM failed qualification.
 Examples may include physical connection custody, transaction outcome
 reconciliation, native database administration, or an irreducible SQL feature.
-Prefer the ORM's supported parameterized SQL escape hatch when sufficient.
+Prefer the ORM's supported SQL escape hatch with safe value handling when
+sufficient; qualify actual driver bind parameters when the owning contract
+requires them.
 Record the exact operation, reason, owner, evidence and replacement/exit
 condition in the existing repository adoption record or ADR. Do not invent a
 generic repository, SQL framework, second ORM or cancellation manager.
@@ -100,11 +131,10 @@ migration, exact-value, concurrency, transaction, isolation/RLS, receipt and
 recovery tests as applicable. Never disable strict library checks, conceal
 vendor defects, delete working persistence before replacement, or rewrite
 released migrations merely to adopt an ORM. No blanket migration of tooling,
-legacy references or non-database libraries is implied. If stable Drizzle
-cannot qualify, compare a small set of maintained stable ORM candidates at the
-same owning boundary before proposing a successor decision.
+legacy references or non-database libraries is implied. The shared ORM
+selection above supersedes the historical Drizzle preference.
 
-Check the [version evidence](backend-stack-versions.md#drizzle-qualification--first-shared-candidate)
+Check the [selected MikroORM version evidence](backend-stack-versions.md#mikroorm--selected-stable-orm)
 and the [existing dashboard](https://github.com/agent-teams-ai/.github/issues/473)
 before extending a contingency; a known failed package is not qualified.
 Local agents and CI must follow the existing adoption and dependency-policy
