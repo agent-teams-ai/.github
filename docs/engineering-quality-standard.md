@@ -841,6 +841,12 @@ source, accepted decisions, open PRs, executed evidence and known failures.
 Distinguish implemented, qualified, published and consumer-adopted states.
 Use the existing plan or roadmap, not another canonical backlog. Identify the
 remaining coherent increments and dependencies before opening competing PRs.
+A dated handoff or task card is navigation, not an authoritative live status.
+Before implementing or resuming, check current main and the owning PR/plan.
+Reuse accepted evidence and remove already delivered steps from active
+instructions; do not restart a completed PR, create a competing branch, or
+request another plan review for a settled decision. Refresh a stale navigation
+document at its owner and record only the next uncovered outcome.
 
 For each increment record its outcome, owner, allowed paths and shared-file
 owner; upstream prerequisite and downstream consumer; existing mechanism to
@@ -855,11 +861,12 @@ for each routine edit. Use only the fields useful for the assigned risk.
 
 ### Deliver one coherent increment per PR
 
-For obvious low-risk documentation corrections, use the existing
+Prefer direct-main delivery for eligible low-risk documentation, factual
+handoff refreshes and other expressly authorized bounded changes under the
 [prompt documentation delivery route](ci-cd-practices.md#prompt-delivery-for-authorized-documentation).
-Prefer direct delivery when the live rules and local authority already permit
-it; otherwise finish the existing PR. This is not a new bypass or an exemption
-for authority-bearing documentation.
+When that route is available, do not open an unnecessary PR. Otherwise use
+one existing or new coherent PR and merge promptly when its applicable gates
+pass. This is not a new bypass or exemption from technical review or checks.
 
 - Prefer one existing PR and a sequence of focused, immediately pushed commits
   for a coherent workstream, including its implementation, rejecting tests and
