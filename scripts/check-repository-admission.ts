@@ -712,14 +712,18 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       "Install the exact centrally owned identity caller at its retained trusted implementation pin; use the identity onboarding guide.",
     );
   }
+  const agents = await read("AGENTS.md", false);
+  const claude = await read("CLAUDE.md", false);
+  const copilot = await read(".github/copilot-instructions.md", false);
+  const gemini = await read("GEMINI.md", false);
+  const readmeText = await read("README.md");
   const agentFiles = {
-    agents: await read("AGENTS.md", false),
-    claude: await read("CLAUDE.md", false),
-    copilot: await read(".github/copilot-instructions.md", false),
-    gemini: await read("GEMINI.md", false),
+    ...(agents === undefined ? {} : { agents }),
+    ...(claude === undefined ? {} : { claude }),
+    ...(copilot === undefined ? {} : { copilot }),
+    ...(gemini === undefined ? {} : { gemini }),
     requireBootstrap: true,
   };
-  await read("README.md");
   for (const navigationIssue of checkAgentNavigationFiles(agentFiles)) {
     issue(navigationIssue.path, navigationIssue.message);
   }
@@ -889,7 +893,7 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
   for (const path of decisions) {
     await read(path.split("#")[0] ?? "");
   }
-  if (nonempty(profilePath) && !texts[2]?.includes(profilePath)) {
+  if (nonempty(profilePath) && !(readmeText?.includes(profilePath) ?? false)) {
     issue("README.md", "Link the one owned FMS adoption profile from the repository entry point.");
   }
   const modules = records(profile.modules);

@@ -66,12 +66,16 @@ export async function auditRepositoryBootstrapConfigurations(
       "Bootstrap audit needs each repository's exact creation timestamp.",
     );
     const source = await loadSource(repository);
+    const agents = await source.read("AGENTS.md");
+    const claude = await source.read("CLAUDE.md");
+    const copilot = await source.read(".github/copilot-instructions.md");
+    const gemini = await source.read("GEMINI.md");
     const navigationIssues = checkAgentNavigationFiles({
       repository: repository.full_name,
-      agents: await source.read("AGENTS.md"),
-      claude: await source.read("CLAUDE.md"),
-      copilot: await source.read(".github/copilot-instructions.md"),
-      gemini: await source.read("GEMINI.md"),
+      ...(agents === undefined ? {} : { agents }),
+      ...(claude === undefined ? {} : { claude }),
+      ...(copilot === undefined ? {} : { copilot }),
+      ...(gemini === undefined ? {} : { gemini }),
     });
     const caller = await source.read(ADMISSION_CALLER),
       manifestText = await source.read("package.json");
