@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { assertReviewedLockProduct, LOCK_PATH, TARGET, type ReviewedLockProduct } from "./runtime-admission-source-successor-v25-target.ts";
+import { assertReviewedLockProduct, assertReviewedLockInstaller, callerWorkflowBytes, CALLER_PATH, LOCK_PATH, TARGET, type ReviewedLockProduct, type ReviewedLockInstaller } from "./runtime-admission-source-successor-v25-target.ts";
 
 const git = (...args: string[]) => execFileSync("git", args, { maxBuffer: 16 * 1024 * 1024 });
 function tree(revision: string) {
@@ -58,4 +61,40 @@ test("refuses incomplete, duplicate, missing, wrong-mode or additional tree leav
   assert.throws(() => assertReviewedLockProduct({ ...actual, productTree: { ...candidate, tree: candidate.tree.filter((row) => row.path !== LOCK_PATH) } }));
   assert.throws(() => assertReviewedLockProduct({ ...actual, productTree: { ...candidate, tree: candidate.tree.map((row) => row.path === LOCK_PATH ? { ...row, mode: "100755" } : row) } }));
   assert.throws(() => assertReviewedLockProduct({ ...actual, productTree: { ...candidate, tree: [...candidate.tree, { ...entry, path: "tools/renovate-validation/other.yaml" }] } }));
+});
+
+test("caller-only F proof accepts exact product history and rejects a second change", () => {
+  // Disposable local index only; the fixture does not publish a commit, ref or status.
+  const directory = mkdtempSync(join(tmpdir(), "source25-f-"));
+  const env = { ...process.env, GIT_INDEX_FILE: join(directory, "index") };
+  const indexGit = (args: string[], input?: Buffer) =>
+    execFileSync("git", args, { env, input, maxBuffer: 16 * 1024 * 1024 });
+  const sourceSHA = "a".repeat(40);
+  const bytes = callerWorkflowBytes(sourceSHA);
+  const finalRevision = "b".repeat(40);
+  try {
+    indexGit(["read-tree", TARGET.productTreeSHA]);
+    const blob = indexGit(["hash-object", "-w", "--stdin"], bytes).toString().trim();
+    indexGit(["update-index", "--add", "--cacheinfo", "100644," + blob + "," + CALLER_PATH]);
+    const finalTreeSHA = indexGit(["write-tree"]).toString().trim();
+    const installer: ReviewedLockInstaller = {
+      ...actual, sourceSHA, callerBytes: bytes, finalRevision,
+      finalTreeSHA, finalTree: tree(finalTreeSHA),
+      commits: [...actual.prefix, { sha: finalRevision, parents: [TARGET.productSHA] }],
+    };
+    assertReviewedLockInstaller(installer);
+    assert.throws(() => assertReviewedLockInstaller({ ...installer, sourceSHA: "c".repeat(40) }));
+    assert.throws(() => assertReviewedLockInstaller({ ...installer, commits: actual.prefix }));
+    assert.throws(() => assertReviewedLockInstaller({ ...installer, commits: [...actual.prefix, { sha: finalRevision, parents: [TARGET.baseSHA] }] }));
+    assert.throws(() => assertReviewedLockInstaller({ ...installer, callerBytes: Buffer.concat([bytes, Buffer.from("# unexpected\n")]) }));
+    indexGit(["update-index", "--add", "--cacheinfo", "100644," + blob + ",unrelated.txt"]);
+    const extraTree = indexGit(["write-tree"]).toString().trim();
+    assert.throws(() => assertReviewedLockInstaller({ ...installer, finalTreeSHA: extraTree, finalTree: tree(extraTree) }));
+    indexGit(["update-index", "--force-remove", "--", "unrelated.txt"]);
+    indexGit(["update-index", "--cacheinfo", "100755," + blob + "," + CALLER_PATH]);
+    const executableTree = indexGit(["write-tree"]).toString().trim();
+    assert.throws(() => assertReviewedLockInstaller({ ...installer, finalTreeSHA: executableTree, finalTree: tree(executableTree) }));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
