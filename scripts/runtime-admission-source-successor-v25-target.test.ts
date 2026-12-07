@@ -6,12 +6,14 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parseCompleteTree } from "./runtime-admission-source-successor-v4.ts";
 import { BOOTSTRAP_INPUTS } from "./runtime-admission-source-successor-v14.ts";
+import { ordinaryFixture } from "./runtime-admission-source-successor-v24-test-fixtures.ts";
 import {
   assertBootstrapInputs,
   assertSourceAncestry,
 } from "./runtime-admission-source-successor-v25-bootstrap.ts";
 import {
   assertPreservedSourceInputs,
+  checkOrdinarySource,
   FROZEN_PREDECESSOR_IMAGES,
 } from "./runtime-admission-source-successor-v25.ts";
 import {
@@ -289,5 +291,33 @@ void test("actual source retains the predecessor and bootstrap lock preimage", (
   assertSourceAncestry([sourceSHA, TARGET.predecessorSHA, TARGET.productSHA], sourceSHA);
   assert.throws(() =>
     assertSourceAncestry([sourceSHA, TARGET.productSHA, TARGET.predecessorSHA], sourceSHA),
+  );
+});
+
+void test("ordinary source after the reviewed lock update still uses the frozen owner", async () => {
+  const sourceSHA = "a".repeat(40);
+  const good = ordinaryFixture(
+    "README.md",
+    Buffer.from("Ordinary change\n"),
+    false,
+    TARGET.productSHA,
+  );
+  const original = structuredClone(good.evidence);
+  await checkOrdinarySource(good.evidence, good.baseManifest, good.baseLock, sourceSHA);
+  assert.deepEqual(good.evidence, original);
+  const bad = ordinaryFixture(LOCK_PATH, Buffer.from("Changed lock\n"), false, TARGET.productSHA);
+  await assert.rejects(
+    checkOrdinarySource(bad.evidence, bad.baseManifest, bad.baseLock, sourceSHA),
+    /Protected authority path/u,
+  );
+  const caller = ordinaryFixture(
+    CALLER_PATH,
+    Buffer.from("Changed caller\n"),
+    false,
+    TARGET.productSHA,
+  );
+  await assert.rejects(
+    checkOrdinarySource(caller.evidence, caller.baseManifest, caller.baseLock, sourceSHA),
+    /Ordinary PR changes V25 authority/u,
   );
 });

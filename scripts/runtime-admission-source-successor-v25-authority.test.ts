@@ -26,8 +26,8 @@ function initial() {
   const p = protections();
   const rule = p.main.rules.find((r) => r.type === "required_status_checks");
   assert.ok(rule);
-  const checks = array(mapping(rule.parameters).required_status_checks).map(mapping);
-  for (const check of checks) {
+  const initialChecks = array(mapping(rule.parameters).required_status_checks).map(mapping);
+  for (const check of initialChecks) {
     if (check.context === "runtime-admission-source-successor-v23") {
       check.context = PREDECESSOR_CONTEXT;
     }
