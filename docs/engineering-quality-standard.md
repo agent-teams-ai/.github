@@ -8,19 +8,28 @@ do not copy these rules into each repository.
 
 ## Live-update-first: start here
 
-**Owner direction: continuous live evolution is a core design principle.**
-Before applicable frontend, backend, built-in feature or plugin design,
-implementation or review, read the [live-update-first architecture rule and
-maintained executable reference route](architecture/evolution-readiness.md#update-ready-by-default-live-update-where-qualified).
-Design independent replacement at cohesive module boundaries from the start;
-use qualified LMU activation and document material fallbacks at their owner.
-For module authoring or update work, follow the [working examples and freshness
-rule](architecture/evolution-readiness.md#maintained-executable-examples).
-Fetch the current owning sources and check compatibility with the selected
-contracts and target profile rather than relying on an old summary. Preserve
-ordinary simple code and existing ownership; do not require a runtime updater
-inside every module. This is a design and review direction, not product
-qualification, a new CI gate or permission to change unrelated code.
+**Owner direction, 2026-12-08: REQUIRED ARCHITECTURE RULE.** For every new
+or substantially changed cohesive Agent Teams product capability across
+frontend, backend, built-in features and plugins, agents MUST design an
+independently replaceable compatible boundary from its first implementation.
+Compatible feature updates should not require a whole-application restart by
+default. Use the shared LMU operation as the single update owner when the actual
+Host/runtime profile is qualified. If that profile is not yet qualified, keep
+the boundary update-ready and record a bounded temporary fallback, its reason,
+owner, missing evidence and qualification path in the existing plan/ADR. Do not
+claim unsupported behavior, duplicate the updater, add a lifecycle per helper
+or require every module to import an LMU runtime.
+
+Before applicable module design, implementation or review, read the
+[live-update-first architecture rule](architecture/evolution-readiness.md#update-ready-by-default-live-update-where-qualified)
+and the [maintained executable examples and freshness rule](architecture/evolution-readiness.md#maintained-executable-examples).
+For one agent-facing route to the complementary examples and their exact
+support limits, use the [LMU agent module authoring and live-replacement
+reference](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/agent-module-reference.md).
+Fetch current owner sources, contracts and evidence rather than relying on an
+old summary. Preserve ordinary simple code and existing ownership. This is a
+required design/review rule, not proof that an agent client loaded the files or
+that a product execution profile is qualified.
 
 ## Scope and authority
 
@@ -314,14 +323,16 @@ exit in the existing owner plan or PR, not another checklist, gate or roadmap.
 
 Apply the [evolution-ready architecture guide](architecture/evolution-readiness.md)
 to applicable new or substantially changed boundaries. Owner direction,
-2026-12-08: live-update-first design across new Agent Teams frontend, backend,
-built-in features and plugins is the default from first implementation; prefer
-qualified LMU activation at real replaceable boundaries. Record material static
-or restart fallbacks with their owner and qualification path. Keep ordinary
-internal code simple and adopt only qualified execution profiles. Reuse the
-existing owner and evidence routes; this is common authoring practice, not a
-silent FMS/CMS migration, mandatory per-module runtime dependency or new
-executable gate.
+2026-12-08: live-update-first is a REQUIRED design/review rule for new and
+substantially changed Agent Teams frontend, backend, built-in features and
+plugins. Every cohesive capability must have an independent replacement seam
+from first implementation; use the shared LMU operation when its actual target
+profile is qualified. A material static/restart fallback must be bounded and
+record its reason, owner, missing evidence and qualification path in the existing
+plan/ADR. Keep ordinary internal code simple: no lifecycle per helper and no
+mandatory LMU runtime dependency inside every module. Reuse the existing owner
+and evidence routes; this common practice does not silently migrate FMS/CMS pins,
+qualify an execution profile or create a new product CI gate.
 
 Before exposing a costly-to-change public or durable contract, use the guide's
 [first-contract acceptance route](architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change).

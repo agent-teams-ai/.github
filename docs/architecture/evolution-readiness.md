@@ -10,17 +10,22 @@ no unrelated implementation or retrofit.
 
 ## Update-ready by default; live-update where qualified
 
-**Owner direction, 2026-12-08: live-update-first architecture.** Continuous
-in-service evolution is a first-class design goal for all new Agent Teams
-products, across frontend, backend, built-in features and plugins. Design every
-cohesive feature/sub-feature and host boundary for the smallest independently
-replaceable compatible implementation from its first implementation, not as a
-later retrofit. Prefer qualified LMU live replacement at real lifecycle seams
-from first product adoption; static assembly or controlled restart is a bounded
-fallback where the required profile is not yet qualified, not the target default.
-Record the reason, owner and qualification path in the existing feature/Host
-plan or ADR for a material exception. Keep the bootstrap/recovery anchor small;
-its own incompatible upgrades require a separately qualified handoff or restart.
+**Owner direction, 2026-12-08: mandatory live-update-first architecture.**
+For every new or substantially changed cohesive frontend, backend, built-in
+feature or plugin capability, agents MUST design an independently replaceable,
+compatible boundary from the first implementation. This is a required
+design/review constraint, not an optional future enhancement. Where the actual
+Host/runtime profile is qualified, use the shared LMU operation as the single
+update owner; do not make whole-application restart the normal path for a
+compatible feature update. If live activation is not yet qualified for the
+target, keep the module update-ready and record a bounded temporary fallback,
+its reason and owner, the exact missing evidence and the qualification path in
+the existing plan/ADR. Do not claim an unsupported live profile or duplicate
+the updater. This requirement is for cohesive replacement boundaries, not a
+lifecycle per helper or a mandatory runtime dependency inside every module.
+Keep the bootstrap/recovery anchor small; its incompatible changes require a
+separately qualified outer handoff or controlled restart. Existing repositories
+retain accepted contracts; this direction does not authorize unrelated retrofits.
 Choose a cohesive capability, not a graph node per helper.
 
 For applicable new or substantially changed feature and host boundaries:
@@ -45,7 +50,9 @@ For applicable new or substantially changed feature and host boundaries:
   configuration, durable schema, invocation and generation identities where
   applicable. Private helpers do not require version fields.
 
-These low-cost seams are useful even when no dynamic updates are enabled.
+These low-cost seams are required even when the target live-execution profile
+is not yet qualified; they do not imply a runtime updater dependency in every
+module.
 The [LMU application foundation](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/application-foundation.md),
 [GM CMS](https://github.com/agent-teams-ai/get-modular/blob/main/docs/architecture/common-assembly.md#consumer-module-standard)
 and [extension model](https://github.com/agent-teams-ai/extension-foundation/blob/main/docs/architecture/extension-model.md)
@@ -92,8 +99,11 @@ cross-language support claim follows from the design default.
 ## Maintained executable examples
 
 Use the existing LMU qualification references as the canonical **working code**
-route, not a new copied tutorial project. Start with the narrowest applicable
-example and follow its actual source, package, test commands and evidence:
+route, not a new copied tutorial project. For one agent-facing guide to the
+complementary examples, their source links and their current support limits,
+start with the [LMU agent module authoring and live-replacement reference](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/agent-module-reference.md).
+Then choose the narrowest applicable example and follow its actual source,
+package, test commands and evidence:
 
 | Task | Owning reference and actual proof |
 | --- | --- |

@@ -27,11 +27,30 @@ navigation requirement does not initiate an unrelated architecture migration.
 The organization `.github` repository's `AGENTS.md` does not automatically
 inherit into other repositories or every agent session. Supported community
 file defaults and a central link are not proof that an agent loaded the rules.
+Each active, non-archived, non-fork owned repository MUST have a local
+`AGENTS.md` linking to this central Engineering Quality Standard and a
+`CLAUDE.md` that routes Claude Code through `AGENTS.md`. If a repository uses
+`.github/copilot-instructions.md` or `GEMINI.md`, that entrypoint MUST route to
+`AGENTS.md` instead of maintaining a competing policy. The central organization
+inventory audit checks these local routes; a missing or broken route is drift.
+
+For new repositories, the local `AGENTS.md` MUST prominently link both the
+[central live-update-first rule](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here)
+and this bootstrap guide. The admission checker enforces those exact routes.
+This makes the principle visible to agents; it does not prove every agent client
+loaded the file or that product code is qualified.
+
+Use the [language-neutral repository starter scaffold](../templates/agent-teams-repository/README.md)
+for initial agent entrypoints and documentation navigation. It is a seed, not
+a full product bootstrap or a GitHub one-click template repository. Every new
+repository still needs its own role, FMS/Foundation/stack adoption, accepted
+contracts, native CI and product-specific qualification.
+
 Each repository owns its explicit local navigation, strict compiler project,
 source coverage and required typecheck gate. Establish those for new maintained
 TypeScript source; retain honest legacy coverage and the standard's bounded
 fixture/host exceptions. This routing does not change a pinned architecture
-standard, install a new gate or certify existing code.
+standard, install a new product runtime or certify existing code.
 
 For new or changed external-command execution in maintained JS/TS, route agents
 to the [node-or-bun process execution rule](development-tools.md#node-or-bun-process-execution).
@@ -43,6 +62,11 @@ applicable repository instructions instead of relying on a URL alone.
 No package installation is required for a repository without an applicable use.
 
 ## New repository bootstrap
+
+Start with the [repository starter scaffold](../templates/agent-teams-repository/README.md)
+for language-neutral local instructions and documentation entrypoints, then
+complete every applicable step below. Do not mistake the scaffold for FMS,
+Foundation, runtime, security, CI or product qualification.
 
 New organization-owned production repositories created on or after
 **2026-10-22 UTC** must explicitly adopt the full immutable

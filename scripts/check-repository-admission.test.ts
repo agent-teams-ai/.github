@@ -9,6 +9,8 @@ import { parseDocument } from "yaml";
 import {
   ADMISSION_CALLER,
   BOOTSTRAP_GUIDE,
+  ENGINEERING_QUALITY_STANDARD,
+  LIVE_UPDATE_FIRST_ROUTE,
   checkRepositoryAdmission,
   directCommands,
   expandAdmissionScript,
@@ -95,7 +97,7 @@ async function fixture(): Promise<{ files: Map<string, string>; source: Admissio
         )
       ).replaceAll("CENTRAL_REVISION", IDENTITY_REVISION),
     ],
-    ["AGENTS.md", `Follow ${BOOTSTRAP_GUIDE}\n`],
+    ["AGENTS.md", `Follow ${BOOTSTRAP_GUIDE}\nRead ${ENGINEERING_QUALITY_STANDARD}\n${LIVE_UPDATE_FIRST_ROUTE}\n`],
     ["CLAUDE.md", "@AGENTS.md\n"],
     ["README.md", "Read architecture/profile.json\n"],
     ["pnpm-lock.yaml", "lockfileVersion: '9.0'\n"],
@@ -1096,6 +1098,42 @@ void test("a legitimate single-package root module maps to its root compiler pro
   modules[0].root = ".";
   files.set("architecture/profile.json", json(profile));
   assert.deepEqual((await checkRepositoryAdmission(source)).issues, []);
+});
+
+void test("new repository agent entrypoints require central routes", async () => {
+  const { files, source } = await fixture();
+  files.set(".github/copilot-instructions.md", "Read AGENTS.md first.\n");
+  files.set("GEMINI.md", "Read and follow AGENTS.md.\n");
+  assert.deepEqual((await checkRepositoryAdmission(source)).issues, []);
+
+  files.set(".github/copilot-instructions.md", "Competing standalone Copilot policy.\n");
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some(
+      (issue) => issue.path === ".github/copilot-instructions.md",
+    ),
+  );
+  files.set(".github/copilot-instructions.md", "Read AGENTS.md first.\n");
+  files.set("GEMINI.md", "Competing standalone Gemini policy.\n");
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some(
+      (issue) => issue.path === "GEMINI.md",
+    ),
+  );
+  files.set("GEMINI.md", "Read AGENTS.md.\n");
+  files.set(
+    "AGENTS.md",
+    "Follow " + BOOTSTRAP_GUIDE + "\nRead " + ENGINEERING_QUALITY_STANDARD + "\n",
+  );
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "AGENTS.md"),
+    "the live-update-first section is a required route for new repositories",
+  );
+  files.set("AGENTS.md", "Follow " + BOOTSTRAP_GUIDE + "\n" + LIVE_UPDATE_FIRST_ROUTE + "\n");
+  files.set("CLAUDE.md", "Standalone Claude-only instructions.\n");
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
+    "Claude Code must route through AGENTS.md",
+  );
 });
 
 void test("canonical callers reject secrets, moving pins and identity template drift", async () => {

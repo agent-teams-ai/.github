@@ -6,6 +6,7 @@ import {
   auditRepositoryBootstrapConfigurations,
   loadRemoteBootstrapSource,
 } from "./repository-bootstrap-observation.ts";
+import { ENGINEERING_QUALITY_STANDARD } from "./check-repository-admission.ts";
 import type { BootstrapRepository } from "./repository-bootstrap-observation.ts";
 import { validateSchema } from "./governance-schema.ts";
 import type { RegistrationScope } from "./repository-registration.ts";
@@ -108,6 +109,52 @@ void test("centrally registered full-FMS scope remains mandatory after both cons
     ),
   );
   assert.ok(observed.issues.some((issue) => issue.path === "foundation.config.yaml"));
+});
+
+void test("active repositories need local agent navigation before full bootstrap", async () => {
+  const older = { ...current, created_at: "2026-01-01T00:00:00Z" };
+  const files = new Map<string, string>([
+    ["AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + " before planning or implementation.\n"],
+    ["CLAUDE.md", "@AGENTS.md\n"],
+  ]);
+  const source = {
+    read: async (path: string) => files.get(path),
+    workflows: async () => [],
+  };
+  assert.deepEqual(
+    await auditRepositoryBootstrapConfigurations([older], async () => source),
+    [],
+    "an older repository with valid local entrypoints is not forced through a full architecture retrofit",
+  );
+
+  const central = { ...older, full_name: "agent-teams-ai/.github" };
+  files.set("AGENTS.md", "Read docs/engineering-quality-standard.md before planning.\n");
+  assert.deepEqual(
+    await auditRepositoryBootstrapConfigurations([central], async () => source),
+    [],
+    "the central policy repository may use its relative local standard link",
+  );
+  files.set("AGENTS.md", "No central standard link.\n");
+  const noCentralRoute = await auditRepositoryBootstrapConfigurations([older], async () => source);
+  assert.ok(noCentralRoute[0]?.issues.some((issue) => issue.path === "AGENTS.md"));
+  files.set("AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + " before planning.\n");
+  files.delete("CLAUDE.md");
+  const missingClaude = await auditRepositoryBootstrapConfigurations([older], async () => source);
+  assert.ok(missingClaude[0]?.issues.some((issue) => issue.path === "CLAUDE.md"));
+  files.set("CLAUDE.md", "@AGENTS.md\n");
+
+  files.delete("AGENTS.md");
+  const missing = await auditRepositoryBootstrapConfigurations([older], async () => source);
+  assert.equal(missing.length, 1);
+  assert.equal(missing[0]?.status, "incomplete");
+  assert.ok(missing[0]?.issues.some((issue) => issue.path === "AGENTS.md"));
+
+  files.set("AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + ".\n");
+  files.set(".github/copilot-instructions.md", "Competing standalone instructions.\n");
+  const copilot = await auditRepositoryBootstrapConfigurations([older], async () => source);
+  assert.ok(
+    copilot[0]?.issues.some((issue) => issue.path === ".github/copilot-instructions.md"),
+  );
 });
 
 void test("bootstrap remote reader fails closed for truncated trees and inaccessible repository data", async () => {

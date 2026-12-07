@@ -12,7 +12,7 @@ This repository owns organization-wide defaults and immutable shared
 architecture standards. It does not own product-specific architecture.
 
 For new owned production repositories and explicit older opt-ins, start at
-[new repository bootstrap](docs/repository-admission.md#new-repository-bootstrap).
+[new repository bootstrap](docs/repository-admission.md#new-repository-bootstrap) and the [language-neutral starter scaffold](templates/agent-teams-repository/README.md).
 Prepare the complete applicable module, engineering and extension/update
 foundation before broad product implementation. Use its capability inventory,
 concrete feature journeys and qualified dependency gates; do not reduce the

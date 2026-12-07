@@ -52,6 +52,7 @@ of its current conformance.
 - [Node runtime compatibility](docs/node-runtime-compatibility.md) - the Node 26 tooling default and independent full Node 24 compatibility checks.
 - [Development tools catalog](docs/development-tools.md) - tool purpose, when to use it, canonical guides and actual availability, including planned tooling.
 - [Universal SDK engineering standard](docs/universal-sdk-standard.md) - required authoring, package and behavioral qualification route for all owned SDKs; embedded, service and native profiles with portable community use.
+- [Repository starter scaffold](templates/agent-teams-repository/README.md) - language-neutral agent entrypoints and documentation seed; complete the separate repository admission/bootstrap route.
 - [CI/CD practices](docs/ci-cd-practices.md) - reducing repeated PR/merge jobs safely, with fail-closed evidence and concrete antipatterns.
 - [Backend stack reference](docs/backend-stack.md) - shared backend technology responsibilities, explicit local adoption and unresolved selections; frontend choices remain separate.
 - [Technology Stack Catalog](docs/technology-stack.md) - shared technology choices, exact version candidates, freshness policy and the [observed repository dashboard](https://github.com/agent-teams-ai/.github/issues/473).

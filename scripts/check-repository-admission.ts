@@ -7,6 +7,10 @@ import { parseDocument } from "yaml";
 
 export const BOOTSTRAP_GUIDE =
   "https://github.com/agent-teams-ai/.github/blob/main/docs/repository-admission.md#new-repository-bootstrap";
+export const ENGINEERING_QUALITY_STANDARD =
+  "https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md";
+export const LIVE_UPDATE_FIRST_ROUTE =
+  `${ENGINEERING_QUALITY_STANDARD}#live-update-first-start-here`;
 export const BOOTSTRAP_START = "2026-10-22T00:00:00Z";
 export const IDENTITY_REVISION = "77a0f46cbfc7688cbabbe12ee819e50ba6f64234";
 const revisionPattern = /^(?!0{40}$)[a-f0-9]{40}$/u;
@@ -30,6 +34,74 @@ export interface AdmissionResult {
   guide: string;
   issues: AdmissionIssue[];
   inspected_paths: string[];
+}
+export interface AgentNavigationFiles {
+  repository?: string;
+  agents?: string;
+  claude?: string;
+  copilot?: string;
+  gemini?: string;
+  requireBootstrap?: boolean;
+}
+
+/** Validate local routes; a link does not prove an agent loaded the target. */
+export function checkAgentNavigationFiles(files: AgentNavigationFiles): AdmissionIssue[] {
+  const issues: AdmissionIssue[] = [];
+  const agents = files.agents;
+  const centralRoute =
+    typeof agents === "string" &&
+    (agents.includes(ENGINEERING_QUALITY_STANDARD) ||
+      (files.repository === "agent-teams-ai/.github" &&
+        agents.includes("docs/engineering-quality-standard.md")));
+  if (!centralRoute) {
+    issues.push({
+      path: "AGENTS.md",
+      message:
+        "Every active repository must have a local AGENTS.md linking to the central " +
+        "Engineering Quality Standard.",
+    });
+  }
+  if (files.claude === undefined || !files.claude.includes("AGENTS.md")) {
+    issues.push({
+      path: "CLAUDE.md",
+      message: "CLAUDE.md must exist and route Claude Code to the repository AGENTS.md.",
+    });
+  }
+  if (files.copilot !== undefined && !files.copilot.includes("AGENTS.md")) {
+    issues.push({
+      path: ".github/copilot-instructions.md",
+      message:
+        "A repository Copilot instruction file must route to AGENTS.md " +
+        "rather than define a competing policy.",
+    });
+  }
+  if (files.gemini !== undefined && !files.gemini.includes("AGENTS.md")) {
+    issues.push({
+      path: "GEMINI.md",
+      message:
+        "A repository Gemini instruction file must route to AGENTS.md " +
+        "rather than define a competing policy.",
+    });
+  }
+  if (files.requireBootstrap === true) {
+    if (agents === undefined || !agents.includes(BOOTSTRAP_GUIDE)) {
+      issues.push({
+        path: "AGENTS.md",
+        message:
+          "New repositories must route agents to the central new-repository " +
+          "bootstrap guide.",
+      });
+    }
+    if (agents === undefined || !agents.includes(LIVE_UPDATE_FIRST_ROUTE)) {
+      issues.push({
+        path: "AGENTS.md",
+        message:
+          "New repositories must prominently link the mandatory live-update-first " +
+          "architecture rule and maintained executable examples.",
+      });
+    }
+  }
+  return issues;
 }
 const isData = (value: unknown): value is Data =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -640,18 +712,16 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       "Install the exact centrally owned identity caller at its retained trusted implementation pin; use the identity onboarding guide.",
     );
   }
-  const texts: string[] = [];
-  for (const path of ["AGENTS.md", "CLAUDE.md", "README.md"]) {
-    texts.push((await read(path)) ?? "");
-  }
-  if (
-    !texts[0]?.includes(BOOTSTRAP_GUIDE) ||
-    !(texts[1]?.includes("AGENTS.md") || texts[1]?.includes(BOOTSTRAP_GUIDE))
-  ) {
-    issue(
-      "AGENTS.md",
-      "Route agents to the central new-repository bootstrap guide; CLAUDE.md must route through AGENTS.md or that guide.",
-    );
+  const agentFiles = {
+    agents: await read("AGENTS.md", false),
+    claude: await read("CLAUDE.md", false),
+    copilot: await read(".github/copilot-instructions.md", false),
+    gemini: await read("GEMINI.md", false),
+    requireBootstrap: true,
+  };
+  await read("README.md");
+  for (const navigationIssue of checkAgentNavigationFiles(agentFiles)) {
+    issue(navigationIssue.path, navigationIssue.message);
   }
   const foundation = await document("foundation.config.yaml");
   const capabilities = data(foundation.capabilities);

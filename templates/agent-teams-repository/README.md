@@ -1,0 +1,36 @@
+# Agent Teams repository starter scaffold
+
+This directory is the canonical **language-neutral starter seed** for new
+organization-owned repositories. Copy the applicable files into a newly
+created repository, then complete the full
+[repository admission and bootstrap](../../docs/repository-admission.md#new-repository-bootstrap).
+
+This is not a separate GitHub repository with the **Use this template** feature
+enabled. It is a versioned scaffold inside the organization policy repository.
+A dedicated one-click template repository can be created later from this seed
+without changing its contents.
+
+## Copy and adapt
+
+- Copy AGENTS.md as the required local cross-agent entrypoint.
+- Copy CLAUDE.md, GEMINI.md and .github/copilot-instructions.md when those
+  clients are used; keep them as routes to AGENTS.md.
+- Copy README.template.md to README.md and fill in the repository purpose,
+  ownership, scope and documentation map.
+- Copy BOOTSTRAP.template.md to BOOTSTRAP.md and record the actual
+  classification, architecture, stack, quality, CI and qualification decisions.
+- Copy the documentation map templates only where those directories are used.
+
+## Deliberately not included
+
+The seed does not choose a language, package manager, runtime, database, service
+framework, FMS/CMS revision, Foundation profile, product authority, release
+workflow, CI commands or deployment topology. Those must be selected from the
+current central standards and the actual repository purpose. Do not copy a
+TypeScript/Node workflow into a Go or Rust repository, and do not treat a
+starter file as product qualification.
+
+Before broad implementation, follow the complete central bootstrap sequence,
+including explicit repository role/classification, applicable immutable FMS
+adoption, Foundation coverage, accepted contracts, security, exact toolchain,
+native CI, real feature journeys and the live-update-first review rule.
