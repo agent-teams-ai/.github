@@ -1,5 +1,11 @@
 # Agent Navigation
 
+**Live-update-first is a core product design principle.** Before designing,
+implementing or reviewing a module, read the
+[mandatory architecture route and executable examples](docs/engineering-quality-standard.md#live-update-first-start-here).
+Check their current source and qualification against the selected profile;
+do not copy a stale example or add an independent update mechanism.
+
 Use the [documentation map](docs/README.md) to select the applicable organization policy, standard or evidence.
 
 This repository owns organization-wide defaults and immutable shared
