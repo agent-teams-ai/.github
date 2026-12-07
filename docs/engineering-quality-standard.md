@@ -212,6 +212,20 @@ threshold, new CI gate or universal review workflow.
 
 Repository agent instructions link here; they do not duplicate this priority.
 
+### Documentation model and deterministic agent context
+
+Use the [organization documentation model](architecture/documentation-model-and-agent-context.md)
+for recommended document roles, the current implementation-plan structure,
+source-of-truth roles and deterministic agent reading order. Adapt the
+[implementation-plan template](templates/implementation-plan.md) into each
+consumer's local authoring profile.
+
+The taxonomy is consumer-owned data, not a universal Docs Protocol enum.
+Use the existing profile, metadata schema, exact `find/context` filters and
+canonical Markdown sources. Do not create a second task registry, mass-migrate
+history, or treat status/context output as proof of execution. This is
+navigation and authoring guidance, not a new CI gate or release contract.
+
 ## Library-first design and deliberate evolution
 
 Owner direction recorded on 2026-10-01: Agent Teams projects are at an early

@@ -7,6 +7,11 @@ Check their current source and qualification against the selected profile;
 do not copy a stale example or add an independent update mechanism.
 
 Use the [documentation map](docs/README.md) to select the applicable organization policy, standard or evidence.
+For document roles, current-plan structure and deterministic agent reading
+order, follow the [documentation model and agent context](docs/architecture/documentation-model-and-agent-context.md)
+and adapt the [implementation-plan template](docs/templates/implementation-plan.md)
+to the consumer's local Docs Protocol profile. These are organization
+recommendations; consumer schemas and accepted decisions remain authoritative.
 
 This repository owns organization-wide defaults and immutable shared
 architecture standards. It does not own product-specific architecture.

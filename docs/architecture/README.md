@@ -16,6 +16,10 @@
   common practices for low-cost portability and real target qualification;
   [scoped delivery plan](native-readiness-plan.md) with owner follow-ups.
 
+- [Documentation model and deterministic agent context](documentation-model-and-agent-context.md) -
+  recommended document roles, consumer-owned type/status profiles, current-plan
+  structure and deterministic agent reading order; not a universal library enum.
+
 - [Evolution-ready architecture](evolution-readiness.md) - common authoring
   direction, conditional capability profiles, reuse owners and testable claims.
 
