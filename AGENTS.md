@@ -29,6 +29,10 @@ rule and the [implementation guide](docs/ci-cd-practices.md#applying-change-sele
 For cross-repository planning, read the [Foundation-first ecosystem vision](docs/architecture/ecosystem-vision.md)
 first. Preserve its library-first direction, owner boundaries, and separate
 qualification and adoption gates.
+For shared capability implementation, apply the
+[practical fixture-first qualification rule](docs/engineering-quality-standard.md#practical-fixture-first-qualification):
+reuse a bounded experimental consumer and stop expanding fixtures once the
+assigned shared profile is proven; keep later product adoption separate.
 
 For first public/durable contracts or long-term evolution work, use the
 [first-contract acceptance route](docs/architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change)
