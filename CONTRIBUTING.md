@@ -47,12 +47,16 @@ user of an AI tool. Repository access, required reviews and CI still apply.
 
 ## Pull Requests
 
-- Keep one coherent concern per pull request.
+- Keep one coherent concern per pull request. Follow the
+  [coherent delivery rule](docs/engineering-quality-standard.md#coherent-delivery-increments-and-productive-parallelism):
+  use focused commits within the existing PR, and split only at a meaningful
+  ownership, review, dependency or rollback boundary.
 - Use a Conventional Commit style pull request title.
 - Include the verification commands and results.
 - State compatibility, migration, security, and rollback impact when applicable.
 - Do not mix generated churn or unrelated refactors into the change.
 - Resolve review conversations before merge.
+- Do not request or assign reviewers without the user's explicit instruction; perform and document full agent self-review, fix actionable findings, and preserve all independent-approval and branch-protection requirements under the [organization review assignment policy](GOVERNANCE.md#pull-request-review-assignment).
 
 For an executable-specification change, identify the repository-owned schema or
 contract and its version, positive and negative fixtures, and the exact command

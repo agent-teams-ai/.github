@@ -1,5 +1,11 @@
 # Governance JavaScript quality
 
+For current ordinary Docs authoring, start with the
+[ordinary authoring contract](repository-admission.md#ordinary-authoring-and-independent-package-versions).
+The consuming repository owns its current package pin, caller and agent instructions.
+Historical Docs rollout and qualification checkpoints below retain their original
+inputs and status. The linked contract owns the current ordinary authoring route.
+
 Central's proposed migration uses exact registry Engineering Foundation 3.0.0
 and the single exact stable Stack development pin in root `package.json`.
 The initial qualification used `stack-toolchain@0.1.1`; retained receipts keep

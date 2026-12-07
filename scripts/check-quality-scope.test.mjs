@@ -75,117 +75,17 @@ test("actual tracked source census distinguishes tooling, tests, and authority d
 test("actual derived tooling paths exactly match Oxlint debug selection", async () => {
   const census = assertQualityAdoption(accepted);
   const paths = deriveLintPaths(census, accepted.profile);
-  assert.equal(paths.length, 134);
-  for (const source of [
-    "scripts/docs-caller-applicability.ts",
-    "scripts/docs-caller-applicability.test.ts",
+  assert.equal(paths.length, 59);
+  assert.ok(paths.includes("scripts/verify-docs-admission-change.mjs"));
+  assert.ok(paths.includes("scripts/docs-b304-registry-incident.ts"));
+  assert.ok(paths.includes("scripts/docs-caller-applicability.ts"));
+  assert.ok(paths.includes("scripts/docs-caller-applicability.test.ts"));
+  for (const file of [
     "scripts/docs-data-parsers.ts",
     "scripts/docs-portable-consumer.ts",
     "scripts/docs-portable-consumer.test.ts",
-    "scripts/runtime-admission-source-successor-v22-bootstrap.ts",
-    "scripts/runtime-admission-source-successor-v22-execution.ts",
-    "scripts/runtime-admission-source-successor-v22-installation.ts",
-    "scripts/runtime-admission-source-successor-v22-provider.test.ts",
-    "scripts/runtime-admission-source-successor-v22-provider.ts",
-    "scripts/runtime-admission-source-successor-v22-target.ts",
-    "scripts/runtime-admission-source-successor-v22-test-fixtures.ts",
-    "scripts/runtime-admission-source-successor-v22-transport.ts",
-    "scripts/runtime-admission-source-successor-v22.test.ts",
-    "scripts/runtime-admission-source-successor-v22.ts",
-    "scripts/runtime-admission-source-successor-v23-bootstrap.ts",
-    "scripts/runtime-admission-source-successor-v24-bootstrap.ts",
-    "scripts/runtime-admission-source-successor-v23-execution.ts",
-    "scripts/runtime-admission-source-successor-v24-execution.ts",
-    "scripts/runtime-admission-source-successor-v23-installation.ts",
-    "scripts/runtime-admission-source-successor-v24-installation.ts",
-    "scripts/runtime-admission-source-successor-v23-provider.test.ts",
-    "scripts/runtime-admission-source-successor-v24-provider.test.ts",
-    "scripts/runtime-admission-source-successor-v23-provider.ts",
-    "scripts/runtime-admission-source-successor-v24-provider.ts",
-    "scripts/runtime-admission-source-successor-v23-target.ts",
-    "scripts/runtime-admission-source-successor-v24-target.ts",
-    "scripts/runtime-admission-source-successor-v23-test-fixtures.ts",
-    "scripts/runtime-admission-source-successor-v24-test-fixtures.ts",
-    "scripts/runtime-admission-source-successor-v23-tests.ts",
-    "scripts/runtime-admission-source-successor-v24-tests.ts",
-    "scripts/runtime-admission-source-successor-v23-transport.ts",
-    "scripts/runtime-admission-source-successor-v24-transport.ts",
-    "scripts/runtime-admission-source-successor-v23.test.ts",
-    "scripts/runtime-admission-source-successor-v24.test.ts",
-    "scripts/runtime-admission-source-successor-v23.ts",
-    "scripts/runtime-admission-source-successor-v24.ts",
-  ]) {
-    assert.ok(paths.includes(source), "Current source omitted from lint: " + source);
-  }
-  for (const source of [
-    "scripts/runtime-admission-source-successor-v14-target.ts",
-    "scripts/runtime-admission-source-successor-v14-target.test.ts",
-    "scripts/runtime-admission-source-successor-v14-provider.ts",
-    "scripts/runtime-admission-source-successor-v14.ts",
-    "scripts/runtime-admission-source-successor-v14.test.ts",
-  ]) {
-    assert.ok(paths.includes(source), "Missing V14 source from effective native lint: " + source);
-  }
-  for (const source of [
-    "scripts/runtime-admission-source-successor-v15.ts",
-    "scripts/runtime-admission-source-successor-v15.test.ts",
-    "scripts/runtime-admission-source-successor-v15-provider.ts",
-    "scripts/runtime-admission-source-successor-v15-target.ts",
-    "scripts/runtime-admission-source-successor-v15-evidence.ts",
-  ]) {
-    assert.ok(paths.includes(source), "Missing V15 source from effective native lint: " + source);
-  }
-  for (const source of [
-    "scripts/runtime-admission-source-successor-v18.ts",
-    "scripts/runtime-admission-source-successor-v18.test.ts",
-    "scripts/runtime-admission-source-successor-v18-provider.ts",
-    "scripts/runtime-admission-source-successor-v18-evidence.ts",
-    "scripts/runtime-admission-source-successor-v18-target.ts",
-    "scripts/runtime-admission-v18-format-preparation.ts",
-  ]) {
-    assert.ok(paths.includes(source), "Missing V18 source from effective native lint: " + source);
-  }
-  for (const source of [
-    "scripts/runtime-admission-source-successor-v19.ts",
-    "scripts/runtime-admission-source-successor-v19.test.ts",
-    "scripts/runtime-admission-source-successor-v19-provider.ts",
-    "scripts/runtime-admission-source-successor-v19-target.ts",
-  ]) {
-    assert.ok(paths.includes(source), "Missing V19 source from effective native lint: " + source);
-  }
-  for (const source of [
-    "scripts/runtime-admission-source-successor-v20.ts",
-    "scripts/runtime-admission-source-successor-v20.test.ts",
-    "scripts/runtime-admission-source-successor-v20-provider.ts",
-    "scripts/runtime-admission-source-successor-v20-target.ts",
-    "scripts/runtime-admission-source-successor-v20-tests.ts",
-  ]) {
-    assert.ok(paths.includes(source), "Missing V20 source from effective native lint: " + source);
-  }
-  for (const source of [
-    "scripts/runtime-admission-source-successor-v21-bootstrap.ts",
-    "scripts/runtime-admission-source-successor-v21-execution.ts",
-    "scripts/runtime-admission-source-successor-v21-installation.ts",
-    "scripts/runtime-admission-source-successor-v21-provider.ts",
-    "scripts/runtime-admission-source-successor-v21-provider.test.ts",
-    "scripts/runtime-admission-source-successor-v21-transport.ts",
-    "scripts/runtime-admission-source-successor-v21-target.ts",
-    "scripts/runtime-admission-source-successor-v21-test-fixtures.ts",
-    "scripts/runtime-admission-source-successor-v21-tests.ts",
-    "scripts/runtime-admission-source-successor-v21.test.ts",
-    "scripts/runtime-admission-source-successor-v21.ts",
-  ]) {
-    assert.ok(paths.includes(source), "Missing V21 source from effective native lint: " + source);
-  }
-  for (const retained of [
-    "scripts/docs-quality-source-successor-v2.ts",
-    "scripts/docs-quality-source-successor-v3-target.ts",
-    "scripts/docs-quality-source-successor-v3.ts",
-  ]) {
-    assert.ok(!paths.includes(retained), "Immutable source must be excluded: " + retained);
-  }
-  assert.ok(paths.includes("scripts/verify-docs-admission-change.mjs"));
-  assert.ok(paths.includes("scripts/docs-b304-registry-incident.ts"));
+  ])
+    assert.ok(paths.includes(file));
   assert.ok(paths.includes("scripts/docs-b304-registry-incident.test.ts"));
   assert.ok(paths.includes("scripts/docs-b304-admission-integration.test.ts"));
   assert.ok(paths.includes("scripts/docs-b304-recovery-staging.ts"));

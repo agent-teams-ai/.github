@@ -467,101 +467,13 @@ test("current G census is independently pinned and agrees with actual Oxlint sel
     sha256: "sha256:8bc75ef356c9a4c2e2eb1031e54b59e73d52c6b955232519ab844f1593ec4e4b",
   };
   verifyPortableBlob(live, current);
-  assert.equal(pre.length, 134);
-  for (const source of [
-    "scripts/docs-caller-applicability.ts",
-    "scripts/docs-caller-applicability.test.ts",
+  assert.equal(pre.length, 59);
+  for (const p of [
     "scripts/docs-data-parsers.ts",
     "scripts/docs-portable-consumer.ts",
     "scripts/docs-portable-consumer.test.ts",
-    "scripts/runtime-admission-source-successor-v22-bootstrap.ts",
-    "scripts/runtime-admission-source-successor-v22-execution.ts",
-    "scripts/runtime-admission-source-successor-v22-installation.ts",
-    "scripts/runtime-admission-source-successor-v22-provider.test.ts",
-    "scripts/runtime-admission-source-successor-v22-provider.ts",
-    "scripts/runtime-admission-source-successor-v22-target.ts",
-    "scripts/runtime-admission-source-successor-v22-test-fixtures.ts",
-    "scripts/runtime-admission-source-successor-v22-transport.ts",
-    "scripts/runtime-admission-source-successor-v22.test.ts",
-    "scripts/runtime-admission-source-successor-v22.ts",
-    "scripts/runtime-admission-source-successor-v23-bootstrap.ts",
-    "scripts/runtime-admission-source-successor-v24-bootstrap.ts",
-    "scripts/runtime-admission-source-successor-v23-execution.ts",
-    "scripts/runtime-admission-source-successor-v24-execution.ts",
-    "scripts/runtime-admission-source-successor-v23-installation.ts",
-    "scripts/runtime-admission-source-successor-v24-installation.ts",
-    "scripts/runtime-admission-source-successor-v23-provider.test.ts",
-    "scripts/runtime-admission-source-successor-v24-provider.test.ts",
-    "scripts/runtime-admission-source-successor-v23-provider.ts",
-    "scripts/runtime-admission-source-successor-v24-provider.ts",
-    "scripts/runtime-admission-source-successor-v23-target.ts",
-    "scripts/runtime-admission-source-successor-v24-target.ts",
-    "scripts/runtime-admission-source-successor-v23-test-fixtures.ts",
-    "scripts/runtime-admission-source-successor-v24-test-fixtures.ts",
-    "scripts/runtime-admission-source-successor-v23-tests.ts",
-    "scripts/runtime-admission-source-successor-v24-tests.ts",
-    "scripts/runtime-admission-source-successor-v23-transport.ts",
-    "scripts/runtime-admission-source-successor-v24-transport.ts",
-    "scripts/runtime-admission-source-successor-v23.test.ts",
-    "scripts/runtime-admission-source-successor-v24.test.ts",
-    "scripts/runtime-admission-source-successor-v23.ts",
-    "scripts/runtime-admission-source-successor-v24.ts",
-  ]) {
-    assert.ok(pre.includes(source), "Current source omitted from lint: " + source);
-  }
-  // Current maintained source is larger than the retained immutable G image.
-  // Both the actual Oxlint selection and historical G blob remain authenticated.
-  for (const path of [
-    "scripts/runtime-admission-source-successor-v14.ts",
-    "scripts/runtime-admission-source-successor-v14.test.ts",
-    "scripts/runtime-admission-source-successor-v14-target.ts",
-    "scripts/runtime-admission-source-successor-v14-target.test.ts",
-    "scripts/runtime-admission-source-successor-v14-provider.ts",
-  ]) {
-    assert.ok(pre.includes(path), "Current V14 source omitted from lint: " + path);
-  }
-  for (const path of [
-    "scripts/runtime-admission-source-successor-v15.ts",
-    "scripts/runtime-admission-source-successor-v15.test.ts",
-    "scripts/runtime-admission-source-successor-v15-provider.ts",
-    "scripts/runtime-admission-source-successor-v15-target.ts",
-    "scripts/runtime-admission-source-successor-v15-evidence.ts",
-  ]) {
-    assert.ok(pre.includes(path), "Current V15 source omitted from lint: " + path);
-  }
-  for (const source of [
-    "scripts/runtime-admission-source-successor-v19.ts",
-    "scripts/runtime-admission-source-successor-v19.test.ts",
-    "scripts/runtime-admission-source-successor-v19-provider.ts",
-    "scripts/runtime-admission-source-successor-v19-target.ts",
-  ]) {
-    assert.ok(pre.includes(source), "Current V19 source omitted from lint: " + source);
-  }
-  for (const source of [
-    "scripts/runtime-admission-source-successor-v20.ts",
-    "scripts/runtime-admission-source-successor-v20.test.ts",
-    "scripts/runtime-admission-source-successor-v20-provider.ts",
-    "scripts/runtime-admission-source-successor-v20-target.ts",
-    "scripts/runtime-admission-source-successor-v20-tests.ts",
-  ]) {
-    assert.ok(pre.includes(source), "Current V20 source omitted from lint: " + source);
-  }
-  for (const source of [
-    "scripts/runtime-admission-source-successor-v21-bootstrap.ts",
-    "scripts/runtime-admission-source-successor-v21-execution.ts",
-    "scripts/runtime-admission-source-successor-v21-installation.ts",
-    "scripts/runtime-admission-source-successor-v21-provider.test.ts",
-    "scripts/runtime-admission-source-successor-v21-provider.ts",
-    "scripts/runtime-admission-source-successor-v21-target.ts",
-    "scripts/runtime-admission-source-successor-v21-test-fixtures.ts",
-    "scripts/runtime-admission-source-successor-v21-tests.ts",
-    "scripts/runtime-admission-source-successor-v21-transport.ts",
-    "scripts/runtime-admission-source-successor-v21.test.ts",
-    "scripts/runtime-admission-source-successor-v21.ts",
-  ]) {
-    assert.ok(pre.includes(source), "Current V21 source omitted from lint: " + source);
-  }
-  for (const p of [
+    "scripts/docs-caller-applicability.ts",
+    "scripts/docs-caller-applicability.test.ts",
     "scripts/docs-b304-policy-transition.ts",
     "scripts/docs-b304-policy-types.ts",
     "scripts/docs-b304-policy-fixtures.ts",

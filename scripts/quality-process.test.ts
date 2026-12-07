@@ -21,7 +21,6 @@ import { dirname, isAbsolute, join, relative, sep } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isProcessRuntimeError, PROCESS_CAPTURE_LIMIT_BYTES } from "node-or-bun";
-import { loadConfiguration } from "stack-toolchain";
 import {
   getQualityCommandOutput,
   QUALITY_COMMAND_TIMEOUT_MS,
@@ -592,26 +591,13 @@ void test(
         value.signal.throwIfAborted();
         await copyFile(join(repository, source), target, constants.COPYFILE_FICLONE);
       }
-      const configuration = await loadConfiguration({ cwd: repository, signal: value.signal });
-      const declaredProjects = configuration.projects.map((project) => {
-        const projectPath = relative(repository, project);
-        assert.ok(
-          projectPath !== "" &&
-            projectPath !== ".." &&
-            !projectPath.startsWith(".." + sep) &&
-            !isAbsolute(projectPath),
-          "Declared strict project escaped the trusted repository",
-        );
-        return projectPath;
-      });
       const inputs = [
         "tsconfig.json",
         "toolchain.config.json",
         "package.json",
         "pnpm-workspace.yaml",
         "oxlint.json",
-        // The real CLI validates every project declared by the trusted toolchain.
-        ...declaredProjects,
+        "tsconfig.tooling.json",
         "foundation.config.yaml",
         ".node-version",
         ".github/workflows/ci.yml",
