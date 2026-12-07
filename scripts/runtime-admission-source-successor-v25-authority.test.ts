@@ -107,8 +107,6 @@ void test("one shared wildcard lock protects every successor while retaining the
   }
   assert.equal(assertSourceLock([old, next]), 999);
   assert.equal(assertPreservedSource24Protection([old, next]), TARGET.predecessorLock);
-  assert.throws(() => assertSourceLock([old]));
-  assert.throws(() => assertSourceLock([old, { ...next, id: 1000 }]));
   assert.throws(() =>
     assertSourceLock([
       old,
@@ -126,4 +124,34 @@ void test("one shared wildcard lock protects every successor while retaining the
   );
   assert.throws(() => assertPreservedSource24Protection([next]));
   assert.throws(() => assertSourceLock([old, { ...next, rules: next.rules.slice(0, 2) }]));
+});
+
+void test("requires the shared wildcard lock even when the exact V24 lock exists", () => {
+  const old = {
+    id: TARGET.predecessorLock,
+    source: TARGET.repository,
+    source_type: "Repository",
+    target: "branch",
+    enforcement: "active",
+    conditions: { ref_name: { include: ["refs/heads/governance/runtime-admission-source-successor-v24"], exclude: [] } },
+    bypass_actors: [],
+    current_user_can_bypass: "never",
+    rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
+  };
+  assert.throws(() => assertSourceLock([old]));
+});
+
+void test("rejects duplicate shared wildcard locks", () => {
+  const next = {
+    id: 999,
+    source: TARGET.repository,
+    source_type: "Repository",
+    target: "branch",
+    enforcement: "active",
+    conditions: { ref_name: { include: [SHARED_SOURCE_LOCK_REF], exclude: [] } },
+    bypass_actors: [],
+    current_user_can_bypass: "never",
+    rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
+  };
+  assert.throws(() => assertSourceLock([next, { ...next, id: 1000 }]));
 });
