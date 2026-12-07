@@ -58,6 +58,12 @@ For new product architecture and shared-library research, follow the
 [greenfield product scope and legacy-reference boundary](README.md#new-product-scope-and-legacy-references)
 before selecting the implementation repository or first consumer.
 
+For new or changed JS/TS external-command execution, use the applicable shared
+[node-or-bun process execution rule](docs/development-tools.md#node-or-bun-process-execution).
+Check the existing qualified runner first; develop reusable missing mechanisms at
+their library owner instead of duplicating them. Keep specialized Host ownership
+and documented exceptions explicit; do not migrate unrelated working code.
+
 Before choosing or duplicating reusable development tooling, read the
 [development tools catalog](docs/development-tools.md) and follow its link to
 the owning guide. Check availability and repository adoption before using a tool.

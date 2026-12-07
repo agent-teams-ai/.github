@@ -608,6 +608,15 @@ Mark planned work honestly; a plan is not an installable package. Repository
 agent instructions must route to this guidance explicitly; placing a file in
 the organization `.github` repository does not automatically load it elsewhere.
 
+### Portable process execution
+
+Owner direction, 2026-12-08: use `node-or-bun` as the default shared mechanism
+for new or materially changed maintained JS/TS external-command execution within
+its supported contract. Follow the [process execution rule](development-tools.md#node-or-bun-process-execution)
+for reuse, upstream-first development, explicit adapter selection, exceptions,
+and qualification. This applies to product code, SDKs and tooling; it does not
+mandate Bun, a dependency in every package, or a rewrite of unrelated code.
+
 ### Universal SDK engineering
 
 Owner direction, 2026-12-01: every organization-owned SDK must follow the
@@ -948,6 +957,9 @@ independent product progress or automatically rewrite every repository's CI.
    adoption; pin exact versions. Do not add new raw-driver CRUD or a competing
    ORM. Record each approved native exception and its exit; retain existing
    fallbacks only within their reviewed scope.
+   For external-command execution, apply the [node-or-bun process execution rule](development-tools.md#node-or-bun-process-execution):
+   reuse the qualified mechanism or document why the native/specialized boundary
+   is necessary. Do not create another generic runner.
 4. Test the changed contract and credible failure modes. Choose unit, property,
    integration, concurrency, migration or E2E tests according to the risk.
    Include rejecting fixtures for new enforced boundaries. Do not add tests
