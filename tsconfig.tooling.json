@@ -47,6 +47,11 @@
     "scripts/docs-b304-policy-transition.test.ts",
     "scripts/docs-reader-compatibility.ts",
     "scripts/docs-reader-compatibility.test.ts",
-    "scripts/docs-reader-compatibility-cli.test.ts"
+    "scripts/docs-reader-compatibility-cli.test.ts",
+    "scripts/docs-caller-applicability.ts",
+    "scripts/docs-caller-applicability.test.ts",
+    "scripts/docs-data-parsers.ts",
+    "scripts/docs-portable-consumer.ts",
+    "scripts/docs-portable-consumer.test.ts"
   ]
 }

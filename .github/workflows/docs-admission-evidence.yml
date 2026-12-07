@@ -36,7 +36,8 @@ jobs:
             const b304PolicyEvidencePrefix = "governance/evidence/docs-b304-policy-transition/";
             const b304PolicyProofs = new Set([
               b304PolicyEvidencePrefix + "runtime.json", b304PolicyEvidencePrefix + "token.json",
-              b304PolicyEvidencePrefix + "ef.json", b304PolicyEvidencePrefix + "orch.json"
+              b304PolicyEvidencePrefix + "ef.json", b304PolicyEvidencePrefix + "orch.json",
+              b304PolicyEvidencePrefix + "platform.json"
             ]);
             const recoveryEvidencePrefix = "governance/evidence/docs-admission-recovery/";
             const allowedData = new Set([policyPath, exceptionsPath, inventoryPath]);
@@ -167,7 +168,7 @@ jobs:
               throw new Error("Admission requires exact central identity and base-owned execution.");
             }
             const snapshot = (value) => JSON.stringify([value.id, value.number, value.state, value.merged,
-              value.base.sha, value.head.sha, value.base.ref, value.head.ref, value.commits, value.changed_files, value.updated_at]);
+              value.base.sha, value.head.sha, value.base.ref, value.head.ref, value.commits, value.changed_files]);
             async function stablePull() {
               const live = (await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo,
                 pull_number: pull.number })).data;
@@ -255,15 +256,22 @@ jobs:
             for (const filePath of allowedData) need(newTree.get(filePath)?.type === "blob" && newTree.get(filePath).mode === "100644",
               "Admission data must remain regular files at canonical paths.");
             async function loadHead(filePath) {
-              const response = await github.rest.repos.getContent({
-                owner: context.repo.owner, repo: context.repo.repo, path: filePath, ref: pull.head.sha
+              const entry = newTree.get(filePath);
+              need(entry?.type === "blob" && entry.mode === "100644" &&
+                Number.isSafeInteger(entry.size) && entry.size >= 0 && entry.size <= 8 * 1024 * 1024,
+              "Materialized input must be one bounded regular head blob.");
+              const response = await github.rest.git.getBlob({
+                owner: context.repo.owner, repo: context.repo.repo, file_sha: entry.sha
               });
-              if (Array.isArray(response.data) || response.data.type !== "file" || response.data.encoding !== "base64") {
-                throw new Error(`${filePath} is not one base64-encoded file.`);
+              if (Array.isArray(response.data) || response.data.encoding !== "base64" ||
+                  typeof response.data.content !== "string") {
+                throw new Error(`${filePath} is not one base64-encoded Git blob.`);
               }
               const content = Buffer.from(response.data.content, "base64");
               const digest = createHash("sha1").update(`blob ${content.length}\0`).update(content).digest("hex");
-              if (digest !== response.data.sha || digest !== newTree.get(filePath).sha || content.length > 8 * 1024 * 1024) {
+              if (digest !== response.data.sha || digest !== entry.sha ||
+                  response.data.size !== content.length || entry.size !== content.length ||
+                  content.length > 8 * 1024 * 1024) {
                 throw new Error("Materialized head blob does not match its exact Git identity/size bound.");
               }
               return content;
@@ -312,10 +320,10 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
         with:
-          version: 11.18.0
+          version: 11.28.10
           run_install: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)

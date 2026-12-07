@@ -51,6 +51,7 @@ of its current conformance.
   [delivery plan](docs/architecture/native-readiness-plan.md), optional qualification and no mandatory compiler/runtime migration.
 - [Node runtime compatibility](docs/node-runtime-compatibility.md) - the Node 26 tooling default and independent full Node 24 compatibility checks.
 - [Development tools catalog](docs/development-tools.md) - tool purpose, when to use it, canonical guides and actual availability, including planned tooling.
+- [Universal SDK engineering standard](docs/universal-sdk-standard.md) - required authoring, package and behavioral qualification route for all owned SDKs; embedded, service and native profiles with portable community use.
 - [CI/CD practices](docs/ci-cd-practices.md) - reducing repeated PR/merge jobs safely, with fail-closed evidence and concrete antipatterns.
 - [Backend stack reference](docs/backend-stack.md) - shared backend technology responsibilities, explicit local adoption and unresolved selections; frontend choices remain separate.
 - [Technology Stack Catalog](docs/technology-stack.md) - shared technology choices, exact version candidates, freshness policy and the [observed repository dashboard](https://github.com/agent-teams-ai/.github/issues/473).
@@ -82,8 +83,9 @@ of its current conformance.
 - `docs/decisions/` - accepted organization governance decisions.
 - `docs/organization-security-baseline.md` - live-default snapshot, transfer
   handling, and plan-tier exceptions.
-- [Repository admission](docs/repository-admission.md) - reviewed onboarding for new owned
-  repositories, starting with [new repository bootstrap](docs/repository-admission.md#new-repository-bootstrap)
+- [Repository admission](docs/repository-admission.md) - start new owned repositories
+  with [complete foundation preparation and repository bootstrap](docs/repository-admission.md#new-repository-bootstrap):
+  concrete qualification journeys, explicit configured/adopted/qualified states,
   and the [central commit identity route](docs/repository-admission.md#commit-identity-onboarding).
 - `SUPPORT.md` - support routing.
 - `CODE_OF_CONDUCT.md` - community conduct policy.
