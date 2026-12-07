@@ -2,7 +2,7 @@
 
 **Live-update-first is a core product design principle.** Before designing,
 implementing or reviewing a module, read the
-[mandatory architecture route and executable examples](docs/engineering-quality-standard.md#live-update-first-start-here).
+[mandatory architecture route and executable examples](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here).
 Check their current source and qualification against the selected profile;
 do not copy a stale example or add an independent update mechanism.
 
@@ -17,7 +17,7 @@ This repository owns organization-wide defaults and immutable shared
 architecture standards. It does not own product-specific architecture.
 
 For new owned production repositories and explicit older opt-ins, start at
-[new repository bootstrap](docs/repository-admission.md#new-repository-bootstrap) and the [language-neutral starter scaffold](templates/agent-teams-repository/README.md).
+[new repository bootstrap](docs/repository-admission.md#new-repository-bootstrap) and the [central bootstrap guide](https://github.com/agent-teams-ai/.github/blob/main/docs/repository-admission.md#new-repository-bootstrap), plus the [language-neutral starter scaffold](templates/agent-teams-repository/README.md).
 Prepare the complete applicable module, engineering and extension/update
 foundation before broad product implementation. Use its capability inventory,
 concrete feature journeys and qualified dependency gates; do not reduce the

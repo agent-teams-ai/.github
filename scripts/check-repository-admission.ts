@@ -142,7 +142,15 @@ export async function localAdmissionSource(root: string): Promise<AdmissionSourc
     let current = base;
     for (const part of path.split("/").slice(0, -1)) {
       current = join(current, part);
-      const stat = await lstat(current);
+      let stat;
+      try {
+        stat = await lstat(current);
+      } catch (error) {
+        if (data(error).code === "ENOENT") {
+          return undefined;
+        }
+        throw error;
+      }
       if (!stat.isDirectory() || stat.isSymbolicLink()) {
         throw new Error("File ancestors must be regular directories.");
       }

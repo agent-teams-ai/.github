@@ -1218,6 +1218,7 @@ void test("local reader rejects symlinks, oversized files, invalid UTF-8 and tra
     execFileSync("mkfifo", [join(root, "fifo")]);
     const source = await localAdmissionSource(root);
     assert.equal(await source.read("target"), "inert");
+    assert.equal(await source.read("missing-directory/optional-file.md"), undefined);
     assert.equal(
       await source.read("bom"),
       "\uFEFFinert",
