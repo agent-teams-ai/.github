@@ -15,6 +15,7 @@ import {
 } from "./runtime-admission-source-successor-v4.ts";
 import {
   mapping,
+  array,
   treeData,
   inputData,
   blobData,
@@ -286,7 +287,7 @@ export async function collectSource(
     ]);
     const history = commits.map(value => {
       const row = mapping(value);
-      return { sha: gitSHA(row.sha), parents: (row.parents as readonly unknown[]).map(parent => gitSHA(mapping(parent).sha)) };
+      return { sha: gitSHA(row.sha), parents: array(row.parents).map(parent => gitSHA(mapping(parent).sha)) };
     });
     assertReviewedLockInstaller({
       baseRevision: TARGET.baseSHA, productRevision: TARGET.productSHA,

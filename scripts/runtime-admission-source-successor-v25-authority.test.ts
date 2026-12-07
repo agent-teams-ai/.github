@@ -5,15 +5,21 @@ import { assertMainProtection, planProtectionTransition, assertSourceLock, asser
 import { mapping, array } from "./runtime-admission-source-successor-v24.ts";
 import { TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 
+const checks = (value: unknown) => array(mapping(array(mapping(value).rules).map(mapping).find(r => r.type === "required_status_checks")!.parameters).required_status_checks).map(mapping);
+
 function initial() {
   const p = protections();
   const rule = p.main.rules.find(r => r.type === "required_status_checks");
   assert.ok(rule);
   const checks = array(mapping(rule.parameters).required_status_checks).map(mapping);
-  for (const check of checks) if (check.context === "runtime-admission-source-successor-v23") check.context = PREDECESSOR_CONTEXT;
+  for (const check of checks) {
+    if (check.context === "runtime-admission-source-successor-v23") {
+      check.context = PREDECESSOR_CONTEXT;
+    }
+  }
   return p;
 }
-test("only additive joint then final Source25 profile is accepted", () => {
+void test("only additive joint then final Source25 profile is accepted", () => {
   const { main, identity } = initial();
   assertMainProtection(main, identity);
   assert.throws(() => planProtectionTransition(main, identity, "finalize"));
@@ -22,8 +28,7 @@ test("only additive joint then final Source25 profile is accepted", () => {
   const final = planProtectionTransition(joint.main, joint.identity, "finalize");
   assertMainProtection(final.main, final.identity);
   assert.deepEqual(final.identity, identity);
-  const checks = (value: unknown) => array(mapping(array(mapping(value).rules).map(mapping).find(r => r.type === "required_status_checks")!.parameters).required_status_checks).map(mapping);
-  assert.deepEqual(checks(final.main).map(c => c.context).toSorted(), checks(main).map(c => c.context === PREDECESSOR_CONTEXT ? SOURCE_CONTEXT : c.context).toSorted());
+  assert.deepEqual(checks(final.main).map(c => String(c.context)).toSorted(), checks(main).map(c => c.context === PREDECESSOR_CONTEXT ? SOURCE_CONTEXT : String(c.context)).toSorted());
   assert.ok(checks(joint.main).some(c => c.context === PREDECESSOR_CONTEXT));
   for (const context of ["check", "trusted-validation", "trusted-admission-evidence", "trusted-admission-authority-evolution-v1"]) {
     const bad = structuredClone(final.main);
@@ -32,7 +37,7 @@ test("only additive joint then final Source25 profile is accepted", () => {
     assert.throws(() => assertMainProtection(bad, identity));
   }
 });
-test("new source lock cannot inherit owner bypass and predecessor is retained", () => {
+void test("new source lock cannot inherit owner bypass and predecessor is retained", () => {
   const old = { id: TARGET.predecessorLock, source: TARGET.repository, source_type: "Repository", target: "branch", enforcement: "active",
     conditions: { ref_name: { include: ["refs/heads/governance/runtime-admission-source-successor-v24"], exclude: [] } },
     bypass_actors: [], current_user_can_bypass: "never", rules: [{type:"deletion"},{type:"non_fast_forward"},{type:"update"}] };
