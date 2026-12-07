@@ -96,7 +96,7 @@ use only the relevant capabilities.
 | [Platform](https://github.com/agent-teams-ai/agent-teams-platform) | Managed tenancy, product authority, commercial access, placement and installation intent | Managed integration through owner contracts; not another Orchestrator or Runtime |
 | [UI Foundation](https://github.com/agent-teams-ai/ui-foundation) | Independent neutral UI primitives, accessibility, headless interaction and compatible presentation adapters | Selective independent library consumption; no product backend or brand dependency |
 | [Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend) | Product-owned Web/Desktop/Mobile clients, shared feature UI and client state | Public owner SDKs and optional Management/UI Foundation modules; never owns backend authority or requires private Platform dependencies |
-| Open Agent Teams product integration and distribution (proposed) | Shared Agent Teams-specific lifecycle/integration features and compatible release assembly, packaging, self-hosted setup, upgrades and product E2E | Reuses common Frontend and public owner artifacts; see [convergence review](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/vision.md#cross-product-architecture-convergence-review--2026-12-03); exact repository/name and ownership handoff open; CLI unchanged |
+| Open Agent Teams product integration and distribution (proposed) | Shared Agent Teams-specific lifecycle/integration features and compatible release assembly, packaging, self-hosted setup, upgrades and product E2E | Reuses common Frontend and public owner artifacts; see [convergence review](https://github.com/agent-teams-ai/agent-teams-management/blob/d146969ce1270d20308a19a3a22c6f496b0942a3/docs/architecture/vision.md#cross-product-architecture-convergence-review--2026-12-03); exact repository/name and ownership handoff open; CLI unchanged |
 
 Other products, including ReviewRouter, agent tools, developer tooling and
 independent external applications, are possible consumers of the shared
@@ -109,6 +109,20 @@ in [Native and AOT readiness](../engineering-quality-standard.md#native-and-aot-
 and its [delivery plan](native-readiness-plan.md). Prefer low-friction portable
 boundaries without adding wire contracts to ordinary features. Qualification
 of selected targets and consumer adoption remain separate evidence.
+
+### Shared memory SDK and library direction
+
+Owner clarification, 2026-12-05: plan memory as a separate, independently reusable,
+product-neutral SDK/library. Agent Teams and other applications are intended
+consumers; planned use does not establish implementation or adoption.
+Repository and package names, public APIs, providers/engines, authoritative stores
+and deployment topology remain open. Existing product authority, Agent Context,
+Run coordination, execution and notification responsibilities remain with their owners.
+
+Use the [multi-agent memory study](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/studies/agent-memory-multi-agent-architecture-2026-11-30.md)
+and [always-on questions to revisit](https://github.com/agent-teams-ai/engineering-research/blob/1f33e2a3c0132f82243bc24288b741923270c320/docs/studies/always-on-agents-open-questions-2026-12-05.md#questions-to-revisit)
+to investigate the unresolved boundaries and alternatives. These are research
+reminders, not accepted contracts, implementation assignments or new release gates.
 
 ## Management and shared administration
 
@@ -192,7 +206,7 @@ managed Docs Protocol qualification follows from the documentation checkpoint.
 
 ### Cross-product convergence review — 2026-12-03
 
-The [Management convergence review](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/vision.md#cross-product-architecture-convergence-review--2026-12-03)
+The [Management convergence review](https://github.com/agent-teams-ai/agent-teams-management/blob/d146969ce1270d20308a19a3a22c6f496b0942a3/docs/architecture/vision.md#cross-product-architecture-convergence-review--2026-12-03)
 consolidates the selected neutral Management, Identity, optional server-side
 OpenFGA adapter, UI Foundation and common product Frontend boundaries. It
 identifies one missing *candidate* product owner: open Agent Teams-specific
@@ -203,7 +217,7 @@ or a domain hidden in an installer. Working name `agent-teams` or
 `agent-teams-product`; no repository is created and no current accepted
 Platform/Orchestrator ownership is changed by this proposal.
 
-The [physical repository placement review](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md#product-repository-placement-and-user-entrypoint--2026-12-03)
+The [physical repository placement review](https://github.com/agent-teams-ai/agent-teams-management/blob/d146969ce1270d20308a19a3a22c6f496b0942a3/docs/research/management-reuse-plan.md#product-repository-placement-and-user-entrypoint--2026-12-03)
 compares two coherent arrangements: retain the selected separate Frontend
 repository and add an open product owner, or broaden the still
 documentation-only Frontend into a single open Agent Teams product
@@ -220,7 +234,7 @@ version registry or a claim of a supported product release.
 Resolve the actual ProductProject owner with ADR-0007/0008/0080 preserving
 the existing atomic creation, idempotent recovery and single mutation owner.
 Pure standalone Orchestrator remains independently usable without the Agent
-Teams product composition. The [joined first capability journey](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md#joined-first-product-journey--2026-12-03)
+Teams product composition. The [joined first capability journey](https://github.com/agent-teams-ai/agent-teams-management/blob/d146969ce1270d20308a19a3a22c6f496b0942a3/docs/research/management-reuse-plan.md#joined-first-product-journey--2026-12-03)
 routes the cross-product IAM, frontend, recovery, independent update and
 self-hosted acceptance checks through existing owner plans. No new universal
 registry, service, renderer, governance gate or claim of production

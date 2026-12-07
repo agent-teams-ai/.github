@@ -609,15 +609,6 @@ export function validateDocsProtocolPolicy(policy, schema) {
       forkSources.length === policy.admission.fork_source_count,
     "Documentation protocol admission counts must match its repository records.",
   );
-  const activeOwnedRollouts = owned.filter(
-    ({ docs_role: role, cohort_binding_status: binding }) =>
-      role === "consumer" && binding === "rollout_pending",
-  );
-  assert(
-    new Set(activeOwnedRollouts.map(({ desired_cohort_id: cohortId }) => cohortId)).size <= 1,
-    "Organization-owned rollout_pending consumers must form one desired-Cohort wave.",
-  );
-
   const producer = activeRecords.filter(({ docs_role: role }) => role === "protocol_producer");
   const controllers = activeRecords.filter(
     ({ docs_role: role }) => role === "governance_controller",

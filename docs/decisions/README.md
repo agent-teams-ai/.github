@@ -7,3 +7,4 @@
 - [ADR-0005: Explicit five-coordinate Qualified Docs Cohort v2](0005-qualified-docs-cohort-v2.md)
 - [ADR-0010: Feature Module Standard v1.1 adds sub-features](0010-feature-module-standard-v1-1-sub-features.md)
 - [ADR-0020: Bounded Docs policy 3.2 package-manager support](0020-bounded-docs-policy32-pnpm.md)
+- [ADR-0021: One required SDK engineering route with selected profiles](0021-universal-sdk-engineering-standard.md)

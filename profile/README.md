@@ -8,6 +8,8 @@ The architecture emphasizes explicit ownership, Clean Architecture, strategic
 and tactical DDD where domain complexity warrants it, and replaceable
 infrastructure adapters.
 
+<!-- Recheck repository links when ownership, names or repository topology changes. -->
+
 ## Find your starting point
 
 The new Agent Teams architecture is organized around a common open product,
@@ -29,7 +31,7 @@ The planned open product entrypoint will present supported installation,
 downloads, compatible releases and upgrade instructions. Users should not
 need to assemble an application by choosing versions from the repositories
 above. The physical product repository arrangement is still a
-[design decision](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md#product-repository-placement-and-user-entrypoint--2026-12-03).
+[design decision](https://github.com/agent-teams-ai/agent-teams-management/blob/d146969ce1270d20308a19a3a22c6f496b0942a3/docs/research/management-reuse-plan.md#product-repository-placement-and-user-entrypoint--2026-12-03).
 
 ### Independently reusable foundations
 
