@@ -14,6 +14,7 @@ decision.
 | Backend, storage, messaging, identity, infrastructure | [Backend roles](backend-stack.md) and [exact backend version candidates](backend-stack-versions.md) |
 | Development toolchain and quality | [Development tools](development-tools.md) and the adopted [Stack Toolchain manifest](https://github.com/agent-teams-ai/engineering-foundation/blob/main/packages/stack-toolchain/toolchain-manifest.json) |
 | Node runtime profiles | [Node runtime compatibility](node-runtime-compatibility.md) |
+| JS/TS external-command execution | [Default node-or-bun mechanism and exceptions](development-tools.md#node-or-bun-process-execution) |
 | Shared library ownership and consumers | [Ecosystem ownership map](architecture/ecosystem-vision.md); exact shared candidates belong in the relevant catalog section, not duplicate owner tables |
 | Web, desktop and mobile | [Observed versions](https://github.com/agent-teams-ai/.github/issues/473); no new shared UI baseline is selected by this catalog. Use the owning product's accepted choices and lockfile. |
 

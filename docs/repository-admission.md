@@ -33,6 +33,15 @@ TypeScript source; retain honest legacy coverage and the standard's bounded
 fixture/host exceptions. This routing does not change a pinned architecture
 standard, install a new gate or certify existing code.
 
+For new or changed external-command execution in maintained JS/TS, route agents
+to the [node-or-bun process execution rule](development-tools.md#node-or-bun-process-execution).
+Use it through the existing quality-standard route; add a direct local pointer
+when process execution is central to the repository or when that route is absent.
+For review engines that cannot follow external references, include the short
+[local review rule](development-tools.md#local-agent-and-review-navigation) in
+applicable repository instructions instead of relying on a URL alone.
+No package installation is required for a repository without an applicable use.
+
 ## New repository bootstrap
 
 New organization-owned production repositories created on or after
