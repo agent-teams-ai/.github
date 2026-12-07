@@ -4,6 +4,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { parseCompleteTree } from "./runtime-admission-source-successor-v4.ts";
+import { BOOTSTRAP_INPUTS } from "./runtime-admission-source-successor-v14.ts";
+import { assertBootstrapInputs, assertSourceAncestry } from "./runtime-admission-source-successor-v25-bootstrap.ts";
+import { assertPreservedSourceInputs, FROZEN_PREDECESSOR_IMAGES } from "./runtime-admission-source-successor-v25.ts";
+import { assertInstallerSourceImages, assertInstaller, assertInstallerPrefix, assertCallerAddition, assertInstallerCommitChain } from "./runtime-admission-source-successor-v25-installation.ts";
 import { assertReviewedLockProduct, assertReviewedLockInstaller, callerWorkflowBytes, CALLER_PATH, LOCK_PATH, TARGET, type ReviewedLockProduct, type ReviewedLockInstaller } from "./runtime-admission-source-successor-v25-target.ts";
 
 const git = (...args: string[]) => execFileSync("git", args, { maxBuffer: 16 * 1024 * 1024 });
@@ -82,6 +87,17 @@ void test("caller-only F proof accepts exact product history and rejects a secon
       commits: [...actual.prefix, { sha: finalRevision, parents: [TARGET.productSHA] }],
     };
     assertReviewedLockInstaller(installer);
+    const base = { ...parseCompleteTree(observedBase, TARGET.baseTreeSHA), revision: TARGET.baseSHA };
+    const product = { ...parseCompleteTree(observedProduct, TARGET.productTreeSHA), revision: TARGET.productSHA };
+    const final = { ...parseCompleteTree(installer.finalTree, finalTreeSHA), revision: finalRevision };
+    assertInstallerPrefix(base, product);
+    assertCallerAddition(product, final, sourceSHA);
+    const repo = { id: TARGET.repositoryId, full_name: TARGET.repository, default_branch: "main", fork: false, archived: false, disabled: false };
+    const pull = { id: TARGET.pullId, number: TARGET.pullRequest, state: "open", merged: false, draft: false, commits: installer.commits.length, changed_files: 2, user: { id: 13103045, type: "User", login: "777genius" }, base: { sha: TARGET.baseSHA, ref: "main", repo }, head: { sha: finalRevision, ref: TARGET.headRef, repo } };
+    const snapshot = { pull, repository: repo, defaultBranch: { name: "main", protected: true, commit: { sha: TARGET.baseSHA } }, base, head: final, callerBytes: bytes, files: [{ filename: LOCK_PATH, status: "modified", sha: TARGET.after.sha }, { filename: CALLER_PATH, status: "added", sha: blob }] };
+    assert.equal(assertInstaller(snapshot, sourceSHA), finalRevision);
+    assertInstallerCommitChain(installer.commits.map(row => ({ sha: row.sha, parents: row.parents.map(sha => ({ sha })) })), TARGET.baseSHA, finalRevision);
+    assert.throws(() => assertInstaller({ ...snapshot, files: [...snapshot.files, { filename: "unrelated.txt", status: "added", sha: blob }] }, sourceSHA));
     assert.throws(() => assertReviewedLockInstaller({ ...installer, sourceSHA: "c".repeat(40) }));
     assert.throws(() => assertReviewedLockInstaller({ ...installer, commits: actual.prefix }));
     assert.throws(() => assertReviewedLockInstaller({ ...installer, commits: [...actual.prefix, { sha: finalRevision, parents: [TARGET.baseSHA] }] }));
@@ -96,4 +112,28 @@ void test("caller-only F proof accepts exact product history and rejects a secon
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+void test("actual source retains the predecessor and bootstrap lock preimage", () => {
+  const raw = tree("HEAD");
+  const source = parseCompleteTree(raw, raw.sha);
+  const inputs = new Map(BOOTSTRAP_INPUTS.map(path => [path, git("show", TARGET.baseSHA + ":" + path)]));
+  assertPreservedSourceInputs(source);
+  assertBootstrapInputs(source, inputs);
+  assertInstallerSourceImages(source);
+  const lock = source.entries.get(LOCK_PATH);
+  assert.ok(lock);
+  const changed = new Map(source.entries);
+  changed.set(LOCK_PATH, { ...lock, sha: TARGET.after.sha, size: TARGET.after.size });
+  assert.throws(() => assertBootstrapInputs({ ...source, entries: changed }, inputs));
+  assert.throws(() => assertInstallerSourceImages({ ...source, entries: changed }));
+  const path = FROZEN_PREDECESSOR_IMAGES[0]![0];
+  const old = source.entries.get(path);
+  assert.ok(old);
+  const corrupted = new Map(source.entries);
+  corrupted.set(path, { ...old, sha: "c".repeat(40) });
+  assert.throws(() => assertPreservedSourceInputs({ ...source, entries: corrupted }));
+  const sourceSHA = "a".repeat(40);
+  assertSourceAncestry([sourceSHA, TARGET.predecessorSHA, TARGET.productSHA], sourceSHA);
+  assert.throws(() => assertSourceAncestry([sourceSHA, TARGET.productSHA, TARGET.predecessorSHA], sourceSHA));
 });
