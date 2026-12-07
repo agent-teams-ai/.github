@@ -37,7 +37,12 @@ import {
   createFrozenV22TestCheckout,
   FROZEN_V22_TESTS,
 } from "./runtime-admission-source-successor-v23-tests.ts";
-import { partitionSource24Tests, createFrozenV23TestCheckout, FROZEN_V23_TESTS, REPLAY_COORDINATES as PREVIOUS_REPLAY_COORDINATES } from "./runtime-admission-source-successor-v24-tests.ts";
+import {
+  partitionSource24Tests,
+  createFrozenV23TestCheckout,
+  FROZEN_V23_TESTS,
+  REPLAY_COORDINATES as PREVIOUS_REPLAY_COORDINATES,
+} from "./runtime-admission-source-successor-v24-tests.ts";
 const repository = fileURLToPath(new URL("../", import.meta.url));
 export const FROZEN_V24_TESTS = Object.freeze([
   "scripts/runtime-admission-source-successor-v24.test.ts",

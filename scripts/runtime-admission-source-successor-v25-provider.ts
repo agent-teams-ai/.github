@@ -68,7 +68,11 @@ import {
 import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
 export { createProvider, executionFromEnvironment };
 import { checkOrdinarySource as checkFrozenSource24 } from "./runtime-admission-source-successor-v24.ts";
-import { assertReviewedLockInstaller, LOCK_PATH, TARGET } from "./runtime-admission-source-successor-v25-target.ts";
+import {
+  assertReviewedLockInstaller,
+  LOCK_PATH,
+  TARGET,
+} from "./runtime-admission-source-successor-v25-target.ts";
 const root = "repos/" + REPOSITORY;
 export interface CollectedSource {
   readonly execution: ProtectedExecutor;
@@ -285,16 +289,27 @@ export async function collectSource(
       readVerifiedDocument(api, mechanism, binding.mechanismCommitSHA, LOCK_PATH),
       pages(api, `${root}/pulls/${execution.pullRequest}/commits`),
     ]);
-    const history = commits.map(value => {
+    const history = commits.map((value) => {
       const row = mapping(value);
-      return { sha: gitSHA(row.sha), parents: array(row.parents).map(parent => gitSHA(mapping(parent).sha)) };
+      return {
+        sha: gitSHA(row.sha),
+        parents: array(row.parents).map((parent) => gitSHA(mapping(parent).sha)),
+      };
     });
     assertReviewedLockInstaller({
-      baseRevision: TARGET.baseSHA, productRevision: TARGET.productSHA,
-      baseTree: treeData(base), productTree: treeData(mechanism),
-      prefix: history.slice(0, -1), beforeBytes: before.bytes, afterBytes: after.bytes,
-      finalRevision: execution.targetHeadSHA, finalTreeSHA: head.sha, finalTree: treeData(head),
-      commits: history, sourceSHA: execution.sourceSHA, callerBytes: caller.bytes,
+      baseRevision: TARGET.baseSHA,
+      productRevision: TARGET.productSHA,
+      baseTree: treeData(base),
+      productTree: treeData(mechanism),
+      prefix: history.slice(0, -1),
+      beforeBytes: before.bytes,
+      afterBytes: after.bytes,
+      finalRevision: execution.targetHeadSHA,
+      finalTreeSHA: head.sha,
+      finalTree: treeData(head),
+      commits: history,
+      sourceSHA: execution.sourceSHA,
+      callerBytes: caller.bytes,
     });
   }
   const recheck = async (): Promise<void> => {
