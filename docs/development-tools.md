@@ -110,6 +110,23 @@ The shared executor is not an application Host or a general Node/Bun compatibili
 layer. This standard does not force migration to Bun or replace accepted
 process custody, release, security or product policy.
 
+### Local agent and review navigation
+
+Keep the full contract here and a short actionable rule in the local agent
+instructions of process-owning JS/TS repositories. Review engines that cannot
+follow external references need the core requirement in a locally loaded
+instruction file (for example, AGENTS.md for Copilot code review); see the
+[GitHub review instruction limitations](https://docs.github.com/en/copilot/tutorials/customize-code-review#unsupported-instruction-types).
+Do not rely on a link alone for such a reviewer. Preserve the local specialized
+ownership and do not copy this entire catalog or introduce a new synchronization
+service. The minimum local rule is:
+
+> For new or materially changed maintained JS/TS finite external commands, use
+> node-or-bun directly or an existing qualified runner that delegates to it.
+> Select Node/Bun explicitly at the existing entrypoint; no runtime autodetection
+> or duplicate generic runner. Develop reusable gaps upstream, document concrete
+> specialized exceptions, and do not migrate unrelated code.
+
 ## Stack Toolchain
 
 The following tuple and release-specific behavior are retained dated evidence,
