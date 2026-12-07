@@ -133,7 +133,12 @@ void test("requires the shared wildcard lock even when the exact V24 lock exists
     source_type: "Repository",
     target: "branch",
     enforcement: "active",
-    conditions: { ref_name: { include: ["refs/heads/governance/runtime-admission-source-successor-v24"], exclude: [] } },
+    conditions: {
+      ref_name: {
+        include: ["refs/heads/governance/runtime-admission-source-successor-v24"],
+        exclude: [],
+      },
+    },
     bypass_actors: [],
     current_user_can_bypass: "never",
     rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
