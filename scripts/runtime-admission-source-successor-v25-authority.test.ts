@@ -93,7 +93,10 @@ void test("one shared wildcard lock protects every successor while retaining the
     id: 999,
     conditions: { ref_name: { include: [SHARED_SOURCE_LOCK_REF], exclude: [] } },
   };
-  assert.equal(SHARED_SOURCE_LOCK_REF, "refs/heads/governance/runtime-admission-source-successor-v*");
+  assert.equal(
+    SHARED_SOURCE_LOCK_REF,
+    "refs/heads/governance/runtime-admission-source-successor-v*",
+  );
   const sharedPrefix = SHARED_SOURCE_LOCK_REF.slice(0, -1);
   for (const ref of [
     SOURCE_REF,
@@ -106,7 +109,12 @@ void test("one shared wildcard lock protects every successor while retaining the
   assert.equal(assertPreservedSource24Protection([old, next]), TARGET.predecessorLock);
   assert.throws(() => assertSourceLock([old]));
   assert.throws(() => assertSourceLock([old, { ...next, id: 1000 }]));
-  assert.throws(() => assertSourceLock([old, { ...next, conditions: { ref_name: { include: [SOURCE_REF], exclude: [] } } }]));
+  assert.throws(() =>
+    assertSourceLock([
+      old,
+      { ...next, conditions: { ref_name: { include: [SOURCE_REF], exclude: [] } } },
+    ]),
+  );
   assert.throws(() =>
     assertSourceLock([
       old,

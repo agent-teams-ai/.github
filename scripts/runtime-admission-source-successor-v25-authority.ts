@@ -164,7 +164,11 @@ export function assertSourceLock(
       JSON.stringify(ref.include) === JSON.stringify([SHARED_SOURCE_LOCK_REF])
     );
   });
-  assert.equal(locks.length, 1, "Exactly one shared immutable runtime-admission source lock is required");
+  assert.equal(
+    locks.length,
+    1,
+    "Exactly one shared immutable runtime-admission source lock is required",
+  );
   const lock = locks[0]!;
   assert.equal(lock.source, REPOSITORY);
   assert.equal(lock.source_type, "Repository");
