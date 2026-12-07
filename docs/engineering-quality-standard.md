@@ -297,10 +297,15 @@ exit in the existing owner plan or PR, not another checklist, gate or roadmap.
 ## Evolution-ready architecture
 
 Apply the [evolution-ready architecture guide](architecture/evolution-readiness.md)
-to applicable new or substantially changed boundaries: independent replacement
-by default, stronger live-update and other capability profiles only when
-qualified. Reuse its owner and evidence routes. This is common authoring
-practice, not a silent FMS/CMS migration, runtime dependency or blanket gate.
+to applicable new or substantially changed boundaries. Owner direction,
+2026-12-08: live-update-first design across new Agent Teams frontend, backend,
+built-in features and plugins is the default from first implementation; prefer
+qualified LMU activation at real replaceable boundaries. Record material static
+or restart fallbacks with their owner and qualification path. Keep ordinary
+internal code simple and adopt only qualified execution profiles. Reuse the
+existing owner and evidence routes; this is common authoring practice, not a
+silent FMS/CMS migration, mandatory per-module runtime dependency or new
+executable gate.
 
 Before exposing a costly-to-change public or durable contract, use the guide's
 [first-contract acceptance route](architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change).
