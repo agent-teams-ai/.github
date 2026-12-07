@@ -256,6 +256,9 @@ or existing test Host, not a new product implementation. Do not start dependent
 real plugin releases or production adoption before the assigned shared system
 scope is complete and its applicable owner gates are met. This is not a blanket
 freeze on unrelated authorized product work or existing qualified releases.
+If a suitable real consumer already exists and its narrow use is cheaper or
+required for the claimed evidence, reuse it without expanding its feature scope.
+Do not require a new experimental Host for every ordinary product change.
 
 - Reuse the smallest existing scenario, fixture, test Host, package and public
   consumer seam that can demonstrate the behavior. Simulate incidental business
@@ -267,8 +270,9 @@ freeze on unrelated authorized product work or existing qualified releases.
   compatibility obligation or required conformance case. Identify the existing
   owner, why current evidence is insufficient, and an independent observable
   positive or rejecting outcome. Reuse the current harness and commands. Do not
-  create one Host per case, duplicate mechanism implementations, or build a
-  general-purpose fixture framework for hypothetical future tests.
+  implement a different Host per case, duplicate mechanism implementations,
+  or build a general-purpose fixture framework for hypothetical future tests.
+  Fresh instances of the same harness are appropriate for test isolation.
 - Keep product domain logic, state, authority and actual deployment in their
   owning repositories. Missing external mechanisms are named dependencies,
   not permission to expand the shared assignment or to certify a simulated
