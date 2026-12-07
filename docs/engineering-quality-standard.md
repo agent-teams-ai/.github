@@ -246,6 +246,54 @@ For the greenfield delivery order, intended consumers, and shared-library
 ownership map, read the [Foundation-first ecosystem vision](architecture/ecosystem-vision.md).
 That route does not change an adopted standard, release gate, or accepted ADR.
 
+### Practical fixture-first qualification
+
+Owner clarification, 2026-12-07: when developing a reusable foundation, module
+system, SDK, infrastructure mechanism or other shared subsystem, finish and
+qualify the assigned shared capability before building dependent product-specific
+features just to exercise it. Use a small representative experimental consumer
+or existing test Host, not a new product implementation. Do not start dependent
+real plugin releases or production adoption before the assigned shared system
+scope is complete and its applicable owner gates are met. This is not a blanket
+freeze on unrelated authorized product work or existing qualified releases.
+If a suitable real consumer already exists and its narrow use is cheaper or
+required for the claimed evidence, reuse it without expanding its feature scope.
+Do not require a new experimental Host for every ordinary product change.
+
+- Reuse the smallest existing scenario, fixture, test Host, package and public
+  consumer seam that can demonstrate the behavior. Simulate incidental business
+  behavior and consumer inputs, not the shared implementation or boundary being
+  qualified. Use native tools, actual storage, real processes or integration
+  environments when the claimed guarantee needs them; a mock cannot prove
+  durability, isolation, interoperability or physical cleanup.
+- Add a test or experiment only for a concrete missing invariant, failure mode,
+  compatibility obligation or required conformance case. Identify the existing
+  owner, why current evidence is insufficient, and an independent observable
+  positive or rejecting outcome. Reuse the current harness and commands. Do not
+  implement a different Host per case, duplicate mechanism implementations,
+  or build a general-purpose fixture framework for hypothetical future tests.
+  Fresh instances of the same harness are appropriate for test isolation.
+- Keep product domain logic, state, authority and actual deployment in their
+  owning repositories. Missing external mechanisms are named dependencies,
+  not permission to expand the shared assignment or to certify a simulated
+  substitute as a production implementation.
+- Prefer the minimum coherent production and qualification code that proves
+  the required behavior. LOC estimates, test counts and coverage percentages
+  are planning or diagnostic inputs, not quotas; do not create code or tests
+  merely to reach them. Retire redundant experimental scaffolding when its
+  unique purpose is met, preserving required regressions and evidence.
+- Stop expanding experiments when the assigned profile's useful behavior,
+  distinct failure/recovery cases and applicable real-mechanism gates are
+  demonstrated on the required artifacts and environments. Then deliver the
+  remaining actual shared implementation or finish the increment. Do not
+  demand every future consumer or stronger optional profile first. Later
+  product integration, independent-implementation evidence and publication
+  retain their own accepted gates; fixture completion is not product readiness.
+
+Apply this rule together with the existing [coherent delivery rule](#coherent-delivery-increments-and-productive-parallelism)
+and the [change workflow](#change-workflow-and-evidence). Record the bounded
+exit in the existing owner plan or PR, not another checklist, gate or roadmap.
+
 ## Evolution-ready architecture
 
 Apply the [evolution-ready architecture guide](architecture/evolution-readiness.md)
