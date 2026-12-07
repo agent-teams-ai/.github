@@ -21,6 +21,10 @@ For substantial delivery tasks, follow the
 [coherent increments and parallel delivery rule](docs/engineering-quality-standard.md#coherent-delivery-increments-and-productive-parallelism).
 Use the owning plan, preserve the same PR for a cohesive workstream, and
 continue independent authorized work during CI without weakening final gates.
+For eligible documentation and other explicitly admitted direct-main changes,
+prefer the [prompt delivery route](docs/ci-cd-practices.md#prompt-delivery-for-authorized-documentation)
+instead of creating a PR; retain the current actor, branch rules and main checks.
+Refresh current main and the owning PR/plan before resuming a dated handoff.
 
 For CI work, follow the mandatory
 [change selection and project boundaries](docs/engineering-quality-standard.md#ci-selection-and-project-boundaries)
