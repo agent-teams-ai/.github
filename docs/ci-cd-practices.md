@@ -11,8 +11,12 @@ negative tests; this document does not install or change enforcement by itself.
 For documentation work already assigned by the owner, commit and push the
 smallest coherent change promptly. Owner direction, 2026-12-07: prefer direct
 non-force delivery to main for obvious low-risk documentation corrections
-when the repository's existing authorized route permits it. Do not open a
-separate PR or wait for a pre-merge CI run that this route does not require.
+when the repository's existing authorized route permits it. This is the
+default for eligible owner-assigned work, not an exceptional favor. Do not open
+a separate PR or wait for a pre-merge CI run that this route does not require.
+The owner reaffirmed direct-main delivery on 2026-12-07: prefer it for reviewed
+low-risk documentation, factual roadmap/handoff refreshes and other narrowly
+authorized changes for which the repository already admits direct delivery.
 
 - Eligible content: spelling, wording that preserves meaning, broken navigation
   links, and factual status corrections proved by the existing accepted source.
@@ -21,10 +25,15 @@ separate PR or wait for a pre-merge CI run that this route does not require.
   could alter authority, contract, behavior or release eligibility, it is not an
   obvious low-risk correction merely because the file is Markdown.
 - Use direct main only when the actual actor, live rules and accepted local
-  delivery policy permit that operation. Preserve other writers' changes,
-  use a fresh base, never force-push, and verify the resulting commit and its
-  actual main CI. No branch-protection setting, grant or required check is
-  removed or broadened by this preference.
+  delivery policy permit that operation. The authenticated owner may use an
+  existing applicable direct-push permission for the precise owner-authorized
+  scope; do not assume a PR-only grant permits a direct push. Inspect the full
+  diff, preserve source identity, read current main immediately before the
+  write, and use a non-force fast-forward with an expected base. Read back the
+  actual commit and run/inspect the applicable main CI. No branch-protection
+  setting, grant or required check is removed or broadened by this preference.
+  If the existing route does not permit a direct push, use the current PR or
+  one coherent PR; do not try alternative identities or force-push.
 - If a coherent PR is already open for the change, finish that PR rather than
   duplicating its patch on main. Merge promptly through the authorized route.
   An independently required approval or required pre-merge check still
@@ -32,10 +41,15 @@ separate PR or wait for a pre-merge CI run that this route does not require.
   permits that precise operation. An actor's generic bypass capability is not
   itself permission to ignore required checks. The existing native owner
   PR-only route does not authorize direct pushes.
-- New plans, substantive ADR/contract changes, agent execution instructions,
-  governance, security/admission policy and release rules use their owning
-  review and qualification route. A plan that documents a new decision does
-  not accept that decision. Keep scope and accepted document identities intact.
+- New plans and substantive ADR/contract, agent execution, governance,
+  security/admission, CI and release changes retain their owning review and
+  qualification route. Explicit owner-directed wording/coordination updates
+  to existing guidance may be delivered directly when the applicable local
+  route permits it and the exact reviewed diff changes no technical authority,
+  immutable standard, protection or executable gate. Markdown is not a general
+  bypass. A new product decision, runtime change, dependency, schema migration
+  or security change still needs its applicable review and pre-delivery checks.
+  Keep accepted document identities intact.
 
 Do not add discretionary waiting periods, wait for nonrequired checks merely
 because they exist, repeat checks on unchanged qualified inputs, or invent new
