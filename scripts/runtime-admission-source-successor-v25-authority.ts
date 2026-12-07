@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import type { ProtectionVisibility } from "./runtime-admission-source-successor-v4.ts";
-import { mapping, array, positive, REPOSITORY, OWNER, assertSourceLock as assertFrozenV24Lock } from "./runtime-admission-source-successor-v24.ts";
+import {
+  mapping,
+  array,
+  positive,
+  REPOSITORY,
+  OWNER,
+  assertSourceLock as assertFrozenV24Lock,
+} from "./runtime-admission-source-successor-v24.ts";
 import { TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 export const SOURCE_CONTEXT = "runtime-admission-source-successor-v25";
 export const PREDECESSOR_CONTEXT = "runtime-admission-source-successor-v24";
@@ -185,7 +192,10 @@ export function assertSourceLock(
   return positive(lock.id);
 }
 
-export function assertPreservedSource24Protection(values: readonly unknown[], visibility: ProtectionVisibility = "owner_full"): number {
+export function assertPreservedSource24Protection(
+  values: readonly unknown[],
+  visibility: ProtectionVisibility = "owner_full",
+): number {
   const id = assertFrozenV24Lock(values, visibility);
   assert.equal(id, TARGET.predecessorLock, "Frozen Source24 lock identity drift");
   return id;

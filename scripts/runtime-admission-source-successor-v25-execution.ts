@@ -202,7 +202,9 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
     api.get(
       root + "/branches/" + encodeURIComponent("governance/runtime-admission-source-successor-v23"),
     ),
-    api.get(root + "/branches/" + encodeURIComponent("governance/runtime-admission-source-successor-v24")),
+    api.get(
+      root + "/branches/" + encodeURIComponent("governance/runtime-admission-source-successor-v24"),
+    ),
     api.get(`${root}/actions/runs/${execution.runId}/attempts/${execution.runAttempt}`),
     api.get(`${root}/actions/runs/${execution.runId}`),
     pages(api, `${root}/rulesets?includes_parents=true`),
@@ -274,7 +276,12 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
       mapping(frozenV23.commit).sha === FROZEN_V23_SHA,
     "Frozen Source23 source changed",
   );
-  assert.ok(frozenV24.name === "governance/runtime-admission-source-successor-v24" && frozenV24.protected === true && mapping(frozenV24.commit).sha === FROZEN_V24_SHA, "Frozen Source24 source changed");
+  assert.ok(
+    frozenV24.name === "governance/runtime-admission-source-successor-v24" &&
+      frozenV24.protected === true &&
+      mapping(frozenV24.commit).sha === FROZEN_V24_SHA,
+    "Frozen Source24 source changed",
+  );
   const repository = mapping(run.repository);
   assert.ok(repository.id === REPOSITORY_ID && repository.full_name === REPOSITORY);
   assert.ok(

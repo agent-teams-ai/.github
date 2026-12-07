@@ -6,23 +6,61 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parseCompleteTree } from "./runtime-admission-source-successor-v4.ts";
 import { BOOTSTRAP_INPUTS } from "./runtime-admission-source-successor-v14.ts";
-import { assertBootstrapInputs, assertSourceAncestry } from "./runtime-admission-source-successor-v25-bootstrap.ts";
-import { assertPreservedSourceInputs, FROZEN_PREDECESSOR_IMAGES } from "./runtime-admission-source-successor-v25.ts";
-import { assertInstallerSourceImages, assertInstaller, assertInstallerPrefix, assertCallerAddition, assertInstallerCommitChain } from "./runtime-admission-source-successor-v25-installation.ts";
-import { assertReviewedLockProduct, assertReviewedLockInstaller, callerWorkflowBytes, CALLER_PATH, LOCK_PATH, TARGET, type ReviewedLockProduct, type ReviewedLockInstaller } from "./runtime-admission-source-successor-v25-target.ts";
+import { ordinaryFixture } from "./runtime-admission-source-successor-v24-test-fixtures.ts";
+import {
+  assertBootstrapInputs,
+  assertSourceAncestry,
+} from "./runtime-admission-source-successor-v25-bootstrap.ts";
+import {
+  assertPreservedSourceInputs,
+  checkOrdinarySource,
+  FROZEN_PREDECESSOR_IMAGES,
+} from "./runtime-admission-source-successor-v25.ts";
+import {
+  assertInstallerSourceImages,
+  assertInstaller,
+  assertInstallerPrefix,
+  assertCallerAddition,
+  assertInstallerCommitChain,
+} from "./runtime-admission-source-successor-v25-installation.ts";
+import {
+  assertReviewedLockProduct,
+  assertReviewedLockInstaller,
+  callerWorkflowBytes,
+  CALLER_PATH,
+  LOCK_PATH,
+  TARGET,
+  type ReviewedLockProduct,
+  type ReviewedLockInstaller,
+} from "./runtime-admission-source-successor-v25-target.ts";
 
 const git = (...args: string[]) => execFileSync("git", args, { maxBuffer: 16 * 1024 * 1024 });
 function tree(revision: string) {
-  const sha = git("rev-parse", revision + "^{tree}").toString().trim();
-  const entries = git("ls-tree", "-r", "-t", "-l", "-z", revision).toString().split("\0").filter(Boolean).map((line) => {
-    const separator = line.indexOf("\t");
-    const [mode, type, hash, size] = line.slice(0, separator).trim().split(/\s+/u);
-    return { path: line.slice(separator + 1), mode, type, sha: hash, ...(size === "-" ? {} : { size: Number(size) }) };
-  });
+  const sha = git("rev-parse", revision + "^{tree}")
+    .toString()
+    .trim();
+  const entries = git("ls-tree", "-r", "-t", "-l", "-z", revision)
+    .toString()
+    .split("\0")
+    .filter(Boolean)
+    .map((line) => {
+      const separator = line.indexOf("\t");
+      const [mode, type, hash, size] = line.slice(0, separator).trim().split(/\s+/u);
+      return {
+        path: line.slice(separator + 1),
+        mode,
+        type,
+        sha: hash,
+        ...(size === "-" ? {} : { size: Number(size) }),
+      };
+    });
   return { sha, truncated: false, tree: entries };
 }
 const prefix = git("rev-list", "--reverse", "--parents", TARGET.baseSHA + ".." + TARGET.productSHA)
-  .toString().trim().split("\n").map((line) => {
+  .toString()
+  .trim()
+  .split("\n")
+  .map((line) => {
     const [sha, ...parents] = line.split(" ");
     assert.ok(sha);
     return { sha, parents };
@@ -48,7 +86,12 @@ void test("refuses stale or substituted product revision", () => {
 void test("refuses changed parent order and missing prefix", () => {
   assert.throws(() => assertReviewedLockProduct({ ...actual, prefix: actual.prefix.slice(1) }));
   const last = actual.prefix.at(-1)!;
-  assert.throws(() => assertReviewedLockProduct({ ...actual, prefix: [...actual.prefix.slice(0, -1), { ...last, parents: last.parents.toReversed() }] }));
+  assert.throws(() =>
+    assertReviewedLockProduct({
+      ...actual,
+      prefix: [...actual.prefix.slice(0, -1), { ...last, parents: last.parents.toReversed() }],
+    }),
+  );
 });
 void test("refuses changed lock bytes, even with unchanged advertised identity", () => {
   const bytes = Buffer.from(actual.afterBytes);
@@ -58,13 +101,43 @@ void test("refuses changed lock bytes, even with unchanged advertised identity",
 });
 void test("refuses incomplete, duplicate, missing, wrong-mode or additional tree leaves", () => {
   const candidate = observedProduct;
-  assert.throws(() => assertReviewedLockProduct({ ...actual, productTree: { ...candidate, truncated: true } }));
+  assert.throws(() =>
+    assertReviewedLockProduct({ ...actual, productTree: { ...candidate, truncated: true } }),
+  );
   const entry = candidate.tree.find((row) => row.path === LOCK_PATH);
   assert.ok(entry);
-  assert.throws(() => assertReviewedLockProduct({ ...actual, productTree: { ...candidate, tree: [...candidate.tree, entry] } }));
-  assert.throws(() => assertReviewedLockProduct({ ...actual, productTree: { ...candidate, tree: candidate.tree.filter((row) => row.path !== LOCK_PATH) } }));
-  assert.throws(() => assertReviewedLockProduct({ ...actual, productTree: { ...candidate, tree: candidate.tree.map((row) => row.path === LOCK_PATH ? { ...row, mode: "100755" } : row) } }));
-  assert.throws(() => assertReviewedLockProduct({ ...actual, productTree: { ...candidate, tree: [...candidate.tree, { ...entry, path: "tools/renovate-validation/other.yaml" }] } }));
+  assert.throws(() =>
+    assertReviewedLockProduct({
+      ...actual,
+      productTree: { ...candidate, tree: [...candidate.tree, entry] },
+    }),
+  );
+  assert.throws(() =>
+    assertReviewedLockProduct({
+      ...actual,
+      productTree: { ...candidate, tree: candidate.tree.filter((row) => row.path !== LOCK_PATH) },
+    }),
+  );
+  assert.throws(() =>
+    assertReviewedLockProduct({
+      ...actual,
+      productTree: {
+        ...candidate,
+        tree: candidate.tree.map((row) =>
+          row.path === LOCK_PATH ? { ...row, mode: "100755" } : row,
+        ),
+      },
+    }),
+  );
+  assert.throws(() =>
+    assertReviewedLockProduct({
+      ...actual,
+      productTree: {
+        ...candidate,
+        tree: [...candidate.tree, { ...entry, path: "tools/renovate-validation/other.yaml" }],
+      },
+    }),
+  );
 });
 
 void test("caller-only F proof accepts exact product history and rejects a second change", () => {
@@ -82,33 +155,112 @@ void test("caller-only F proof accepts exact product history and rejects a secon
     indexGit(["update-index", "--add", "--cacheinfo", "100644," + blob + "," + CALLER_PATH]);
     const finalTreeSHA = indexGit(["write-tree"]).toString().trim();
     const installer: ReviewedLockInstaller = {
-      ...actual, sourceSHA, callerBytes: bytes, finalRevision,
-      finalTreeSHA, finalTree: tree(finalTreeSHA),
+      ...actual,
+      sourceSHA,
+      callerBytes: bytes,
+      finalRevision,
+      finalTreeSHA,
+      finalTree: tree(finalTreeSHA),
       commits: [...actual.prefix, { sha: finalRevision, parents: [TARGET.productSHA] }],
     };
     assertReviewedLockInstaller(installer);
-    const base = { ...parseCompleteTree(observedBase, TARGET.baseTreeSHA), revision: TARGET.baseSHA };
-    const product = { ...parseCompleteTree(observedProduct, TARGET.productTreeSHA), revision: TARGET.productSHA };
-    const final = { ...parseCompleteTree(installer.finalTree, finalTreeSHA), revision: finalRevision };
+    const base = {
+      ...parseCompleteTree(observedBase, TARGET.baseTreeSHA),
+      revision: TARGET.baseSHA,
+    };
+    const product = {
+      ...parseCompleteTree(observedProduct, TARGET.productTreeSHA),
+      revision: TARGET.productSHA,
+    };
+    const final = {
+      ...parseCompleteTree(installer.finalTree, finalTreeSHA),
+      revision: finalRevision,
+    };
     assertInstallerPrefix(base, product);
     assertCallerAddition(product, final, sourceSHA);
-    const repo = { id: TARGET.repositoryId, full_name: TARGET.repository, default_branch: "main", fork: false, archived: false, disabled: false };
-    const pull = { id: TARGET.pullId, number: TARGET.pullRequest, state: "open", merged: false, draft: false, commits: installer.commits.length, changed_files: 2, user: { id: 13103045, type: "User", login: "777genius" }, base: { sha: TARGET.baseSHA, ref: "main", repo }, head: { sha: finalRevision, ref: TARGET.headRef, repo } };
-    const snapshot = { pull, repository: repo, defaultBranch: { name: "main", protected: true, commit: { sha: TARGET.baseSHA } }, base, head: final, callerBytes: bytes, files: [{ filename: LOCK_PATH, status: "modified", sha: TARGET.after.sha }, { filename: CALLER_PATH, status: "added", sha: blob }] };
+    const repo = {
+      id: TARGET.repositoryId,
+      full_name: TARGET.repository,
+      default_branch: "main",
+      fork: false,
+      archived: false,
+      disabled: false,
+    };
+    const pull = {
+      id: TARGET.pullId,
+      number: TARGET.pullRequest,
+      state: "open",
+      merged: false,
+      draft: false,
+      commits: installer.commits.length,
+      changed_files: 2,
+      user: { id: 13103045, type: "User", login: "777genius" },
+      base: { sha: TARGET.baseSHA, ref: "main", repo },
+      head: { sha: finalRevision, ref: TARGET.headRef, repo },
+    };
+    const snapshot = {
+      pull,
+      repository: repo,
+      defaultBranch: { name: "main", protected: true, commit: { sha: TARGET.baseSHA } },
+      base,
+      head: final,
+      callerBytes: bytes,
+      files: [
+        { filename: LOCK_PATH, status: "modified", sha: TARGET.after.sha },
+        { filename: CALLER_PATH, status: "added", sha: blob },
+      ],
+    };
     assert.equal(assertInstaller(snapshot, sourceSHA), finalRevision);
-    assertInstallerCommitChain(installer.commits.map(row => ({ sha: row.sha, parents: row.parents.map(sha => ({ sha })) })), TARGET.baseSHA, finalRevision);
-    assert.throws(() => assertInstaller({ ...snapshot, files: [...snapshot.files, { filename: "unrelated.txt", status: "added", sha: blob }] }, sourceSHA));
+    assertInstallerCommitChain(
+      installer.commits.map((row) => ({
+        sha: row.sha,
+        parents: row.parents.map((sha) => ({ sha })),
+      })),
+      TARGET.baseSHA,
+      finalRevision,
+    );
+    assert.throws(() =>
+      assertInstaller(
+        {
+          ...snapshot,
+          files: [...snapshot.files, { filename: "unrelated.txt", status: "added", sha: blob }],
+        },
+        sourceSHA,
+      ),
+    );
     assert.throws(() => assertReviewedLockInstaller({ ...installer, sourceSHA: "c".repeat(40) }));
     assert.throws(() => assertReviewedLockInstaller({ ...installer, commits: actual.prefix }));
-    assert.throws(() => assertReviewedLockInstaller({ ...installer, commits: [...actual.prefix, { sha: finalRevision, parents: [TARGET.baseSHA] }] }));
-    assert.throws(() => assertReviewedLockInstaller({ ...installer, callerBytes: Buffer.concat([bytes, Buffer.from("# unexpected\n")]) }));
+    assert.throws(() =>
+      assertReviewedLockInstaller({
+        ...installer,
+        commits: [...actual.prefix, { sha: finalRevision, parents: [TARGET.baseSHA] }],
+      }),
+    );
+    assert.throws(() =>
+      assertReviewedLockInstaller({
+        ...installer,
+        callerBytes: Buffer.concat([bytes, Buffer.from("# unexpected\n")]),
+      }),
+    );
     indexGit(["update-index", "--add", "--cacheinfo", "100644," + blob + ",unrelated.txt"]);
     const extraTree = indexGit(["write-tree"]).toString().trim();
-    assert.throws(() => assertReviewedLockInstaller({ ...installer, finalTreeSHA: extraTree, finalTree: tree(extraTree) }));
+    assert.throws(() =>
+      assertReviewedLockInstaller({
+        ...installer,
+        finalTreeSHA: extraTree,
+        finalTree: tree(extraTree),
+      }),
+    );
     indexGit(["update-index", "--force-remove", "--", "unrelated.txt"]);
     indexGit(["update-index", "--cacheinfo", "100755," + blob + "," + CALLER_PATH]);
     const executableTree = indexGit(["write-tree"]).toString().trim();
-    assert.throws(() => assertReviewedLockInstaller({ ...installer, finalTreeSHA: executableTree, finalTree: tree(executableTree) }));
+    assert.throws(() =>
+      assertReviewedLockInstaller({
+        ...installer,
+        finalTreeSHA: executableTree,
+        finalTree: tree(executableTree),
+      }),
+    );
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -117,7 +269,9 @@ void test("caller-only F proof accepts exact product history and rejects a secon
 void test("actual source retains the predecessor and bootstrap lock preimage", () => {
   const raw = tree("HEAD");
   const source = parseCompleteTree(raw, raw.sha);
-  const inputs = new Map(BOOTSTRAP_INPUTS.map(path => [path, git("show", TARGET.baseSHA + ":" + path)]));
+  const inputs = new Map(
+    BOOTSTRAP_INPUTS.map((path) => [path, git("show", TARGET.baseSHA + ":" + path)]),
+  );
   assertPreservedSourceInputs(source);
   assertBootstrapInputs(source, inputs);
   assertInstallerSourceImages(source);
@@ -135,5 +289,35 @@ void test("actual source retains the predecessor and bootstrap lock preimage", (
   assert.throws(() => assertPreservedSourceInputs({ ...source, entries: corrupted }));
   const sourceSHA = "a".repeat(40);
   assertSourceAncestry([sourceSHA, TARGET.predecessorSHA, TARGET.productSHA], sourceSHA);
-  assert.throws(() => assertSourceAncestry([sourceSHA, TARGET.productSHA, TARGET.predecessorSHA], sourceSHA));
+  assert.throws(() =>
+    assertSourceAncestry([sourceSHA, TARGET.productSHA, TARGET.predecessorSHA], sourceSHA),
+  );
+});
+
+void test("ordinary source after the reviewed lock update still uses the frozen owner", async () => {
+  const sourceSHA = "a".repeat(40);
+  const good = ordinaryFixture(
+    "README.md",
+    Buffer.from("Ordinary change\n"),
+    false,
+    TARGET.productSHA,
+  );
+  const original = structuredClone(good.evidence);
+  await checkOrdinarySource(good.evidence, good.baseManifest, good.baseLock, sourceSHA);
+  assert.deepEqual(good.evidence, original);
+  const bad = ordinaryFixture(LOCK_PATH, Buffer.from("Changed lock\n"), false, TARGET.productSHA);
+  await assert.rejects(
+    checkOrdinarySource(bad.evidence, bad.baseManifest, bad.baseLock, sourceSHA),
+    /Protected authority path/u,
+  );
+  const caller = ordinaryFixture(
+    CALLER_PATH,
+    Buffer.from("Changed caller\n"),
+    false,
+    TARGET.productSHA,
+  );
+  await assert.rejects(
+    checkOrdinarySource(caller.evidence, caller.baseManifest, caller.baseLock, sourceSHA),
+    /Ordinary PR changes V25 authority/u,
+  );
 });

@@ -319,7 +319,10 @@ export function assertInstallerSourceImages(
   );
   // Source execution keeps the frozen verified lock; F separately qualifies the new product lock.
   const images = [
-    ...binding.changes.map((image) => { assert.ok(image.before); return { path: image.path, ...image.before }; }),
+    ...binding.changes.map((image) => {
+      assert.ok(image.before);
+      return { path: image.path, ...image.before };
+    }),
     ...SOURCE_COVERAGE_IMAGES,
   ];
   assert.equal(new Set(images.map((image) => image.path)).size, images.length);
