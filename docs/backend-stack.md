@@ -146,7 +146,7 @@ Owner clarification on 2026-12-07 limits the current adoption work:
 
 | Repository | Scope |
 | --- | --- |
-| [Orchestrator #161](https://github.com/agent-teams-ai/agent-teams-orchestrator/issues/161) | First installed MikroORM qualification; replace the existing small Manifest adapter. |
+| [Orchestrator issue #161](https://github.com/agent-teams-ai/agent-teams-orchestrator/issues/161) / [qualification PR #164](https://github.com/agent-teams-ai/agent-teams-orchestrator/pull/164) | First installed MikroORM qualification; replace the existing small Manifest adapter. The family is not qualified until PR #164 passes real PostgreSQL evidence and is merged. |
 | [Identity #36](https://github.com/agent-teams-ai/identity/issues/36) | Adopt the qualified family and migrate the existing account persistence. |
 | [Platform #79](https://github.com/agent-teams-ai/agent-teams-platform/issues/79) | Apply the stack to new admitted persistence only; no speculative database code. |
 | [Runtime #285](https://github.com/agent-teams-ai/agent-runtime/issues/285) | New v3 persistence only; do not migrate the existing storage implementation. |
