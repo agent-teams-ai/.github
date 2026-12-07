@@ -6,6 +6,22 @@ then follow the target repository's instructions and applicable owner contracts.
 Keep repository `AGENTS.md` and `CLAUDE.md` files as routes to this document;
 do not copy these rules into each repository.
 
+## Live-update-first: start here
+
+**Owner direction: continuous live evolution is a core design principle.**
+Before applicable frontend, backend, built-in feature or plugin design,
+implementation or review, read the [live-update-first architecture rule and
+maintained executable reference route](architecture/evolution-readiness.md#update-ready-by-default-live-update-where-qualified).
+Design independent replacement at cohesive module boundaries from the start;
+use qualified LMU activation and document material fallbacks at their owner.
+For module authoring or update work, follow the [working examples and freshness
+rule](architecture/evolution-readiness.md#maintained-executable-examples).
+Fetch the current owning sources and check compatibility with the selected
+contracts and target profile rather than relying on an old summary. Preserve
+ordinary simple code and existing ownership; do not require a runtime updater
+inside every module. This is a design and review direction, not product
+qualification, a new CI gate or permission to change unrelated code.
+
 ## Scope and authority
 
 New and changed behavior must follow Clean Architecture, SOLID, DDD and DRY

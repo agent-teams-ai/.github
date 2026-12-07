@@ -89,6 +89,43 @@ state and drafts; backend continuity includes registered work and receiver
 fences. No blanket zero-downtime, arbitrary migration, physical unloading or
 cross-language support claim follows from the design default.
 
+## Maintained executable examples
+
+Use the existing LMU qualification references as the canonical **working code**
+route, not a new copied tutorial project. Start with the narrowest applicable
+example and follow its actual source, package, test commands and evidence:
+
+| Task | Owning reference and actual proof |
+| --- | --- |
+| Author an ordinary feature with typed ports, pure behavior and explicit ownership; compose with Get Modular | [Portable Document/Format/Export and independent Summary consumer](https://github.com/agent-teams-ai/live-module-updates/blob/main/tests/qualification/portable-document/README.md); native and packed consumers, explicit contract and storage cases. |
+| Replace a cohesive frontend/backend module while useful work is in flight | [Composed Document reference](https://github.com/agent-teams-ai/live-module-updates/blob/main/tests/qualification/composed-document/README.md); actual GM-owned LMU runtime, independent Node/Chromium Hosts, generation affinity, resource lifetime and rejecting controls. |
+| Install a verified artifact and activate its real factory | [Signed Format in the composed Node Host](https://github.com/agent-teams-ai/live-module-updates/blob/main/tests/qualification/composed-document/signed-node/README.md); the existing EF verification, GM construction and LMU lifecycle. |
+| Select the supported runtime/Host contract and verify remaining recovery limits | [LMU usage and ownership](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/cooperative-operation-usage.md), [current execution ledger](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/plans/competitive-extension-implementation-plan.md) and [qualification matrix](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/research/foundation-qualification-matrix.md). |
+
+The references are maintained TEST profiles, not production adoption or a
+claim that every current package-layout, React, cross-language, distributed
+or long-running execution requirement is already qualified. Compare the
+current quality/FMS/CMS and consumer contract versions before copying any
+pattern; use the stronger applicable accepted rule and the existing owner
+route when they differ. Do not import fixture internals into product code.
+
+**Freshness and responsibility:** on every applicable module or live-update
+task, fetch the current owner documentation and source, follow the referenced
+entrypoints, and check the selected dependency/contract versions and latest
+relevant executed evidence. Inspect the examples and their actual test commands
+before using them. A calendar age, a refreshed date, a README alone or a
+previous green result on different inputs is not evidence of freshness. If a
+changed contract, dependency or behavior invalidates an example, correct the
+existing owner example, documentation and appropriate positive/negative tests
+within the assigned scope; otherwise raise the precise issue with that owner.
+Use the existing native/packed checks for changed relevant inputs, retain the
+exact source/command/result and original counterevidence; do not re-run unchanged
+qualified inputs merely to refresh a date. The owning library change should
+update its affected example in the same coherent increment. If retrieval or
+qualification is unavailable, state that limitation and do not invent or label
+an outdated example as current. This is a review obligation, not a second
+checker, calendar automation, or mandatory full fixture run for every edit.
+
 ## Applicability before dependent implementation
 
 The baseline above is intentionally lightweight. The following are conditional

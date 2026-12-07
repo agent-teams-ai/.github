@@ -15,6 +15,14 @@ including [TypeScript for JavaScript runtimes](https://github.com/agent-teams-ai
 Route the repository's `CLAUDE.md`, Copilot instructions or other supported
 agent entrypoints to that same authority where those files are used. Link the
 canonical rules rather than copying a second policy into each repository.
+Near the beginning of the local agent entrypoint, make the live-update-first
+principle visible and require the
+[canonical rule and executable examples](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here)
+before applicable module work. Other used agent entrypoints must route to
+that local instruction or the same current canonical rule. Keep the links
+and scope current when updating agent instructions; verify actual retrieval,
+not merely the presence of an instruction file. For older repositories this
+navigation requirement does not initiate an unrelated architecture migration.
 
 The organization `.github` repository's `AGENTS.md` does not automatically
 inherit into other repositories or every agent session. Supported community

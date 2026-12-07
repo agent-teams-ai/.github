@@ -1,5 +1,11 @@
 # Agent Navigation
 
+**Live-update-first is a core product design principle.** Before designing,
+implementing or reviewing a module, read the
+[mandatory architecture route and executable examples](docs/engineering-quality-standard.md#live-update-first-start-here).
+Check their current source and qualification against the selected profile;
+do not copy a stale example or add an independent update mechanism.
+
 Use the [documentation map](docs/README.md) to select the applicable organization policy, standard or evidence.
 
 This repository owns organization-wide defaults and immutable shared
@@ -60,9 +66,8 @@ before selecting the implementation repository or first consumer.
 
 For new or changed JS/TS external-command execution, use the applicable shared
 [node-or-bun process execution rule](docs/development-tools.md#node-or-bun-process-execution).
-Reuse node-or-bun directly or through an existing qualified runner that delegates
-to it; select the Node/Bun adapter explicitly, never by autodetection. Develop
-reusable gaps at their library owner instead of duplicating them. Keep specialized Host ownership
+Check the existing qualified runner first; develop reusable missing mechanisms at
+their library owner instead of duplicating them. Keep specialized Host ownership
 and documented exceptions explicit; do not migrate unrelated working code.
 
 Before choosing or duplicating reusable development tooling, read the
