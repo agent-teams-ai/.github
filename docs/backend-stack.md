@@ -140,6 +140,35 @@ before extending a contingency; a known failed package is not qualified.
 Local agents and CI must follow the existing adoption and dependency-policy
 route, not a new competing version registry.
 
+### Owner rollout scope and exceptions
+
+Owner clarification on 2026-12-07 limits the current adoption work:
+
+| Repository | Scope |
+| --- | --- |
+| [Orchestrator issue #161](https://github.com/agent-teams-ai/agent-teams-orchestrator/issues/161) / [qualification PR #164](https://github.com/agent-teams-ai/agent-teams-orchestrator/pull/164) | First installed MikroORM qualification; replace the existing small Manifest adapter. The family is not qualified until PR #164 passes real PostgreSQL evidence and is merged. |
+| [Identity #36](https://github.com/agent-teams-ai/identity/issues/36) | Adopt the qualified family and migrate the existing account persistence. |
+| [Platform #79](https://github.com/agent-teams-ai/agent-teams-platform/issues/79) | Apply the stack to new admitted persistence only; no speculative database code. |
+| [Runtime #285](https://github.com/agent-teams-ai/agent-runtime/issues/285) | New v3 persistence only; do not migrate the existing storage implementation. |
+| [Account Gateway #136](https://github.com/agent-teams-ai/account-gateway/issues/136) | Owner-approved existing direct-pg exception; new ordinary persistence uses MikroORM. Preserve one transaction owner per operation. |
+| Review Router | Excluded from this rollout; retain Prisma and existing stack. No migration or local instruction change. |
+
+Qualify one exact published stable MikroORM family in the first consumer,
+reuse that evidence, and adopt compatible pins through each owning repository.
+Use the existing Stack Toolchain for compiler/linter/presets, Foundation/FMS
+for applicable source/declaration gates, existing workspace catalogs and
+lockfiles for application dependencies, and existing Renovate proposals for
+updates. Keep a single central version authority. No runtime ORM dependency
+inside Stack Toolchain or Foundation, shared runtime database package,
+generic repository abstraction, per-agent pool or forced fleet installation.
+New independently scoped persistence is admitted with the owning feature and
+its native tests, not by creating unused skeleton packages.
+
+Other repositories are not assigned migration by this table. Check actual
+persistence ownership; non-database libraries and frontend packages remain
+ORM-free. Existing independent SDK storage adapters retain their separate
+admission and release contracts.
+
 ## Application and transport boundaries
 
 Application use cases depend on narrow owned ports. Fastify, Connect, generated
