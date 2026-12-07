@@ -1,0 +1,41 @@
+# Read-only preparation; no statuses:write, canonical ref or administrative authority.
+name: Runtime Admission V25 Integration Preparation
+on:
+  push:
+    branches:
+      - prep/runtime-admission-source-v25-integration-20261208
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+jobs:
+  proof:
+    name: Source25 preparation Node ${{ matrix.node-version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["26.11.1", "24.21.0"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: ${{ matrix.node-version }}
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 11.28.10
+          run_install: false
+          cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
+      - name: Test actual product and exact protection transitions
+        run: node --test scripts/runtime-admission-source-successor-v25-target.test.ts scripts/runtime-admission-source-successor-v25-authority.test.ts
+      - name: Verify read-only live product and original native evidence
+        if: matrix.node-version == '26.11.1'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/runtime-admission-source-successor-v25-live.ts
