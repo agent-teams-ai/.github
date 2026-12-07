@@ -368,6 +368,14 @@ of those runtime claims.
 
 ## Shared module and extension architecture
 
+**Owner direction, 2026-12-08:** make continuous live evolution a foundational
+product philosophy, not an optional later retrofit. Apply the
+[live-update-first authoring direction](evolution-readiness.md#update-ready-by-default-live-update-where-qualified)
+from the first frontend/backend feature, built-in module and plugin. Prefer
+independent qualified updates with useful work continuing; keep ordinary module
+code independent of the updater and retain an explicit recovery anchor. Actual
+runtime support, exceptions and evidence remain with the existing owners.
+
 Aim for one coherent developer experience and one implementation per shared
 mechanism. A library boundary is not a reason to duplicate lifecycle logic.
 A product host supplies policy, canonical state, permissions, actual execution

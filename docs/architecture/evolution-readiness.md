@@ -10,9 +10,18 @@ no unrelated implementation or retrofit.
 
 ## Update-ready by default; live-update where qualified
 
-Design broadly for independent replacement, even when the first deployment
-uses static assembly and restart. Choose the narrowest cohesive capability
-that owns its lifecycle, not a graph node per helper.
+**Owner direction, 2026-12-08: live-update-first architecture.** Continuous
+in-service evolution is a first-class design goal for all new Agent Teams
+products, across frontend, backend, built-in features and plugins. Design every
+cohesive feature/sub-feature and host boundary for the smallest independently
+replaceable compatible implementation from its first implementation, not as a
+later retrofit. Prefer qualified LMU live replacement at real lifecycle seams
+from first product adoption; static assembly or controlled restart is a bounded
+fallback where the required profile is not yet qualified, not the target default.
+Record the reason, owner and qualification path in the existing feature/Host
+plan or ADR for a material exception. Keep the bootstrap/recovery anchor small;
+its own incompatible upgrades require a separately qualified handoff or restart.
+Choose a cohesive capability, not a graph node per helper.
 
 For applicable new or substantially changed feature and host boundaries:
 
@@ -45,7 +54,7 @@ own their detailed contracts; follow each consumer's adopted revision.
 | Change boundary | Initial sufficient mode | Stronger mode when justified |
 | --- | --- | --- |
 | Pure helper | Static import and release | Replace its owning capability, not the helper |
-| Feature with alternative implementations | Typed assembly and restart | Drain or compatible live selection |
+| Independently replaceable feature | Qualified LMU selection where available; typed assembly/restart as explicit fallback | Drain, generation-bound continuity and compatible live selection |
 | Configuration | Owner-validated versioned values | Coherent per-operation snapshot; no code reload |
 | UI contribution | Stable shell/state owner, remount | Qualified live contribution with draft/focus/subscription continuity |
 | Long-running agent/session/stream | Execution owner retains admitted work | Generation affinity, cutoff, receiver fencing and drain/handoff |
@@ -53,15 +62,32 @@ own their detailed contracts; follow each consumer's adopted revision.
 | Untrusted executable | Qualified isolation boundary | Independent rollout within that isolation profile |
 | Bootstrap or incompatible host substrate | Verified rolling/restart recovery anchor | Specialized handoff only with continuity evidence |
 
-Live replacement is an opt-in profile, not a requirement on every feature.
-A reusable module should be statically usable without LMU, a catalog, network,
-product credentials or optional frameworks unless its own contract requires
-them. At a live seam, reuse LMU's qualified operation, public GM
-assembly/resources/observation and EF artifact/SPI mechanisms. The Host
-supplies canonical authority, data and execution. Do not implement a second
-generic updater per product. Signatures are not grants, cancellation is not
-physical termination, rollback does not undo effects, and Node ESM retirement
-is not unloading.
+Live-update-first design is the default; enabling an actual execution profile
+requires its own qualification and product adoption. Reusable modules remain
+statically usable without LMU, a catalog, network, product credentials or
+optional frameworks unless their contracts require them. At a live seam, reuse
+LMU's qualified operation, public GM assembly/resources/observation and EF
+artifact/SPI mechanisms. The Host supplies canonical authority, data and
+execution. Do not implement a second generic updater per product. Signatures
+are not grants, cancellation is not physical termination, rollback does not
+undo effects, and Node ESM retirement is not unloading.
+
+Build/typecheck/test the affected artifact and its actual dependency closure
+before activation; distribute independently versioned verified artifacts rather
+than rebuilding or restarting the entire application for compatible changes.
+Do not require runtime TypeScript compilation, arbitrary source evaluation or
+unverified code. Keep language-neutral semantic boundaries where a real
+independent execution seam warrants them; future process/RPC or Wasm adapters
+must reuse the same lifecycle and qualify their own ABI, cancellation, trust
+and resource custody. Do not force serialization or Wasm onto ordinary TS code.
+
+For each adopted live profile, qualify useful A work in flight while B serves
+new work, rejection of an incompatible candidate without harming A, unaffected
+sibling work, exact-generation retirement, owner state/authority preservation
+and applicable restart/recovery. Frontend continuity includes supported UI
+state and drafts; backend continuity includes registered work and receiver
+fences. No blanket zero-downtime, arbitrary migration, physical unloading or
+cross-language support claim follows from the design default.
 
 ## Applicability before dependent implementation
 
