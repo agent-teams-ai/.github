@@ -104,25 +104,28 @@ export async function preflightBootstrap(
     gitSHA(sourceSHA),
     "Bootstrap checkout is not the protected source",
   );
-  const ancestry = git("rev-list", "--parents", "-n", "1", sourceSHA)
-    .toString()
-    .trim()
-    .split(/\s+/u);
-  if (ancestry.length === 3) {
-    assertSourceAncestry(ancestry, sourceSHA, binding);
-  } else {
-    assert.equal(
-      ancestry.length,
-      2,
-      "Source25 permits at most one pre-lock source refinement commit",
-    );
-    const reviewedMerge = gitSHA(ancestry[1]);
-    const reviewedParents = git("rev-list", "--parents", "-n", "1", reviewedMerge)
+  let reviewedMerge = gitSHA(sourceSHA);
+  let ancestryQualified = false;
+  for (let depth = 0; depth < 16; depth += 1) {
+    const parents = git("rev-list", "--parents", "-n", "1", reviewedMerge)
       .toString()
       .trim()
       .split(/\s+/u);
-    assertSourceAncestry(reviewedParents, reviewedMerge, binding);
+    assert.equal(parents[0], reviewedMerge);
+    if (parents.length === 3) {
+      assertSourceAncestry(parents, reviewedMerge, binding);
+      ancestryQualified = true;
+      break;
+    }
+    assert.equal(
+      parents.length,
+      2,
+      "Source25 refinements must remain a linear chain over the exact two-parent source root",
+    );
+    reviewedMerge = gitSHA(parents[1]!);
   }
+  assert.ok(ancestryQualified, "Source25 must retain its exact V24/product merge root");
+  git("merge-base", "--is-ancestor", reviewedMerge, sourceSHA);
   const rawEntries = git("ls-tree", "-r", "-t", "-l", "-z", sourceSHA)
     .toString()
     .split("\0")

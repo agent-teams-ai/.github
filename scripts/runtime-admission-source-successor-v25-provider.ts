@@ -11,6 +11,7 @@ import {
   type CompleteTree,
   type GitHubReadApi,
   type GitHubStatusApi,
+  type ProtectedExecutor,
 } from "./runtime-admission-source-successor-v4.ts";
 import {
   mapping,
@@ -69,6 +70,8 @@ export { createProvider, executionFromEnvironment };
 import { checkOrdinarySource as checkFrozenSource24 } from "./runtime-admission-source-successor-v24.ts";
 import {
   assertReviewedLockInstaller,
+  assertAdmissionMigration,
+  MIGRATION_TARGET,
   LOCK_PATH,
   TARGET,
 } from "./runtime-admission-source-successor-v25-target.ts";
@@ -143,6 +146,17 @@ async function collectLive(
       assert.equal(
         execution.callerWorkflowRef,
         `${REPOSITORY}/${CANARY_WORKFLOW}@refs/heads/${String(head.ref)}`,
+      );
+    } else if (execution.mode === "migration") {
+      owner(pull.user);
+      assert.ok(
+        pull.number === MIGRATION_TARGET.pullRequest &&
+          pull.id === MIGRATION_TARGET.pullId &&
+          pull.draft === false &&
+          head.ref === MIGRATION_TARGET.headRef &&
+          base.sha === MIGRATION_TARGET.baseSHA &&
+          head.sha === MIGRATION_TARGET.headSHA,
+        "Live migration PR differs from the exact reviewed admission migration",
       );
     }
     const [commits, pulls] = await Promise.all([
@@ -241,13 +255,17 @@ export async function collectSource(
   const callerPath = execution.mode === "canary" ? CANARY_WORKFLOW : CALLER_WORKFLOW,
     callerTree = execution.mode === "reusable" ? base : head;
   const [caller, baseManifest, baseLock, headManifest, headLock] = await Promise.all([
-    readVerifiedDocument(api, callerTree, callerTree.revision!, callerPath),
+    execution.mode === "migration"
+      ? Promise.resolve(null)
+      : readVerifiedDocument(api, callerTree, callerTree.revision!, callerPath),
     readVerifiedDocument(api, base, execution.targetBaseSHA, "package.json"),
     readVerifiedDocument(api, base, execution.targetBaseSHA, "pnpm-lock.yaml"),
     readVerifiedDocument(api, head, execution.targetHeadSHA, "package.json"),
     readVerifiedDocument(api, head, execution.targetHeadSHA, "pnpm-lock.yaml"),
   ]);
-  assertCallerWorkflow(caller.bytes, execution.sourceSHA, execution.mode === "canary");
+  if (caller !== null) {
+    assertCallerWorkflow(caller.bytes, execution.sourceSHA, execution.mode === "canary");
+  }
   const live = {
     state: "open",
     pullRequest: execution.pullRequest,
@@ -275,7 +293,7 @@ export async function collectSource(
       "package.json": blobData(headManifest.bytes, headManifest.blob),
       "pnpm-lock.yaml": blobData(headLock.bytes, headLock.blob),
     },
-    installationData: { [callerPath]: blobData(caller.bytes, caller.blob) },
+    installationData: caller === null ? {} : { [callerPath]: blobData(caller.bytes, caller.blob) },
     live,
   };
   const installer: InstallationSnapshot = {
@@ -285,7 +303,7 @@ export async function collectSource(
     base: productBase,
     head,
     files,
-    callerBytes: caller.bytes,
+    callerBytes: caller?.bytes ?? Buffer.alloc(0),
     ...(installerMode
       ? {
           baseAdvance: {
@@ -395,6 +413,15 @@ export async function verifySourceDecision(
     assertInstaller(bound.installer, bound.execution.sourceSHA, bound.binding);
     native = await verifyNativeEvidence(api, target, wait);
     result = "exact-reviewed-installer-with-original-native-evidence";
+  } else if (bound.execution.pullRequest === MIGRATION_TARGET.pullRequest) {
+    assertAdmissionMigration({
+      pull: bound.installer.pull,
+      baseTree: treeData(bound.installer.base),
+      headTree: treeData(bound.installer.head),
+      files: bound.installer.files,
+    });
+    native = await verifyNativeEvidence(api, target, wait);
+    result = "exact-reviewed-admission-bootstrap-migration";
   } else {
     const preinstall =
       bound.execution.mode === "canary" && bound.execution.targetBaseSHA === bound.binding.baseSHA;
@@ -447,7 +474,11 @@ export async function verifySourceDecision(
   return { result, digest, recheck };
 }
 async function assertBoundCurrentJobs(api: GitHubReadApi, bound: CollectedSource): Promise<void> {
-  await assertCurrentSuccessfulJobs(api, bound.execution);
+  const executor: ProtectedExecutor =
+    bound.execution.mode === "migration"
+      ? { ...bound.execution, mode: "push", event: "push" }
+      : bound.execution;
+  await assertCurrentSuccessfulJobs(api, executor);
 }
 export async function publishSource(
   api: GitHubStatusApi,
