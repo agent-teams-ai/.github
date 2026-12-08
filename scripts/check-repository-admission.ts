@@ -64,7 +64,9 @@ export function checkAgentNavigationFiles(files: AgentNavigationFiles): Admissio
     typeof agents === "string" &&
     (agents.includes(LIVE_UPDATE_FIRST_ROUTE) ||
       (files.repository === "agent-teams-ai/.github" &&
-        agents.includes("docs/engineering-quality-standard.md#live-update-first-start-here")));
+        agents.includes(
+          "docs/engineering-quality-standard.md#live-update-first-start-here",
+        )));
   if (!liveUpdateRoute) {
     issues.push({
       path: "AGENTS.md",
