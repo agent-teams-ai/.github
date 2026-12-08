@@ -25,7 +25,6 @@ import {
   TARGET,
   type InstallationBinding,
   SOURCE_COVERAGE_IMAGES,
-  PREINSTALL_CONTROLS,
 } from "./runtime-admission-source-successor-v25-target.ts";
 import {
   assertNativeWorkflowImage as assertFrozenNativeWorkflow,
@@ -256,7 +255,10 @@ export function assertInstaller(
   assert.equal(advance.headSHA, baseRef.sha);
   assert.equal(advance.head.revision, baseRef.sha);
   assert.equal(comparison.base_commit && mapping(comparison.base_commit).sha, binding.baseSHA);
-  assert.equal(comparison.merge_base_commit && mapping(comparison.merge_base_commit).sha, binding.baseSHA);
+  assert.equal(
+    comparison.merge_base_commit && mapping(comparison.merge_base_commit).sha,
+    binding.baseSHA,
+  );
   assert.equal(comparison.behind_by, 0);
   const mainHasCaller = advance.head.entries.has(CALLER_WORKFLOW);
   if (baseRef.sha === binding.baseSHA) {

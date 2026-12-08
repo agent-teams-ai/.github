@@ -151,13 +151,11 @@ async function collectLive(
       pages(api, `${root}/pulls?state=open&base=main`),
     ]);
     const commitIdentity = assertCommitIdentity(pull, commits, pulls);
-    if (execution.mode === "push" || (execution.mode === "reusable" && execution.pullRequest === binding.pullRequest)) {
-      assertInstallerCommitChain(
-        commits,
-        binding.baseSHA,
-        execution.targetHeadSHA,
-        binding,
-      );
+    if (
+      execution.mode === "push" ||
+      (execution.mode === "reusable" && execution.pullRequest === binding.pullRequest)
+    ) {
+      assertInstallerCommitChain(commits, binding.baseSHA, execution.targetHeadSHA, binding);
     }
     latestPRUpdatedAt = pull.updated_at;
     first ??= {
