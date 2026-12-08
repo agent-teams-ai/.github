@@ -21,14 +21,20 @@ const current: BootstrapRepository = {
 };
 const loadJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
-const absentFiles = new Map<string, string>();
+const absentFiles = new Map<string, string>([
+  ["AGENTS.md", `Read ${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\n`],
+  ["CLAUDE.md", "@AGENTS.md\n"],
+]);
 const missingSource = async () => ({
   read: async (path: string) => absentFiles.get(path),
   workflows: async () => [],
 });
 
 void test("live bootstrap backstop detects a wholly absent caller without migrating older repositories", async () => {
-  const files = new Map<string, string>();
+  const files = new Map<string, string>([
+    ["AGENTS.md", `Read ${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\n`],
+    ["CLAUDE.md", "@AGENTS.md\n"],
+  ]);
   const source = { read: async (path: string) => files.get(path), workflows: async () => [] };
   const results = await auditRepositoryBootstrapConfigurations(
     [
