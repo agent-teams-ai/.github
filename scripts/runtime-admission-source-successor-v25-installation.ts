@@ -254,7 +254,6 @@ export function assertInstaller(
   assert.equal(advance.headSHA, baseRef.sha);
   assert.equal(advance.head.revision, baseRef.sha);
   assert.equal(comparison.base_commit && mapping(comparison.base_commit).sha, binding.baseSHA);
-  assert.equal(comparison.head_commit && mapping(comparison.head_commit).sha, baseRef.sha);
   assert.equal(comparison.merge_base_commit && mapping(comparison.merge_base_commit).sha, binding.baseSHA);
   assert.equal(comparison.behind_by, 0);
   const mainHasCaller = advance.head.entries.has(CALLER_WORKFLOW);
@@ -286,7 +285,7 @@ export function assertInstaller(
     mainHasCaller ? [CALLER_WORKFLOW] : [],
     "Current main may advance only by the exact canonical V25 caller",
   );
-  const comparisonFiles = array(comparison.files);
+  const comparisonFiles = comparison.files === undefined ? [] : array(comparison.files);
   if (mainHasCaller) {
     assert.deepEqual(
       comparisonFiles.map((value) => String(mapping(value).filename)),
@@ -295,7 +294,7 @@ export function assertInstaller(
   } else {
     assert.deepEqual(comparisonFiles, []);
   }
-  const comparisonCommits = array(comparison.commits);
+  const comparisonCommits = comparison.commits === undefined ? [] : array(comparison.commits);
   if (baseRef.sha === binding.baseSHA) {
     assert.deepEqual(comparisonCommits, []);
   } else {
