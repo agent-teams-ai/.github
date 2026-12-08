@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { protections } from "./runtime-admission-source-successor-v24-test-fixtures.ts";
 import { assertMainProtection, planProtectionTransition, assertSourceLock, assertPreservedSource24Protection, SOURCE_REF, PREDECESSOR_CONTEXT, SOURCE_CONTEXT } from "./runtime-admission-source-successor-v25-authority.ts";
-import { mapping, array } from "./runtime-admission-source-successor-v24.ts";
+import { mapping, array, assertSourceLock as assertV24SourceLock } from "./runtime-admission-source-successor-v24.ts";
 import { TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 
 function initial() {
@@ -37,9 +37,13 @@ test("new source lock cannot inherit owner bypass and predecessor is retained", 
     conditions: { ref_name: { include: ["refs/heads/governance/runtime-admission-source-successor-v24"], exclude: [] } },
     bypass_actors: [], current_user_can_bypass: "never", rules: [{type:"deletion"},{type:"non_fast_forward"},{type:"update"}] };
   const next = { ...old, id: 999, conditions: { ref_name: { include: [SOURCE_REF], exclude: [] } } };
+  assert.ok(SOURCE_REF.startsWith(SHARED_SOURCE_REF_PATTERN.slice(0, -1)));
+  assert.ok("refs/heads/governance/runtime-admission-source-successor-v24".startsWith(SHARED_SOURCE_REF_PATTERN.slice(0, -1)));
   assert.equal(assertSourceLock([old, next]), 999);
+  assert.equal(assertV24SourceLock([old, next]), TARGET.predecessorLock);
   assert.equal(assertPreservedSource24Protection([old, next]), TARGET.predecessorLock);
   assert.throws(() => assertSourceLock([old]));
+  assert.throws(() => assertSourceLock([old, { ...next, conditions: { ref_name: { include: [SOURCE_REF], exclude: [] } } }]));
   assert.throws(() => assertSourceLock([old, {...next, bypass_actors:[{actor_id:13103045,actor_type:"User",bypass_mode:"always"}]}]));
   assert.throws(() => assertPreservedSource24Protection([next]));
   assert.throws(() => assertSourceLock([old, {...next, rules:next.rules.slice(0,2)}]));
