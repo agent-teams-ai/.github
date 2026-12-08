@@ -19,10 +19,14 @@ const current: BootstrapRepository = {
   default_branch: "main",
   fork: false,
 };
+const validAgentInstructions = [
+  \`Read \${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\`,
+  \`Read \${LIVE_UPDATE_FIRST_ROUTE} before planning or implementation.\`,
+].join("\\n") + "\\n";
 const loadJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
 const absentFiles = new Map<string, string>([
-  ["AGENTS.md", `Read ${ENGINEERING_QUALITY_STANDARD} and ${LIVE_UPDATE_FIRST_ROUTE} before planning or implementation.\n`],
+  ["AGENTS.md", `validAgentInstructions`],
 ]);
 const missingSource = async () => ({
   read: async (path: string) => absentFiles.get(path),
@@ -31,7 +35,7 @@ const missingSource = async () => ({
 
 void test("live bootstrap backstop detects a wholly absent caller without migrating older repositories", async () => {
   const files = new Map<string, string>([
-    ["AGENTS.md", `Read ${ENGINEERING_QUALITY_STANDARD} and ${LIVE_UPDATE_FIRST_ROUTE} before planning or implementation.\n`],
+    ["AGENTS.md", `validAgentInstructions`],
   ]);
   const source = { read: async (path: string) => files.get(path), workflows: async () => [] };
   const results = await auditRepositoryBootstrapConfigurations(
@@ -118,7 +122,7 @@ void test("centrally registered full-FMS scope remains mandatory after both cons
 void test("active repositories need local agent navigation before full bootstrap", async () => {
   const older = { ...current, created_at: "2026-01-01T00:00:00Z" };
   const files = new Map<string, string>([
-    ["AGENTS.md", `Read ${ENGINEERING_QUALITY_STANDARD} and ${LIVE_UPDATE_FIRST_ROUTE} before planning or implementation.\n`],
+    ["AGENTS.md", `validAgentInstructions`],
   ]);
   const source = {
     read: async (path: string) => files.get(path),
@@ -131,7 +135,10 @@ void test("active repositories need local agent navigation before full bootstrap
   );
 
   const central = { ...older, full_name: "agent-teams-ai/.github" };
-  files.set("AGENTS.md", "Read docs/engineering-quality-standard.md#live-update-first-start-here before planning.\n");
+  files.set(
+    "AGENTS.md",
+    "Read docs/engineering-quality-standard.md#live-update-first-start-here before planning.\n",
+  );
   assert.deepEqual(
     await auditRepositoryBootstrapConfigurations([central], async () => source),
     [],
@@ -140,7 +147,10 @@ void test("active repositories need local agent navigation before full bootstrap
   files.set("AGENTS.md", "No central standard link.\n");
   const noCentralRoute = await auditRepositoryBootstrapConfigurations([older], async () => source);
   assert.ok(noCentralRoute[0]?.issues.some((issue) => issue.path === "AGENTS.md"));
-  files.set("AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + " before planning.\n");
+  files.set(
+    "AGENTS.md",
+    \`Read \${ENGINEERING_QUALITY_STANDARD} before planning.\n\`,
+  );
   const noLiveRoute = await auditRepositoryBootstrapConfigurations([older], async () => source);
   assert.ok(
     noLiveRoute[0]?.issues.some(
@@ -148,10 +158,7 @@ void test("active repositories need local agent navigation before full bootstrap
     ),
     "older active repositories must keep the live-update-first route visible",
   );
-  files.set(
-    "AGENTS.md",
-    "Read " + ENGINEERING_QUALITY_STANDARD + " before planning. Read " + LIVE_UPDATE_FIRST_ROUTE + ".\n",
-  );
+  files.set("AGENTS.md", validAgentInstructions);
   files.set("CLAUDE.md", "Standalone Claude-only instructions.\n");
   const standaloneClaude = await auditRepositoryBootstrapConfigurations(
     [older],
@@ -171,10 +178,7 @@ void test("active repositories need local agent navigation before full bootstrap
   assert.equal(missing[0]?.status, "incomplete");
   assert.ok(missing[0]?.issues.some((issue) => issue.path === "AGENTS.md"));
 
-  files.set(
-    "AGENTS.md",
-    "Read " + ENGINEERING_QUALITY_STANDARD + ". Read " + LIVE_UPDATE_FIRST_ROUTE + ".\n",
-  );
+  files.set("AGENTS.md", validAgentInstructions);
   files.set(".github/copilot-instructions.md", "Competing standalone instructions.\n");
   const copilot = await auditRepositoryBootstrapConfigurations([older], async () => source);
   assert.ok(copilot[0]?.issues.some((issue) => issue.path === ".github/copilot-instructions.md"));
