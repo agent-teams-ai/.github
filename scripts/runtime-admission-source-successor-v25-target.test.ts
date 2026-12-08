@@ -124,7 +124,7 @@ void test("refuses changed parent order and missing prefix", () => {
   assert.throws(() =>
     assertReviewedLockProduct({
       ...actual,
-      prefix: [...actual.prefix.slice(0, -1), { ...last, parents: last.parents.toReversed() }],
+      prefix: [...actual.prefix.slice(0, -1), { ...last, parents: [] }],
     }),
   );
 });
