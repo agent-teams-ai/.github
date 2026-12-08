@@ -24,7 +24,7 @@ jobs:
           version: 11.28.10
           run_install: false
           cache: false
-      - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
+      - run: pnpm install --frozen-lockfile
       - name: Render exact pinned formatter output
         run: |
           node --input-type=module <<'JS'
