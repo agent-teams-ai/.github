@@ -500,14 +500,14 @@ export function assertPreinstallControl(
   }
   assert.deepEqual(
     changed.toSorted(),
-    images.map((row) => row.path).toSorted(),
+    images.map((row) => row.path).toSorted((left, right) => left.localeCompare(right)),
     "Preinstall control contains another Git leaf",
   );
   const files = snapshot.files.map(mapping);
   assert.equal(files.length, images.length);
   assert.deepEqual(
     sorted(files.map((row) => String(row.filename))),
-    images.map((row) => row.path).toSorted(),
+    images.map((row) => row.path).toSorted((left, right) => left.localeCompare(right)),
   );
   for (const image of images) {
     const file = files.find((row) => row.filename === image.path)!;
