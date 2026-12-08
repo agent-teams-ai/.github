@@ -238,8 +238,9 @@ classification obligations.
    [tool catalog](development-tools.md) and immutable FMS before choosing tooling.
    Record owner-approved adoption in a repository-local architecture document
    and decision. Expose its one FMS profile from README and route AGENTS.md to
-   this exact bootstrap anchor. If a CLAUDE.md is present, it routes through AGENTS.md
-or this guide; modern Claude Code can read AGENTS.md directly without a shim.
+   this exact bootstrap anchor. If a CLAUDE.md is present, it routes through
+   AGENTS.md or this guide; modern Claude Code can read AGENTS.md directly
+   without a shim.
    An older repository opting in also records `"repositoryAdmission": 1` in its
    root package.json. Retain that explicit intent so the independent audit still
    detects removal of its whole caller.
