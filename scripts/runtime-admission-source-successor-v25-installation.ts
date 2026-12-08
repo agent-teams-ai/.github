@@ -52,7 +52,8 @@ export function requireInstallationBinding(
     [...MECHANISM_PATHS].toSorted(),
   );
   assert.equal(input.changes.length, 1);
-  assert.equal(input.prefix.length, 3);
+  assert.ok(input.prefix.length > 0);
+  assert.equal(input.prefix.length, TARGET.prefix.length);
   assert.equal(input.prefix.at(-1)!.sha, input.mechanismCommitSHA);
   assert.equal(new Set(input.prefix.map((row) => row.sha)).size, input.prefix.length);
   assert.equal(new Set(input.changes.map((row) => row.path)).size, input.changes.length);
