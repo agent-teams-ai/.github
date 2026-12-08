@@ -31,8 +31,8 @@ Each active, non-archived, non-fork owned repository MUST have a local
 `AGENTS.md` linking to this central Engineering Quality Standard. A separate
 `CLAUDE.md` is NOT required: Claude Code 2.1.277 and later reads `AGENTS.md`
 directly when no `CLAUDE.md` or `CLAUDE.local.md` exists in the working
-directory or an ancestor. Some environments require Claude Code 2.1.281 or
-later for this behavior. If a repository deliberately keeps `CLAUDE.md` for
+directory or an ancestor ([official release note](https://claude.com/changelog/claude-code-reads-agents-md)).
+Some environments require Claude Code 2.1.281 or later for this behavior. If a repository deliberately keeps `CLAUDE.md` for
 Claude-specific instructions or compatibility with older sessions, it MUST
 import the canonical file with `@AGENTS.md` rather than replace it. If a
 repository uses `.github/copilot-instructions.md` or `GEMINI.md`, that
