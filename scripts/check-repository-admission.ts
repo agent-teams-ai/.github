@@ -36,12 +36,12 @@ export interface AdmissionResult {
   inspected_paths: string[];
 }
 export interface AgentNavigationFiles {
-  repository?: string;
-  agents?: string;
-  claude?: string;
-  copilot?: string;
-  gemini?: string;
-  requireBootstrap?: boolean;
+  repository?: string | undefined;
+  agents?: string | undefined;
+  claude?: string | undefined;
+  copilot?: string | undefined;
+  gemini?: string | undefined;
+  requireBootstrap?: boolean | undefined;
 }
 
 /** Validate local routes; a link does not prove an agent loaded the target. */
@@ -727,7 +727,7 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
     gemini: await read("GEMINI.md", false),
     requireBootstrap: true,
   };
-  await read("README.md");
+  const readme = await read("README.md");
   for (const navigationIssue of checkAgentNavigationFiles(agentFiles)) {
     issue(navigationIssue.path, navigationIssue.message);
   }
@@ -897,7 +897,7 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
   for (const path of decisions) {
     await read(path.split("#")[0] ?? "");
   }
-  if (nonempty(profilePath) && !texts[2]?.includes(profilePath)) {
+  if (nonempty(profilePath) && !readme?.includes(profilePath)) {
     issue("README.md", "Link the one owned FMS adoption profile from the repository entry point.");
   }
   const modules = records(profile.modules);
