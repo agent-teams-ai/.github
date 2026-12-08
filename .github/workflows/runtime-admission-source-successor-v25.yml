@@ -6,7 +6,6 @@ on:
     branches:
       - governance/runtime-admission-source-successor-v25
   workflow_call:
-  workflow_dispatch:
 
 permissions:
   contents: read
