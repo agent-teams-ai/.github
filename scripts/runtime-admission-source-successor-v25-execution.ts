@@ -40,7 +40,7 @@ import { MIGRATION_TARGET } from "./runtime-admission-source-successor-v25-targe
 import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
 export type Execution = Omit<ProtectedExecutor, "sourceTreeSHA" | "event" | "mode"> &
   (
-    | { readonly event: "push"; readonly mode: "push" | "canary" }
+    | { readonly event: "push"; readonly mode: "push" | "canary" | "migration" }
     | { readonly event: "pull_request_target"; readonly mode: "reusable" }
     | { readonly event: "workflow_dispatch"; readonly mode: "migration" }
   );
@@ -139,16 +139,22 @@ export async function executionFromEnvironment(
     assert.equal(event.after, sourceSHA);
     assert.equal(callerWorkflowSHA, sourceSHA);
     assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
-    const pull = mapping(await api.get(`${root}/pulls/${binding.pullRequest}`));
+    const pull = mapping(await api.get(`${root}/pulls/${MIGRATION_TARGET.pullRequest}`));
     targetPullSnapshot(pull, false);
     owner(pull.user);
-    assert.equal(pull.id, binding.pullId);
-    assert.equal(mapping(pull.head).ref, binding.headRef);
+    assert.ok(
+      pull.number === MIGRATION_TARGET.pullRequest &&
+        pull.id === MIGRATION_TARGET.pullId &&
+        mapping(pull.base).sha === MIGRATION_TARGET.baseSHA &&
+        mapping(pull.head).sha === MIGRATION_TARGET.headSHA &&
+        mapping(pull.head).ref === MIGRATION_TARGET.headRef,
+      "Source25 push is bound to the exact owner-reviewed migration PR",
+    );
     return {
       ...common,
-      mode: "push",
+      mode: "migration",
       event: "push",
-      pullRequest: binding.pullRequest,
+      pullRequest: MIGRATION_TARGET.pullRequest,
       targetBaseSHA: gitSHA(mapping(pull.base).sha),
       targetHeadSHA: gitSHA(mapping(pull.head).sha),
     };
