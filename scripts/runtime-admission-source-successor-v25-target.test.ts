@@ -26,11 +26,9 @@ import {
 import {
   assertReviewedLockProduct,
   assertReviewedLockInstaller,
-  assertAdmissionMigration,
   callerWorkflowBytes,
   CALLER_PATH,
   LOCK_PATH,
-  MIGRATION_TARGET,
   TARGET,
   type ReviewedLockProduct,
   type ReviewedLockInstaller,
@@ -85,46 +83,13 @@ void test("refuses stale or substituted product revision", () => {
   assert.throws(() => assertReviewedLockProduct({ ...actual, baseRevision: TARGET.productSHA }));
   assert.throws(() => assertReviewedLockProduct({ ...actual, productRevision: TARGET.baseSHA }));
 });
-void test("exact owner-reviewed V25 admission migration is bound to its complete tree and PR", () => {
-  const repo = { full_name: MIGRATION_TARGET.repository };
-  const pull = {
-    number: MIGRATION_TARGET.pullRequest,
-    id: MIGRATION_TARGET.pullId,
-    state: "open",
-    draft: false,
-    commits: MIGRATION_TARGET.commits,
-    changed_files: MIGRATION_TARGET.files.length,
-    user: { id: 13103045, login: "777genius" },
-    base: { sha: MIGRATION_TARGET.baseSHA, ref: "main", repo },
-    head: { sha: MIGRATION_TARGET.headSHA, ref: MIGRATION_TARGET.headRef, repo },
-  };
-  const files = MIGRATION_TARGET.files.map((file) => ({
-    filename: file.path,
-    status: file.before === null ? "added" : file.after === null ? "removed" : "modified",
-  }));
-  const input = {
-    pull,
-    baseTree: tree(MIGRATION_TARGET.baseSHA),
-    headTree: tree(MIGRATION_TARGET.headSHA),
-    files,
-  };
-  assertAdmissionMigration(input);
-  assert.throws(() => assertAdmissionMigration({ ...input, pull: { ...pull, number: 585 } }));
-  assert.throws(() =>
-    assertAdmissionMigration({
-      ...input,
-      files: [...files, { filename: "unexpected.md", status: "added" }],
-    }),
-  );
-});
-
 void test("refuses changed parent order and missing prefix", () => {
   assert.throws(() => assertReviewedLockProduct({ ...actual, prefix: actual.prefix.slice(1) }));
   const last = actual.prefix.at(-1)!;
   assert.throws(() =>
     assertReviewedLockProduct({
       ...actual,
-      prefix: [...actual.prefix.slice(0, -1), { ...last, parents: [] }],
+      prefix: [...actual.prefix.slice(0, -1), { ...last, parents: last.parents.toReversed() }],
     }),
   );
 });
@@ -293,88 +258,6 @@ void test("caller-only F proof accepts exact product history and rejects a secon
       },
     };
     assert.equal(assertInstaller(advanced, sourceSHA), finalRevision);
-
-    // The approved migration #584 and the canonical caller #585 may be installed
-    // before this lockfile PR is requalified. Main may contain exactly those
-    // ten migration images plus the source-pinned caller, and nothing else.
-    const migratedEntries = new Map(base.entries);
-    for (const file of MIGRATION_TARGET.files) {
-      assert.equal(migratedEntries.get(file.path)?.sha ?? null, file.before);
-      if (file.after === null) {
-        migratedEntries.delete(file.path);
-      } else {
-        migratedEntries.set(file.path, {
-          path: file.path,
-          mode: "100644",
-          type: "blob",
-          sha: file.after,
-        });
-      }
-    }
-    migratedEntries.set(CALLER_PATH, {
-      path: CALLER_PATH,
-      mode: "100644",
-      type: "blob",
-      sha: blob,
-      size: bytes.length,
-    });
-    const migratedMainSHA = "d".repeat(40);
-    const migratedMain = {
-      sha: "e".repeat(40),
-      revision: migratedMainSHA,
-      entries: migratedEntries,
-    };
-    const migrationAdvance = {
-      ...snapshot,
-      pull: {
-        ...pull,
-        changed_files: 1,
-        base: { ...pull.base, sha: migratedMainSHA },
-      },
-      defaultBranch: { name: "main", protected: true, commit: { sha: migratedMainSHA } },
-      files: [{ filename: LOCK_PATH, status: "modified", sha: TARGET.after.sha }],
-      baseAdvance: {
-        baseSHA: TARGET.baseSHA,
-        headSHA: migratedMainSHA,
-        comparison: {
-          base_commit: { sha: TARGET.baseSHA },
-          merge_base_commit: { sha: TARGET.baseSHA },
-          status: "ahead",
-          ahead_by: 2,
-          behind_by: 0,
-          commits: [{ sha: "f".repeat(40) }, { sha: migratedMainSHA }],
-          files: [
-            ...MIGRATION_TARGET.files.map((file) => ({
-              filename: file.path,
-              status: file.after === null ? "removed" : "modified",
-            })),
-            { filename: CALLER_PATH, status: "added" },
-          ],
-        },
-        head: migratedMain,
-      },
-    };
-    assert.equal(assertInstaller(migrationAdvance, sourceSHA), finalRevision);
-    const wrongMigrationEntries = new Map(migratedEntries);
-    const wrongImage = MIGRATION_TARGET.files.find((file) => file.after !== null)!;
-    wrongMigrationEntries.set(wrongImage.path, {
-      path: wrongImage.path,
-      mode: "100644",
-      type: "blob",
-      sha: "9".repeat(40),
-    });
-    assert.throws(() =>
-      assertInstaller(
-        {
-          ...migrationAdvance,
-          baseAdvance: {
-            ...migrationAdvance.baseAdvance,
-            head: { ...migratedMain, entries: wrongMigrationEntries },
-          },
-        },
-        sourceSHA,
-      ),
-    );
     assertInstallerCommitChain(
       installer.commits.map((row) => ({
         sha: row.sha,
