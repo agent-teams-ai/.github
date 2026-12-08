@@ -23,7 +23,7 @@ import {
   SHARED_SOURCE_REF_PATTERN,
   PREDECESSOR_CONTEXT,
   SOURCE_CONTEXT,
-} from "./runtime-admission-source-successor-v25-authority.ts";
+} from "./runtime-admission-source-successor-v26-authority.ts";
 import {
   mapping,
   array,
@@ -35,7 +35,7 @@ import {
   CALLER_PATH,
   INSTALLATION_BINDING as binding,
   callerWorkflowBytes,
-} from "./runtime-admission-source-successor-v25-target.ts";
+} from "./runtime-admission-source-successor-v26-target.ts";
 import {
   blobSHA,
   SOURCE_WORKFLOW,
@@ -47,12 +47,12 @@ import {
   FROZEN_V22_SHA,
   FROZEN_V23_SHA,
   FROZEN_V24_SHA,
-} from "./runtime-admission-source-successor-v25.ts";
+} from "./runtime-admission-source-successor-v26.ts";
 import {
   collectSource,
   verifySourceDecision,
-} from "./runtime-admission-source-successor-v25-provider.ts";
-import type { Execution } from "./runtime-admission-source-successor-v25-execution.ts";
+} from "./runtime-admission-source-successor-v26-provider.ts";
+import type { Execution } from "./runtime-admission-source-successor-v26-execution.ts";
 
 const checks = (value: unknown) =>
   array(
@@ -75,7 +75,7 @@ function initial() {
   }
   return p;
 }
-void test("only additive joint then final Source25 profile is accepted", () => {
+void test("only additive joint then final Source26 profile is accepted", () => {
   const { main, identity } = initial();
   assertMainProtection(main, identity);
   assert.throws(() => planProtectionTransition(main, identity, "finalize"));

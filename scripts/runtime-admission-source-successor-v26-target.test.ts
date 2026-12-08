@@ -10,19 +10,19 @@ import { ordinaryFixture } from "./runtime-admission-source-successor-v24-test-f
 import {
   assertBootstrapInputs,
   assertSourceAncestry,
-} from "./runtime-admission-source-successor-v25-bootstrap.ts";
+} from "./runtime-admission-source-successor-v26-bootstrap.ts";
 import {
   assertPreservedSourceInputs,
   checkOrdinarySource,
   FROZEN_PREDECESSOR_IMAGES,
-} from "./runtime-admission-source-successor-v25.ts";
+} from "./runtime-admission-source-successor-v26.ts";
 import {
   assertInstallerSourceImages,
   assertInstaller,
   assertInstallerPrefix,
   assertCallerAddition,
   assertInstallerCommitChain,
-} from "./runtime-admission-source-successor-v25-installation.ts";
+} from "./runtime-admission-source-successor-v26-installation.ts";
 import {
   assertReviewedLockProduct,
   assertReviewedLockInstaller,
@@ -34,7 +34,7 @@ import {
   TARGET,
   type ReviewedLockProduct,
   type ReviewedLockInstaller,
-} from "./runtime-admission-source-successor-v25-target.ts";
+} from "./runtime-admission-source-successor-v26-target.ts";
 
 const git = (...args: string[]) => execFileSync("git", args, { maxBuffer: 16 * 1024 * 1024 });
 function tree(revision: string) {
@@ -85,7 +85,7 @@ void test("refuses stale or substituted product revision", () => {
   assert.throws(() => assertReviewedLockProduct({ ...actual, baseRevision: TARGET.productSHA }));
   assert.throws(() => assertReviewedLockProduct({ ...actual, productRevision: TARGET.baseSHA }));
 });
-void test("exact owner-reviewed V25 admission migration is bound to its complete tree and PR", () => {
+void test("exact owner-reviewed V26 admission migration is bound to its complete tree and PR", () => {
   const repo = { full_name: MIGRATION_TARGET.repository };
   const pull = {
     number: MIGRATION_TARGET.pullRequest,
@@ -177,7 +177,7 @@ void test("refuses incomplete, duplicate, missing, wrong-mode or additional tree
 
 void test("caller-only F proof accepts exact product history and rejects a second change", () => {
   // Disposable local index only; the fixture does not publish a commit, ref or status.
-  const directory = mkdtempSync(join(tmpdir(), "source25-f-"));
+  const directory = mkdtempSync(join(tmpdir(), "source26-f-"));
   const env = { ...process.env, GIT_INDEX_FILE: join(directory, "index") };
   const indexGit = (args: string[], input?: Buffer) =>
     execFileSync("git", args, { env, input, maxBuffer: 16 * 1024 * 1024 });
@@ -482,6 +482,6 @@ void test("ordinary source after the reviewed lock update still uses the frozen 
   );
   await assert.rejects(
     checkOrdinarySource(caller.evidence, caller.baseManifest, caller.baseLock, sourceSHA),
-    /Ordinary PR changes V25 authority/u,
+    /Ordinary PR changes V26 authority/u,
   );
 });

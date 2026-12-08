@@ -16,7 +16,7 @@ import {
   ORDINARY_AUTHORITY_PATHS,
   CANARY_WORKFLOW,
   SOURCE_REF,
-} from "./runtime-admission-source-successor-v25.ts";
+} from "./runtime-admission-source-successor-v26.ts";
 import {
   INSTALLATION_BINDING,
   INSTALLATION_BASE,
@@ -27,21 +27,21 @@ import {
   SOURCE_COVERAGE_IMAGES,
   PREINSTALL_CONTROLS,
   MIGRATION_TARGET,
-} from "./runtime-admission-source-successor-v25-target.ts";
+} from "./runtime-admission-source-successor-v26-target.ts";
 import {
   assertNativeWorkflowImage as assertFrozenNativeWorkflow,
   assertFiniteOwnerImage as assertFrozenFiniteOwner,
 } from "./runtime-admission-source-successor-v23-installation.ts";
-import type { Execution } from "./runtime-admission-source-successor-v25-execution.ts";
+import type { Execution } from "./runtime-admission-source-successor-v26-execution.ts";
 const sorted = (values: readonly string[]) => [...values].toSorted();
 export function requireInstallationBinding(
   input: InstallationBinding | null = INSTALLATION_BINDING,
 ): InstallationBinding {
-  assert.ok(input !== null, "Source25 installation binding is required");
+  assert.ok(input !== null, "Source26 installation binding is required");
   assert.deepEqual(
     input,
     INSTALLATION_BINDING,
-    "Only the actual complete reviewed Source25 installer prefix is admitted",
+    "Only the actual complete reviewed Source26 installer prefix is admitted",
   );
   positive(input.pullRequest);
   positive(input.pullId);
@@ -80,7 +80,7 @@ export function assertInstallerCommitChain(
   assert.equal(
     commits.length,
     binding.prefix.length + 1,
-    "Retain the entire reviewed Source25 installer prefix, then one caller-only F",
+    "Retain the entire reviewed Source26 installer prefix, then one caller-only F",
   );
   for (let index = 0; index < binding.prefix.length; index += 1) {
     const actual = mapping(commits[index]),
@@ -153,8 +153,8 @@ export function callerWorkflowBytes(sourceSHA: string, canary = false): Buffer {
   };
   const value = {
     name: canary
-      ? "Runtime and Admission Source Canary V25"
-      : "Trusted Runtime and Admission Source Successor V25",
+      ? "Runtime and Admission Source Canary V26"
+      : "Trusted Runtime and Admission Source Successor V26",
     on: canary
       ? { push: { branches: CANARY_REFS.map((ref) => ref.slice("refs/heads/".length)) } }
       : { pull_request_target: { types: ["opened", "synchronize", "reopened", "edited"] } },
@@ -321,7 +321,7 @@ export function assertInstaller(
   assert.deepEqual(
     changedMain,
     expectedAdvancePaths,
-    "Current main may advance only by the exact V24-to-V25 migration and canonical caller",
+    "Current main may advance only by the exact V24-to-V26 migration and canonical caller",
   );
   const comparisonFiles = comparison.files === undefined ? [] : array(comparison.files);
   assert.deepEqual(

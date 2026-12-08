@@ -31,7 +31,7 @@ import {
   CALLER_WORKFLOW,
   CANARY_WORKFLOW,
   checkOrdinarySource,
-} from "./runtime-admission-source-successor-v25.ts";
+} from "./runtime-admission-source-successor-v26.ts";
 import {
   assertCallerWorkflow,
   assertCallerAddition,
@@ -44,18 +44,18 @@ import {
   assertInstallerSourceImages,
   assertPreinstallControl,
   type InstallationSnapshot,
-} from "./runtime-admission-source-successor-v25-installation.ts";
+} from "./runtime-admission-source-successor-v26-installation.ts";
 import {
   preflightBootstrap,
   qualifyBootstrap,
-} from "./runtime-admission-source-successor-v25-bootstrap.ts";
+} from "./runtime-admission-source-successor-v26-bootstrap.ts";
 import {
   EVIDENCE_WORKFLOW,
   verifyNativeEvidence,
   type EvidenceWait,
   type NativeEvidenceWitness,
 } from "./runtime-admission-source-successor-v18-evidence.ts";
-import { createProvider } from "./runtime-admission-source-successor-v25-transport.ts";
+import { createProvider } from "./runtime-admission-source-successor-v26-transport.ts";
 import {
   executionFromEnvironment,
   sourceSnapshot,
@@ -64,8 +64,8 @@ import {
   pages,
   tree,
   type Execution,
-} from "./runtime-admission-source-successor-v25-execution.ts";
-import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
+} from "./runtime-admission-source-successor-v26-execution.ts";
+import type { InstallationBinding } from "./runtime-admission-source-successor-v26-target.ts";
 export { createProvider, executionFromEnvironment };
 import { checkOrdinarySource as checkFrozenSource24 } from "./runtime-admission-source-successor-v24.ts";
 import {
@@ -74,7 +74,7 @@ import {
   MIGRATION_TARGET,
   LOCK_PATH,
   TARGET,
-} from "./runtime-admission-source-successor-v25-target.ts";
+} from "./runtime-admission-source-successor-v26-target.ts";
 const root = "repos/" + REPOSITORY;
 export interface CollectedSource {
   readonly execution: Execution & { readonly sourceTreeSHA: string };
@@ -492,7 +492,7 @@ export async function publishSource(
       context: SOURCE_CONTEXT,
       state,
       target_url: `https://github.com/${REPOSITORY}/actions/runs/${positive(execution.runId)}/attempts/${positive(execution.runAttempt)}`,
-      description: `Protected runtime source successor v25: ${state}`,
+      description: `Protected runtime source successor v26: ${state}`,
     });
   try {
     await status("pending");

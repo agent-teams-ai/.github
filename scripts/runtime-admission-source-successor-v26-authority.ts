@@ -8,11 +8,11 @@ import {
   OWNER,
   assertSourceLock as assertFrozenV24Lock,
 } from "./runtime-admission-source-successor-v24.ts";
-import { TARGET } from "./runtime-admission-source-successor-v25-target.ts";
-export const SOURCE_CONTEXT = "runtime-admission-source-successor-v25";
+import { TARGET } from "./runtime-admission-source-successor-v26-target.ts";
+export const SOURCE_CONTEXT = "runtime-admission-source-successor-v26";
 export const PREDECESSOR_CONTEXT = "runtime-admission-source-successor-v24";
 export const EVIDENCE_CONTEXT = "trusted-admission-evidence";
-export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v25";
+export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v26";
 export const SHARED_SOURCE_REF_PATTERN =
   "refs/heads/governance/runtime-admission-source-successor-v*";
 const retained = ["check", "trusted-validation", "trusted-admission-authority-evolution-v1"];
@@ -95,7 +95,7 @@ export function assertMainProtection(
     ];
   assert.ok(
     allowed.some((value) => JSON.stringify(sorted(value)) === JSON.stringify(actual)),
-    "Only initial Source24/native5, joint6 or final Source25/native5 are admitted",
+    "Only initial Source24/native5, joint6 or final Source26/native5 are admitted",
   );
   assert.deepEqual(contexts(identityRules), ["commit-author-identity"]);
   assert.deepEqual(mainRules.find((rule) => rule.type === "pull_request")!.parameters, {

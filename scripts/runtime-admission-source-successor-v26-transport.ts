@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { GitHubStatusApi } from "./runtime-admission-source-successor-v4.ts";
-import { REPOSITORY, SOURCE_CONTEXT, gitSHA } from "./runtime-admission-source-successor-v25.ts";
+import { REPOSITORY, SOURCE_CONTEXT, gitSHA } from "./runtime-admission-source-successor-v26.ts";
 import {
   PROVIDER_GET_RETRY_LIMIT,
   PROVIDER_WAIT_BUDGET_MS,
@@ -86,7 +86,7 @@ export function createProvider(
             Accept: "application/vnd.github+json",
             Authorization: "Bearer " + token,
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "agent-teams-runtime-admission-v25",
+            "User-Agent": "agent-teams-runtime-admission-v26",
             ...(serializedBody === undefined ? {} : { "Content-Type": "application/json" }),
           },
           ...(serializedBody === undefined ? {} : { body: serializedBody }),

@@ -34,10 +34,10 @@ import {
   assertPreservedSource22Protection,
   assertPreservedSource23Protection,
   assertPreservedSource24Protection,
-} from "./runtime-admission-source-successor-v25.ts";
-import { requireInstallationBinding } from "./runtime-admission-source-successor-v25-installation.ts";
-import { MIGRATION_TARGET } from "./runtime-admission-source-successor-v25-target.ts";
-import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
+} from "./runtime-admission-source-successor-v26.ts";
+import { requireInstallationBinding } from "./runtime-admission-source-successor-v26-installation.ts";
+import { MIGRATION_TARGET } from "./runtime-admission-source-successor-v26-target.ts";
+import type { InstallationBinding } from "./runtime-admission-source-successor-v26-target.ts";
 type ExecutionFields = Omit<ProtectedExecutor, "sourceTreeSHA" | "event" | "mode">;
 export type Execution =
   | (ExecutionFields & { readonly event: "push"; readonly mode: "push" })
@@ -149,7 +149,7 @@ export async function executionFromEnvironment(
         mapping(pull.base).sha === MIGRATION_TARGET.baseSHA &&
         mapping(pull.head).sha === MIGRATION_TARGET.headSHA &&
         mapping(pull.head).ref === MIGRATION_TARGET.headRef,
-      "Source25 push is bound to the exact owner-reviewed migration PR",
+      "Source26 push is bound to the exact owner-reviewed migration PR",
     );
     return {
       ...common,

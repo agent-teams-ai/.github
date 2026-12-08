@@ -1,10 +1,10 @@
 # Unpublished candidate: no defining-source ref, source lock or hosted qualification is asserted.
-name: Qualified Runtime and Admission Source Successor V25
+name: Qualified Runtime and Admission Source Successor V26
 
 on:
   push:
     branches:
-      - governance/runtime-admission-source-successor-v25
+      - governance/runtime-admission-source-successor-v26
   workflow_call:
   workflow_dispatch:
 
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: runtime-admission-source-successor-v25-${{ github.event.pull_request.number || 'qualification' }}
+  group: runtime-admission-source-successor-v26-${{ github.event.pull_request.number || 'qualification' }}
   cancel-in-progress: false
 
 jobs:
@@ -41,7 +41,7 @@ jobs:
           SOURCE_WORKFLOW_REF: ${{ job.workflow_ref }}
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
-        run: node scripts/runtime-admission-source-successor-v25-provider.ts preflight
+        run: node scripts/runtime-admission-source-successor-v26-provider.ts preflight
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.28.10
@@ -53,7 +53,7 @@ jobs:
           SOURCE_WORKFLOW_REF: ${{ job.workflow_ref }}
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
-        run: node scripts/runtime-admission-source-successor-v25-provider.ts bootstrap
+        run: node scripts/runtime-admission-source-successor-v26-provider.ts bootstrap
       - run: pnpm install --frozen-lockfile
       - name: Install the isolated Node 24 Renovate tool without lifecycle scripts
         run: pnpm --dir tools/renovate-validation install --frozen-lockfile --ignore-scripts
@@ -62,12 +62,12 @@ jobs:
       - name: Check the dedicated strict TypeScript project
         run: |
           node scripts/compiler-floor.ts
-          pnpm exec stack-toolchain compile --project tsconfig.runtime-admission-source-successor-v25.json
+          pnpm exec stack-toolchain compile --project tsconfig.runtime-admission-source-successor-v26.json
       - name: Lint all new source and test files
         run: pnpm quality:lint
       - name: Exercise accepting and rejecting source successor cases
         # Retained V4 and V14 run exactly once in the full suite through the real metadata manager.
-        run: node --test scripts/runtime-admission-source-successor-v25-target.test.ts scripts/runtime-admission-source-successor-v25-authority.test.ts
+        run: node --test scripts/runtime-admission-source-successor-v26-target.test.ts scripts/runtime-admission-source-successor-v26-authority.test.ts
       - name: Bind the real defining source, target, run and protections
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -75,9 +75,9 @@ jobs:
           SOURCE_WORKFLOW_REF: ${{ job.workflow_ref }}
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
-        run: node scripts/runtime-admission-source-successor-v25-provider.ts qualify
+        run: node scripts/runtime-admission-source-successor-v26-provider.ts qualify
       - name: Run the full pinned central quality suite
-        run: node scripts/runtime-admission-source-successor-v25-tests.ts
+        run: node scripts/runtime-admission-source-successor-v26-tests.ts
 
   source:
     outputs:
@@ -107,7 +107,7 @@ jobs:
           SOURCE_WORKFLOW_REF: ${{ job.workflow_ref }}
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
-        run: node scripts/runtime-admission-source-successor-v25-provider.ts preflight
+        run: node scripts/runtime-admission-source-successor-v26-provider.ts preflight
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.28.10
@@ -119,7 +119,7 @@ jobs:
           SOURCE_WORKFLOW_REF: ${{ job.workflow_ref }}
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
-        run: node scripts/runtime-admission-source-successor-v25-provider.ts bootstrap
+        run: node scripts/runtime-admission-source-successor-v26-provider.ts bootstrap
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
       - id: verify
         name: Verify actual protected source semantics
@@ -129,7 +129,7 @@ jobs:
           SOURCE_WORKFLOW_REF: ${{ job.workflow_ref }}
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
-        run: node scripts/runtime-admission-source-successor-v25-provider.ts source
+        run: node scripts/runtime-admission-source-successor-v26-provider.ts source
 
   publish:
     name: publish
@@ -159,7 +159,7 @@ jobs:
           SOURCE_WORKFLOW_REF: ${{ job.workflow_ref }}
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
-        run: node scripts/runtime-admission-source-successor-v25-provider.ts preflight
+        run: node scripts/runtime-admission-source-successor-v26-provider.ts preflight
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.28.10
@@ -171,7 +171,7 @@ jobs:
           SOURCE_WORKFLOW_REF: ${{ job.workflow_ref }}
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
-        run: node scripts/runtime-admission-source-successor-v25-provider.ts bootstrap
+        run: node scripts/runtime-admission-source-successor-v26-provider.ts bootstrap
       - run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
       - name: Verify current jobs and reread authority before publishing the new context
         env:
@@ -181,4 +181,4 @@ jobs:
           SOURCE_WORKFLOW_REF: ${{ job.workflow_ref }}
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
-        run: node scripts/runtime-admission-source-successor-v25-provider.ts publish
+        run: node scripts/runtime-admission-source-successor-v26-provider.ts publish

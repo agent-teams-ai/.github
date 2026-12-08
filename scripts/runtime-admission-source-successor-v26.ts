@@ -45,36 +45,36 @@ export {
   planProtectionTransition,
   assertSourceLock,
   assertPreservedSource24Protection,
-} from "./runtime-admission-source-successor-v25-authority.ts";
-import { CALLER_PATH, LOCK_PATH, TARGET } from "./runtime-admission-source-successor-v25-target.ts";
+} from "./runtime-admission-source-successor-v26-authority.ts";
+import { CALLER_PATH, LOCK_PATH, TARGET } from "./runtime-admission-source-successor-v26-target.ts";
 export const FROZEN_V24_SHA = TARGET.predecessorSHA;
-export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v25.yml";
+export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v26.yml";
 export const CALLER_WORKFLOW = CALLER_PATH;
-export const CANARY_WORKFLOW = ".github/workflows/runtime-admission-source-v25-canary.yml";
+export const CANARY_WORKFLOW = ".github/workflows/runtime-admission-source-v26-canary.yml";
 export const CANARY_REFS = Object.freeze([
-  "refs/heads/qualification/runtime-admission-positive-v25",
-  "refs/heads/qualification/runtime-admission-runtime-negative-v25",
-  "refs/heads/qualification/runtime-admission-admission-negative-v25",
+  "refs/heads/qualification/runtime-admission-positive-v26",
+  "refs/heads/qualification/runtime-admission-runtime-negative-v26",
+  "refs/heads/qualification/runtime-admission-admission-negative-v26",
 ]);
 export const MECHANISM_PATHS = Object.freeze([LOCK_PATH]);
 export const INSTALLER_PATHS = Object.freeze([...MECHANISM_PATHS]);
 export const PRODUCT_INSTALLER_PATHS = Object.freeze([CALLER_WORKFLOW, ...MECHANISM_PATHS]);
 export const INSTALL_PATHS = Object.freeze([CALLER_WORKFLOW]);
 export const SOURCE_INPUTS = Object.freeze([
-  "scripts/runtime-admission-source-successor-v25-authority.test.ts",
-  "scripts/runtime-admission-source-successor-v25-authority.ts",
-  "scripts/runtime-admission-source-successor-v25-bootstrap.ts",
-  "scripts/runtime-admission-source-successor-v25-execution.ts",
-  "scripts/runtime-admission-source-successor-v25-installation.ts",
-  "scripts/runtime-admission-source-successor-v25-provider.ts",
-  "scripts/runtime-admission-source-successor-v25-target.test.ts",
-  "scripts/runtime-admission-source-successor-v25-target.ts",
-  "scripts/runtime-admission-source-successor-v25-tests.ts",
-  "scripts/runtime-admission-source-successor-v25-transport.ts",
-  "scripts/runtime-admission-source-successor-v25.ts",
-  ".github/workflows/runtime-admission-source-successor-v25.yml",
-  ".github/workflows/runtime-admission-source-successor-v25-full-preparation.yml",
-  "tsconfig.runtime-admission-source-successor-v25.json",
+  "scripts/runtime-admission-source-successor-v26-authority.test.ts",
+  "scripts/runtime-admission-source-successor-v26-authority.ts",
+  "scripts/runtime-admission-source-successor-v26-bootstrap.ts",
+  "scripts/runtime-admission-source-successor-v26-execution.ts",
+  "scripts/runtime-admission-source-successor-v26-installation.ts",
+  "scripts/runtime-admission-source-successor-v26-provider.ts",
+  "scripts/runtime-admission-source-successor-v26-target.test.ts",
+  "scripts/runtime-admission-source-successor-v26-target.ts",
+  "scripts/runtime-admission-source-successor-v26-tests.ts",
+  "scripts/runtime-admission-source-successor-v26-transport.ts",
+  "scripts/runtime-admission-source-successor-v26.ts",
+  ".github/workflows/runtime-admission-source-successor-v26.yml",
+  ".github/workflows/runtime-admission-source-successor-v26-full-preparation.yml",
+  "tsconfig.runtime-admission-source-successor-v26.json",
 ]);
 export const FROZEN_PREDECESSOR_IMAGES: readonly (readonly [string, string])[] = Object.freeze([
   [
@@ -159,7 +159,7 @@ export async function checkOrdinarySource(
     assert.deepEqual(
       head.entries.get(path),
       base.entries.get(path),
-      "Ordinary PR changes V25 authority: " + path,
+      "Ordinary PR changes V26 authority: " + path,
     );
   }
   return checkFrozenV24(raw, baseManifest, baseLock, sourceSHA);

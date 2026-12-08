@@ -14,8 +14,8 @@ import {
 import {
   INSTALLATION_BINDING,
   type InstallationBinding,
-} from "./runtime-admission-source-successor-v25-target.ts";
-import { requireInstallationBinding } from "./runtime-admission-source-successor-v25-installation.ts";
+} from "./runtime-admission-source-successor-v26-target.ts";
+import { requireInstallationBinding } from "./runtime-admission-source-successor-v26-installation.ts";
 import {
   assertPreservedSourceInputs,
   assertPackageManagerVersion,
@@ -29,7 +29,7 @@ import {
   FROZEN_V23_SHA,
   FROZEN_V24_SHA,
   PREPARATION_PREDECESSOR_SHA,
-} from "./runtime-admission-source-successor-v25.ts";
+} from "./runtime-admission-source-successor-v26.ts";
 /** Exact parent closure keeps the reviewed product prefix reachable under immutable S. */
 export function assertSourceAncestry(
   values: readonly string[],
@@ -40,7 +40,7 @@ export function assertSourceAncestry(
   assert.deepEqual(
     values,
     [gitSHA(sourceSHA), FROZEN_V24_SHA, binding.mechanismCommitSHA],
-    "Source25 must preserve exact ordered Source24 and reviewed product D parents",
+    "Source26 must preserve exact ordered Source24 and reviewed product D parents",
   );
 }
 /** Source bootstrap retains all reviewed base inputs, including the isolated lock preimage. */
@@ -120,11 +120,11 @@ export async function preflightBootstrap(
     assert.equal(
       parents.length,
       2,
-      "Source25 refinements must remain a linear chain over the exact two-parent source root",
+      "Source26 refinements must remain a linear chain over the exact two-parent source root",
     );
     reviewedMerge = gitSHA(parents[1]!);
   }
-  assert.ok(ancestryQualified, "Source25 must retain its exact V24/product merge root");
+  assert.ok(ancestryQualified, "Source26 must retain its exact V24/product merge root");
   git("merge-base", "--is-ancestor", reviewedMerge, sourceSHA);
   const rawEntries = git("ls-tree", "-r", "-t", "-l", "-z", sourceSHA)
     .toString()

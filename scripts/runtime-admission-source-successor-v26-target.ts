@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { parseCompleteTree } from "./runtime-admission-source-successor-v4.ts";
 import type { CompleteTree } from "./runtime-admission-source-successor-v4.ts";
 
-// Source25 preparation only: this finite product proof neither publishes a
+// Source26 preparation only: this finite product proof neither publishes a
 // required status nor authorizes a ruleset change. Integrate it with the
 // existing authenticated source installer, native evidence, and publisher.
 export const LOCK_PATH = "tools/renovate-validation/pnpm-lock.yaml";
@@ -175,7 +175,7 @@ export function assertReviewedLockProduct(input: ReviewedLockProduct): void {
   assertImage(product, TARGET.after, input.afterBytes);
 }
 
-export const CALLER_PATH = ".github/workflows/runtime-admission-source-successor-v25-caller.yml";
+export const CALLER_PATH = ".github/workflows/runtime-admission-source-successor-v26-caller.yml";
 
 /** Same inputless caller contract as the retained source-installation owners. */
 export function callerWorkflowBytes(sourceSHA: string): Buffer {
@@ -189,14 +189,14 @@ export function callerWorkflowBytes(sourceSHA: string): Buffer {
   return Buffer.from(
     JSON.stringify(
       {
-        name: "Trusted Runtime and Admission Source Successor V25",
+        name: "Trusted Runtime and Admission Source Successor V26",
         on: { pull_request_target: { types: ["opened", "synchronize", "reopened", "edited"] } },
         permissions,
         jobs: {
           source: {
             uses:
               TARGET.repository +
-              "/.github/workflows/runtime-admission-source-successor-v25.yml@" +
+              "/.github/workflows/runtime-admission-source-successor-v26.yml@" +
               sourceSHA,
             permissions,
           },
@@ -329,9 +329,9 @@ export const SOURCE_COVERAGE_IMAGES = [
 ] as const;
 export const PREINSTALL_CONTROLS = [
   {
-    ref: "refs/heads/qualification/runtime-admission-positive-v25",
+    ref: "refs/heads/qualification/runtime-admission-positive-v26",
     path: "README.md",
-    suffix: "\n<!-- Source25 preinstallation positive control. -->\n",
+    suffix: "\n<!-- Source26 preinstallation positive control. -->\n",
     before: {
       blob: "26a681f9956a37b19198f5a0b594ce045a553293",
       size: 9396,
@@ -342,9 +342,9 @@ export const PREINSTALL_CONTROLS = [
     },
   },
   {
-    ref: "refs/heads/qualification/runtime-admission-runtime-negative-v25",
+    ref: "refs/heads/qualification/runtime-admission-runtime-negative-v26",
     path: "scripts/compiler-floor.ts",
-    suffix: "\n// Source25 preinstallation runtime-negative control.\n",
+    suffix: "\n// Source26 preinstallation runtime-negative control.\n",
     before: {
       blob: "ad1ea2749bf2f2b86f61ba9cbecd2e26249ba3cd",
       size: 6595,
@@ -355,9 +355,9 @@ export const PREINSTALL_CONTROLS = [
     },
   },
   {
-    ref: "refs/heads/qualification/runtime-admission-admission-negative-v25",
+    ref: "refs/heads/qualification/runtime-admission-admission-negative-v26",
     path: "scripts/docs-b304-policy-transition.ts",
-    suffix: "\n// Source25 preinstallation admission-negative control.\n",
+    suffix: "\n// Source26 preinstallation admission-negative control.\n",
     before: {
       blob: "82cb539d9c4c465486e16d27535cccb6efe80074",
       size: 91971,
