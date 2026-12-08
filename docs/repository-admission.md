@@ -28,21 +28,22 @@ The organization `.github` repository's `AGENTS.md` does not automatically
 inherit into other repositories or every agent session. Supported community
 file defaults and a central link are not proof that an agent loaded the rules.
 Each active, non-archived, non-fork owned repository MUST have a local
-`AGENTS.md` linking to this central Engineering Quality Standard. A separate
-`CLAUDE.md` is NOT required: Claude Code 2.1.277 and later reads `AGENTS.md`
-directly when no `CLAUDE.md` or `CLAUDE.local.md` exists in the working
-directory or an ancestor ([official release note](https://claude.com/changelog/claude-code-reads-agents-md)).
-Some environments require Claude Code 2.1.281 or later for this behavior. If a repository deliberately keeps `CLAUDE.md` for
-Claude-specific instructions or compatibility with older sessions, it MUST
-import the canonical file with `@AGENTS.md` rather than replace it. If a
-repository uses `.github/copilot-instructions.md` or `GEMINI.md`, that
-entrypoint MUST route to `AGENTS.md` instead of maintaining a competing policy.
-The central organization inventory audit checks these routes; a missing or
-broken required route is drift.
+`AGENTS.md` that links to this central Engineering Quality Standard and
+prominently links the live-update-first rule and maintained executable examples.
+The central organization inventory audit checks both required routes. A
+separate `CLAUDE.md` is NOT required: Claude Code 2.1.277 and later reads
+`AGENTS.md` directly when no `CLAUDE.md` or `CLAUDE.local.md` exists in the
+working directory or an ancestor ([official release note](https://claude.com/changelog/claude-code-reads-agents-md)).
+Some environments require Claude Code 2.1.281 or later for this behavior. If a repository deliberately keeps
+`CLAUDE.md` for Claude-specific instructions or compatibility with older
+sessions, it MUST import the canonical file with `@AGENTS.md` rather than
+replace it. If a repository uses `.github/copilot-instructions.md` or
+`GEMINI.md`, that entrypoint MUST route to `AGENTS.md` instead of maintaining
+a competing policy. A missing or broken required route is drift.
 
-For new repositories, the local `AGENTS.md` MUST prominently link both the
-[central live-update-first rule](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here)
-and this bootstrap guide. The admission checker enforces those exact routes.
+For new repositories, the local `AGENTS.md` MUST also link this bootstrap
+guide. The admission checker enforces the live-update-first route for every
+active repository and the bootstrap route for new repositories.
 This makes the principle visible to agents; it does not prove every agent client
 loaded the file or that product code is qualified.
 
