@@ -68,8 +68,6 @@ jobs:
       - name: Exercise accepting and rejecting source successor cases
         # Retained V4 and V14 run exactly once in the full suite through the real metadata manager.
         run: node --test scripts/runtime-admission-source-successor-v25-target.test.ts scripts/runtime-admission-source-successor-v25-authority.test.ts
-      - name: Run the full pinned central quality suite
-        run: node scripts/runtime-admission-source-successor-v25-tests.ts
       - name: Bind the real defining source, target, run and protections
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -78,6 +76,12 @@ jobs:
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
         run: node scripts/runtime-admission-source-successor-v25-provider.ts qualify
+      # The exact reviewed migration repairs the current main typecheck baseline.
+      # It is merged only in this disposable qualify job after source/authority binding.
+      - name: Prepare the exact admission migration qualification tree
+        run: node scripts/runtime-admission-source-successor-v25-tests.ts --prepare-migration
+      - name: Run the full pinned central quality suite on the migration candidate
+        run: node scripts/runtime-admission-source-successor-v25-tests.ts
 
   source:
     outputs:
