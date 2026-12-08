@@ -11,7 +11,6 @@ import {
   type CompleteTree,
   type GitHubReadApi,
   type GitHubStatusApi,
-  type ProtectedExecutor,
 } from "./runtime-admission-source-successor-v4.ts";
 import {
   mapping,
