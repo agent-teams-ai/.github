@@ -19,14 +19,17 @@ const current: BootstrapRepository = {
   default_branch: "main",
   fork: false,
 };
-const validAgentInstructions = [
-  \`Read \${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\`,
-  \`Read \${LIVE_UPDATE_FIRST_ROUTE} before planning or implementation.\`,
-].join("\\n") + "\\n";
+const validAgentInstructions =
+  "Read " +
+  ENGINEERING_QUALITY_STANDARD +
+  " before planning or implementation.\n" +
+  "Read " +
+  LIVE_UPDATE_FIRST_ROUTE +
+  " before planning or implementation.\n";
 const loadJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
 const absentFiles = new Map<string, string>([
-  ["AGENTS.md", `validAgentInstructions`],
+  ["AGENTS.md", validAgentInstructions],
 ]);
 const missingSource = async () => ({
   read: async (path: string) => absentFiles.get(path),
@@ -35,7 +38,7 @@ const missingSource = async () => ({
 
 void test("live bootstrap backstop detects a wholly absent caller without migrating older repositories", async () => {
   const files = new Map<string, string>([
-    ["AGENTS.md", `validAgentInstructions`],
+    ["AGENTS.md", validAgentInstructions],
   ]);
   const source = { read: async (path: string) => files.get(path), workflows: async () => [] };
   const results = await auditRepositoryBootstrapConfigurations(
@@ -122,7 +125,7 @@ void test("centrally registered full-FMS scope remains mandatory after both cons
 void test("active repositories need local agent navigation before full bootstrap", async () => {
   const older = { ...current, created_at: "2026-01-01T00:00:00Z" };
   const files = new Map<string, string>([
-    ["AGENTS.md", `validAgentInstructions`],
+    ["AGENTS.md", validAgentInstructions],
   ]);
   const source = {
     read: async (path: string) => files.get(path),
