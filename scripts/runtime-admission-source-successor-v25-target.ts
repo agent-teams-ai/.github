@@ -138,8 +138,12 @@ export function assertAdmissionMigration(input: {
       right = after.get(file.path);
     assert.equal(left?.sha ?? null, file.before);
     assert.equal(right?.sha ?? null, file.after);
-    if (left !== undefined) assert.ok(left.type === "blob" && left.mode === "100644");
-    if (right !== undefined) assert.ok(right.type === "blob" && right.mode === "100644");
+    if (left !== undefined) {
+      assert.ok(left.type === "blob" && left.mode === "100644");
+    }
+    if (right !== undefined) {
+      assert.ok(right.type === "blob" && right.mode === "100644");
+    }
   }
   const actualFiles = input.files
     .map((value) => {
