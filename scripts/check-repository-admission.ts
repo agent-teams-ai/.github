@@ -62,7 +62,7 @@ export function checkAgentNavigationFiles(files: AgentNavigationFiles): Admissio
   }
   if (
     files.claude !== undefined &&
-    !/^\\uFEFF?@AGENTS\\.md(?:\\r?\\n|$)/u.test(files.claude)
+    !/^\uFEFF?@AGENTS\.md(?:\r?\n|$)/u.test(files.claude)
   ) {
     issues.push({
       path: "CLAUDE.md",
