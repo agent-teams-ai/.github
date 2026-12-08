@@ -63,8 +63,8 @@ export async function executionFromEnvironment(
   eventRaw: unknown,
   provided?: InstallationBinding,
 ): Promise<Execution> {
-  const binding = requireInstallationBinding(provided),
-    event = mapping(eventRaw),
+  requireInstallationBinding(provided);
+  const event = mapping(eventRaw),
     eventRepo = mapping(event.repository);
   assert.ok(eventRepo.id === REPOSITORY_ID && eventRepo.full_name === REPOSITORY);
   assert.equal(env.GITHUB_REPOSITORY, REPOSITORY);
