@@ -13,6 +13,7 @@ import {
   CANARY_REFS,
   MECHANISM_PATHS,
   INSTALLER_PATHS,
+  PRODUCT_INSTALLER_PATHS,
   ORDINARY_AUTHORITY_PATHS,
   CANARY_WORKFLOW,
   SOURCE_REF,
@@ -167,6 +168,12 @@ export function assertCallerWorkflow(bytes: Buffer, sourceSHA: string, canary = 
     "Caller must be the exact inputless source-generated image",
   );
 }
+export interface MainAdvanceProof {
+  readonly baseSHA: string;
+  readonly headSHA: string;
+  readonly comparison: unknown;
+  readonly head: CompleteTree;
+}
 export interface InstallationSnapshot {
   readonly pull: unknown;
   readonly repository: unknown;
@@ -175,6 +182,7 @@ export interface InstallationSnapshot {
   readonly head: CompleteTree;
   readonly files: readonly unknown[];
   readonly callerBytes: Buffer;
+  readonly baseAdvance?: MainAdvanceProof;
 }
 export const sameEntry = (left: unknown, right: unknown): boolean => {
   if (left === undefined || right === undefined) {
@@ -211,7 +219,11 @@ export function assertInstaller(
   const binding = requireInstallationBinding(input),
     pull = mapping(snapshot.pull),
     baseRef = mapping(pull.base),
-    headRef = mapping(pull.head);
+    headRef = mapping(pull.head),
+    repository = mapping(snapshot.repository),
+    branch = mapping(snapshot.defaultBranch),
+    advance = snapshot.baseAdvance,
+    comparison = mapping(advance?.comparison);
   targetPullSnapshot(pull, false);
   const actor = mapping(pull.user);
   assert.ok(actor.type === "User" && actor.login === "777genius" && actor.id === 13103045);
@@ -220,10 +232,10 @@ export function assertInstaller(
   assert.equal(pull.id, binding.pullId);
   assert.equal(headRef.ref, binding.headRef);
   assert.equal(pull.commits, binding.prefix.length + 1);
-  assert.equal(pull.changed_files, INSTALLER_PATHS.length);
-  assert.equal(baseRef.sha, binding.baseSHA);
-  const repository = mapping(snapshot.repository),
-    branch = mapping(snapshot.defaultBranch);
+  assert.equal(snapshot.base.revision, binding.baseSHA);
+  assert.equal(snapshot.base.sha, binding.baseTreeSHA);
+  assert.equal(snapshot.head.revision, headRef.sha);
+  assertCallerWorkflow(snapshot.callerBytes, sourceSHA);
   assert.ok(
     repository.id === REPOSITORY_ID &&
       repository.full_name === REPOSITORY &&
@@ -238,12 +250,50 @@ export function assertInstaller(
       mapping(branch.commit).sha === baseRef.sha,
     "Installer must use current protected main",
   );
-  assert.equal(snapshot.base.revision, baseRef.sha);
-  assert.equal(snapshot.head.revision, headRef.sha);
-  assertCallerWorkflow(snapshot.callerBytes, sourceSHA);
-  assert.equal(snapshot.files.length, INSTALLER_PATHS.length);
-  const files = snapshot.files.map(mapping);
-  assert.deepEqual(sorted(files.map((file) => String(file.filename))), sorted(INSTALLER_PATHS));
+  assert.ok(advance, "Installer requires an explicit protected-main advance proof");
+  assert.equal(advance.baseSHA, binding.baseSHA);
+  assert.equal(advance.headSHA, baseRef.sha);
+  assert.equal(advance.head.revision, baseRef.sha);
+  assert.equal(comparison.base_commit && mapping(comparison.base_commit).sha, binding.baseSHA);
+  assert.equal(comparison.head_commit && mapping(comparison.head_commit).sha, baseRef.sha);
+  assert.equal(comparison.merge_base_commit && mapping(comparison.merge_base_commit).sha, binding.baseSHA);
+  assert.equal(comparison.behind_by, 0);
+  const mainHasCaller = advance.head.entries.has(CALLER_WORKFLOW);
+  if (baseRef.sha === binding.baseSHA) {
+    assert.equal(comparison.status, "identical");
+    assert.equal(comparison.ahead_by, 0);
+    assert.deepEqual(array(comparison.files), []);
+    assert.equal(mainHasCaller, false);
+  } else {
+    assert.equal(comparison.status, "ahead");
+    assert.equal(comparison.ahead_by, 1);
+    assert.deepEqual(
+      array(comparison.files).map((value) => String(mapping(value).filename)),
+      [CALLER_WORKFLOW],
+      "Only the separately reviewed canonical caller may advance main after the product base",
+    );
+    assert.equal(mainHasCaller, true);
+  }
+  const mainCaller = advance.head.entries.get(CALLER_WORKFLOW);
+  if (mainHasCaller) {
+    assert.deepEqual(mainCaller, {
+      path: CALLER_WORKFLOW,
+      mode: "100644",
+      type: "blob",
+      sha: blobSHA(snapshot.callerBytes),
+      size: snapshot.callerBytes.length,
+    });
+  } else {
+    assert.equal(mainCaller, undefined);
+  }
+  assert.equal(snapshot.base.entries.has(CALLER_WORKFLOW), false);
+  assert.deepEqual(snapshot.head.entries.get(CALLER_WORKFLOW), {
+    path: CALLER_WORKFLOW,
+    mode: "100644",
+    type: "blob",
+    sha: blobSHA(snapshot.callerBytes),
+    size: snapshot.callerBytes.length,
+  });
   const changed: string[] = [];
   for (const path of new Set([...snapshot.base.entries.keys(), ...snapshot.head.entries.keys()])) {
     const before = snapshot.base.entries.get(path),
@@ -258,44 +308,35 @@ export function assertInstaller(
   }
   assert.deepEqual(
     sorted(changed),
-    sorted(INSTALLER_PATHS),
-    "Installer has an undeclared Git leaf",
+    sorted(PRODUCT_INSTALLER_PATHS),
+    "Product installer must contain exactly the lock update and canonical caller",
   );
-  const images = [
-    ...binding.changes,
-    {
-      path: CALLER_WORKFLOW,
-      before: null,
-      after: { blob: blobSHA(snapshot.callerBytes), size: snapshot.callerBytes.length },
-    },
-  ];
-  for (const image of images) {
-    const file = files.find((value) => value.filename === image.path)!,
-      before = snapshot.base.entries.get(image.path),
-      after = snapshot.head.entries.get(image.path);
-    if (image.before === null) {
-      assert.equal(before, undefined);
-    } else {
-      assert.ok(
-        before?.type === "blob" &&
-          before.mode === "100644" &&
-          before.sha === image.before.blob &&
-          before.size === image.before.size,
-        `Installer preimage drift: ${image.path}`,
-      );
-    }
+  const files = snapshot.files.map(mapping),
+    expectedPRFiles = mainHasCaller ? [LOCK_PATH] : [LOCK_PATH, CALLER_WORKFLOW];
+  assert.equal(pull.changed_files, files.length);
+  assert.deepEqual(
+    sorted(files.map((file) => String(file.filename))),
+    sorted(expectedPRFiles),
+    "Pull request file census must reflect the exact current-main caller state",
+  );
+  const lockFile = files.find((file) => file.filename === LOCK_PATH);
+  assert.ok(
+    lockFile &&
+      lockFile.status === "modified" &&
+      lockFile.previous_filename === undefined &&
+      lockFile.sha === TARGET.after.sha,
+    "Exact reviewed lockfile API image changed",
+  );
+  const callerFile = files.find((file) => file.filename === CALLER_WORKFLOW);
+  if (mainHasCaller) {
+    assert.equal(callerFile, undefined);
+  } else {
     assert.ok(
-      after?.type === "blob" &&
-        after.mode === "100644" &&
-        after.sha === image.after.blob &&
-        after.size === image.after.size,
-      `Installer image drift: ${image.path}`,
-    );
-    assert.ok(
-      file.status === (image.before === null ? "added" : "modified") &&
-        file.previous_filename === undefined &&
-        file.sha === image.after.blob,
-      `Installer API census drift: ${image.path}`,
+      callerFile &&
+        callerFile.status === "added" &&
+        callerFile.previous_filename === undefined &&
+        callerFile.sha === blobSHA(snapshot.callerBytes),
+      "Canonical caller must be the only additional installer image before its main installation",
     );
   }
   return gitSHA(headRef.sha);
