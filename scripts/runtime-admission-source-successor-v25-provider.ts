@@ -390,7 +390,10 @@ export async function verifySourceDecision(
     headRef: String(head.ref),
   };
   let native: NativeEvidenceWitness;
-  if (bound.execution.mode === "push") {
+  if (
+    bound.execution.pullRequest === bound.binding.pullRequest &&
+    (bound.execution.mode === "push" || bound.execution.mode === "reusable")
+  ) {
     assertInstaller(bound.installer, bound.execution.sourceSHA, bound.binding);
     native = await verifyNativeEvidence(api, target, wait);
     result = "exact-reviewed-installer-with-original-native-evidence";

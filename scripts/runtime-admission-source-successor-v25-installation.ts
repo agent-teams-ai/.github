@@ -12,7 +12,6 @@ import {
   CALLER_WORKFLOW,
   CANARY_REFS,
   MECHANISM_PATHS,
-  INSTALLER_PATHS,
   PRODUCT_INSTALLER_PATHS,
   ORDINARY_AUTHORITY_PATHS,
   CANARY_WORKFLOW,
@@ -273,6 +272,35 @@ export function assertInstaller(
       "Only the separately reviewed canonical caller may advance main after the product base",
     );
     assert.equal(mainHasCaller, true);
+  }
+  const mainChanged: string[] = [];
+  for (const path of new Set([...snapshot.base.entries.keys(), ...advance.head.entries.keys()])) {
+    const before = snapshot.base.entries.get(path),
+      after = advance.head.entries.get(path);
+    if (before?.type !== "tree" && after?.type !== "tree" && !sameEntry(before, after)) {
+      mainChanged.push(path);
+    }
+  }
+  assert.deepEqual(
+    sorted(mainChanged),
+    mainHasCaller ? [CALLER_WORKFLOW] : [],
+    "Current main may advance only by the exact canonical V25 caller",
+  );
+  const comparisonFiles = array(comparison.files);
+  if (mainHasCaller) {
+    assert.deepEqual(
+      comparisonFiles.map((value) => String(mapping(value).filename)),
+      [CALLER_WORKFLOW],
+    );
+  } else {
+    assert.deepEqual(comparisonFiles, []);
+  }
+  const comparisonCommits = array(comparison.commits);
+  if (baseRef.sha === binding.baseSHA) {
+    assert.deepEqual(comparisonCommits, []);
+  } else {
+    assert.equal(comparisonCommits.length, 1);
+    assert.equal(mapping(comparisonCommits[0]).sha, baseRef.sha);
   }
   const mainCaller = advance.head.entries.get(CALLER_WORKFLOW);
   if (mainHasCaller) {
