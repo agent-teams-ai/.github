@@ -1257,6 +1257,8 @@ void test("modern FMS adoption profile must be linked from README", async () => 
   files.set("README.md", "No adoption profile is linked here.\n");
   const result = await checkRepositoryAdmission(source);
   assert.ok(
-    result.issues.some((issue) => issue.path === "README.md" && issue.message.includes("owned FMS adoption profile")),
+    result.issues.some(
+      (issue) => issue.path === "README.md" && issue.message.includes("owned FMS adoption profile"),
+    ),
   );
 });
