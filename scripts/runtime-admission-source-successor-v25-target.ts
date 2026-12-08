@@ -40,6 +40,7 @@ export const MIGRATION_TARGET = Object.freeze({
   baseTreeSHA: "9e93cc5a8bb0b5843e743b564df3ff2ab64a882d",
   headSHA: "92b90c82858f5b77926b7147b06dbc44db945a20",
   headTreeSHA: "bb81681afd38fb4954fb42ce9dfca03977403644",
+  mergeBaseSHA: "2252657626bd4385533fdc14524c4ac0b85e60b5",
   commits: 16,
   files: [
     {
