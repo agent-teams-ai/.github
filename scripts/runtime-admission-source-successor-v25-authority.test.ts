@@ -136,6 +136,7 @@ void test("new source lock cannot inherit owner bypass and predecessor is retain
   assert.equal(assertPreservedSource24Protection([old, next]), TARGET.predecessorLock);
   assert.throws(() => assertSourceLock([old]));
   assert.throws(() => assertSourceLock([old, { ...next, conditions: { ref_name: { include: [SOURCE_REF], exclude: [] } } }]));
+  assert.throws(() => assertSourceLock([old, { ...next, conditions: { ref_name: { include: [SHARED_SOURCE_REF_PATTERN], exclude: [] } } }]));
   assert.throws(() =>
     assertSourceLock([
       old,
