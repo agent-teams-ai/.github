@@ -26,11 +26,9 @@ import {
 import {
   assertReviewedLockProduct,
   assertReviewedLockInstaller,
-  assertAdmissionMigration,
   callerWorkflowBytes,
   CALLER_PATH,
   LOCK_PATH,
-  MIGRATION_TARGET,
   TARGET,
   type ReviewedLockProduct,
   type ReviewedLockInstaller,
@@ -85,39 +83,6 @@ void test("refuses stale or substituted product revision", () => {
   assert.throws(() => assertReviewedLockProduct({ ...actual, baseRevision: TARGET.productSHA }));
   assert.throws(() => assertReviewedLockProduct({ ...actual, productRevision: TARGET.baseSHA }));
 });
-void test("exact owner-reviewed V25 admission migration is bound to its complete tree and PR", () => {
-  const repo = { full_name: MIGRATION_TARGET.repository };
-  const pull = {
-    number: MIGRATION_TARGET.pullRequest,
-    id: MIGRATION_TARGET.pullId,
-    state: "open",
-    draft: false,
-    commits: MIGRATION_TARGET.commits,
-    changed_files: MIGRATION_TARGET.files.length,
-    user: { id: 13103045, login: "777genius" },
-    base: { sha: MIGRATION_TARGET.baseSHA, ref: "main", repo },
-    head: { sha: MIGRATION_TARGET.headSHA, ref: MIGRATION_TARGET.headRef, repo },
-  };
-  const files = MIGRATION_TARGET.files.map((file) => ({
-    filename: file.path,
-    status: file.before === null ? "added" : file.after === null ? "removed" : "modified",
-  }));
-  const input = {
-    pull,
-    baseTree: tree(MIGRATION_TARGET.baseSHA),
-    headTree: tree(MIGRATION_TARGET.headSHA),
-    files,
-  };
-  assertAdmissionMigration(input);
-  assert.throws(() => assertAdmissionMigration({ ...input, pull: { ...pull, number: 585 } }));
-  assert.throws(() =>
-    assertAdmissionMigration({
-      ...input,
-      files: [...files, { filename: "unexpected.md", status: "added" }],
-    }),
-  );
-});
-
 void test("refuses changed parent order and missing prefix", () => {
   assert.throws(() => assertReviewedLockProduct({ ...actual, prefix: actual.prefix.slice(1) }));
   const last = actual.prefix.at(-1)!;

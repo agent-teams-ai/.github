@@ -36,13 +36,11 @@ import {
   assertPreservedSource24Protection,
 } from "./runtime-admission-source-successor-v25.ts";
 import { requireInstallationBinding } from "./runtime-admission-source-successor-v25-installation.ts";
-import { MIGRATION_TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
 export type Execution = Omit<ProtectedExecutor, "sourceTreeSHA" | "event" | "mode"> &
   (
-    | { readonly event: "push"; readonly mode: "push" | "canary" | "migration" }
+    | { readonly event: "push"; readonly mode: "push" | "canary" }
     | { readonly event: "pull_request_target"; readonly mode: "reusable" }
-    | { readonly event: "workflow_dispatch"; readonly mode: "migration" }
   );
 const root = "repos/" + REPOSITORY;
 const priorSHA = "72fa7a8af02e9ba7904c912f0bbb457254381002",
@@ -86,33 +84,6 @@ export async function executionFromEnvironment(
     callerWorkflowSHA,
     callerWorkflowRef: String(env.GITHUB_WORKFLOW_REF),
   };
-  if (env.GITHUB_EVENT_NAME === "workflow_dispatch") {
-    assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
-    assert.equal(env.GITHUB_REF, SOURCE_REF);
-    assert.equal(env.GITHUB_SHA, sourceSHA);
-    assert.equal(callerWorkflowSHA, sourceSHA);
-    assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
-    const pull = mapping(await api.get(`${root}/pulls/${MIGRATION_TARGET.pullRequest}`));
-    targetPullSnapshot(pull, false);
-    owner(pull.user);
-    assert.ok(
-      pull.number === MIGRATION_TARGET.pullRequest &&
-        pull.id === MIGRATION_TARGET.pullId &&
-        mapping(pull.base).sha === MIGRATION_TARGET.baseSHA &&
-        mapping(pull.head).sha === MIGRATION_TARGET.headSHA &&
-        mapping(pull.head).ref === MIGRATION_TARGET.headRef &&
-        pull.draft === false,
-      "Manual migration qualification is bound to the exact owner-reviewed PR",
-    );
-    return {
-      ...common,
-      mode: "migration",
-      event: "workflow_dispatch",
-      pullRequest: MIGRATION_TARGET.pullRequest,
-      targetBaseSHA: gitSHA(mapping(pull.base).sha),
-      targetHeadSHA: gitSHA(mapping(pull.head).sha),
-    };
-  }
   if (env.GITHUB_EVENT_NAME === "pull_request_target") {
     const pull = mapping(event.pull_request);
     targetPullSnapshot(pull, false);
@@ -139,22 +110,22 @@ export async function executionFromEnvironment(
     assert.equal(event.after, sourceSHA);
     assert.equal(callerWorkflowSHA, sourceSHA);
     assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
-    const pull = mapping(await api.get(`${root}/pulls/${MIGRATION_TARGET.pullRequest}`));
+    const pull = mapping(await api.get(`${root}/pulls/${binding.pullRequest}`));
     targetPullSnapshot(pull, false);
     owner(pull.user);
     assert.ok(
-      pull.number === MIGRATION_TARGET.pullRequest &&
-        pull.id === MIGRATION_TARGET.pullId &&
-        mapping(pull.base).sha === MIGRATION_TARGET.baseSHA &&
-        mapping(pull.head).sha === MIGRATION_TARGET.headSHA &&
-        mapping(pull.head).ref === MIGRATION_TARGET.headRef,
-      "Source25 push is bound to the exact owner-reviewed migration PR",
+      pull.number === binding.pullRequest &&
+        pull.id === binding.pullId &&
+        mapping(pull.base).sha === binding.baseSHA &&
+        mapping(pull.head).ref === binding.headRef &&
+        pull.draft === false,
+      "Source25 push is bound to the exact owner-reviewed lockfile installer PR",
     );
     return {
       ...common,
-      mode: "migration",
+      mode: "push",
       event: "push",
-      pullRequest: MIGRATION_TARGET.pullRequest,
+      pullRequest: binding.pullRequest,
       targetBaseSHA: gitSHA(mapping(pull.base).sha),
       targetHeadSHA: gitSHA(mapping(pull.head).sha),
     };
@@ -334,15 +305,6 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
       run.path === SOURCE_WORKFLOW &&
         run.head_sha === execution.sourceSHA &&
         run.head_branch === SOURCE_REF.slice("refs/heads/".length),
-    );
-  } else if (execution.mode === "migration") {
-    owner(run.actor);
-    assert.ok(
-      run.event === execution.event &&
-        run.path === SOURCE_WORKFLOW &&
-        run.head_sha === execution.sourceSHA &&
-        run.head_branch === SOURCE_REF.slice("refs/heads/".length),
-      "Migration run must execute the protected defining source",
     );
   } else {
     assert.equal(run.path, execution.mode === "canary" ? CANARY_WORKFLOW : CALLER_WORKFLOW);
