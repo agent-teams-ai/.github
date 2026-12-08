@@ -25,6 +25,7 @@ import {
   TARGET,
   type InstallationBinding,
   SOURCE_COVERAGE_IMAGES,
+  PREINSTALL_CONTROLS,
 } from "./runtime-admission-source-successor-v25-target.ts";
 import {
   assertNativeWorkflowImage as assertFrozenNativeWorkflow,
