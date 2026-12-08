@@ -338,11 +338,11 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
   } else if (execution.mode === "migration") {
     owner(run.actor);
     assert.ok(
-      run.event === "workflow_dispatch" &&
+      run.event === execution.event &&
         run.path === SOURCE_WORKFLOW &&
         run.head_sha === execution.sourceSHA &&
         run.head_branch === SOURCE_REF.slice("refs/heads/".length),
-      "Manual migration run must execute the protected defining source",
+      "Migration run must execute the protected defining source",
     );
   } else {
     assert.equal(run.path, execution.mode === "canary" ? CANARY_WORKFLOW : CALLER_WORKFLOW);
