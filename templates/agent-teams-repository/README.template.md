@@ -1,4 +1,4 @@
-# <repository-name>
+# `repository-name`
 
 **Status:** pending classification/bootstrap
 
@@ -8,10 +8,10 @@ Describe the independently useful capability this repository owns.
 
 ## Ownership and boundaries
 
-- **Owner:** <team or accountable owner>
-- **Repository role:** <consumer | producer/controller | N/A>
-- **Primary capabilities:** <owned capabilities>
-- **Explicit non-goals:** <what this repository does not own>
+- **Owner:** `team-or-accountable-owner`
+- **Repository role:** `consumer | producer/controller | N/A`
+- **Primary capabilities:** `owned-capabilities`
+- **Explicit non-goals:** `what-this-repository-does-not-own`
 
 ## Architecture and documentation
 
