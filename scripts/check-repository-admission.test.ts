@@ -1242,3 +1242,21 @@ void test("local reader rejects symlinks, oversized files, invalid UTF-8 and tra
     await rm(root, { recursive: true, force: true });
   }
 });
+
+void test("modern FMS adoption profile must be linked from README", async () => {
+  const { files, source } = await fixture();
+  const baseline = await checkRepositoryAdmission(source);
+  assert.ok(
+    !baseline.issues.some((issue) => issue.path === "README.md"),
+    "the fixture README links the owned adoption profile",
+  );
+  files.set("README.md", "No adoption profile is linked here.\n");
+  const result = await checkRepositoryAdmission(source);
+  assert.ok(
+    result.issues.some(
+      (issue) =>
+        issue.path === "README.md" &&
+        issue.message.includes("owned FMS adoption profile"),
+    ),
+  );
+});
