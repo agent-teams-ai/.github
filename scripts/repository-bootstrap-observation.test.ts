@@ -142,7 +142,10 @@ void test("active repositories need local agent navigation before full bootstrap
   assert.ok(noCentralRoute[0]?.issues.some((issue) => issue.path === "AGENTS.md"));
   files.set("AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + " before planning.\n");
   files.set("CLAUDE.md", "Standalone Claude-only instructions.\n");
-  const standaloneClaude = await auditRepositoryBootstrapConfigurations([older], async () => source);
+  const standaloneClaude = await auditRepositoryBootstrapConfigurations(
+    [older],
+    async () => source,
+  );
   assert.ok(standaloneClaude[0]?.issues.some((issue) => issue.path === "CLAUDE.md"));
   files.delete("CLAUDE.md");
   assert.deepEqual(
