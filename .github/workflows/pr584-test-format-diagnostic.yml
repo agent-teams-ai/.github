@@ -1,0 +1,51 @@
+name: PR584 Final Test Format Diagnostic
+on:
+  push:
+    branches:
+      - diag/format-pr584-test-final-20261208
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 26.11.1
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 11.28.10
+          run_install: false
+          cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Render exact pinned formatter output
+        run: |
+          node --input-type=module <<'JS'
+          import { createRequire } from "node:module";
+          import { readFileSync } from "node:fs";
+          import { dirname, join } from "node:path";
+          import { fileURLToPath } from "node:url";
+          import { execFileSync } from "node:child_process";
+          const stackPackage = fileURLToPath(import.meta.resolve("stack-toolchain/package.json"));
+          const require = createRequire(stackPackage);
+          const packagePath = require.resolve("oxfmt/package.json");
+          const packageInfo = JSON.parse(readFileSync(packagePath, "utf8"));
+          const bin = join(dirname(packagePath), typeof packageInfo.bin === "string" ? packageInfo.bin : packageInfo.bin.oxfmt);
+          const paths = ["scripts/check-repository-admission.test.ts"];
+          const prior = new Map(paths.map(path => [path, readFileSync(path)]));
+          const config = join(dirname(stackPackage), "presets/format.json");
+          execFileSync(process.execPath, [bin, "--config", config, "--disable-nested-config", "--", ...paths], { stdio: "inherit" });
+          for (const path of paths) {
+            const now = readFileSync(path);
+            if (now.equals(prior.get(path))) continue;
+            const encoded = now.toString("base64");
+            const chunks = encoded.match(/.{1,8000}/g) ?? [];
+            for (let index = 0; index < chunks.length; index++) console.log("PR584_TEST_FORMAT " + JSON.stringify({path,index,total:chunks.length,content:chunks[index]}));
+          }
+          JS
