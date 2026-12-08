@@ -316,6 +316,7 @@ export async function collectSource(
       : {}),
   };
   if (installerMode) {
+    assert.ok(caller !== null, "Reviewed installer requires the authenticated caller workflow");
     assertInstaller(installer, execution.sourceSHA, binding);
     const mechanism = await tree(api, binding.mechanismCommitSHA);
     assertInstallerPrefix(productBase, mechanism, binding);
