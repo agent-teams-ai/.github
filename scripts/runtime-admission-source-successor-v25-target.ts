@@ -80,13 +80,20 @@ export function assertAdmissionMigration(input: {
   const baseTree = parseCompleteTree(input.baseTree, MIGRATION_TARGET.baseTreeSHA);
   const headTree = parseCompleteTree(input.headTree, MIGRATION_TARGET.headTreeSHA);
   const before = leaves(baseTree), after = leaves(headTree);
-  const changed = [...new Set([...before.keys(), ...after.keys()])].filter(
-    (path) => before.get(path)?.sha !== after.get(path)?.sha,
+  const changed = [...new Set([...before.keys(), ...after.keys()])].filter((path) => {
+    const left = before.get(path), right = after.get(path);
+    return left?.sha !== right?.sha || left?.mode !== right?.mode || left?.type !== right?.type;
+  });
+  assert.deepEqual(
+    changed.toSorted((left, right) => left.localeCompare(right)),
+    MIGRATION_TARGET.files.map((file) => file.path).toSorted((left, right) => left.localeCompare(right)),
   );
-  assert.deepEqual(changed.toSorted((left, right) => left.localeCompare(right)), MIGRATION_TARGET.files.map((file) => file.path).toSorted((left, right) => left.localeCompare(right)));
   for (const file of MIGRATION_TARGET.files) {
-    assert.equal(before.get(file.path)?.sha ?? null, file.before);
-    assert.equal(after.get(file.path)?.sha ?? null, file.after);
+    const left = before.get(file.path), right = after.get(file.path);
+    assert.equal(left?.sha ?? null, file.before);
+    assert.equal(right?.sha ?? null, file.after);
+    if (left !== undefined) assert.ok(left.type === "blob" && left.mode === "100644");
+    if (right !== undefined) assert.ok(right.type === "blob" && right.mode === "100644");
   }
   const actualFiles = input.files.map((value) => {
     const file = record(value);
