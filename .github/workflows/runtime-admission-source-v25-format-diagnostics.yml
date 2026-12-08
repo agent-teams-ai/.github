@@ -1,4 +1,5 @@
 # Disposable read-only formatting diagnostics; not source qualification.
+# Triggered after the exact base-advance implementation commit.
 name: Runtime Admission V25 Format Diagnostics
 on:
   push:
