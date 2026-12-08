@@ -152,7 +152,7 @@ void test("active repositories need local agent navigation before full bootstrap
   assert.ok(noCentralRoute[0]?.issues.some((issue) => issue.path === "AGENTS.md"));
   files.set(
     "AGENTS.md",
-    \`Read \${ENGINEERING_QUALITY_STANDARD} before planning.\n\`,
+    "Read " + ENGINEERING_QUALITY_STANDARD + " before planning.\n",
   );
   const noLiveRoute = await auditRepositoryBootstrapConfigurations([older], async () => source);
   assert.ok(
