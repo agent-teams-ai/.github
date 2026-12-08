@@ -42,16 +42,56 @@ export const MIGRATION_TARGET = Object.freeze({
   headTreeSHA: "bb81681afd38fb4954fb42ce9dfca03977403644",
   commits: 16,
   files: [
-    { path: "AGENTS.md", before: "8de922b69dcb2166b1ced1ed33c9a3561022c815", after: "90d9e7fcf9d8a1558c6ac1ca2312cf789e2175fe" },
-    { path: "docs/engineering-quality-standard.md", before: "1ce7cdc0387afdff67f80f46466f7f964dd5e108", after: "9b6bd4580443fd65b10cc513aee8f5b3bd67e6bd" },
-    { path: "docs/repository-admission.md", before: "519a03360cdbdb3ebf6800a63c0c9c3af048d34a", after: "ced74cb0343f917df845e9b7c11fd1db4fb2acfc" },
-    { path: "scripts/check-repository-admission.test.ts", before: "7d3f51062e323c9fc932b63922d82e2089aa79d2", after: "7aded4ebb774759a8cc970e03bcc8413e694d4f6" },
-    { path: "scripts/check-repository-admission.ts", before: "7a411a6982fdf90744a83c2714902aa29d4908fe", after: "889387dbd4ab690bc6e0c8ca7e6572c2337f3370" },
-    { path: "scripts/repository-bootstrap-observation.test.ts", before: "e45ef691f2e0166f5a94c299fdf5d3feed157aed", after: "e1aa3cd9e86634b042aac6eca495381c66012cb2" },
-    { path: "templates/agent-teams-repository/CLAUDE.md", before: "43c994c2d3617f947bcb5adf1933e21dabe46bb5", after: null },
-    { path: "templates/agent-teams-repository/README.md", before: "face0b40726239ac5d26fc776785021fbef70495", after: "c67d8c5d0baa8a54194071d0a436669657f372f4" },
-    { path: "templates/agent-teams-repository/README.template.md", before: "0e43da8e61efdb9644b5dfd7827179b99b05f9f4", after: "c1c6cd0696baabb6d363318b4ec418b6c94501a0" },
-    { path: "templates/agent-teams-repository/docs/README.template.md", before: "274354960c727110ef62116c89c419274c5b7823", after: "3a69a8ed6274c1d78f3f29d8159fe02488f94845" },
+    {
+      path: "AGENTS.md",
+      before: "8de922b69dcb2166b1ced1ed33c9a3561022c815",
+      after: "90d9e7fcf9d8a1558c6ac1ca2312cf789e2175fe",
+    },
+    {
+      path: "docs/engineering-quality-standard.md",
+      before: "1ce7cdc0387afdff67f80f46466f7f964dd5e108",
+      after: "9b6bd4580443fd65b10cc513aee8f5b3bd67e6bd",
+    },
+    {
+      path: "docs/repository-admission.md",
+      before: "519a03360cdbdb3ebf6800a63c0c9c3af048d34a",
+      after: "ced74cb0343f917df845e9b7c11fd1db4fb2acfc",
+    },
+    {
+      path: "scripts/check-repository-admission.test.ts",
+      before: "7d3f51062e323c9fc932b63922d82e2089aa79d2",
+      after: "7aded4ebb774759a8cc970e03bcc8413e694d4f6",
+    },
+    {
+      path: "scripts/check-repository-admission.ts",
+      before: "7a411a6982fdf90744a83c2714902aa29d4908fe",
+      after: "889387dbd4ab690bc6e0c8ca7e6572c2337f3370",
+    },
+    {
+      path: "scripts/repository-bootstrap-observation.test.ts",
+      before: "e45ef691f2e0166f5a94c299fdf5d3feed157aed",
+      after: "e1aa3cd9e86634b042aac6eca495381c66012cb2",
+    },
+    {
+      path: "templates/agent-teams-repository/CLAUDE.md",
+      before: "43c994c2d3617f947bcb5adf1933e21dabe46bb5",
+      after: null,
+    },
+    {
+      path: "templates/agent-teams-repository/README.md",
+      before: "face0b40726239ac5d26fc776785021fbef70495",
+      after: "c67d8c5d0baa8a54194071d0a436669657f372f4",
+    },
+    {
+      path: "templates/agent-teams-repository/README.template.md",
+      before: "0e43da8e61efdb9644b5dfd7827179b99b05f9f4",
+      after: "c1c6cd0696baabb6d363318b4ec418b6c94501a0",
+    },
+    {
+      path: "templates/agent-teams-repository/docs/README.template.md",
+      before: "274354960c727110ef62116c89c419274c5b7823",
+      after: "3a69a8ed6274c1d78f3f29d8159fe02488f94845",
+    },
   ],
 });
 export function assertAdmissionMigration(input: {
@@ -67,7 +107,8 @@ export function assertAdmissionMigration(input: {
   assert.equal(pull.draft, false);
   assert.equal(pull.commits, MIGRATION_TARGET.commits);
   assert.equal(pull.changed_files, MIGRATION_TARGET.files.length);
-  const base = record(pull.base), head = record(pull.head);
+  const base = record(pull.base),
+    head = record(pull.head);
   assert.equal(base.ref, "main");
   assert.equal(record(base.repo).full_name, MIGRATION_TARGET.repository);
   assert.equal(base.sha, MIGRATION_TARGET.baseSHA);
@@ -79,30 +120,39 @@ export function assertAdmissionMigration(input: {
   assert.equal(user.login, "777genius");
   const baseTree = parseCompleteTree(input.baseTree, MIGRATION_TARGET.baseTreeSHA);
   const headTree = parseCompleteTree(input.headTree, MIGRATION_TARGET.headTreeSHA);
-  const before = leaves(baseTree), after = leaves(headTree);
+  const before = leaves(baseTree),
+    after = leaves(headTree);
   const changed = [...new Set([...before.keys(), ...after.keys()])].filter((path) => {
-    const left = before.get(path), right = after.get(path);
+    const left = before.get(path),
+      right = after.get(path);
     return left?.sha !== right?.sha || left?.mode !== right?.mode || left?.type !== right?.type;
   });
   assert.deepEqual(
     changed.toSorted((left, right) => left.localeCompare(right)),
-    MIGRATION_TARGET.files.map((file) => file.path).toSorted((left, right) => left.localeCompare(right)),
+    MIGRATION_TARGET.files
+      .map((file) => file.path)
+      .toSorted((left, right) => left.localeCompare(right)),
   );
   for (const file of MIGRATION_TARGET.files) {
-    const left = before.get(file.path), right = after.get(file.path);
+    const left = before.get(file.path),
+      right = after.get(file.path);
     assert.equal(left?.sha ?? null, file.before);
     assert.equal(right?.sha ?? null, file.after);
     if (left !== undefined) assert.ok(left.type === "blob" && left.mode === "100644");
     if (right !== undefined) assert.ok(right.type === "blob" && right.mode === "100644");
   }
-  const actualFiles = input.files.map((value) => {
-    const file = record(value);
-    return { path: String(file.filename), status: String(file.status) };
-  }).toSorted((left, right) => left.path.localeCompare(right.path));
-  const expectedFiles = MIGRATION_TARGET.files.map((file) => ({
-    path: file.path,
-    status: file.before === null ? "added" : file.after === null ? "removed" : "modified",
-  })).toSorted((left, right) => left.path.localeCompare(right.path));
+  const actualFiles = input.files
+    .map((value) => {
+      const file = record(value);
+      return { path: String(file.filename), status: String(file.status) };
+    })
+    .toSorted((left, right) => left.path.localeCompare(right.path));
+  const expectedFiles = MIGRATION_TARGET.files
+    .map((file) => ({
+      path: file.path,
+      status: file.before === null ? "added" : file.after === null ? "removed" : "modified",
+    }))
+    .toSorted((left, right) => left.path.localeCompare(right.path));
   assert.deepEqual(actualFiles, expectedFiles);
 }
 function record(value: unknown): Record<string, unknown> {

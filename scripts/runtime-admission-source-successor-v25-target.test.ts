@@ -109,9 +109,7 @@ void test("exact owner-reviewed V25 admission migration is bound to its complete
     files,
   };
   assertAdmissionMigration(input);
-  assert.throws(() =>
-    assertAdmissionMigration({ ...input, pull: { ...pull, number: 585 } }),
-  );
+  assert.throws(() => assertAdmissionMigration({ ...input, pull: { ...pull, number: 585 } }));
   assert.throws(() =>
     assertAdmissionMigration({
       ...input,
