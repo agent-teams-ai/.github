@@ -29,6 +29,80 @@ export const TARGET = Object.freeze({
   ]),
 });
 
+/** One-time owner-reviewed migration from the frozen V24 admission input set. */
+export const MIGRATION_TARGET = Object.freeze({
+  repository: "agent-teams-ai/.github",
+  repositoryId: 1316243981,
+  pullRequest: 584,
+  pullId: 5702329597,
+  headRef: "docs/strict-agent-navigation-bootstrap-20261208",
+  baseSHA: "e262b472cac181a8ca76640d56e0b4c0cebe85a5",
+  baseTreeSHA: "9e93cc5a8bb0b5843e743b564df3ff2ab64a882d",
+  headSHA: "92b90c82858f5b77926b7147b06dbc44db945a20",
+  headTreeSHA: "bb81681afd38fb4954fb42ce9dfca03977403644",
+  commits: 16,
+  files: [
+    { path: "AGENTS.md", before: "8de922b69dcb2166b1ced1ed33c9a3561022c815", after: "90d9e7fcf9d8a1558c6ac1ca2312cf789e2175fe" },
+    { path: "docs/engineering-quality-standard.md", before: "1ce7cdc0387afdff67f80f46466f7f964dd5e108", after: "9b6bd4580443fd65b10cc513aee8f5b3bd67e6bd" },
+    { path: "docs/repository-admission.md", before: "519a03360cdbdb3ebf6800a63c0c9c3af048d34a", after: "ced74cb0343f917df845e9b7c11fd1db4fb2acfc" },
+    { path: "scripts/check-repository-admission.test.ts", before: "7d3f51062e323c9fc932b63922d82e2089aa79d2", after: "7aded4ebb774759a8cc970e03bcc8413e694d4f6" },
+    { path: "scripts/check-repository-admission.ts", before: "7a411a6982fdf90744a83c2714902aa29d4908fe", after: "889387dbd4ab690bc6e0c8ca7e6572c2337f3370" },
+    { path: "scripts/repository-bootstrap-observation.test.ts", before: "e45ef691f2e0166f5a94c299fdf5d3feed157aed", after: "e1aa3cd9e86634b042aac6eca495381c66012cb2" },
+    { path: "templates/agent-teams-repository/CLAUDE.md", before: "43c994c2d3617f947bcb5adf1933e21dabe46bb5", after: null },
+    { path: "templates/agent-teams-repository/README.md", before: "face0b40726239ac5d26fc776785021fbef70495", after: "c67d8c5d0baa8a54194071d0a436669657f372f4" },
+    { path: "templates/agent-teams-repository/README.template.md", before: "0e43da8e61efdb9644b5dfd7827179b99b05f9f4", after: "c1c6cd0696baabb6d363318b4ec418b6c94501a0" },
+    { path: "templates/agent-teams-repository/docs/README.template.md", before: "274354960c727110ef62116c89c419274c5b7823", after: "3a69a8ed6274c1d78f3f29d8159fe02488f94845" },
+  ],
+});
+export function assertAdmissionMigration(input: {
+  readonly pull: unknown;
+  readonly baseTree: unknown;
+  readonly headTree: unknown;
+  readonly files: readonly unknown[];
+}): void {
+  const pull = record(input.pull);
+  assert.equal(pull.number, MIGRATION_TARGET.pullRequest);
+  assert.equal(pull.id, MIGRATION_TARGET.pullId);
+  assert.equal(pull.state, "open");
+  assert.equal(pull.draft, false);
+  assert.equal(pull.commits, MIGRATION_TARGET.commits);
+  assert.equal(pull.changed_files, MIGRATION_TARGET.files.length);
+  const base = record(pull.base), head = record(pull.head);
+  assert.equal(base.ref, "main");
+  assert.equal(record(base.repo).full_name, MIGRATION_TARGET.repository);
+  assert.equal(base.sha, MIGRATION_TARGET.baseSHA);
+  assert.equal(head.ref, MIGRATION_TARGET.headRef);
+  assert.equal(record(head.repo).full_name, MIGRATION_TARGET.repository);
+  assert.equal(head.sha, MIGRATION_TARGET.headSHA);
+  const user = record(pull.user);
+  assert.equal(user.id, 13103045);
+  assert.equal(user.login, "777genius");
+  const baseTree = parseCompleteTree(input.baseTree, MIGRATION_TARGET.baseTreeSHA);
+  const headTree = parseCompleteTree(input.headTree, MIGRATION_TARGET.headTreeSHA);
+  const before = leaves(baseTree), after = leaves(headTree);
+  const changed = [...new Set([...before.keys(), ...after.keys()])].filter(
+    (path) => before.get(path)?.sha !== after.get(path)?.sha,
+  );
+  assert.deepEqual(changed.toSorted(), MIGRATION_TARGET.files.map((file) => file.path).toSorted());
+  for (const file of MIGRATION_TARGET.files) {
+    assert.equal(before.get(file.path)?.sha ?? null, file.before);
+    assert.equal(after.get(file.path)?.sha ?? null, file.after);
+  }
+  const actualFiles = input.files.map((value) => {
+    const file = record(value);
+    return { path: String(file.filename), status: String(file.status) };
+  }).toSorted((left, right) => left.path.localeCompare(right.path));
+  const expectedFiles = MIGRATION_TARGET.files.map((file) => ({
+    path: file.path,
+    status: file.before === null ? "added" : file.after === null ? "removed" : "modified",
+  })).toSorted((left, right) => left.path.localeCompare(right.path));
+  assert.deepEqual(actualFiles, expectedFiles);
+}
+function record(value: unknown): Record<string, unknown> {
+  assert.ok(value !== null && typeof value === "object" && !Array.isArray(value));
+  return value as Record<string, unknown>;
+}
+
 type CommitImage = Readonly<{ sha: string; parents: readonly string[] }>;
 
 export interface ReviewedLockProduct {
