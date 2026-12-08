@@ -313,17 +313,35 @@ export function prepareMigrationQualificationCheckout(): void {
     "",
     "Migration qualification starts from a clean disposable source checkout",
   );
+  git("config", "user.name", "Source25 qualification");
+  git("config", "user.email", "source25-qualification@users.noreply.github.com");
+  execFileSync("git", ["fetch", "--no-tags", "origin", MIGRATION_TARGET.baseSHA], {
+    cwd: repository,
+    stdio: "inherit",
+  });
+  const main = git("rev-parse", "FETCH_HEAD").trim();
+  assert.equal(main, MIGRATION_TARGET.baseSHA, "Fetched main differs from the pinned migration base");
+  assert.equal(
+    git("merge-base", "HEAD", main).trim(),
+    MIGRATION_TARGET.mergeBaseSHA,
+    "Protected V24 source and migration main have unexpected ancestry",
+  );
+  execFileSync("git", ["merge", "--no-ff", "--no-edit", "-X", "theirs", main], {
+    cwd: repository,
+    stdio: "inherit",
+  });
+  assert.equal(git("rev-parse", "HEAD^2").trim(), MIGRATION_TARGET.baseSHA);
+  assert.equal(
+    git("merge-base", "HEAD", MIGRATION_TARGET.headSHA).trim(),
+    MIGRATION_TARGET.baseSHA,
+    "Migration PR no longer descends from the merged main base",
+  );
   execFileSync("git", ["fetch", "--no-tags", "origin", MIGRATION_TARGET.headSHA], {
     cwd: repository,
     stdio: "inherit",
   });
   const fetched = git("rev-parse", "FETCH_HEAD").trim();
   assert.equal(fetched, MIGRATION_TARGET.headSHA, "Fetched migration head differs from the pinned owner target");
-  assert.equal(
-    git("merge-base", "HEAD", fetched).trim(),
-    MIGRATION_TARGET.baseSHA,
-    "Migration and Source25 must share the exact reviewed main base",
-  );
   execFileSync("git", ["merge", "--no-commit", "--no-ff", fetched], {
     cwd: repository,
     stdio: "inherit",
