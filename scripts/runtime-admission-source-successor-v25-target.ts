@@ -107,7 +107,7 @@ export function assertAdmissionMigration(input: {
 }
 function record(value: unknown): Record<string, unknown> {
   assert.ok(value !== null && typeof value === "object" && !Array.isArray(value));
-  return value as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(value));
 }
 
 type CommitImage = Readonly<{ sha: string; parents: readonly string[] }>;
