@@ -3,8 +3,12 @@
 This is the shared engineering baseline for repositories owned by
 `agent-teams-ai`. Read it before planning, implementing, or reviewing changes,
 then follow the target repository's instructions and applicable owner contracts.
-Keep repository `AGENTS.md` and `CLAUDE.md` files as routes to this document;
-do not copy these rules into each repository.
+Keep repository `AGENTS.md` as the canonical route to this document. Claude Code
+2.1.277 and later reads `AGENTS.md` directly when no `CLAUDE.md` or
+`CLAUDE.local.md` exists in the working directory or an ancestor. A separate
+`CLAUDE.md` is optional; if present, it must import `@AGENTS.md` rather than
+replace the shared instructions. See the [Claude Code `AGENTS.md` guidance](https://code.claude.com/docs/en/memory#agents-md).
+Do not copy these rules into each repository.
 
 ## Live-update-first: start here
 
@@ -1062,7 +1066,7 @@ opens a PR with `gh` before a failed-run rerun/current-input attestation.
 | Commit and PR authorship | [Maintained owner policy](../GOVERNANCE.md#commit-and-pull-request-authorship) and [canonical identity/status rule](../governance/commit-author-identity.json); preserve external human authorship |
 | Contributions and decisions | [Contribution rules](../CONTRIBUTING.md) and [governance boundaries](../GOVERNANCE.md) |
 | Security reporting and organization defaults | [Security policy](../SECURITY.md) and [security baseline](organization-security-baseline.md) |
-| Product architecture, best practices, runbooks and release requirements | The target repository's `AGENTS.md`, `CLAUDE.md`, README/documentation index, accepted ADRs and local profiles |
+| Product architecture, best practices, runbooks and release requirements | The target repository's `AGENTS.md`, optional `CLAUDE.md` when present, README/documentation index, accepted ADRs and local profiles |
 
 This file is a maintained common-practice baseline, not another immutable FMS
 version or conformance engine. Changes that alter an adopted architectural
