@@ -60,6 +60,19 @@ export function checkAgentNavigationFiles(files: AgentNavigationFiles): Admissio
         "Engineering Quality Standard.",
     });
   }
+  const liveUpdateRoute =
+    typeof agents === "string" &&
+    (agents.includes(LIVE_UPDATE_FIRST_ROUTE) ||
+      (files.repository === "agent-teams-ai/.github" &&
+        agents.includes("docs/engineering-quality-standard.md#live-update-first-start-here")));
+  if (!liveUpdateRoute) {
+    issues.push({
+      path: "AGENTS.md",
+      message:
+        "Every active repository must prominently link the mandatory live-update-first " +
+        "architecture rule and maintained executable examples.",
+    });
+  }
   if (
     files.claude !== undefined &&
     !/^\uFEFF?@AGENTS\.md(?:\r?\n|$)/u.test(files.claude)
@@ -92,14 +105,6 @@ export function checkAgentNavigationFiles(files: AgentNavigationFiles): Admissio
         path: "AGENTS.md",
         message:
           "New repositories must route agents to the central new-repository bootstrap guide.",
-      });
-    }
-    if (agents === undefined || !agents.includes(LIVE_UPDATE_FIRST_ROUTE)) {
-      issues.push({
-        path: "AGENTS.md",
-        message:
-          "New repositories must prominently link the mandatory live-update-first " +
-          "architecture rule and maintained executable examples.",
       });
     }
   }
