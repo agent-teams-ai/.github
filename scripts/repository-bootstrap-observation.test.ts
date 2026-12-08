@@ -23,7 +23,6 @@ const loadJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
 const absentFiles = new Map<string, string>([
   ["AGENTS.md", `Read ${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\n`],
-  ["CLAUDE.md", "@AGENTS.md\n"],
 ]);
 const missingSource = async () => ({
   read: async (path: string) => absentFiles.get(path),
@@ -33,7 +32,6 @@ const missingSource = async () => ({
 void test("live bootstrap backstop detects a wholly absent caller without migrating older repositories", async () => {
   const files = new Map<string, string>([
     ["AGENTS.md", `Read ${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\n`],
-    ["CLAUDE.md", "@AGENTS.md\n"],
   ]);
   const source = { read: async (path: string) => files.get(path), workflows: async () => [] };
   const results = await auditRepositoryBootstrapConfigurations(
@@ -121,7 +119,6 @@ void test("active repositories need local agent navigation before full bootstrap
   const older = { ...current, created_at: "2026-01-01T00:00:00Z" };
   const files = new Map<string, string>([
     ["AGENTS.md", `Read ${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\n`],
-    ["CLAUDE.md", "@AGENTS.md\n"],
   ]);
   const source = {
     read: async (path: string) => files.get(path),
@@ -144,10 +141,15 @@ void test("active repositories need local agent navigation before full bootstrap
   const noCentralRoute = await auditRepositoryBootstrapConfigurations([older], async () => source);
   assert.ok(noCentralRoute[0]?.issues.some((issue) => issue.path === "AGENTS.md"));
   files.set("AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + " before planning.\n");
+  files.set("CLAUDE.md", "Standalone Claude-only instructions.\n");
+  const standaloneClaude = await auditRepositoryBootstrapConfigurations([older], async () => source);
+  assert.ok(standaloneClaude[0]?.issues.some((issue) => issue.path === "CLAUDE.md"));
   files.delete("CLAUDE.md");
-  const missingClaude = await auditRepositoryBootstrapConfigurations([older], async () => source);
-  assert.ok(missingClaude[0]?.issues.some((issue) => issue.path === "CLAUDE.md"));
-  files.set("CLAUDE.md", "@AGENTS.md\n");
+  assert.deepEqual(
+    await auditRepositoryBootstrapConfigurations([older], async () => source),
+    [],
+    "modern Claude Code uses AGENTS.md directly when no CLAUDE.md is present",
+  );
 
   files.delete("AGENTS.md");
   const missing = await auditRepositoryBootstrapConfigurations([older], async () => source);

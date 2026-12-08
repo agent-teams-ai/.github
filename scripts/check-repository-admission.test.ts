@@ -104,7 +104,6 @@ Read ${ENGINEERING_QUALITY_STANDARD}
 ${LIVE_UPDATE_FIRST_ROUTE}
 `,
     ],
-    ["CLAUDE.md", "@AGENTS.md\n"],
     ["README.md", "Read architecture/profile.json\n"],
     ["pnpm-lock.yaml", "lockfileVersion: '9.0'\n"],
     ["docs/adoption.md", "Owner decision: adopt all production modules including this SDK.\n"],
@@ -1136,8 +1135,14 @@ void test("new repository agent entrypoints require central routes", async () =>
   files.set("CLAUDE.md", "Standalone Claude-only instructions.\n");
   assert.ok(
     (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
-    "Claude Code must route through AGENTS.md",
+    "a present Claude entrypoint must route through AGENTS.md",
   );
+  files.set("CLAUDE.md", "@AGENTS.md\n");
+  assert.ok(
+    !(await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
+    "a Claude compatibility/import file may extend the canonical AGENTS.md",
+  );
+  files.delete("CLAUDE.md");
 });
 
 void test("canonical callers reject secrets, moving pins and identity template drift", async () => {

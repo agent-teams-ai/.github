@@ -12,9 +12,9 @@ When preparing a repository or updating its agent instructions, make its local
 `AGENTS.md` explicitly require the
 [Engineering Quality Standard](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md),
 including [TypeScript for JavaScript runtimes](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#typescript-for-javascript-runtimes).
-Route the repository's `CLAUDE.md`, Copilot instructions or other supported
-agent entrypoints to that same authority where those files are used. Link the
-canonical rules rather than copying a second policy into each repository.
+Route any existing `CLAUDE.md`, Copilot instructions or other supported
+agent entrypoints to that same authority. Link the canonical rules rather than
+copying a second policy into each repository.
 Near the beginning of the local agent entrypoint, make the live-update-first
 principle visible and require the
 [canonical rule and executable examples](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here)
@@ -28,11 +28,17 @@ The organization `.github` repository's `AGENTS.md` does not automatically
 inherit into other repositories or every agent session. Supported community
 file defaults and a central link are not proof that an agent loaded the rules.
 Each active, non-archived, non-fork owned repository MUST have a local
-`AGENTS.md` linking to this central Engineering Quality Standard and a
-`CLAUDE.md` that routes Claude Code through `AGENTS.md`. If a repository uses
-`.github/copilot-instructions.md` or `GEMINI.md`, that entrypoint MUST route to
-`AGENTS.md` instead of maintaining a competing policy. The central organization
-inventory audit checks these local routes; a missing or broken route is drift.
+`AGENTS.md` linking to this central Engineering Quality Standard. A separate
+`CLAUDE.md` is NOT required: Claude Code 2.1.277 and later reads `AGENTS.md`
+directly when no `CLAUDE.md` or `CLAUDE.local.md` exists in the working
+directory or an ancestor. Some environments require Claude Code 2.1.281 or
+later for this behavior. If a repository deliberately keeps `CLAUDE.md` for
+Claude-specific instructions or compatibility with older sessions, it MUST
+import the canonical file with `@AGENTS.md` rather than replace it. If a
+repository uses `.github/copilot-instructions.md` or `GEMINI.md`, that
+entrypoint MUST route to `AGENTS.md` instead of maintaining a competing policy.
+The central organization inventory audit checks these routes; a missing or
+broken required route is drift.
 
 For new repositories, the local `AGENTS.md` MUST prominently link both the
 [central live-update-first rule](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here)
@@ -232,7 +238,8 @@ classification obligations.
    [tool catalog](development-tools.md) and immutable FMS before choosing tooling.
    Record owner-approved adoption in a repository-local architecture document
    and decision. Expose its one FMS profile from README and route AGENTS.md to
-   this exact bootstrap anchor. CLAUDE.md routes through AGENTS.md or this guide.
+   this exact bootstrap anchor. If a CLAUDE.md is present, it routes through AGENTS.md
+or this guide; modern Claude Code can read AGENTS.md directly without a shim.
    An older repository opting in also records `"repositoryAdmission": 1` in its
    root package.json. Retain that explicit intent so the independent audit still
    detects removal of its whole caller.
