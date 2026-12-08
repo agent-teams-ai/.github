@@ -87,7 +87,7 @@ export function checkAgentNavigationFiles(files: AgentNavigationFiles): Admissio
       issues.push({
         path: "AGENTS.md",
         message:
-          "New repositories must route agents to the central new-repository " + "bootstrap guide.",
+          "New repositories must route agents to the central new-repository bootstrap guide.",
       });
     }
     if (agents === undefined || !agents.includes(LIVE_UPDATE_FIRST_ROUTE)) {
