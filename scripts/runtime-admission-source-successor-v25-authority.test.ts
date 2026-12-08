@@ -24,7 +24,11 @@ import {
   PREDECESSOR_CONTEXT,
   SOURCE_CONTEXT,
 } from "./runtime-admission-source-successor-v25-authority.ts";
-import { mapping, array, assertSourceLock as assertV24SourceLock } from "./runtime-admission-source-successor-v24.ts";
+import {
+  mapping,
+  array,
+  assertSourceLock as assertV24SourceLock,
+} from "./runtime-admission-source-successor-v24.ts";
 import {
   TARGET,
   LOCK_PATH,
@@ -130,13 +134,27 @@ void test("new source lock cannot inherit owner bypass and predecessor is retain
     conditions: { ref_name: { include: [SHARED_SOURCE_REF_PATTERN], exclude: [] } },
   };
   assert.ok(SOURCE_REF.startsWith(SHARED_SOURCE_REF_PATTERN.slice(0, -1)));
-  assert.ok("refs/heads/governance/runtime-admission-source-successor-v24".startsWith(SHARED_SOURCE_REF_PATTERN.slice(0, -1)));
+  assert.ok(
+    "refs/heads/governance/runtime-admission-source-successor-v24".startsWith(
+      SHARED_SOURCE_REF_PATTERN.slice(0, -1),
+    ),
+  );
   assert.equal(assertSourceLock([old, next]), 999);
   assert.equal(assertV24SourceLock([old, next]), TARGET.predecessorLock);
   assert.equal(assertPreservedSource24Protection([old, next]), TARGET.predecessorLock);
   assert.throws(() => assertSourceLock([old]));
-  assert.throws(() => assertSourceLock([old, { ...next, conditions: { ref_name: { include: [SOURCE_REF], exclude: [] } } }]));
-  assert.throws(() => assertSourceLock([old, { ...next, conditions: { ref_name: { include: [SHARED_SOURCE_REF_PATTERN], exclude: [] } } }]));
+  assert.throws(() =>
+    assertSourceLock([
+      old,
+      { ...next, conditions: { ref_name: { include: [SOURCE_REF], exclude: [] } } },
+    ]),
+  );
+  assert.throws(() =>
+    assertSourceLock([
+      old,
+      { ...next, conditions: { ref_name: { include: [SHARED_SOURCE_REF_PATTERN], exclude: [] } } },
+    ]),
+  );
   assert.throws(() =>
     assertSourceLock([
       old,
