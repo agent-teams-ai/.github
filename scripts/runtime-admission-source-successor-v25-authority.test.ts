@@ -311,6 +311,17 @@ void test("provider binds the exact reviewed product prefix, original native evi
       if (path === `repos/${REPOSITORY}`) {
         return repository;
       }
+      if (route.startsWith("compare/")) {
+        return {
+          base_commit: { sha: binding.baseSHA },
+          merge_base_commit: { sha: binding.baseSHA },
+          status: "identical",
+          ahead_by: 0,
+          behind_by: 0,
+          commits: [],
+          files: [],
+        };
+      }
       if (route.startsWith("git/commits/")) {
         const revision = route.slice(12);
         return {
