@@ -471,6 +471,13 @@ export async function verifySourceDecision(
     .digest("hex");
   return { result, digest, recheck };
 }
+async function assertBoundCurrentJobs(api: GitHubReadApi, bound: CollectedSource): Promise<void> {
+  const executor =
+    bound.execution.mode === "migration"
+      ? { ...bound.execution, mode: "push" as const, event: "push" as const }
+      : bound.execution;
+  await assertCurrentSuccessfulJobs(api, executor);
+}
 export async function publishSource(
   api: GitHubStatusApi,
   execution: Execution,
@@ -490,7 +497,7 @@ export async function publishSource(
     assert.match(expectedDigest, /^[0-9a-f]{64}$/u, "Missing actual source-job semantic digest");
     const bound = await collectSource(api, execution, binding);
     await assertLocalSource(bound.sourceTree);
-    await assertCurrentSuccessfulJobs(api, bound.execution);
+    await assertBoundCurrentJobs(api, bound);
     const decision = await verifySourceDecision(api, bound);
     assert.equal(
       decision.digest,
@@ -498,12 +505,12 @@ export async function publishSource(
       "Publisher differs from actual source-job decision",
     );
     await decision.recheck();
-    await assertCurrentSuccessfulJobs(api, bound.execution);
+    await assertBoundCurrentJobs(api, bound);
     await status("success");
     const after = await verifySourceDecision(api, bound);
     assert.equal(after.digest, expectedDigest, "Decision changed after publication");
     await after.recheck();
-    await assertCurrentSuccessfulJobs(api, bound.execution);
+    await assertBoundCurrentJobs(api, bound);
   } catch (error) {
     try {
       await status("failure");
