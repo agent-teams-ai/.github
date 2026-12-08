@@ -149,12 +149,7 @@ void test("new source lock cannot inherit owner bypass and predecessor is retain
       { ...next, conditions: { ref_name: { include: [SOURCE_REF], exclude: [] } } },
     ]),
   );
-  assert.throws(() =>
-    assertSourceLock([
-      old,
-      { ...next, conditions: { ref_name: { include: [SHARED_SOURCE_REF_PATTERN], exclude: [] } } },
-    ]),
-  );
+  assert.throws(() => assertSourceLock([old, next, { ...next, id: 1000 }]));
   assert.throws(() =>
     assertSourceLock([
       old,
@@ -254,19 +249,34 @@ function sourceLocks() {
       "72fa7a8af02e9ba7904c912f0bbb457254381002",
     ],
   ]);
-  const locks = [...previous.keys()].map((name, index) => ({
-    id: [
-      123, 28868135, 28827352, 28748051, 28710150, 28680033, 28647908, 28615143, 28593616, 28123607,
-    ][index]!,
+  const shared = {
+    id: 999,
     source: REPOSITORY,
     source_type: "Repository",
     target: "branch",
     enforcement: "active",
-    conditions: { ref_name: { include: ["refs/heads/" + name], exclude: [] } },
+    conditions: { ref_name: { include: [SHARED_SOURCE_REF_PATTERN], exclude: [] } },
     bypass_actors: [],
     current_user_can_bypass: "never",
     rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
-  }));
+  };
+  const retained = [...previous.keys()].filter((name) => name !== SOURCE_REF.slice(11));
+  const locks = [
+    shared,
+    ...retained.map((name, index) => ({
+      id: [
+        28868135, 28827352, 28748051, 28710150, 28680033, 28647908, 28615143, 28593616, 28123607,
+      ][index]!,
+      source: REPOSITORY,
+      source_type: "Repository",
+      target: "branch",
+      enforcement: "active",
+      conditions: { ref_name: { include: ["refs/heads/" + name], exclude: [] } },
+      bypass_actors: [],
+      current_user_can_bypass: "never",
+      rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
+    })),
+  ];
   return { previous, locks };
 }
 void test("provider binds the exact reviewed product prefix, original native evidence and every frozen source", async () => {
