@@ -25,6 +25,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Apply repository-pinned Oxfmt
-        run: pnpm exec stack-toolchain format
+        run: pnpm exec oxfmt scripts/check-repository-admission.ts scripts/repository-bootstrap-observation.test.ts
       - name: Print exact formatter diff
         run: git diff -- scripts/check-repository-admission.ts scripts/repository-bootstrap-observation.test.ts
