@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - prep/runtime-admission-source-v25-ordinary-20261208
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - prep/runtime-admission-source-v25-validation-base-20261208
 
 permissions:
   contents: read
