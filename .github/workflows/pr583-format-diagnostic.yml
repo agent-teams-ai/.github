@@ -38,7 +38,7 @@ jobs:
           const packagePath = require.resolve("oxfmt/package.json");
           const packageInfo = JSON.parse(readFileSync(packagePath, "utf8"));
           const bin = join(dirname(packagePath), typeof packageInfo.bin === "string" ? packageInfo.bin : packageInfo.bin.oxfmt);
-          const paths = ["scripts/check-repository-admission.test.ts","scripts/check-repository-admission.ts","scripts/repository-bootstrap-observation.ts"];
+          const paths = ["scripts/check-repository-admission.test.ts","scripts/check-repository-admission.ts","scripts/repository-bootstrap-observation.test.ts"];
           const prior = new Map(paths.map(path => [path, readFileSync(path)]));
           const config = join(dirname(stackPackage), "presets/format.json");
           execFileSync(process.execPath, [bin, "--config", config, "--disable-nested-config", "--", ...paths], { stdio: "inherit" });
