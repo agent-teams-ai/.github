@@ -13,6 +13,7 @@ export const SOURCE_CONTEXT = "runtime-admission-source-successor-v25";
 export const PREDECESSOR_CONTEXT = "runtime-admission-source-successor-v24";
 export const EVIDENCE_CONTEXT = "trusted-admission-evidence";
 export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v25";
+export const SHARED_SOURCE_REF_PATTERN = "refs/heads/governance/runtime-admission-source-successor-v*";
 const retained = ["check", "trusted-validation", "trusted-admission-authority-evolution-v1"];
 type Mapping = Record<string, unknown>;
 const sorted = (values: readonly string[]) => [...values].toSorted();
@@ -160,10 +161,10 @@ export function assertSourceLock(
     const ref = mapping(mapping(rule.conditions).ref_name);
     return (
       JSON.stringify(ref.exclude) === "[]" &&
-      JSON.stringify(ref.include) === JSON.stringify([SOURCE_REF])
+      JSON.stringify(ref.include) === JSON.stringify([SHARED_SOURCE_REF_PATTERN])
     );
   });
-  assert.equal(locks.length, 1, "Exactly one dedicated immutable V25 lock is required");
+  assert.equal(locks.length, 1, "Exactly one shared immutable runtime-admission source lock is required");
   const lock = locks[0]!;
   assert.equal(lock.source, REPOSITORY);
   assert.equal(lock.source_type, "Repository");
