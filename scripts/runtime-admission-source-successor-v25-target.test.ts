@@ -209,8 +209,55 @@ void test("caller-only F proof accepts exact product history and rejects a secon
         { filename: LOCK_PATH, status: "modified", sha: TARGET.after.sha },
         { filename: CALLER_PATH, status: "added", sha: blob },
       ],
+      baseAdvance: {
+        baseSHA: TARGET.baseSHA,
+        headSHA: TARGET.baseSHA,
+        comparison: {
+          base_commit: { sha: TARGET.baseSHA },
+          merge_base_commit: { sha: TARGET.baseSHA },
+          status: "identical",
+          ahead_by: 0,
+          behind_by: 0,
+          commits: [],
+          files: [],
+        },
+        head: base,
+      },
     };
     assert.equal(assertInstaller(snapshot, sourceSHA), finalRevision);
+    indexGit(["read-tree", TARGET.baseTreeSHA]);
+    const mainSHA = "c".repeat(40);
+    indexGit(["update-index", "--add", "--cacheinfo", "100644," + blob + "," + CALLER_PATH]);
+    const mainTreeSHA = indexGit(["write-tree"]).toString().trim();
+    const mainTree = {
+      ...parseCompleteTree(tree(mainTreeSHA), mainTreeSHA),
+      revision: mainSHA,
+    };
+    const advanced = {
+      ...snapshot,
+      pull: {
+        ...pull,
+        changed_files: 1,
+        base: { ...pull.base, sha: mainSHA },
+      },
+      defaultBranch: { name: "main", protected: true, commit: { sha: mainSHA } },
+      files: [{ filename: LOCK_PATH, status: "modified", sha: TARGET.after.sha }],
+      baseAdvance: {
+        baseSHA: TARGET.baseSHA,
+        headSHA: mainSHA,
+        comparison: {
+          base_commit: { sha: TARGET.baseSHA },
+          merge_base_commit: { sha: TARGET.baseSHA },
+          status: "ahead",
+          ahead_by: 1,
+          behind_by: 0,
+          commits: [{ sha: mainSHA }],
+          files: [{ filename: CALLER_PATH, status: "added" }],
+        },
+        head: mainTree,
+      },
+    };
+    assert.equal(assertInstaller(advanced, sourceSHA), finalRevision);
     assertInstallerCommitChain(
       installer.commits.map((row) => ({
         sha: row.sha,
