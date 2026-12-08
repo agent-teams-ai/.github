@@ -73,6 +73,32 @@ authority. Required executable-specification gates run deterministic local
 tooling in CI; they must not require hosted AI inference, credentials, or
 availability.
 
+## Maintainer identity resolution
+
+The canonical GitHub login for the organization's owner and designated
+`main-maintainer` is **`777genius`**. These are role/account references to
+the same maintainer, not separate people or a request to find another
+maintainer.
+
+Before acting on a `main-maintainer` task, an agent must verify the
+authenticated GitHub account for the active connection and compare its
+login exactly with `777genius`. Do not infer identity from a display name,
+email, repository ownership, prior chat, or the requested team name. If the
+authenticated login is `777genius`, the agent is acting as the designated
+main maintainer for tasks within that account's granted repository and
+ruleset permissions. If it is another login, do not claim to be
+`main-maintainer`; preserve that contributor's identity and route the task
+according to the applicable review policy.
+
+This identity mapping does not turn an author's review into an independent
+approval. GitHub rejects self-approval of an authored PR. For an owner-authored
+PR, read the target repository's live ruleset and use only an already-configured
+owner bypass when that exact authenticated account is an eligible bypass actor,
+the owner explicitly directs the merge, and every required exact-head CI,
+security, E2E, source-identity and release gate has passed. Never use the
+mapping to bypass a required check, manufacture an approval, change reviewer
+assignments without authorization, or modify branch protection.
+
 ## Pull Request Review Assignment
 
 - An AI agent must not request or assign a reviewer, team, bot, or review service, or alter an existing reviewer assignment, unless the user explicitly instructs it to do so. Do not infer permission from CODEOWNERS, a required-review rule, a PR template, or an unassigned PR.
