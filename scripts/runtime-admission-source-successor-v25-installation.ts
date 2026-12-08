@@ -1,0 +1,520 @@
+import assert from "node:assert/strict";
+import { targetPullSnapshot, type CompleteTree } from "./runtime-admission-source-successor-v4.ts";
+import {
+  mapping,
+  array,
+  gitSHA,
+  positive,
+  blobSHA,
+  REPOSITORY,
+  REPOSITORY_ID,
+  SOURCE_WORKFLOW,
+  CALLER_WORKFLOW,
+  CANARY_REFS,
+  MECHANISM_PATHS,
+  PRODUCT_INSTALLER_PATHS,
+  ORDINARY_AUTHORITY_PATHS,
+  CANARY_WORKFLOW,
+  SOURCE_REF,
+} from "./runtime-admission-source-successor-v25.ts";
+import {
+  INSTALLATION_BINDING,
+  INSTALLATION_BASE,
+  INSTALLATION_CHANGES,
+  LOCK_PATH,
+  TARGET,
+  type InstallationBinding,
+  SOURCE_COVERAGE_IMAGES,
+  PREINSTALL_CONTROLS,
+} from "./runtime-admission-source-successor-v25-target.ts";
+import {
+  assertNativeWorkflowImage as assertFrozenNativeWorkflow,
+  assertFiniteOwnerImage as assertFrozenFiniteOwner,
+} from "./runtime-admission-source-successor-v23-installation.ts";
+import type { Execution } from "./runtime-admission-source-successor-v25-execution.ts";
+const sorted = (values: readonly string[]) => [...values].toSorted();
+export function requireInstallationBinding(
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): InstallationBinding {
+  assert.ok(input !== null, "Source25 installation binding is required");
+  assert.deepEqual(
+    input,
+    INSTALLATION_BINDING,
+    "Only the actual complete reviewed Source25 installer prefix is admitted",
+  );
+  positive(input.pullRequest);
+  positive(input.pullId);
+  assert.equal(input.baseSHA, INSTALLATION_BASE.commit);
+  assert.equal(input.baseTreeSHA, INSTALLATION_BASE.tree);
+  assert.deepEqual(input.changes, INSTALLATION_CHANGES);
+  assert.deepEqual(
+    input.changes.map((row) => row.path).toSorted(),
+    [...MECHANISM_PATHS].toSorted(),
+  );
+  assert.equal(input.changes.length, 1);
+  assert.ok(input.prefix.length > 0);
+  assert.equal(input.prefix.length, TARGET.prefix.length);
+  assert.equal(input.prefix.at(-1)!.sha, input.mechanismCommitSHA);
+  assert.equal(new Set(input.prefix.map((row) => row.sha)).size, input.prefix.length);
+  assert.equal(new Set(input.changes.map((row) => row.path)).size, input.changes.length);
+  for (const image of input.changes) {
+    if (image.before !== null) {
+      gitSHA(image.before.blob);
+      positive(image.before.size);
+    }
+    gitSHA(image.after.blob);
+    positive(image.after.size);
+    assert.notEqual(image.before?.blob, image.after.blob);
+  }
+  return input;
+}
+export function assertInstallerCommitChain(
+  commits: readonly unknown[],
+  baseSHA: string,
+  headSHA: string,
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): void {
+  const binding = requireInstallationBinding(input);
+  assert.equal(baseSHA, binding.baseSHA);
+  assert.equal(
+    commits.length,
+    binding.prefix.length + 1,
+    "Retain the entire reviewed Source25 installer prefix, then one caller-only F",
+  );
+  for (let index = 0; index < binding.prefix.length; index += 1) {
+    const actual = mapping(commits[index]),
+      expected = binding.prefix[index]!;
+    assert.equal(actual.sha, expected.sha, "Reviewed installer history changed");
+    assert.deepEqual(
+      array(actual.parents).map((value) => mapping(value).sha),
+      expected.parents,
+    );
+  }
+  const last = mapping(commits.at(-1));
+  assert.equal(last.sha, gitSHA(headSHA));
+  assert.deepEqual(
+    array(last.parents).map((value) => mapping(value).sha),
+    [binding.mechanismCommitSHA],
+  );
+}
+export function assertInstallerPrefix(
+  base: CompleteTree,
+  mechanism: CompleteTree,
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): void {
+  const binding = requireInstallationBinding(input);
+  assert.equal(base.revision, binding.baseSHA);
+  assert.equal(base.sha, binding.baseTreeSHA);
+  assert.equal(mechanism.revision, binding.mechanismCommitSHA);
+  assert.equal(mechanism.sha, binding.mechanismTreeSHA);
+  const changed = [...new Set([...base.entries.keys(), ...mechanism.entries.keys()])].filter(
+    (path) =>
+      base.entries.get(path)?.type !== "tree" &&
+      mechanism.entries.get(path)?.type !== "tree" &&
+      !sameEntry(base.entries.get(path), mechanism.entries.get(path)),
+  );
+  assert.deepEqual(changed.toSorted(), [...MECHANISM_PATHS].toSorted());
+  for (const image of binding.changes) {
+    for (const [tree, side] of [
+      [base, "before"],
+      [mechanism, "after"],
+    ] as const) {
+      const entry = tree.entries.get(image.path),
+        expected = image[side];
+      if (expected === null) {
+        assert.equal(entry, undefined);
+      } else {
+        assert.ok(
+          entry?.mode === "100644" &&
+            entry.type === "blob" &&
+            entry.sha === expected.blob &&
+            entry.size === expected.size,
+        );
+      }
+    }
+  }
+}
+/** Native publisher and finite transition owner stay exactly at the installed Source22 images. */
+export function assertNativeWorkflowImage(tree: CompleteTree): "after" {
+  assert.equal(assertFrozenNativeWorkflow(tree), "after");
+  return "after";
+}
+export function assertFiniteOwnerImage(tree: CompleteTree): "after" {
+  assert.equal(assertFrozenFiniteOwner(tree), "after");
+  return "after";
+}
+export function callerWorkflowBytes(sourceSHA: string, canary = false): Buffer {
+  const permissions = {
+    actions: "read",
+    contents: "read",
+    "pull-requests": "read",
+    statuses: "write",
+  };
+  const value = {
+    name: canary
+      ? "Runtime and Admission Source Canary V25"
+      : "Trusted Runtime and Admission Source Successor V25",
+    on: canary
+      ? { push: { branches: CANARY_REFS.map((ref) => ref.slice("refs/heads/".length)) } }
+      : { pull_request_target: { types: ["opened", "synchronize", "reopened", "edited"] } },
+    permissions,
+    jobs: {
+      source: { uses: `${REPOSITORY}/${SOURCE_WORKFLOW}@${gitSHA(sourceSHA)}`, permissions },
+    },
+  };
+  return Buffer.from(JSON.stringify(value, null, 2) + "\n");
+}
+export function assertCallerWorkflow(bytes: Buffer, sourceSHA: string, canary = false): void {
+  assert.ok(
+    bytes.equals(callerWorkflowBytes(sourceSHA, canary)),
+    "Caller must be the exact inputless source-generated image",
+  );
+}
+export interface MainAdvanceProof {
+  readonly baseSHA: string;
+  readonly headSHA: string;
+  readonly comparison: unknown;
+  readonly head: CompleteTree;
+}
+export interface InstallationSnapshot {
+  readonly pull: unknown;
+  readonly repository: unknown;
+  readonly defaultBranch: unknown;
+  readonly base: CompleteTree;
+  readonly head: CompleteTree;
+  readonly files: readonly unknown[];
+  readonly callerBytes: Buffer;
+  readonly baseAdvance?: MainAdvanceProof;
+}
+export const sameEntry = (left: unknown, right: unknown): boolean => {
+  if (left === undefined || right === undefined) {
+    return left === right;
+  }
+  return ["path", "mode", "type", "sha"].every((key) => mapping(left)[key] === mapping(right)[key]);
+};
+export function assertCallerAddition(
+  prefix: CompleteTree,
+  head: CompleteTree,
+  sourceSHA: string,
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): void {
+  const binding = requireInstallationBinding(input);
+  assert.equal(prefix.revision, binding.mechanismCommitSHA);
+  assert.equal(prefix.entries.has(CALLER_WORKFLOW), false);
+  assert.equal(head.entries.get(CALLER_WORKFLOW)?.sha, blobSHA(callerWorkflowBytes(sourceSHA)));
+  for (const path of new Set([...prefix.entries.keys(), ...head.entries.keys()])) {
+    const before = prefix.entries.get(path),
+      after = head.entries.get(path);
+    if (before?.type === "tree" || after?.type === "tree") {
+      assert.equal(before?.type, after?.type, "Caller addition replaces a directory");
+    } else if (path !== CALLER_WORKFLOW) {
+      assert.ok(sameEntry(before, after), `Caller addition changes another leaf: ${path}`);
+    }
+  }
+}
+/** Exact reviewed fixed blobs plus a canonical caller generated from actual source S. */
+export function assertInstaller(
+  snapshot: InstallationSnapshot,
+  sourceSHA: string,
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): string {
+  const binding = requireInstallationBinding(input),
+    pull = mapping(snapshot.pull),
+    baseRef = mapping(pull.base),
+    headRef = mapping(pull.head),
+    repository = mapping(snapshot.repository),
+    branch = mapping(snapshot.defaultBranch),
+    advance = snapshot.baseAdvance,
+    comparison = mapping(advance?.comparison);
+  targetPullSnapshot(pull, false);
+  const actor = mapping(pull.user);
+  assert.ok(actor.type === "User" && actor.login === "777genius" && actor.id === 13103045);
+  assert.equal(pull.draft, false);
+  assert.equal(pull.number, binding.pullRequest);
+  assert.equal(pull.id, binding.pullId);
+  assert.equal(headRef.ref, binding.headRef);
+  assert.equal(pull.commits, binding.prefix.length + 1);
+  assert.equal(snapshot.base.revision, binding.baseSHA);
+  assert.equal(snapshot.base.sha, binding.baseTreeSHA);
+  assert.equal(snapshot.head.revision, headRef.sha);
+  assertCallerWorkflow(snapshot.callerBytes, sourceSHA);
+  assert.ok(
+    repository.id === REPOSITORY_ID &&
+      repository.full_name === REPOSITORY &&
+      repository.default_branch === "main" &&
+      repository.fork === false &&
+      repository.archived === false &&
+      repository.disabled === false,
+  );
+  assert.ok(
+    branch.name === "main" &&
+      branch.protected === true &&
+      mapping(branch.commit).sha === baseRef.sha,
+    "Installer must use current protected main",
+  );
+  assert.ok(advance, "Installer requires an explicit protected-main advance proof");
+  assert.equal(advance.baseSHA, binding.baseSHA);
+  assert.equal(advance.headSHA, baseRef.sha);
+  assert.equal(advance.head.revision, baseRef.sha);
+  assert.equal(comparison.base_commit && mapping(comparison.base_commit).sha, binding.baseSHA);
+  assert.equal(
+    comparison.merge_base_commit && mapping(comparison.merge_base_commit).sha,
+    binding.baseSHA,
+  );
+  assert.equal(comparison.behind_by, 0);
+  const mainHasCaller = advance.head.entries.has(CALLER_WORKFLOW);
+  if (baseRef.sha === binding.baseSHA) {
+    assert.equal(comparison.status, "identical");
+    assert.equal(comparison.ahead_by, 0);
+    assert.deepEqual(array(comparison.files), []);
+    assert.equal(mainHasCaller, false);
+  } else {
+    assert.equal(comparison.status, "ahead");
+    assert.equal(comparison.ahead_by, 1);
+    assert.deepEqual(
+      array(comparison.files).map((value) => String(mapping(value).filename)),
+      [CALLER_WORKFLOW],
+      "Only the separately reviewed canonical caller may advance main after the product base",
+    );
+    assert.equal(mainHasCaller, true);
+  }
+  const mainChanged: string[] = [];
+  for (const path of new Set([...snapshot.base.entries.keys(), ...advance.head.entries.keys()])) {
+    const before = snapshot.base.entries.get(path),
+      after = advance.head.entries.get(path);
+    if (before?.type !== "tree" && after?.type !== "tree" && !sameEntry(before, after)) {
+      mainChanged.push(path);
+    }
+  }
+  assert.deepEqual(
+    sorted(mainChanged),
+    mainHasCaller ? [CALLER_WORKFLOW] : [],
+    "Current main may advance only by the exact canonical V25 caller",
+  );
+  const comparisonFiles = comparison.files === undefined ? [] : array(comparison.files);
+  if (mainHasCaller) {
+    assert.deepEqual(
+      comparisonFiles.map((value) => String(mapping(value).filename)),
+      [CALLER_WORKFLOW],
+    );
+  } else {
+    assert.deepEqual(comparisonFiles, []);
+  }
+  const comparisonCommits = comparison.commits === undefined ? [] : array(comparison.commits);
+  if (baseRef.sha === binding.baseSHA) {
+    assert.deepEqual(comparisonCommits, []);
+  } else {
+    assert.equal(comparisonCommits.length, 1);
+    assert.equal(mapping(comparisonCommits[0]).sha, baseRef.sha);
+  }
+  const mainCaller = advance.head.entries.get(CALLER_WORKFLOW);
+  if (mainHasCaller) {
+    assert.deepEqual(mainCaller, {
+      path: CALLER_WORKFLOW,
+      mode: "100644",
+      type: "blob",
+      sha: blobSHA(snapshot.callerBytes),
+      size: snapshot.callerBytes.length,
+    });
+  } else {
+    assert.equal(mainCaller, undefined);
+  }
+  assert.equal(snapshot.base.entries.has(CALLER_WORKFLOW), false);
+  assert.deepEqual(snapshot.head.entries.get(CALLER_WORKFLOW), {
+    path: CALLER_WORKFLOW,
+    mode: "100644",
+    type: "blob",
+    sha: blobSHA(snapshot.callerBytes),
+    size: snapshot.callerBytes.length,
+  });
+  const changed: string[] = [];
+  for (const path of new Set([...snapshot.base.entries.keys(), ...snapshot.head.entries.keys()])) {
+    const before = snapshot.base.entries.get(path),
+      after = snapshot.head.entries.get(path);
+    assert.ok(
+      !before || !after || (before.type === "tree") === (after.type === "tree"),
+      "Installer replaces a directory",
+    );
+    if (before?.type !== "tree" && after?.type !== "tree" && !sameEntry(before, after)) {
+      changed.push(path);
+    }
+  }
+  assert.deepEqual(
+    sorted(changed),
+    sorted(PRODUCT_INSTALLER_PATHS),
+    "Product installer must contain exactly the lock update and canonical caller",
+  );
+  const files = snapshot.files.map(mapping),
+    expectedPRFiles = mainHasCaller ? [LOCK_PATH] : [LOCK_PATH, CALLER_WORKFLOW];
+  assert.equal(pull.changed_files, files.length);
+  assert.deepEqual(
+    sorted(files.map((file) => String(file.filename))),
+    sorted(expectedPRFiles),
+    "Pull request file census must reflect the exact current-main caller state",
+  );
+  const lockFile = files.find((file) => file.filename === LOCK_PATH);
+  assert.ok(
+    lockFile &&
+      lockFile.status === "modified" &&
+      lockFile.previous_filename === undefined &&
+      lockFile.sha === TARGET.after.sha,
+    "Exact reviewed lockfile API image changed",
+  );
+  const callerFile = files.find((file) => file.filename === CALLER_WORKFLOW);
+  if (mainHasCaller) {
+    assert.equal(callerFile, undefined);
+  } else {
+    assert.ok(
+      callerFile &&
+        callerFile.status === "added" &&
+        callerFile.previous_filename === undefined &&
+        callerFile.sha === blobSHA(snapshot.callerBytes),
+      "Canonical caller must be the only additional installer image before its main installation",
+    );
+  }
+  return gitSHA(headRef.sha);
+}
+/** Product and source-only coverage images are separately fixed; neither expands the installer delta. */
+export function assertInstallerSourceImages(
+  tree: CompleteTree,
+  input: InstallationBinding | null = INSTALLATION_BINDING,
+): void {
+  const binding = requireInstallationBinding(input);
+  assert.deepEqual(
+    SOURCE_COVERAGE_IMAGES.map((row) => row.path).toSorted(),
+    [
+      "docs/engineering-quality-profile.json",
+      "scripts/check-quality-scope.mjs",
+      "scripts/check-quality-scope.test.mjs",
+      "scripts/read-docs-portable-authority-r322.test.mjs",
+      "toolchain.config.json",
+      "tsconfig.tooling.json",
+    ].toSorted(),
+  );
+  // Source execution keeps the frozen verified lock; F separately qualifies the new product lock.
+  const images = [
+    ...binding.changes.map((image) => {
+      assert.ok(image.before);
+      return { path: image.path, ...image.before };
+    }),
+    ...SOURCE_COVERAGE_IMAGES,
+  ];
+  assert.equal(new Set(images.map((image) => image.path)).size, images.length);
+  for (const image of images) {
+    const entry = tree.entries.get(image.path);
+    assert.ok(
+      entry?.mode === "100644" &&
+        entry.type === "blob" &&
+        entry.sha === image.blob &&
+        entry.size === image.size,
+      `Installer or source-only coverage image differs from qualified source: ${image.path}`,
+    );
+  }
+}
+
+/** Render a finite control mutation; this is not ordinary authoring permission. */
+export function preinstallControlBytes(reference: string, before: Buffer): Buffer {
+  const control = PREINSTALL_CONTROLS.find((row) => row.ref === reference);
+  assert.ok(control, "Unknown preinstall control");
+  assert.equal(blobSHA(before), control.before.blob);
+  assert.equal(before.length, control.before.size);
+  const after = Buffer.concat([before, Buffer.from(control.suffix)]);
+  assert.equal(blobSHA(after), control.after.blob);
+  assert.equal(after.length, control.after.size);
+  return after;
+}
+/** Called only after authenticated source/run, real owner PR, complete trees and canonical caller proof. */
+export function assertPreinstallControl(
+  execution: Execution,
+  snapshot: InstallationSnapshot,
+): void {
+  const binding = requireInstallationBinding();
+  assert.equal(execution.mode, "canary");
+  assert.equal(execution.event, "push");
+  assert.equal(execution.repository, REPOSITORY);
+  assert.equal(execution.sourceRef, SOURCE_REF);
+  assert.equal(execution.workflowPath, SOURCE_WORKFLOW);
+  assert.equal(execution.targetBaseSHA, binding.baseSHA);
+  assert.equal(snapshot.base.revision, binding.baseSHA);
+  assert.equal(snapshot.base.sha, binding.baseTreeSHA);
+  assert.equal(snapshot.head.revision, execution.targetHeadSHA);
+  assert.equal(execution.callerWorkflowSHA, execution.targetHeadSHA);
+  const control = PREINSTALL_CONTROLS.find(
+    (row) => execution.callerWorkflowRef === `${REPOSITORY}/${CANARY_WORKFLOW}@${row.ref}`,
+  );
+  assert.ok(control, "Preinstall exception requires an exact generated canary");
+  assert.deepEqual(
+    PREINSTALL_CONTROLS.map((row) => row.ref),
+    [...CANARY_REFS],
+  );
+  assertCallerWorkflow(snapshot.callerBytes, execution.sourceSHA, true);
+  const images = [
+    control,
+    {
+      path: CANARY_WORKFLOW,
+      before: null,
+      after: { blob: blobSHA(snapshot.callerBytes), size: snapshot.callerBytes.length },
+    },
+  ];
+  for (const path of ORDINARY_AUTHORITY_PATHS) {
+    const before = snapshot.base.entries.get(path),
+      after = snapshot.head.entries.get(path);
+    assert.ok(
+      before?.mode === "100644" &&
+        before.type === "blob" &&
+        after?.mode === "100644" &&
+        after.type === "blob" &&
+        sameEntry(before, after),
+      "Preinstall control must preserve installed Source22 authority: " + path,
+    );
+  }
+  for (const image of images) {
+    const before = snapshot.base.entries.get(image.path),
+      after = snapshot.head.entries.get(image.path);
+    if (image.before === null) {
+      assert.equal(before, undefined);
+    } else {
+      assert.ok(
+        before?.mode === "100644" &&
+          before.type === "blob" &&
+          before.sha === image.before.blob &&
+          before.size === image.before.size,
+      );
+    }
+    assert.ok(
+      after?.mode === "100644" &&
+        after.type === "blob" &&
+        after.sha === image.after.blob &&
+        after.size === image.after.size,
+    );
+  }
+  const changed: string[] = [];
+  for (const path of new Set([...snapshot.base.entries.keys(), ...snapshot.head.entries.keys()])) {
+    const before = snapshot.base.entries.get(path),
+      after = snapshot.head.entries.get(path);
+    assert.ok(
+      !before || !after || (before.type === "tree") === (after.type === "tree"),
+      "Control replaces a directory",
+    );
+    if (before?.type !== "tree" && after?.type !== "tree" && !sameEntry(before, after)) {
+      changed.push(path);
+    }
+  }
+  assert.deepEqual(
+    changed.toSorted(),
+    images.map((row) => row.path).toSorted((left, right) => left.localeCompare(right)),
+    "Preinstall control contains another Git leaf",
+  );
+  const files = snapshot.files.map(mapping);
+  assert.equal(files.length, images.length);
+  assert.deepEqual(
+    sorted(files.map((row) => String(row.filename))),
+    images.map((row) => row.path).toSorted((left, right) => left.localeCompare(right)),
+  );
+  for (const image of images) {
+    const file = files.find((row) => row.filename === image.path)!;
+    assert.equal(file.sha, image.after.blob);
+    assert.equal(file.status, image.before === null ? "added" : "modified");
+    assert.equal(file.previous_filename, undefined);
+  }
+}
