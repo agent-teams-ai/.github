@@ -60,10 +60,14 @@ export function checkAgentNavigationFiles(files: AgentNavigationFiles): Admissio
         "Engineering Quality Standard.",
     });
   }
-  if (files.claude !== undefined && !files.claude.includes("AGENTS.md")) {
+  if (
+    files.claude !== undefined &&
+    !/^\\uFEFF?@AGENTS\\.md(?:\\r?\\n|$)/u.test(files.claude)
+  ) {
     issues.push({
       path: "CLAUDE.md",
-      message: "If present, CLAUDE.md must route Claude Code to the repository AGENTS.md.",
+      message:
+        "If present, CLAUDE.md must begin with @AGENTS.md so Claude Code loads the canonical repository AGENTS.md.",
     });
   }
   if (files.copilot !== undefined && !files.copilot.includes("AGENTS.md")) {
