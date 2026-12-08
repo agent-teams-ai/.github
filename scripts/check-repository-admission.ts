@@ -9,8 +9,7 @@ export const BOOTSTRAP_GUIDE =
   "https://github.com/agent-teams-ai/.github/blob/main/docs/repository-admission.md#new-repository-bootstrap";
 export const ENGINEERING_QUALITY_STANDARD =
   "https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md";
-export const LIVE_UPDATE_FIRST_ROUTE =
-  `${ENGINEERING_QUALITY_STANDARD}#live-update-first-start-here`;
+export const LIVE_UPDATE_FIRST_ROUTE = `${ENGINEERING_QUALITY_STANDARD}#live-update-first-start-here`;
 export const BOOTSTRAP_START = "2026-10-22T00:00:00Z";
 export const IDENTITY_REVISION = "77a0f46cbfc7688cbabbe12ee819e50ba6f64234";
 const revisionPattern = /^(?!0{40}$)[a-f0-9]{40}$/u;
@@ -88,8 +87,7 @@ export function checkAgentNavigationFiles(files: AgentNavigationFiles): Admissio
       issues.push({
         path: "AGENTS.md",
         message:
-          "New repositories must route agents to the central new-repository " +
-          "bootstrap guide.",
+          "New repositories must route agents to the central new-repository " + "bootstrap guide.",
       });
     }
     if (agents === undefined || !agents.includes(LIVE_UPDATE_FIRST_ROUTE)) {

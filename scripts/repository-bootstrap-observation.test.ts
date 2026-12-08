@@ -114,10 +114,7 @@ void test("centrally registered full-FMS scope remains mandatory after both cons
 void test("active repositories need local agent navigation before full bootstrap", async () => {
   const older = { ...current, created_at: "2026-01-01T00:00:00Z" };
   const files = new Map<string, string>([
-    [
-      "AGENTS.md",
-      `Read ${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\n`,
-    ],
+    ["AGENTS.md", `Read ${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\n`],
     ["CLAUDE.md", "@AGENTS.md\n"],
   ]);
   const source = {
@@ -155,9 +152,7 @@ void test("active repositories need local agent navigation before full bootstrap
   files.set("AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + ".\n");
   files.set(".github/copilot-instructions.md", "Competing standalone instructions.\n");
   const copilot = await auditRepositoryBootstrapConfigurations([older], async () => source);
-  assert.ok(
-    copilot[0]?.issues.some((issue) => issue.path === ".github/copilot-instructions.md"),
-  );
+  assert.ok(copilot[0]?.issues.some((issue) => issue.path === ".github/copilot-instructions.md"));
 });
 
 void test("bootstrap remote reader fails closed for truncated trees and inaccessible repository data", async () => {

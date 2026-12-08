@@ -1121,9 +1121,7 @@ void test("new repository agent entrypoints require central routes", async () =>
   files.set(".github/copilot-instructions.md", "Read AGENTS.md first.\n");
   files.set("GEMINI.md", "Competing standalone Gemini policy.\n");
   assert.ok(
-    (await checkRepositoryAdmission(source)).issues.some(
-      (issue) => issue.path === "GEMINI.md",
-    ),
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "GEMINI.md"),
   );
   files.set("GEMINI.md", "Read AGENTS.md.\n");
   files.set(
@@ -1259,10 +1257,6 @@ void test("modern FMS adoption profile must be linked from README", async () => 
   files.set("README.md", "No adoption profile is linked here.\n");
   const result = await checkRepositoryAdmission(source);
   assert.ok(
-    result.issues.some(
-      (issue) =>
-        issue.path === "README.md" &&
-        issue.message.includes("owned FMS adoption profile"),
-    ),
+    result.issues.some((issue) => issue.path === "README.md" && issue.message.includes("owned FMS adoption profile")),
   );
 });
