@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { ENGINEERING_QUALITY_STANDARD, LIVE_UPDATE_FIRST_ROUTE } from "./check-repository-admission.ts";
+import {
+  ENGINEERING_QUALITY_STANDARD,
+  LIVE_UPDATE_FIRST_ROUTE,
+} from "./check-repository-admission.ts";
 import { validateSchema } from "./governance-schema.ts";
 import {
   auditRepositoryBootstrapConfigurations,
@@ -28,18 +31,16 @@ const validAgentInstructions =
   " before planning or implementation.\n";
 const loadJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
-const absentFiles = new Map<string, string>([
-  ["AGENTS.md", validAgentInstructions],
-]);
+const absentFiles = new Map<string, string>();
+absentFiles.set("AGENTS.md", validAgentInstructions);
 const missingSource = async () => ({
   read: async (path: string) => absentFiles.get(path),
   workflows: async () => [],
 });
 
 void test("live bootstrap backstop detects a wholly absent caller without migrating older repositories", async () => {
-  const files = new Map<string, string>([
-    ["AGENTS.md", validAgentInstructions],
-  ]);
+  const files = new Map<string, string>();
+  files.set("AGENTS.md", validAgentInstructions);
   const source = { read: async (path: string) => files.get(path), workflows: async () => [] };
   const results = await auditRepositoryBootstrapConfigurations(
     [
@@ -124,9 +125,8 @@ void test("centrally registered full-FMS scope remains mandatory after both cons
 
 void test("active repositories need local agent navigation before full bootstrap", async () => {
   const older = { ...current, created_at: "2026-01-01T00:00:00Z" };
-  const files = new Map<string, string>([
-    ["AGENTS.md", validAgentInstructions],
-  ]);
+  const files = new Map<string, string>();
+  files.set("AGENTS.md", validAgentInstructions);
   const source = {
     read: async (path: string) => files.get(path),
     workflows: async () => [],
@@ -154,10 +154,14 @@ void test("active repositories need local agent navigation before full bootstrap
     "AGENTS.md",
     "Read " + ENGINEERING_QUALITY_STANDARD + " before planning.\n",
   );
-  const noLiveRoute = await auditRepositoryBootstrapConfigurations([older], async () => source);
+  const noLiveRoute = await auditRepositoryBootstrapConfigurations(
+    [older],
+    async () => source,
+  );
   assert.ok(
     noLiveRoute[0]?.issues.some(
-      (issue) => issue.path === "AGENTS.md" && issue.message.includes("live-update-first"),
+      (issue) =>
+        issue.path === "AGENTS.md" && issue.message.includes("live-update-first"),
     ),
     "older active repositories must keep the live-update-first route visible",
   );
