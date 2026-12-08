@@ -1137,6 +1137,11 @@ void test("new repository agent entrypoints require central routes", async () =>
     (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
     "a present Claude entrypoint must route through AGENTS.md",
   );
+  files.set("CLAUDE.md", "This file merely mentions AGENTS.md; it does not import it.\n");
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
+    "a textual mention must not masquerade as Claude's @AGENTS.md import",
+  );
   files.set("CLAUDE.md", "@AGENTS.md\n");
   assert.ok(
     !(await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
