@@ -57,7 +57,8 @@ export const CANARY_REFS = Object.freeze([
   "refs/heads/qualification/runtime-admission-admission-negative-v25",
 ]);
 export const MECHANISM_PATHS = Object.freeze([LOCK_PATH]);
-export const INSTALLER_PATHS = Object.freeze([CALLER_WORKFLOW, ...MECHANISM_PATHS]);
+export const INSTALLER_PATHS = Object.freeze([...MECHANISM_PATHS]);
+export const PRODUCT_INSTALLER_PATHS = Object.freeze([CALLER_WORKFLOW, ...MECHANISM_PATHS]);
 export const INSTALL_PATHS = Object.freeze([CALLER_WORKFLOW]);
 export const SOURCE_INPUTS = Object.freeze([
   "scripts/runtime-admission-source-successor-v25-authority.test.ts",

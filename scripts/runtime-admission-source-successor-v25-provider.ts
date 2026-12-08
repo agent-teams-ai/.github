@@ -151,10 +151,10 @@ async function collectLive(
       pages(api, `${root}/pulls?state=open&base=main`),
     ]);
     const commitIdentity = assertCommitIdentity(pull, commits, pulls);
-    if (execution.mode === "push") {
+    if (execution.mode === "push" || (execution.mode === "reusable" && execution.pullRequest === binding.pullRequest)) {
       assertInstallerCommitChain(
         commits,
-        execution.targetBaseSHA,
+        binding.baseSHA,
         execution.targetHeadSHA,
         binding,
       );
@@ -206,12 +206,23 @@ export async function collectSource(
   const [base, head, files] = await Promise.all([
     tree(api, execution.targetBaseSHA),
     tree(api, execution.targetHeadSHA),
-    pages(api, `${root}/pulls/${execution.pullRequest}/files`),
+    pages(api, root + "/pulls/" + execution.pullRequest + "/files"),
   ]);
+  const installerMode =
+    execution.pullRequest === binding.pullRequest &&
+    (execution.mode === "push" || execution.mode === "reusable");
+  const [productBase, baseComparison] = installerMode
+    ? await Promise.all([
+        tree(api, binding.baseSHA),
+        api.get(root + "/compare/" + binding.baseSHA + "..." + execution.targetBaseSHA),
+      ])
+    : [base, undefined];
   assert.equal(files.length, mapping(first.pull).changed_files);
   assertNativeWorkflowImage(base);
+  assertNativeWorkflowImage(productBase);
   assertNativeWorkflowImage(sourceTree);
   assertFiniteOwnerImage(base);
+  assertFiniteOwnerImage(productBase);
   assertFiniteOwnerImage(sourceTree);
   // The native publisher and finite transition owner are unchanged Source22 images.
   await Promise.all([
@@ -274,20 +285,30 @@ export async function collectSource(
     pull: first.pull,
     repository: first.repository,
     defaultBranch: first.branch,
-    base,
+    base: productBase,
     head,
     files,
     callerBytes: caller.bytes,
+    ...(installerMode
+      ? {
+          baseAdvance: {
+            baseSHA: binding.baseSHA,
+            headSHA: execution.targetBaseSHA,
+            comparison: baseComparison,
+            head: base,
+          },
+        }
+      : {}),
   };
-  if (execution.mode === "push") {
+  if (installerMode) {
     assertInstaller(installer, execution.sourceSHA, binding);
     const mechanism = await tree(api, binding.mechanismCommitSHA);
-    assertInstallerPrefix(base, mechanism, binding);
+    assertInstallerPrefix(productBase, mechanism, binding);
     assertCallerAddition(mechanism, head, execution.sourceSHA, binding);
     const [before, after, commits] = await Promise.all([
-      readVerifiedDocument(api, base, execution.targetBaseSHA, LOCK_PATH),
+      readVerifiedDocument(api, productBase, binding.baseSHA, LOCK_PATH),
       readVerifiedDocument(api, mechanism, binding.mechanismCommitSHA, LOCK_PATH),
-      pages(api, `${root}/pulls/${execution.pullRequest}/commits`),
+      pages(api, root + "/pulls/" + execution.pullRequest + "/commits"),
     ]);
     const history = commits.map((value) => {
       const row = mapping(value);
@@ -299,7 +320,7 @@ export async function collectSource(
     assertReviewedLockInstaller({
       baseRevision: TARGET.baseSHA,
       productRevision: TARGET.productSHA,
-      baseTree: treeData(base),
+      baseTree: treeData(productBase),
       productTree: treeData(mechanism),
       prefix: history.slice(0, -1),
       beforeBytes: before.bytes,
