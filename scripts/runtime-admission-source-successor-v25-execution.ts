@@ -38,12 +38,13 @@ import {
 import { requireInstallationBinding } from "./runtime-admission-source-successor-v25-installation.ts";
 import { MIGRATION_TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
-export type Execution = Omit<ProtectedExecutor, "sourceTreeSHA" | "event" | "mode"> &
-  (
-    | { readonly event: "push"; readonly mode: "push" | "canary" | "migration" }
-    | { readonly event: "pull_request_target"; readonly mode: "reusable" }
-    | { readonly event: "workflow_dispatch"; readonly mode: "migration" }
-  );
+type ExecutionFields = Omit<ProtectedExecutor, "sourceTreeSHA" | "event" | "mode">;
+export type Execution =
+  | (ExecutionFields & { readonly event: "push"; readonly mode: "push" })
+  | (ExecutionFields & { readonly event: "push"; readonly mode: "canary" })
+  | (ExecutionFields & { readonly event: "push"; readonly mode: "migration" })
+  | (ExecutionFields & { readonly event: "pull_request_target"; readonly mode: "reusable" })
+  | (ExecutionFields & { readonly event: "workflow_dispatch"; readonly mode: "migration" });
 const root = "repos/" + REPOSITORY;
 const priorSHA = "72fa7a8af02e9ba7904c912f0bbb457254381002",
   priorRef = "governance/runtime-admission-source-successor-v4";
