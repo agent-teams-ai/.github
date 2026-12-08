@@ -3,7 +3,7 @@ name: PR584 Format Diagnostic
 on:
   push:
     branches:
-      - diag/format-pr584-20261208
+      - diag/format-pr584-head-20261208
 permissions:
   contents: read
 jobs:
