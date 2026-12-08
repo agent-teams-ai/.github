@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { ENGINEERING_QUALITY_STANDARD } from "./check-repository-admission.ts";
+import { validateSchema } from "./governance-schema.ts";
 import {
   auditRepositoryBootstrapConfigurations,
   loadRemoteBootstrapSource,
 } from "./repository-bootstrap-observation.ts";
-import { ENGINEERING_QUALITY_STANDARD } from "./check-repository-admission.ts";
 import type { BootstrapRepository } from "./repository-bootstrap-observation.ts";
-import { validateSchema } from "./governance-schema.ts";
 import type { RegistrationScope } from "./repository-registration.ts";
 
 const current: BootstrapRepository = {
@@ -114,7 +114,10 @@ void test("centrally registered full-FMS scope remains mandatory after both cons
 void test("active repositories need local agent navigation before full bootstrap", async () => {
   const older = { ...current, created_at: "2026-01-01T00:00:00Z" };
   const files = new Map<string, string>([
-    ["AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + " before planning or implementation.\n"],
+    [
+      "AGENTS.md",
+      `Read ${ENGINEERING_QUALITY_STANDARD} before planning or implementation.\n`,
+    ],
     ["CLAUDE.md", "@AGENTS.md\n"],
   ]);
   const source = {

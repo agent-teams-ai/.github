@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -97,7 +97,13 @@ async function fixture(): Promise<{ files: Map<string, string>; source: Admissio
         )
       ).replaceAll("CENTRAL_REVISION", IDENTITY_REVISION),
     ],
-    ["AGENTS.md", `Follow ${BOOTSTRAP_GUIDE}\nRead ${ENGINEERING_QUALITY_STANDARD}\n${LIVE_UPDATE_FIRST_ROUTE}\n`],
+    [
+      "AGENTS.md",
+      `Follow ${BOOTSTRAP_GUIDE}
+Read ${ENGINEERING_QUALITY_STANDARD}
+${LIVE_UPDATE_FIRST_ROUTE}
+`,
+    ],
     ["CLAUDE.md", "@AGENTS.md\n"],
     ["README.md", "Read architecture/profile.json\n"],
     ["pnpm-lock.yaml", "lockfileVersion: '9.0'\n"],
