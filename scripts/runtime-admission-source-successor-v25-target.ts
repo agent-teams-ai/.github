@@ -38,60 +38,20 @@ export const MIGRATION_TARGET = Object.freeze({
   headRef: "docs/strict-agent-navigation-bootstrap-20261208",
   baseSHA: "e262b472cac181a8ca76640d56e0b4c0cebe85a5",
   baseTreeSHA: "9e93cc5a8bb0b5843e743b564df3ff2ab64a882d",
-  headSHA: "92b90c82858f5b77926b7147b06dbc44db945a20",
-  headTreeSHA: "bb81681afd38fb4954fb42ce9dfca03977403644",
-  commits: 16,
+  headSHA: "6ca820f1ebd283d0e8d63c73c9eec752454f1545",
+  headTreeSHA: "ffbdd1c773952a6066f040ec5bec41f4c8d36f1c",
+  commits: 27,
   files: [
-    {
-      path: "AGENTS.md",
-      before: "8de922b69dcb2166b1ced1ed33c9a3561022c815",
-      after: "90d9e7fcf9d8a1558c6ac1ca2312cf789e2175fe",
-    },
-    {
-      path: "docs/engineering-quality-standard.md",
-      before: "1ce7cdc0387afdff67f80f46466f7f964dd5e108",
-      after: "9b6bd4580443fd65b10cc513aee8f5b3bd67e6bd",
-    },
-    {
-      path: "docs/repository-admission.md",
-      before: "519a03360cdbdb3ebf6800a63c0c9c3af048d34a",
-      after: "ced74cb0343f917df845e9b7c11fd1db4fb2acfc",
-    },
-    {
-      path: "scripts/check-repository-admission.test.ts",
-      before: "7d3f51062e323c9fc932b63922d82e2089aa79d2",
-      after: "7aded4ebb774759a8cc970e03bcc8413e694d4f6",
-    },
-    {
-      path: "scripts/check-repository-admission.ts",
-      before: "7a411a6982fdf90744a83c2714902aa29d4908fe",
-      after: "889387dbd4ab690bc6e0c8ca7e6572c2337f3370",
-    },
-    {
-      path: "scripts/repository-bootstrap-observation.test.ts",
-      before: "e45ef691f2e0166f5a94c299fdf5d3feed157aed",
-      after: "e1aa3cd9e86634b042aac6eca495381c66012cb2",
-    },
-    {
-      path: "templates/agent-teams-repository/CLAUDE.md",
-      before: "43c994c2d3617f947bcb5adf1933e21dabe46bb5",
-      after: null,
-    },
-    {
-      path: "templates/agent-teams-repository/README.md",
-      before: "face0b40726239ac5d26fc776785021fbef70495",
-      after: "c67d8c5d0baa8a54194071d0a436669657f372f4",
-    },
-    {
-      path: "templates/agent-teams-repository/README.template.md",
-      before: "0e43da8e61efdb9644b5dfd7827179b99b05f9f4",
-      after: "c1c6cd0696baabb6d363318b4ec418b6c94501a0",
-    },
-    {
-      path: "templates/agent-teams-repository/docs/README.template.md",
-      before: "274354960c727110ef62116c89c419274c5b7823",
-      after: "3a69a8ed6274c1d78f3f29d8159fe02488f94845",
-    },
+    { path: "AGENTS.md", before: "8de922b69dcb2166b1ced1ed33c9a3561022c815", after: "90d9e7fcf9d8a1558c6ac1ca2312cf789e2175fe" },
+    { path: "docs/engineering-quality-standard.md", before: "1ce7cdc0387afdff67f80f46466f7f964dd5e108", after: "9b6bd4580443fd65b10cc513aee8f5b3bd67e6bd" },
+    { path: "docs/repository-admission.md", before: "519a03360cdbdb3ebf6800a63c0c9c3af048d34a", after: "adbdbc7bdd37b510a7f2526c84a1ce67a88f26ea" },
+    { path: "scripts/check-repository-admission.test.ts", before: "7d3f51062e323c9fc932b63922d82e2089aa79d2", after: "8f2d0e301733c012fe1a0faa0ef0383c2a4b3ce1" },
+    { path: "scripts/check-repository-admission.ts", before: "7a411a6982fdf90744a83c2714902aa29d4908fe", after: "8edc7e8a04173a2199257a8a39ba9ba49d502ce2" },
+    { path: "scripts/repository-bootstrap-observation.test.ts", before: "e45ef691f2e0166f5a94c299fdf5d3feed157aed", after: "c94e93203e0b545931d60fdfd11a795f459cd32f" },
+    { path: "templates/agent-teams-repository/CLAUDE.md", before: "43c994c2d3617f947bcb5adf1933e21dabe46bb5", after: null },
+    { path: "templates/agent-teams-repository/README.md", before: "face0b40726239ac5d26fc776785021fbef70495", after: "6d64f904a657ef3a81d7554be9fd3672a5a16676" },
+    { path: "templates/agent-teams-repository/README.template.md", before: "0e43da8e61efdb9644b5dfd7827179b99b05f9f4", after: "c1c6cd0696baabb6d363318b4ec418b6c94501a0" },
+    { path: "templates/agent-teams-repository/docs/README.template.md", before: "274354960c727110ef62116c89c419274c5b7823", after: "3a69a8ed6274c1d78f3f29d8159fe02488f94845" },
   ],
 });
 export function assertAdmissionMigration(input: {
