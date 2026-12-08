@@ -1,3 +1,4 @@
+# Requalification trigger for the updated V25 source candidate.
 # Preparation checks only; this workflow grants no source admission or required status.
 name: Runtime Admission V25 Full Preparation
 
