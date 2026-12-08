@@ -83,7 +83,7 @@ export function assertAdmissionMigration(input: {
   const changed = [...new Set([...before.keys(), ...after.keys()])].filter(
     (path) => before.get(path)?.sha !== after.get(path)?.sha,
   );
-  assert.deepEqual(changed.toSorted(), MIGRATION_TARGET.files.map((file) => file.path).toSorted());
+  assert.deepEqual(changed.toSorted((left, right) => left.localeCompare(right)), MIGRATION_TARGET.files.map((file) => file.path).toSorted((left, right) => left.localeCompare(right)));
   for (const file of MIGRATION_TARGET.files) {
     assert.equal(before.get(file.path)?.sha ?? null, file.before);
     assert.equal(after.get(file.path)?.sha ?? null, file.after);
