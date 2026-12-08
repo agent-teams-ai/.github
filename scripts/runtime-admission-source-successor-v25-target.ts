@@ -13,32 +13,18 @@ export const TARGET = Object.freeze({
   pullRequest: 581,
   pullId: 5700278328,
   headRef: "fix/renovate-validation-transitive-updates-20261207",
-  baseSHA: "2252657626bd4385533fdc14524c4ac0b85e60b5",
-  baseTreeSHA: "8554541fe8d65e25a66e95689918dc0587ed57cc",
-  productSHA: "8506291636fa49e1dd4a31b893276eba61d7e0f1",
-  productTreeSHA: "ab04e92afde18a2d40d8101d19a86d736d32c36d",
+  baseSHA: "e262b472cac181a8ca76640d56e0b4c0cebe85a5",
+  baseTreeSHA: "9e93cc5a8bb0b5843e743b564df3ff2ab64a882d",
+  productSHA: "6222f8b57283b89eca1b62bc76272ff2e6d0aeb0",
+  productTreeSHA: "0411d532751716b3a11b6f7231e0c8a43c7f620c",
   predecessorSHA: "3ded011a2f191694b9ad8bb817ce632420d40ef5",
   predecessorLock: 28868135,
   before: Object.freeze({ sha: "822e84110f87b46576f72fce566469b94f989603", size: 174427 }),
   after: Object.freeze({ sha: "864824ea8b34da9b9dac256bb1a0c7406d9fb678", size: 173894 }),
   prefix: Object.freeze([
     Object.freeze({
-      sha: "27d78368e444d695d8b7c0bb5e7bbb2603bf97f8",
-      parents: Object.freeze(["2e4fda13bc0ae104e18477c390a392af3402bdb0"]),
-    }),
-    Object.freeze({
-      sha: "dfb0c39cf28b732e07e79023015be3dd18382d85",
-      parents: Object.freeze([
-        "27d78368e444d695d8b7c0bb5e7bbb2603bf97f8",
-        "22789b7c8b806987862bb77a35e339d1df0502a7",
-      ]),
-    }),
-    Object.freeze({
-      sha: "8506291636fa49e1dd4a31b893276eba61d7e0f1",
-      parents: Object.freeze([
-        "dfb0c39cf28b732e07e79023015be3dd18382d85",
-        "2252657626bd4385533fdc14524c4ac0b85e60b5",
-      ]),
+      sha: "6222f8b57283b89eca1b62bc76272ff2e6d0aeb0",
+      parents: Object.freeze(["e262b472cac181a8ca76640d56e0b4c0cebe85a5"]),
     }),
   ]),
 });
@@ -217,33 +203,33 @@ export const INSTALLATION_BINDING: InstallationBinding = {
 export const SOURCE_COVERAGE_IMAGES = [
   {
     path: "docs/engineering-quality-profile.json",
-    blob: "209579cacd05f6aab0f2071950847ff3916532b8",
-    size: 9863,
+    blob: "df5b9a5e0a1076c6921b1231d853822d28ffa9bd",
+    size: 3554,
   },
   {
     path: "scripts/check-quality-scope.mjs",
-    blob: "ae60b6429fd6d8dc08692308636ae8b44e041181",
-    size: 48640,
+    blob: "3dfc9aad805f95f9a521c0891ae5da12acbb8c20",
+    size: 32231,
   },
   {
     path: "scripts/check-quality-scope.test.mjs",
-    blob: "4e5064de58f3f487a44bf6aaa172815bf3cac3be",
-    size: 39903,
+    blob: "b961fccc920144d0933aa142b743dc27746768f1",
+    size: 33661,
   },
   {
     path: "scripts/read-docs-portable-authority-r322.test.mjs",
-    blob: "918fefad08836385b9ad17e668bd683eb4325bea",
-    size: 42704,
+    blob: "2145bb29bea9f2d9c8ed1e71ded2631d62e63bb3",
+    size: 37055,
   },
   {
     path: "toolchain.config.json",
-    blob: "805958c6b0ad6c03d2a053c717bc139f69a515e0",
-    size: 24413,
+    blob: "36c055c96320febf19fbbb8505bbe498f2a8a823",
+    size: 9758,
   },
   {
     path: "tsconfig.tooling.json",
-    blob: "280ff946924c29230819ff6a84307e363ad960f0",
-    size: 7757,
+    blob: "68f35dc590e0d97eaaad339ba9b0f3c76a341d29",
+    size: 2035,
   },
 ] as const;
 export const PREINSTALL_CONTROLS = [
@@ -252,12 +238,12 @@ export const PREINSTALL_CONTROLS = [
     path: "README.md",
     suffix: "\n<!-- Source25 preinstallation positive control. -->\n",
     before: {
-      blob: "20d607cd03a41f1010393f37bdec02c6da3ffea0",
-      size: 9199,
+      blob: "26a681f9956a37b19198f5a0b594ce045a553293",
+      size: 9396,
     },
     after: {
-      blob: "057d51e54cc6acac2027ed267df87f183699f277",
-      size: 9252,
+      blob: "be1aab956eb71861a4ca561ef79c6b7dc4fd0ddb",
+      size: 9449,
     },
   },
   {
