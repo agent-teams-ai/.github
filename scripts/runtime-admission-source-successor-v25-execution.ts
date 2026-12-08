@@ -36,8 +36,12 @@ import {
   assertPreservedSource24Protection,
 } from "./runtime-admission-source-successor-v25.ts";
 import { requireInstallationBinding } from "./runtime-admission-source-successor-v25-installation.ts";
+import { MIGRATION_TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
-export type Execution = Omit<ProtectedExecutor, "sourceTreeSHA">;
+export type Execution = Omit<ProtectedExecutor, "sourceTreeSHA" | "event" | "mode"> & {
+  readonly event: ProtectedExecutor["event"] | "workflow_dispatch";
+  readonly mode: ProtectedExecutor["mode"] | "migration";
+};
 const root = "repos/" + REPOSITORY;
 const priorSHA = "72fa7a8af02e9ba7904c912f0bbb457254381002",
   priorRef = "governance/runtime-admission-source-successor-v4";
@@ -80,6 +84,33 @@ export async function executionFromEnvironment(
     callerWorkflowSHA,
     callerWorkflowRef: String(env.GITHUB_WORKFLOW_REF),
   };
+  if (env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+    assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
+    assert.equal(env.GITHUB_REF, SOURCE_REF);
+    assert.equal(env.GITHUB_SHA, sourceSHA);
+    assert.equal(callerWorkflowSHA, sourceSHA);
+    assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
+    const pull = mapping(await api.get(`${root}/pulls/${MIGRATION_TARGET.pullRequest}`));
+    targetPullSnapshot(pull, false);
+    owner(pull.user);
+    assert.ok(
+      pull.number === MIGRATION_TARGET.pullRequest &&
+        pull.id === MIGRATION_TARGET.pullId &&
+        mapping(pull.base).sha === MIGRATION_TARGET.baseSHA &&
+        mapping(pull.head).sha === MIGRATION_TARGET.headSHA &&
+        mapping(pull.head).ref === MIGRATION_TARGET.headRef &&
+        pull.draft === false,
+      "Manual migration qualification is bound to the exact owner-reviewed PR",
+    );
+    return {
+      ...common,
+      mode: "migration",
+      event: "workflow_dispatch",
+      pullRequest: MIGRATION_TARGET.pullRequest,
+      targetBaseSHA: gitSHA(mapping(pull.base).sha),
+      targetHeadSHA: gitSHA(mapping(pull.head).sha),
+    };
+  }
   if (env.GITHUB_EVENT_NAME === "pull_request_target") {
     const pull = mapping(event.pull_request);
     targetPullSnapshot(pull, false);
