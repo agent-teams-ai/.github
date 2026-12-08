@@ -44,11 +44,6 @@ jobs:
         run: pnpm --dir tools/renovate-validation install --frozen-lockfile --ignore-scripts
       - name: Build the allowed native validator dependency with managed Node 24
         run: pnpm --dir tools/renovate-validation run build:native
-      # PR584 fixes the currently failing main TypeScript baseline. Merge its exact
-      # owner-reviewed head only in this disposable qualification checkout; the source
-      # branch and target PR remain unchanged.
-      - name: Prepare the exact admission migration qualification tree
-        run: node scripts/runtime-admission-source-successor-v25-tests.ts --prepare-migration
       # The complete route runs strict compilation, lint, the V25 tests and their
       # dedicated strict project, plus the current and frozen native suites.
       - name: Run the complete preparation quality and native suite

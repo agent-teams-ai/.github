@@ -76,11 +76,7 @@ jobs:
           SOURCE_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
         run: node scripts/runtime-admission-source-successor-v25-provider.ts qualify
-      # The exact reviewed migration repairs the current main typecheck baseline.
-      # It is merged only in this disposable qualify job after source/authority binding.
-      - name: Prepare the exact admission migration qualification tree
-        run: node scripts/runtime-admission-source-successor-v25-tests.ts --prepare-migration
-      - name: Run the full pinned central quality suite on the migration candidate
+      - name: Run the full pinned central quality suite
         run: node scripts/runtime-admission-source-successor-v25-tests.ts
 
   source:

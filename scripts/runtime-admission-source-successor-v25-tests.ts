@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -24,7 +23,6 @@ import {
   FROZEN_PREDECESSOR_IMAGES,
   FROZEN_V24_SHA,
 } from "./runtime-admission-source-successor-v25.ts";
-import { MIGRATION_TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 import {
   createFrozenV19TestCheckout,
   FROZEN_V19_TEST,
@@ -301,63 +299,6 @@ export async function runSource25Tests(): Promise<void> {
     "Every complete current/retained governance partition must pass",
   );
 }
-export function prepareMigrationQualificationCheckout(): void {
-  const git = (...args: string[]) =>
-    execFileSync("git", args, {
-      cwd: repository,
-      encoding: "utf8",
-      maxBuffer: 16 * 1024 * 1024,
-    });
-  assert.equal(
-    git("status", "--porcelain").trim(),
-    "",
-    "Migration qualification starts from a clean disposable source checkout",
-  );
-  git("config", "user.name", "Source25 qualification");
-  git("config", "user.email", "source25-qualification@users.noreply.github.com");
-  execFileSync("git", ["fetch", "--no-tags", "origin", MIGRATION_TARGET.baseSHA], {
-    cwd: repository,
-    stdio: "inherit",
-  });
-  const main = git("rev-parse", "FETCH_HEAD").trim();
-  assert.equal(main, MIGRATION_TARGET.baseSHA, "Fetched main differs from the pinned migration base");
-  assert.equal(
-    git("merge-base", "HEAD", main).trim(),
-    MIGRATION_TARGET.mergeBaseSHA,
-    "Protected V24 source and migration main have unexpected ancestry",
-  );
-  execFileSync("git", ["merge", "--no-ff", "--no-edit", "-X", "theirs", main], {
-    cwd: repository,
-    stdio: "inherit",
-  });
-  assert.equal(git("rev-parse", "HEAD^2").trim(), MIGRATION_TARGET.baseSHA);
-  assert.equal(
-    git("merge-base", "HEAD", MIGRATION_TARGET.headSHA).trim(),
-    MIGRATION_TARGET.baseSHA,
-    "Migration PR no longer descends from the merged main base",
-  );
-  execFileSync("git", ["fetch", "--no-tags", "origin", MIGRATION_TARGET.headSHA], {
-    cwd: repository,
-    stdio: "inherit",
-  });
-  const fetched = git("rev-parse", "FETCH_HEAD").trim();
-  assert.equal(fetched, MIGRATION_TARGET.headSHA, "Fetched migration head differs from the pinned owner target");
-  execFileSync("git", ["merge", "--no-commit", "--no-ff", fetched], {
-    cwd: repository,
-    stdio: "inherit",
-  });
-  assert.equal(git("diff", "--name-only", "--diff-filter=U").trim(), "", "Migration overlay has conflicts");
-  const staged = git("diff", "--cached", "--name-only")
-    .trim()
-    .split("\n")
-    .filter(Boolean)
-    .toSorted((left, right) => left.localeCompare(right));
-  const expected = MIGRATION_TARGET.files
-    .map((file) => file.path)
-    .toSorted((left, right) => left.localeCompare(right));
-  assert.deepEqual(staged, expected, "Ephemeral qualification overlay must contain only the pinned migration PR");
-}
-
 export async function runSource25FullChecks(): Promise<void> {
   assertFullCheckRecipe(
     JSON.parse(await readFile(join(repository, "package.json"), "utf8")) as unknown,
@@ -386,13 +327,8 @@ export async function runSource25FullChecks(): Promise<void> {
   await runSource25Tests();
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (process.argv[2] === "--prepare-migration") {
-    assert.equal(process.argv.length, 3);
-    prepareMigrationQualificationCheckout();
-  } else {
-    assert.equal(process.argv.length, 2);
-    await runSource25FullChecks();
-  }
+  assert.equal(process.argv.length, 2);
+  await runSource25FullChecks();
 }
 
 export {
