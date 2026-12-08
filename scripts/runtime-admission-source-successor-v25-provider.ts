@@ -11,6 +11,7 @@ import {
   type CompleteTree,
   type GitHubReadApi,
   type GitHubStatusApi,
+  type ProtectedExecutor,
 } from "./runtime-admission-source-successor-v4.ts";
 import {
   mapping,
@@ -472,9 +473,9 @@ export async function verifySourceDecision(
   return { result, digest, recheck };
 }
 async function assertBoundCurrentJobs(api: GitHubReadApi, bound: CollectedSource): Promise<void> {
-  const executor =
+  const executor: ProtectedExecutor =
     bound.execution.mode === "migration"
-      ? { ...bound.execution, mode: "push" as const, event: "push" as const }
+      ? { ...bound.execution, mode: "push", event: "push" }
       : bound.execution;
   await assertCurrentSuccessfulJobs(api, executor);
 }
