@@ -397,7 +397,7 @@ export const SOURCE_COVERAGE_IMAGES = [
   },
   {
     path: "scripts/read-docs-portable-authority-r322.test.mjs",
-    blob: "eacecbdbdf888d34f760674eed9113a90f200497",
+    blob: "035e67ae06fedd7c87b6a0a98f2dbf8e1e2f8080",
     size: 43174,
   },
   {
