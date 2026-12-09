@@ -39,6 +39,8 @@ jobs:
         run: pnpm --dir tools/renovate-validation install --frozen-lockfile --ignore-scripts
       - name: Build the native Renovate validator on Node 24
         run: pnpm --dir tools/renovate-validation run build:native
+      - name: Install root quality tooling used by the Renovate validator
+        run: pnpm install --frozen-lockfile
       - name: Run Renovate validation
         run: pnpm --dir tools/renovate-validation run validate
       - name: Commit the lockfile refresh
