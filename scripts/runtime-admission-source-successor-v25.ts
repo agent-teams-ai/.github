@@ -48,7 +48,7 @@ export {
 } from "./runtime-admission-source-successor-v25-authority.ts";
 import { CALLER_PATH, LOCK_PATH, TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 export const FROZEN_V24_SHA = TARGET.predecessorSHA;
-export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v25.yml";
+export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v26.yml";
 export const CALLER_WORKFLOW = CALLER_PATH;
 export const CANARY_WORKFLOW = ".github/workflows/runtime-admission-source-v25-canary.yml";
 export const CANARY_REFS = Object.freeze([
@@ -72,7 +72,7 @@ export const SOURCE_INPUTS = Object.freeze([
   "scripts/runtime-admission-source-successor-v25-tests.ts",
   "scripts/runtime-admission-source-successor-v25-transport.ts",
   "scripts/runtime-admission-source-successor-v25.ts",
-  ".github/workflows/runtime-admission-source-successor-v25.yml",
+  ".github/workflows/runtime-admission-source-successor-v26.yml",
   ".github/workflows/runtime-admission-source-successor-v25-full-preparation.yml",
   "tsconfig.runtime-admission-source-successor-v25.json",
 ]);

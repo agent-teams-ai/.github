@@ -219,7 +219,7 @@ export function assertReviewedLockProduct(input: ReviewedLockProduct): void {
   assertImage(product, TARGET.after, input.afterBytes);
 }
 
-export const CALLER_PATH = ".github/workflows/runtime-admission-source-successor-v25-caller.yml";
+export const CALLER_PATH = ".github/workflows/runtime-admission-source-successor-v26-caller.yml";
 
 /** Same inputless caller contract as the retained source-installation owners. */
 export function callerWorkflowBytes(sourceSHA: string): Buffer {
@@ -245,7 +245,7 @@ export function callerWorkflowBytes(sourceSHA: string): Buffer {
           source: {
             uses:
               TARGET.repository +
-              "/.github/workflows/runtime-admission-source-successor-v25.yml@" +
+              "/.github/workflows/runtime-admission-source-successor-v26.yml@" +
               sourceSHA,
             permissions,
           },
