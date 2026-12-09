@@ -172,7 +172,7 @@ export async function executionFromEnvironment(
     assert.ok(
       pull.number === TARGET.pullRequest &&
         pull.id === TARGET.pullId &&
-        mapping(pull.base).sha === TARGET.baseSHA &&
+        mapping(pull.base).ref === "main" &&
         mapping(pull.head).ref === TARGET.headRef &&
         pull.draft === false,
       "Installer push is bound to the exact owner-reviewed PR",

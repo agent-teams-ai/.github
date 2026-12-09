@@ -346,6 +346,27 @@ void test("installer qualification push binds the exact PR without trusting a ca
   assert.equal(execution.pullRequest, binding.pullRequest);
   assert.equal(execution.targetBaseSHA, binding.baseSHA);
   assert.equal(execution.targetHeadSHA, headSHA);
+
+  // The reviewed migration may be merged before the installer is published.
+  // Execution binds the actual current main SHA; assertInstaller later proves
+  // that this advance contains only the exact migration/caller images.
+  const advancedBaseSHA = "d".repeat(40);
+  const advancedPull = structuredClone(value.pull);
+  mapping(advancedPull.base).sha = advancedBaseSHA;
+  const advancedApi = {
+    get: async (path: string): Promise<unknown> => {
+      assert.equal(path, `repos/${REPOSITORY}/pulls/${binding.pullRequest}`);
+      return advancedPull;
+    },
+  };
+  const advanced = await executionFromEnvironment(advancedApi, env, {
+    repository: { id: REPOSITORY_ID, full_name: REPOSITORY },
+    deleted: false,
+    after: sourceSHA,
+    ref: INSTALLER_REF,
+  });
+  assert.equal(advanced.targetBaseSHA, advancedBaseSHA);
+  assert.equal(advanced.targetHeadSHA, headSHA);
 });
 
 void test("provider binds the exact reviewed product prefix, original native evidence and every frozen source", async () => {
