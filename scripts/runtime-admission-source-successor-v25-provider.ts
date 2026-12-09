@@ -15,7 +15,6 @@ import {
 } from "./runtime-admission-source-successor-v4.ts";
 import {
   mapping,
-  array,
   treeData,
   inputData,
   blobData,
@@ -34,15 +33,8 @@ import {
 } from "./runtime-admission-source-successor-v25.ts";
 import {
   assertCallerWorkflow,
-  assertCallerAddition,
-  assertInstallerCommitChain,
-  assertInstallerPrefix,
-  assertInstaller,
   assertNativeWorkflowImage,
   assertFiniteOwnerImage,
-  requireInstallationBinding,
-  assertInstallerSourceImages,
-  assertPreinstallControl,
   type InstallationSnapshot,
 } from "./runtime-admission-source-successor-v25-installation.ts";
 import {
@@ -65,18 +57,13 @@ import {
   tree,
   type Execution,
 } from "./runtime-admission-source-successor-v25-execution.ts";
-import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
 export { createProvider, executionFromEnvironment };
-import { checkOrdinarySource as checkFrozenSource24 } from "./runtime-admission-source-successor-v24.ts";
+import { assertQualifiedSourceInstallation } from "./runtime-admission-source-installation.ts";
 import {
-  assertReviewedLockInstaller,
-  assertAdmissionMigration,
-  MIGRATION_TARGET,
-  INSTALLER_PREFIX,
-  LOCK_PATH,
-  WORKSPACE_PATH,
-  TARGET,
-} from "./runtime-admission-source-successor-v25-target.ts";
+  RENOVATE_DEPENDENCY_PATHS,
+  isRenovateDependencyChange,
+} from "./runtime-admission-renovate-dependencies.ts";
+import { verifyRenovateEvidence } from "./runtime-admission-renovate-evidence.ts";
 const root = "repos/" + REPOSITORY;
 export interface CollectedSource {
   readonly execution: Execution & { readonly sourceTreeSHA: string };
@@ -85,7 +72,6 @@ export interface CollectedSource {
   readonly installer: InstallationSnapshot;
   readonly baseManifest: Buffer;
   readonly baseLock: Buffer;
-  readonly binding: InstallationBinding;
   readonly semanticAuthority: unknown;
   readonly observations: {
     readonly initialPRUpdatedAt: unknown;
@@ -99,11 +85,7 @@ interface LiveCapture {
   readonly readLive: () => Promise<string>;
   readonly latest: () => unknown;
 }
-async function collectLive(
-  api: GitHubReadApi,
-  execution: Execution,
-  binding: InstallationBinding,
-): Promise<LiveCapture> {
+async function collectLive(api: GitHubReadApi, execution: Execution): Promise<LiveCapture> {
   let first:
     | { pull: unknown; repository: unknown; branch: unknown; authority: unknown }
     | undefined;
@@ -134,31 +116,14 @@ async function collectLive(
       "Current protected main moved",
     );
     assertMainProtection(main, identity, "public_read");
-    if (execution.mode === "push") {
+    if (execution.mode !== "reusable") {
       owner(pull.user);
-      assert.ok(
-        pull.number === binding.pullRequest &&
-          pull.id === binding.pullId &&
-          head.ref === binding.headRef &&
-          pull.draft === false,
-      );
-    } else if (execution.mode === "canary") {
-      owner(pull.user);
-      assert.equal(pull.draft, false);
+      assert.equal(pull.draft, false, "Source installation or canary must be ready for review");
+    }
+    if (execution.mode === "canary") {
       assert.equal(
         execution.callerWorkflowRef,
         `${REPOSITORY}/${CANARY_WORKFLOW}@refs/heads/${String(head.ref)}`,
-      );
-    } else if (execution.mode === "migration") {
-      owner(pull.user);
-      assert.ok(
-        pull.number === MIGRATION_TARGET.pullRequest &&
-          pull.id === MIGRATION_TARGET.pullId &&
-          pull.draft === false &&
-          head.ref === MIGRATION_TARGET.headRef &&
-          base.sha === MIGRATION_TARGET.baseSHA &&
-          head.sha === MIGRATION_TARGET.headSHA,
-        "Live migration PR differs from the exact reviewed admission migration",
       );
     }
     const [commits, pulls] = await Promise.all([
@@ -166,17 +131,6 @@ async function collectLive(
       pages(api, `${root}/pulls?state=open&base=main`),
     ]);
     const commitIdentity = assertCommitIdentity(pull, commits, pulls);
-    if (
-      execution.mode === "push" ||
-      (execution.mode === "reusable" && execution.pullRequest === binding.pullRequest)
-    ) {
-      assertInstallerCommitChain(
-        commits,
-        execution.targetBaseSHA,
-        execution.targetHeadSHA,
-        binding,
-      );
-    }
     latestPRUpdatedAt = pull.updated_at;
     first ??= {
       pull: pullRaw,
@@ -206,9 +160,7 @@ async function collectLive(
 export async function collectSource(
   api: GitHubReadApi,
   execution: Execution,
-  provided?: InstallationBinding,
 ): Promise<CollectedSource> {
-  const binding = requireInstallationBinding(provided);
   assert.ok(
     execution.repository === REPOSITORY &&
       execution.sourceRef === SOURCE_REF &&
@@ -216,9 +168,8 @@ export async function collectSource(
   );
   const sourceTree = await tree(api, execution.sourceSHA);
   assertPreservedSourceInputs(sourceTree);
-  assertInstallerSourceImages(sourceTree, binding);
   const initialSource = await sourceSnapshot(api, execution);
-  const liveCapture = await collectLive(api, execution, binding),
+  const liveCapture = await collectLive(api, execution),
     first = liveCapture.first,
     initialLive = liveCapture.snapshot;
   const [base, head, files] = await Promise.all([
@@ -226,21 +177,10 @@ export async function collectSource(
     tree(api, execution.targetHeadSHA),
     pages(api, root + "/pulls/" + execution.pullRequest + "/files"),
   ]);
-  const installerMode =
-    execution.pullRequest === binding.pullRequest &&
-    (execution.mode === "push" || execution.mode === "reusable");
-  const [productBase, baseComparison] = installerMode
-    ? await Promise.all([
-        tree(api, binding.baseSHA),
-        api.get(root + "/compare/" + binding.baseSHA + "..." + execution.targetBaseSHA),
-      ])
-    : [base, undefined];
   assert.equal(files.length, mapping(first.pull).changed_files);
   assertNativeWorkflowImage(base);
-  assertNativeWorkflowImage(productBase);
   assertNativeWorkflowImage(sourceTree);
   assertFiniteOwnerImage(base);
-  assertFiniteOwnerImage(productBase);
   assertFiniteOwnerImage(sourceTree);
   // The native publisher and finite transition owner are unchanged Source22 images.
   await Promise.all([
@@ -262,17 +202,13 @@ export async function collectSource(
   const callerPath = execution.mode === "canary" ? CANARY_WORKFLOW : CALLER_WORKFLOW,
     callerTree = execution.mode === "reusable" ? base : head;
   const [caller, baseManifest, baseLock, headManifest, headLock] = await Promise.all([
-    execution.mode === "migration"
-      ? Promise.resolve(null)
-      : readVerifiedDocument(api, callerTree, callerTree.revision!, callerPath),
+    readVerifiedDocument(api, callerTree, callerTree.revision!, callerPath),
     readVerifiedDocument(api, base, execution.targetBaseSHA, "package.json"),
     readVerifiedDocument(api, base, execution.targetBaseSHA, "pnpm-lock.yaml"),
     readVerifiedDocument(api, head, execution.targetHeadSHA, "package.json"),
     readVerifiedDocument(api, head, execution.targetHeadSHA, "pnpm-lock.yaml"),
   ]);
-  if (caller !== null) {
-    assertCallerWorkflow(caller.bytes, execution.sourceSHA, execution.mode === "canary");
-  }
+  assertCallerWorkflow(caller.bytes, execution.sourceSHA, execution.mode === "canary");
   const live = {
     state: "open",
     pullRequest: execution.pullRequest,
@@ -300,71 +236,46 @@ export async function collectSource(
       "package.json": blobData(headManifest.bytes, headManifest.blob),
       "pnpm-lock.yaml": blobData(headLock.bytes, headLock.blob),
     },
-    installationData: caller === null ? {} : { [callerPath]: blobData(caller.bytes, caller.blob) },
+    installationData: { [callerPath]: blobData(caller.bytes, caller.blob) },
     live,
   };
   const installer: InstallationSnapshot = {
     pull: first.pull,
     repository: first.repository,
     defaultBranch: first.branch,
-    base: productBase,
+    base,
     head,
     files,
-    callerBytes: caller?.bytes ?? Buffer.alloc(0),
-    ...(installerMode
-      ? {
-          baseAdvance: {
-            baseSHA: binding.baseSHA,
-            headSHA: execution.targetBaseSHA,
-            comparison: baseComparison,
-            head: base,
-          },
-        }
-      : {}),
+    callerBytes: caller.bytes,
   };
-  if (installerMode) {
-    assert.ok(caller !== null, "Reviewed installer requires the authenticated caller workflow");
-    assertInstaller(installer, execution.sourceSHA, binding);
-    const mechanism = await tree(api, binding.mechanismCommitSHA);
-    assertInstallerPrefix(productBase, mechanism, binding);
-    const [before, after, workspaceBefore, workspaceAfter, commits] = await Promise.all([
-      readVerifiedDocument(api, productBase, binding.baseSHA, LOCK_PATH),
-      readVerifiedDocument(api, mechanism, binding.mechanismCommitSHA, LOCK_PATH),
-      readVerifiedDocument(api, productBase, binding.baseSHA, WORKSPACE_PATH),
-      readVerifiedDocument(api, mechanism, binding.mechanismCommitSHA, WORKSPACE_PATH),
-      pages(api, root + "/pulls/" + execution.pullRequest + "/commits"),
-    ]);
-    const finalSHA = assertInstallerCommitChain(
-      commits,
-      execution.targetBaseSHA,
-      execution.targetHeadSHA,
-      binding,
+  if (execution.mode === "push") {
+    assertQualifiedSourceInstallation(
+      { source: sourceTree, base, head, files, callerBytes: caller.bytes },
+      execution.sourceSHA,
     );
-    const final = finalSHA === execution.targetHeadSHA ? head : await tree(api, finalSHA);
-    assertCallerAddition(mechanism, final, execution.sourceSHA, binding);
-    const history = commits.slice(0, INSTALLER_PREFIX.length + 1).map((value) => {
-      const row = mapping(value);
-      return {
-        sha: gitSHA(row.sha),
-        parents: array(row.parents).map((parent) => gitSHA(mapping(parent).sha)),
-      };
-    });
-    assertReviewedLockInstaller({
-      baseRevision: TARGET.baseSHA,
-      productRevision: TARGET.productSHA,
-      baseTree: treeData(productBase),
-      productTree: treeData(mechanism),
-      prefix: history.slice(0, binding.prefix.length),
-      beforeBytes: before.bytes,
-      afterBytes: after.bytes,
-      workspaceBeforeBytes: workspaceBefore.bytes,
-      workspaceAfterBytes: workspaceAfter.bytes,
-      finalRevision: finalSHA,
-      finalTreeSHA: final.sha,
-      finalTree: treeData(final),
-      commits: history,
-      sourceSHA: execution.sourceSHA,
-      callerBytes: caller.bytes,
+  }
+  if (isRenovateDependencyChange(evidence)) {
+    Object.assign(evidence, {
+      renovateData: Object.fromEntries(
+        await Promise.all(
+          (
+            [
+              ["base", base],
+              ["head", head],
+            ] as const
+          ).map(async ([side, image]) => [
+            side,
+            Object.fromEntries(
+              await Promise.all(
+                RENOVATE_DEPENDENCY_PATHS.map(async (path) => {
+                  const document = await readVerifiedDocument(api, image, image.revision!, path);
+                  return [path, blobData(document.bytes, document.blob)];
+                }),
+              ),
+            ),
+          ]),
+        ),
+      ),
     });
   }
   const recheck = async (): Promise<void> => {
@@ -383,7 +294,6 @@ export async function collectSource(
     installer,
     baseManifest: baseManifest.bytes,
     baseLock: baseLock.bytes,
-    binding,
     semanticAuthority: { source: JSON.parse(initialSource) as unknown, current: first.authority },
     observations: {
       initialPRUpdatedAt: mapping(first.pull).updated_at,
@@ -423,56 +333,45 @@ export async function verifySourceDecision(
     headSHA: gitSHA(head.sha),
     headRef: String(head.ref),
   };
-  let native: NativeEvidenceWitness;
-  if (
-    bound.execution.pullRequest === bound.binding.pullRequest &&
-    (bound.execution.mode === "push" || bound.execution.mode === "reusable")
-  ) {
-    assertInstaller(bound.installer, bound.execution.sourceSHA, bound.binding);
-    native = await verifyNativeEvidence(api, target, wait);
-    result = "exact-reviewed-installer-with-original-native-evidence";
-  } else if (bound.execution.pullRequest === MIGRATION_TARGET.pullRequest) {
-    assertAdmissionMigration({
-      pull: bound.installer.pull,
-      baseTree: treeData(bound.installer.base),
-      headTree: treeData(bound.installer.head),
-      files: bound.installer.files,
-    });
-    native = await verifyNativeEvidence(api, target, wait);
-    result = "exact-reviewed-admission-bootstrap-migration";
+  let resultPromise: Promise<string>;
+  if (bound.execution.mode === "push") {
+    assertQualifiedSourceInstallation(
+      { source: bound.sourceTree, ...bound.installer },
+      bound.execution.sourceSHA,
+    );
+    resultPromise = Promise.resolve("qualified-source-installation");
   } else {
-    const preinstall =
-      bound.execution.mode === "canary" && bound.execution.targetBaseSHA === bound.binding.baseSHA;
-    if (preinstall) {
-      assertPreinstallControl(bound.execution, bound.installer);
-    }
-    const ordinary = preinstall ? checkFrozenSource24 : checkOrdinarySource;
-    const owners = await Promise.allSettled([
-      ordinary(bound.evidence, bound.baseManifest, bound.baseLock, bound.execution.sourceSHA),
-      verifyNativeEvidence(api, target, wait),
-    ] as const);
-    if (owners[0].status !== "fulfilled" || owners[1].status !== "fulfilled") {
-      const failed = owners.flatMap((ownerResult, index) =>
-        ownerResult.status === "rejected"
-          ? [
-              {
-                owner: index === 0 ? "runtime-v24" : "native-evidence",
-                cause: ownerResult.reason as unknown,
-              },
-            ]
-          : [],
-      );
-      throw new AggregateError(
-        failed.map((ownerResult) => ownerResult.cause),
-        `Retained source owners refused: ${failed.map((ownerResult) => ownerResult.owner).join(", ")}`,
-      );
-    }
-    result = owners[0].value;
-    native = owners[1].value;
+    resultPromise = checkOrdinarySource(
+      bound.evidence,
+      bound.baseManifest,
+      bound.baseLock,
+      bound.execution.sourceSHA,
+    );
   }
+  const owners = await Promise.allSettled([
+    resultPromise,
+    verifyNativeEvidence(api, target, wait),
+  ] as const);
+  if (owners[0].status !== "fulfilled" || owners[1].status !== "fulfilled") {
+    throw new AggregateError(
+      owners.flatMap((value) => (value.status === "rejected" ? [value.reason as unknown] : [])),
+      "Runtime policy or genuine native evidence refused",
+    );
+  }
+  result = owners[0].value;
+  const native = owners[1].value;
+  const renovate: NativeEvidenceWitness | undefined =
+    result === "renovate-dependencies"
+      ? await verifyRenovateEvidence(
+          api,
+          { ...target, qualifiedSourceSHA: bound.execution.sourceSHA },
+          wait,
+        )
+      : undefined;
   const recheck = async (): Promise<void> => {
     await bound.recheck();
     await native.recheck();
+    await renovate?.recheck();
   };
   await recheck();
   // Output binding only: the semantic owner received the original evidence unchanged.
@@ -485,6 +384,7 @@ export async function verifySourceDecision(
           authority: bound.semanticAuthority,
           evidence: bound.evidence,
           native: native.snapshot,
+          renovate: renovate?.snapshot,
         }),
       ),
     )
@@ -502,7 +402,6 @@ export async function publishSource(
   api: GitHubStatusApi,
   execution: Execution,
   expectedDigest: string,
-  binding?: InstallationBinding,
 ): Promise<void> {
   const head = gitSHA(execution.targetHeadSHA);
   const status = (state: "pending" | "success" | "failure") =>
@@ -515,7 +414,7 @@ export async function publishSource(
   try {
     await status("pending");
     assert.match(expectedDigest, /^[0-9a-f]{64}$/u, "Missing actual source-job semantic digest");
-    const bound = await collectSource(api, execution, binding);
+    const bound = await collectSource(api, execution);
     await assertLocalSource(bound.sourceTree);
     await assertBoundCurrentJobs(api, bound);
     const decision = await verifySourceDecision(api, bound);
@@ -548,7 +447,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.argv.length === 3 &&
       ["preflight", "bootstrap", "qualify", "source", "publish"].includes(String(mode)),
   );
-  requireInstallationBinding();
   const sourceSHA = gitSHA(process.env.SOURCE_WORKFLOW_SHA);
   if (mode === "preflight") {
     assertPreservedSourceInputs(await preflightBootstrap(sourceSHA));

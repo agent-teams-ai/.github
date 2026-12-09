@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   targetPullSnapshot,
+  readVerifiedDocument,
   type GitHubReadApi,
   type ProtectedExecutor,
 } from "./runtime-admission-source-successor-v4.ts";
@@ -10,6 +11,7 @@ import {
   array,
   gitSHA,
   positive,
+  blobSHA,
   REPOSITORY,
   REPOSITORY_ID,
   SOURCE_REF,
@@ -35,12 +37,10 @@ import {
   assertPreservedSource23Protection,
   assertPreservedSource24Protection,
 } from "./runtime-admission-source-successor-v25.ts";
-import {
-  INSTALLER_REF,
-  FROZEN_V26_REF,
-} from "./runtime-admission-source-successor-v25-authority.ts";
-import { requireInstallationBinding } from "./runtime-admission-source-successor-v25-installation.ts";
-import { TARGET, FROZEN_V26_SHA } from "./runtime-admission-source-successor-v25-target.ts";
+import { FROZEN_V26_REF } from "./runtime-admission-source-successor-v25-authority.ts";
+import { callerWorkflowBytes } from "./runtime-admission-source-successor-v25-installation.ts";
+import { assertSourceQualification } from "./runtime-admission-source-qualification.ts";
+import { FROZEN_V26_SHA } from "./runtime-admission-source-successor-v25-target.ts";
 import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
 type ExecutionFields = Omit<ProtectedExecutor, "sourceTreeSHA" | "event" | "mode">;
 export type Execution =
@@ -58,15 +58,74 @@ export {
   pages,
   tree,
 } from "./runtime-admission-source-successor-v22-execution.ts";
-import { owner, pages } from "./runtime-admission-source-successor-v22-execution.ts";
-/** Source push resolves only the bound installer; callers cannot supply a target. */
+import { owner, pages, tree } from "./runtime-admission-source-successor-v22-execution.ts";
+function eligibleInstaller(raw: unknown): boolean {
+  const pull = mapping(raw),
+    actor = mapping(pull.user);
+  if (
+    pull.state !== "open" ||
+    pull.draft !== false ||
+    actor.id !== 13103045 ||
+    actor.type !== "User" ||
+    actor.login !== "777genius"
+  ) {
+    return false;
+  }
+  const base = mapping(pull.base),
+    head = mapping(pull.head);
+  if (base.ref !== "main" || base.repo === null || head.repo === null) {
+    return false;
+  }
+  const baseRepo = mapping(base.repo),
+    headRepo = mapping(head.repo);
+  return (
+    baseRepo.id === REPOSITORY_ID &&
+    baseRepo.full_name === REPOSITORY &&
+    headRepo.id === REPOSITORY_ID &&
+    headRepo.full_name === REPOSITORY
+  );
+}
+async function sourceInstaller(
+  api: GitHubReadApi,
+  sourceSHA: string,
+): Promise<Record<string, unknown>> {
+  const expected = callerWorkflowBytes(sourceSHA),
+    expectedBlob = blobSHA(expected);
+  const listed = (await pages(api, `${root}/pulls?state=open&base=main`)).map(mapping);
+  assert.equal(new Set(listed.map((pull) => positive(pull.number))).size, listed.length);
+  const selected = await Promise.all(
+    listed.filter(eligibleInstaller).map(async (candidate) => {
+      const pull = mapping(await api.get(`${root}/pulls/${positive(candidate.number)}`));
+      assert.equal(pull.number, candidate.number);
+      if (!eligibleInstaller(pull)) {
+        return null;
+      }
+      targetPullSnapshot(pull, false);
+      const head = gitSHA(mapping(pull.head).sha),
+        snapshot = await tree(api, head);
+      if (snapshot.entries.get(CALLER_WORKFLOW)?.sha !== expectedBlob) {
+        return null;
+      }
+      const caller = await readVerifiedDocument(api, snapshot, head, CALLER_WORKFLOW);
+      assert.ok(caller.bytes.equals(expected));
+      return pull;
+    }),
+  );
+  const matches = selected.filter((pull) => pull !== null);
+  assert.equal(
+    matches.length,
+    1,
+    "Source push requires exactly one owner PR with its canonical caller",
+  );
+  return matches[0]!;
+}
+/** Discover the current owner installer from verified caller bytes, never a supplied PR/SHA tuple. */
 export async function executionFromEnvironment(
   api: GitHubReadApi,
   env: NodeJS.ProcessEnv,
   eventRaw: unknown,
-  provided?: InstallationBinding,
+  _historicalBinding?: InstallationBinding,
 ): Promise<Execution> {
-  requireInstallationBinding(provided);
   const event = mapping(eventRaw),
     eventRepo = mapping(event.repository);
   assert.ok(eventRepo.id === REPOSITORY_ID && eventRepo.full_name === REPOSITORY);
@@ -111,33 +170,18 @@ export async function executionFromEnvironment(
   assert.equal(event.deleted, false);
   assert.equal(event.after, env.GITHUB_SHA);
   assert.equal(event.ref, env.GITHUB_REF);
-  if ([SOURCE_REF, INSTALLER_REF].includes(String(event.ref))) {
-    const definingRef = String(event.ref);
+  if (event.ref === SOURCE_REF) {
+    const definingRef = event.ref;
     assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${definingRef}`);
     assert.equal(event.after, sourceSHA);
     assert.equal(callerWorkflowSHA, sourceSHA);
     assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${definingRef}`);
-    const pull = mapping(await api.get(`${root}/pulls/${TARGET.pullRequest}`));
-    targetPullSnapshot(pull, false);
-    owner(pull.user);
-    assert.ok(
-      pull.number === TARGET.pullRequest &&
-        pull.id === TARGET.pullId &&
-        mapping(pull.base).ref === "main" &&
-        mapping(pull.head).ref === TARGET.headRef &&
-        pull.draft === false,
-      "Installer push is bound to the exact owner-reviewed PR",
-    );
-    assert.equal(
-      mapping(pull.base).sha,
-      TARGET.baseSHA,
-      "Installer base differs from the exact reviewed base",
-    );
+    const pull = await sourceInstaller(api, sourceSHA);
     return {
       ...common,
       mode: "push",
       event: "push",
-      pullRequest: TARGET.pullRequest,
+      pullRequest: positive(pull.number),
       targetBaseSHA: gitSHA(mapping(pull.base).sha),
       targetHeadSHA: gitSHA(mapping(pull.head).sha),
     };
@@ -169,25 +213,130 @@ export async function executionFromEnvironment(
     targetHeadSHA: gitSHA(mapping(pull.head).sha),
   };
 }
-function assertSourceRunPair(run: Record<string, unknown>, current: Record<string, unknown>): void {
-  for (const key of [
-    "id",
-    "run_attempt",
-    "event",
-    "path",
-    "head_sha",
-    "head_branch",
-    "referenced_workflows",
-    "actor",
-  ]) {
-    assert.deepEqual(
-      current[key],
-      run[key],
-      "Current source run differs from executing attempt: " + key,
+function runAuthority(run: Record<string, unknown>) {
+  const actor = mapping(run.actor),
+    repository = mapping(run.repository);
+  return {
+    id: run.id,
+    attempt: run.run_attempt,
+    event: run.event,
+    path: run.path,
+    head: run.head_sha,
+    branch: run.head_branch,
+    repository: [repository.id, repository.full_name],
+    actor: [actor.id, actor.type, actor.login],
+    references:
+      run.referenced_workflows === undefined
+        ? []
+        : array(run.referenced_workflows)
+            .map(mapping)
+            .map((value) => [value.path, value.sha, value.ref])
+            .toSorted((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right))),
+  };
+}
+function protectionAuthority(raw: unknown) {
+  const value = mapping(raw);
+  return {
+    id: value.id,
+    source: value.source,
+    sourceType: value.source_type,
+    target: value.target,
+    enforcement: value.enforcement,
+    conditions: value.conditions,
+    rules: value.rules,
+    bypassActors: value.bypass_actors,
+    currentUserCanBypass: value.current_user_can_bypass,
+  };
+}
+function branchAuthority(raw: unknown) {
+  const value = mapping(raw);
+  return [value.name, value.protected, mapping(value.commit).sha];
+}
+function assertExecutionRun(
+  run: Record<string, unknown>,
+  current: Record<string, unknown>,
+  execution: Execution,
+): void {
+  assert.deepEqual(
+    runAuthority(run),
+    runAuthority(current),
+    "Current source run differs from executing attempt",
+  );
+  const repository = mapping(run.repository);
+  assert.ok(repository.id === REPOSITORY_ID && repository.full_name === REPOSITORY);
+  assert.ok(
+    run.id === execution.runId &&
+      run.run_attempt === execution.runAttempt &&
+      run.event === execution.event,
+  );
+  if (execution.mode === "push") {
+    owner(run.actor);
+    assert.ok(
+      run.path === SOURCE_WORKFLOW &&
+        run.head_sha === execution.sourceSHA &&
+        run.head_branch === SOURCE_REF.slice("refs/heads/".length),
     );
+  } else if (execution.mode === "migration") {
+    owner(run.actor);
+    assert.ok(
+      run.event === execution.event &&
+        run.path === SOURCE_WORKFLOW &&
+        run.head_sha === execution.sourceSHA &&
+        run.head_branch === SOURCE_REF.slice("refs/heads/".length),
+      "Migration run must execute the protected defining source",
+    );
+  } else {
+    assert.equal(run.path, execution.mode === "canary" ? CANARY_WORKFLOW : CALLER_WORKFLOW);
+    assert.equal(run.head_sha, execution.targetHeadSHA);
+    if (execution.mode === "canary") {
+      owner(run.actor);
+      assert.equal(
+        execution.callerWorkflowRef,
+        `${REPOSITORY}/${CANARY_WORKFLOW}@refs/heads/${String(run.head_branch)}`,
+      );
+    }
+    const references = array(run.referenced_workflows)
+      .map(mapping)
+      .filter(
+        (value) =>
+          value.path === `${REPOSITORY}/${SOURCE_WORKFLOW}@${execution.sourceSHA}` &&
+          value.sha === execution.sourceSHA,
+      );
+    assert.equal(references.length, 1, "Run must invoke the actual immutable source once");
   }
 }
 export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): Promise<string> {
+  assert.equal(execution.repository, REPOSITORY);
+  assert.equal(execution.sourceRef, SOURCE_REF);
+  assert.equal(execution.workflowPath, SOURCE_WORKFLOW);
+  if (execution.mode === "push" || execution.mode === "migration") {
+    return historicalSourceSnapshot(api, execution);
+  }
+  const [branchRaw, lockRaw, runRaw, currentRaw, qualification] = await Promise.all([
+    api.get(`${root}/branches/${encodeURIComponent(SOURCE_REF.slice("refs/heads/".length))}`),
+    api.get(`${root}/rulesets/29120089`),
+    api.get(`${root}/actions/runs/${execution.runId}/attempts/${execution.runAttempt}`),
+    api.get(`${root}/actions/runs/${execution.runId}`),
+    assertSourceQualification(api, execution),
+  ]);
+  const branch = mapping(branchRaw),
+    run = mapping(runRaw),
+    current = mapping(currentRaw);
+  assert.deepEqual(
+    branchAuthority(branch),
+    [SOURCE_REF.slice("refs/heads/".length), true, execution.sourceSHA],
+    "Defining source is not immutable at executing SHA",
+  );
+  assert.equal(assertSourceLock([lockRaw], "public_read"), 29120089);
+  assertExecutionRun(run, current, execution);
+  return JSON.stringify({
+    source: branchAuthority(branch),
+    lock: protectionAuthority(lockRaw),
+    run: runAuthority(run),
+    qualification,
+  });
+}
+async function historicalSourceSnapshot(api: GitHubReadApi, execution: Execution): Promise<string> {
   const [
     branchRaw,
     previousRaw,
@@ -246,7 +395,6 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
     frozenV26 = mapping(frozenV26Raw),
     run = mapping(runRaw),
     current = mapping(currentRaw);
-  assertSourceRunPair(run, current);
   assert.ok(
     branch.name === SOURCE_REF.slice("refs/heads/".length) &&
       branch.protected === true &&
@@ -313,50 +461,7 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
       mapping(frozenV26.commit).sha === FROZEN_V26_SHA,
     "Frozen Source26 source changed",
   );
-  const repository = mapping(run.repository);
-  assert.ok(repository.id === REPOSITORY_ID && repository.full_name === REPOSITORY);
-  assert.ok(
-    run.id === execution.runId &&
-      run.run_attempt === execution.runAttempt &&
-      run.event === execution.event,
-  );
-  if (execution.mode === "push") {
-    owner(run.actor);
-    assert.ok(
-      run.path === SOURCE_WORKFLOW &&
-        run.head_sha === execution.sourceSHA &&
-        [SOURCE_REF, INSTALLER_REF].some(
-          (ref) => run.head_branch === ref.slice("refs/heads/".length),
-        ),
-    );
-  } else if (execution.mode === "migration") {
-    owner(run.actor);
-    assert.ok(
-      run.event === execution.event &&
-        run.path === SOURCE_WORKFLOW &&
-        run.head_sha === execution.sourceSHA &&
-        run.head_branch === SOURCE_REF.slice("refs/heads/".length),
-      "Migration run must execute the protected defining source",
-    );
-  } else {
-    assert.equal(run.path, execution.mode === "canary" ? CANARY_WORKFLOW : CALLER_WORKFLOW);
-    assert.equal(run.head_sha, execution.targetHeadSHA);
-    if (execution.mode === "canary") {
-      owner(run.actor);
-      assert.equal(
-        execution.callerWorkflowRef,
-        `${REPOSITORY}/${CANARY_WORKFLOW}@refs/heads/${String(run.head_branch)}`,
-      );
-    }
-    const references = array(run.referenced_workflows)
-      .map(mapping)
-      .filter(
-        (value) =>
-          value.path === `${REPOSITORY}/${SOURCE_WORKFLOW}@${execution.sourceSHA}` &&
-          value.sha === execution.sourceSHA,
-      );
-    assert.equal(references.length, 1, "Run must invoke the actual immutable source once");
-  }
+  assertExecutionRun(run, current, execution);
   const ids = listed
     .map((value) => positive(mapping(value).id))
     .toSorted((left, right) => left - right);
@@ -373,38 +478,33 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
     frozenV23Lock = assertPreservedSource23Protection(rules, "public_read"),
     frozenV24Lock = assertPreservedSource24Protection(rules, "public_read");
   return JSON.stringify({
-    source: branch,
-    previous,
-    preserved,
-    frozenV18,
-    frozenV19,
-    frozenV20,
-    frozenV21,
-    frozenV22,
-    frozenV23,
-    frozenV24,
-    frozenV26,
-    frozenV24Lock: rules.find((value) => mapping(value).id === frozenV24Lock),
-    frozenV23Lock: rules.find((value) => mapping(value).id === frozenV23Lock),
-    frozenV21Lock: rules.find((value) => mapping(value).id === frozenV21Lock),
-    frozenV22Lock: rules.find((value) => mapping(value).id === frozenV22Lock),
-    frozenV20Lock: rules.find((value) => mapping(value).id === frozenV20Lock),
-    frozenV19Lock: rules.find((value) => mapping(value).id === frozenV19Lock),
-    frozenV18Lock: rules.find((value) => mapping(value).id === frozenV18Lock),
+    branches: [
+      branch,
+      previous,
+      preserved,
+      frozenV18,
+      frozenV19,
+      frozenV20,
+      frozenV21,
+      frozenV22,
+      frozenV23,
+      frozenV24,
+      frozenV26,
+    ].map(branchAuthority),
+    rulesets: rules.map(protectionAuthority),
     rulesetIds: ids,
-    rulesets: rules,
-    run: [
-      run.id,
-      run.run_attempt,
-      run.event,
-      run.path,
-      run.head_sha,
-      run.head_branch,
-      run.referenced_workflows,
-      run.actor,
+    locks: [
+      lock,
+      prior,
+      preservedLock,
+      frozenV18Lock,
+      frozenV19Lock,
+      frozenV20Lock,
+      frozenV21Lock,
+      frozenV22Lock,
+      frozenV23Lock,
+      frozenV24Lock,
     ],
-    lock: rules.find((value) => mapping(value).id === lock),
-    prior: rules.find((value) => mapping(value).id === prior),
-    preservedLock: rules.find((value) => mapping(value).id === preservedLock),
+    run: runAuthority(run),
   });
 }

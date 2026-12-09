@@ -3,8 +3,37 @@
 This is the shared engineering baseline for repositories owned by
 `agent-teams-ai`. Read it before planning, implementing, or reviewing changes,
 then follow the target repository's instructions and applicable owner contracts.
-Keep repository `AGENTS.md` and `CLAUDE.md` files as routes to this document;
-do not copy these rules into each repository.
+Keep repository `AGENTS.md` as the canonical route to this document. Claude Code
+2.1.277 and later reads `AGENTS.md` directly when no `CLAUDE.md` or
+`CLAUDE.local.md` exists in the working directory or an ancestor. A separate
+`CLAUDE.md` is optional; if present, it must import `@AGENTS.md` rather than
+replace the shared instructions. See the [Claude Code `AGENTS.md` guidance](https://code.claude.com/docs/en/memory#agents-md).
+Do not copy these rules into each repository.
+
+## Live-update-first: start here
+
+**Owner direction, 2026-12-08: REQUIRED ARCHITECTURE RULE.** For every new
+or substantially changed cohesive Agent Teams product capability across
+frontend, backend, built-in features and plugins, agents MUST design an
+independently replaceable compatible boundary from its first implementation.
+Compatible feature updates should not require a whole-application restart by
+default. Use the shared LMU operation as the single update owner when the actual
+Host/runtime profile is qualified. If that profile is not yet qualified, keep
+the boundary update-ready and record a bounded temporary fallback, its reason,
+owner, missing evidence and qualification path in the existing plan/ADR. Do not
+claim unsupported behavior, duplicate the updater, add a lifecycle per helper
+or require every module to import an LMU runtime.
+
+Before applicable module design, implementation or review, read the
+[live-update-first architecture rule](architecture/evolution-readiness.md#update-ready-by-default-live-update-where-qualified)
+and the [maintained executable examples and freshness rule](architecture/evolution-readiness.md#maintained-executable-examples).
+For one agent-facing route to the complementary examples and their exact
+support limits, use the [LMU agent module authoring and live-replacement
+reference](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/agent-module-reference.md).
+Fetch current owner sources, contracts and evidence rather than relying on an
+old summary. Preserve ordinary simple code and existing ownership. This is a
+required design/review rule, not proof that an agent client loaded the files or
+that a product execution profile is qualified.
 
 ## Scope and authority
 
@@ -88,7 +117,118 @@ bounded vertical slices, and add abstractions or gates only for a demonstrated
 risk. This priority introduces no automatic ADR migration, extra approval ritual
 or requirement to build a universal platform before a useful feature.
 
+For substantive competitor research and long-lived architecture choices, use the
+[Engineering Research maintenance method](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/methodology/research-maintenance.md)
+as the shared advisory research route. Prioritize serious failure reports and
+their verified fixes by applicability, affected guarantee and cost of late
+refactoring, not popularity or feature count. Compare the current owner
+design, credible alternatives and the smallest adequate change; retain
+counterevidence, uncertainty and open questions. Route material findings to the
+existing owner plan and its smallest falsifying acceptance scenario. Use the
+[decision estimates](#owner-facing-architecture-decisions-and-estimates) for
+substantive choices; high confidence never grants acceptance authority.
+Keep the relevant research linked from the existing owner record, and link back
+to the owner from the research. Distinguish current guidance from immutable
+claim evidence and unaccepted proposals; accepted decisions stay owner-local.
+The shared method owns this reference convention, using ordinary Markdown and
+existing document IDs rather than a separate cross-repository registry.
+
+### Cross-repository documentation links
+
+Use ordinary Markdown links. Do not introduce a custom URI scheme, generated
+central registry, second documentation catalog, or mandatory documentation
+website. The link target and its label must make the role of the reference clear.
+
+Use these link forms deliberately:
+
+| Purpose | Link target | Meaning |
+| --- | --- | --- |
+| Current owner guidance or live decision | Default-branch path, e.g. `blob/main/docs/...` | Follow current content; navigation, not immutable evidence |
+| Exact research, code, test, or review evidence | Full Git commit SHA, path, and stable anchor | Reproduces the exact source observed when the claim was made |
+| Accepted decision | Owner repository's ADR path and stable ADR ID | Normative decision, subject to its explicit lifecycle |
+| Unresolved question | Owner repository's OD path and stable OD ID | Current uncertainty; not an accepted requirement |
+| Change/review history | GitHub PR or issue URL | Discussion and delivery history; not proof of current adoption |
+
+Rules:
+
+1. **Use the owner's canonical home.** Link to the document in the repository
+   that owns the fact or decision. A research report may link to an owner
+   decision, but must not copy or redefine it. Use the existing stable document
+   ID (ADR/OD or document metadata ID) in prose where available.
+2. **Pin evidence, not navigation.** Research claims, benchmark results,
+   source-code observations and test evidence use a full 40-character commit
+   SHA, repository path and anchor where available. A short SHA is acceptable
+   only in explanatory prose; do not use it as the URL revision. GitHub
+   permalinks are immutable to that commit.
+3. **Keep current routes current.** For owner guidance and active decisions use
+   the default-branch path, with a descriptive link label. Do not pin a mutable
+   owner decision to a research commit or mistake a `main` URL for evidence.
+4. **Make anchors intentional.** Prefer stable explicit HTML heading IDs for
+   externally referenced sections. Do not casually rename or remove a used
+   anchor. When a section must move or be renamed, preserve an alias/redirect
+   anchor where supported, or update every known owner reference in the same
+   change and record the intentional break.
+5. **Describe the destination.** Link text names the subject and role, e.g.
+   `[CrewAI CR-6 — memory deletion evidence]`, not `here`, `link`, a bare
+   URL, or an unexplained acronym. Avoid repeating the same link in one
+   document; put optional background links in a further-reading section.
+6. **Update references when evidence changes.** A new research snapshot does
+   not mutate an old permalink. Preserve the old snapshot for historical
+   reproducibility. In the same research update, inspect the affected owner
+   routes and update current owner documents to the new snapshot only when the
+   underlying claim still applies. If the finding is corrected, withdrawn or
+   superseded, mark that explicitly in the owner record; do not merely replace
+   the URL and erase why the old requirement existed.
+7. **Do not infer adoption from links.** A research link is evidence, a PR link
+   is history, an OD is unresolved, and only the owning accepted ADR or
+   contract establishes the corresponding decision. Merging a research or
+   routing PR does not implement or qualify the referenced behavior.
+8. **Check links at the right layer.** Run the consumer's Docs Protocol for
+   local Markdown paths, anchors, metadata and navigation. Use the existing
+   scheduled external-link checker for HTTP availability. A successful HTTP
+   response does not prove that a page is current, authoritative or semantically
+   relevant; review those properties when updating the source claim.
+9. **Treat moved or retired documents explicitly.** Preserve historical
+   commit-pinned references. For current navigation, update the owning index
+   and known incoming references; use the document lifecycle's
+   `supersedes`/`superseded_by` or `resolved_by` relationships rather than
+   silently rewriting accepted history.
+
+Recommended pattern:
+
+```markdown
+**Evidence:** [CrewAI CR-6 — memory deletion behavior
+(source snapshot: `<full-commit-sha>`)](<immutable-GitHub-permalink>)
+
+**Current owner requirement:** [OD-053 — Agent Working Memory](<owner-main-link>)
+
+**Accepted architecture:** [ADR-0073 — Agent Context boundary](<owner-ADR-link>)
+```
+
+Do not add a cross-repository registry or automated stale-link service for this
+workflow. Existing stable IDs, Git permalinks, owner indexes, Docs Protocol and
+the scheduled link checker are the smallest adequate system. Reconsider a
+resolver only if independently measured broken/stale-reference volume justifies
+a shared service.
+
+Do not turn this guidance into a Docs Protocol score schema, mandatory numeric
+threshold, new CI gate or universal review workflow.
+
 Repository agent instructions link here; they do not duplicate this priority.
+
+### Documentation model and deterministic agent context
+
+Use the [organization documentation model](architecture/documentation-model-and-agent-context.md)
+for recommended document roles, the current implementation-plan structure,
+source-of-truth roles and deterministic agent reading order. Adapt the
+[implementation-plan template](templates/implementation-plan.md) into each
+consumer's local authoring profile.
+
+The taxonomy is consumer-owned data, not a universal Docs Protocol enum.
+Use the existing profile, metadata schema, exact `find/context` filters and
+canonical Markdown sources. Do not create a second task registry, mass-migrate
+history, or treat status/context output as proof of execution. This is
+navigation and authoring guidance, not a new CI gate or release contract.
 
 ## Library-first design and deliberate evolution
 
@@ -149,13 +289,68 @@ For the greenfield delivery order, intended consumers, and shared-library
 ownership map, read the [Foundation-first ecosystem vision](architecture/ecosystem-vision.md).
 That route does not change an adopted standard, release gate, or accepted ADR.
 
+### Practical fixture-first qualification
+
+Owner clarification, 2026-12-07: when developing a reusable foundation, module
+system, SDK, infrastructure mechanism or other shared subsystem, finish and
+qualify the assigned shared capability before building dependent product-specific
+features just to exercise it. Use a small representative experimental consumer
+or existing test Host, not a new product implementation. Do not start dependent
+real plugin releases or production adoption before the assigned shared system
+scope is complete and its applicable owner gates are met. This is not a blanket
+freeze on unrelated authorized product work or existing qualified releases.
+If a suitable real consumer already exists and its narrow use is cheaper or
+required for the claimed evidence, reuse it without expanding its feature scope.
+Do not require a new experimental Host for every ordinary product change.
+
+- Reuse the smallest existing scenario, fixture, test Host, package and public
+  consumer seam that can demonstrate the behavior. Simulate incidental business
+  behavior and consumer inputs, not the shared implementation or boundary being
+  qualified. Use native tools, actual storage, real processes or integration
+  environments when the claimed guarantee needs them; a mock cannot prove
+  durability, isolation, interoperability or physical cleanup.
+- Add a test or experiment only for a concrete missing invariant, failure mode,
+  compatibility obligation or required conformance case. Identify the existing
+  owner, why current evidence is insufficient, and an independent observable
+  positive or rejecting outcome. Reuse the current harness and commands. Do not
+  implement a different Host per case, duplicate mechanism implementations,
+  or build a general-purpose fixture framework for hypothetical future tests.
+  Fresh instances of the same harness are appropriate for test isolation.
+- Keep product domain logic, state, authority and actual deployment in their
+  owning repositories. Missing external mechanisms are named dependencies,
+  not permission to expand the shared assignment or to certify a simulated
+  substitute as a production implementation.
+- Prefer the minimum coherent production and qualification code that proves
+  the required behavior. LOC estimates, test counts and coverage percentages
+  are planning or diagnostic inputs, not quotas; do not create code or tests
+  merely to reach them. Retire redundant experimental scaffolding when its
+  unique purpose is met, preserving required regressions and evidence.
+- Stop expanding experiments when the assigned profile's useful behavior,
+  distinct failure/recovery cases and applicable real-mechanism gates are
+  demonstrated on the required artifacts and environments. Then deliver the
+  remaining actual shared implementation or finish the increment. Do not
+  demand every future consumer or stronger optional profile first. Later
+  product integration, independent-implementation evidence and publication
+  retain their own accepted gates; fixture completion is not product readiness.
+
+Apply this rule together with the existing [coherent delivery rule](#coherent-delivery-increments-and-productive-parallelism)
+and the [change workflow](#change-workflow-and-evidence). Record the bounded
+exit in the existing owner plan or PR, not another checklist, gate or roadmap.
+
 ## Evolution-ready architecture
 
 Apply the [evolution-ready architecture guide](architecture/evolution-readiness.md)
-to applicable new or substantially changed boundaries: independent replacement
-by default, stronger live-update and other capability profiles only when
-qualified. Reuse its owner and evidence routes. This is common authoring
-practice, not a silent FMS/CMS migration, runtime dependency or blanket gate.
+to applicable new or substantially changed boundaries. Owner direction,
+2026-12-08: live-update-first is a REQUIRED design/review rule for new and
+substantially changed Agent Teams frontend, backend, built-in features and
+plugins. Every cohesive capability must have an independent replacement seam
+from first implementation; use the shared LMU operation when its actual target
+profile is qualified. A material static/restart fallback must be bounded and
+record its reason, owner, missing evidence and qualification path in the existing
+plan/ADR. Keep ordinary internal code simple: no lifecycle per helper and no
+mandatory LMU runtime dependency inside every module. Reuse the existing owner
+and evidence routes; this common practice does not silently migrate FMS/CMS pins,
+qualify an execution profile or create a new product CI gate.
 
 Before exposing a costly-to-change public or durable contract, use the guide's
 [first-contract acceptance route](architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change).
@@ -458,6 +653,29 @@ Mark planned work honestly; a plan is not an installable package. Repository
 agent instructions must route to this guidance explicitly; placing a file in
 the organization `.github` repository does not automatically load it elsewhere.
 
+### Portable process execution
+
+Owner direction, 2026-12-08: use `node-or-bun` as the default shared mechanism
+for new or materially changed maintained JS/TS external-command execution within
+its supported contract. Follow the [process execution rule](development-tools.md#node-or-bun-process-execution)
+for reuse, upstream-first development, explicit adapter selection, exceptions,
+and qualification. This applies to product code, SDKs and tooling; it does not
+mandate Bun, a dependency in every package, or a rewrite of unrelated code.
+
+### Universal SDK engineering
+
+Owner direction, 2026-12-01: every organization-owned SDK must follow the
+[Universal SDK engineering standard](universal-sdk-standard.md). It routes
+embedded libraries, service clients and native bindings through the reusable
+development mechanisms and practical authoring guide owned by Engineering
+Foundation. Select the applicable profiles, prove useful behavior from installed
+artifacts, and keep language/target support and consumer adoption explicit.
+Foundation remains development-only; the standard does not impose a common
+runtime, generator or business API. SDK repository instructions and contributor
+navigation must link the standard and their actual adoption record. Preserve
+existing owner contracts and pins; reconcile missing adoption in assigned SDK
+work rather than claiming automatic fleet conformance.
+
 ## Clean Architecture and ownership
 
 - Put invariants and policy with their semantic owner. Application use cases
@@ -665,7 +883,104 @@ resolve an intermittent failure; retain the failure and fix its cause without
 weakening assertions or raising timeouts merely to obtain green CI.
 
 See [CI/CD practices](ci-cd-practices.md) for the implementation pattern and
-GitHub-specific limits.
+GitHub-specific limits. Apply its mandatory
+[CI simplicity rules](ci-cd-practices.md#keep-ci-proportional-to-risk) when adding
+or changing a gate; use one owner per guarantee and qualify a reusable route
+for recurring changes instead of accumulating one-time PR exceptions.
+
+## Coherent delivery increments and productive parallelism
+
+Owner direction, 2026-12-06: optimize completed, qualified outcomes rather than
+the number of commits or pull requests. Use this rule for assigned work in
+organization-owned repositories; other owner projects may explicitly adopt it
+through their existing agent instructions. It changes delivery organization,
+not product scope, versioned contracts, release authority or required checks.
+
+### Plan the remaining work once
+
+For a substantial assignment, reconcile the current owner plan against exact
+source, accepted decisions, open PRs, executed evidence and known failures.
+Distinguish implemented, qualified, published and consumer-adopted states.
+Use the existing plan or roadmap, not another canonical backlog. Identify the
+remaining coherent increments and dependencies before opening competing PRs.
+A dated handoff or task card is navigation, not an authoritative live status.
+Before implementing or resuming, check current main and the owning PR/plan.
+Reuse accepted evidence and remove already delivered steps from active
+instructions; do not restart a completed PR, create a competing branch, or
+request another plan review for a settled decision. Refresh a stale navigation
+document at its owner and record only the next uncovered outcome.
+
+For each increment record its outcome, owner, allowed paths and shared-file
+owner; upstream prerequisite and downstream consumer; existing mechanism to
+reuse; excluded work; positive, rejecting and recovery cases as applicable;
+focused commands and final integration/merge gates; exact evidence and rollback.
+Estimate handwritten implementation and test LOC separately, complexity,
+expected reliability and confidence using the existing
+[estimate rule](#owner-facing-architecture-decisions-and-estimates). Identify
+the highest-risk unknown and a falsifying check. Update estimates when evidence
+changes. This is a compact execution map, not a second architecture review
+for each routine edit. Use only the fields useful for the assigned risk.
+
+### Deliver one coherent increment per PR
+
+Prefer direct-main delivery for eligible low-risk documentation, factual
+handoff refreshes and other expressly authorized bounded changes under the
+[prompt documentation delivery route](ci-cd-practices.md#prompt-delivery-for-authorized-documentation).
+When that route is available, do not open an unnecessary PR. Otherwise use
+one existing or new coherent PR and merge promptly when its applicable gates
+pass. This is not a new bypass or exemption from technical review or checks.
+
+- Prefer one existing PR and a sequence of focused, immediately pushed commits
+  for a coherent workstream, including its implementation, rejecting tests and
+  owning documentation. Commit at meaningful checkpoints; do not withhold
+  working changes merely to reduce CI invocations. Do not create separate PRs
+  for every helper, test, editorial fix or review finding in that workstream.
+- Split only at a real ownership, independent rollback, release/security,
+  reviewability or dependency boundary. A cohesive PR may contain several
+  related changes; a mixed mega-PR, unrelated migration and speculative cleanup
+  are not cohesive. Use separate repositories when the capability owners differ.
+  Keep dependent PRs based on the reviewed predecessor; do not fake integration
+  by testing an old base or a stub.
+- Use one integration owner for shared contracts, public barrels, root scripts,
+  lockfiles and workflow configuration. Parallelize non-overlapping increments
+  and read-only review; writers must not concurrently change the same authority.
+  Reuse an existing branch/PR and do not assign another agent to its write scope
+  without explicit handoff. Integrate each reviewed checkpoint before a
+  dependent writer consumes it.
+- Iterate focused checks and self-review on the same PR. Group actionable
+  in-scope fixes into meaningful commits, then recheck the affected boundaries.
+  Inspect the complete final diff, not just the last fix. Keep independent review
+  requirements and the [review assignment policy](../GOVERNANCE.md#pull-request-review-assignment).
+  An automated comment, a skipped review or a self-review is not independent
+  approval. Never report an unexecuted check as successful.
+
+### Keep making progress while checks execute
+
+CI, runner queues, deployment and propagation are not reasons to stop other
+authorized work. While a job executes, continue independently scoped coding,
+tests, review, documentation or evidence analysis. Do not invent more work,
+expand scope, push no-op commits, cancel another lane, repeatedly poll or rerun
+an unchanged active job merely to appear busy. If every remaining step depends
+on the same running gate, record its exact run and the next action; use an
+available authorized continuation or the normal completion notification.
+Do not promise autonomous follow-up where no such mechanism is available.
+
+Use the existing [CI selection rules](#ci-selection-and-project-boundaries)
+and [CI/CD practices](ci-cd-practices.md) to reduce repeated expensive work.
+Run focused checks during iteration; preserve all required final exact-head,
+integration, release and post-merge checks. Reuse prior evidence only under
+the owning accepted input and reuse rules. Pending, cancelled or skipped
+required checks are not PASS. An intermittent failure needs a causal diagnosis
+and correction, not timeout inflation, weaker assertions or a green retry.
+Use only the repository's existing authorized merge route; this rule grants
+no early-merge, approval or branch-protection exception.
+
+For persistent delivery delays, measure elapsed lead time, queue and runner
+time, repeated jobs on unchanged inputs, review churn and failed qualification
+causes from real runs. Prefer the smallest demonstrably useful correction in
+the owning workflow or tooling, without a new scheduler, registry, protocol or
+mandatory review ceremony. Do not make CI optimization a prerequisite for
+independent product progress or automatically rewrite every repository's CI.
 
 ## Change workflow and evidence
 
@@ -683,6 +998,16 @@ GitHub-specific limits.
    pre-release channels and their qualification requirements. Retain exact
    approved versions, lockfiles and integrity evidence; freshness alone does
    not authorize an unrelated upgrade of a pinned protocol.
+   For database persistence, apply the
+   [ORM-first and direct-driver exception rule](backend-stack.md#orm-first-persistence-and-direct-driver-exceptions).
+   Use the centrally selected MikroORM for new TypeScript/PostgreSQL application
+   persistence. Check the newest stable family and its qualification before
+   adoption; pin exact versions. Do not add new raw-driver CRUD or a competing
+   ORM. Record each approved native exception and its exit; retain existing
+   fallbacks only within their reviewed scope.
+   For external-command execution, apply the [node-or-bun process execution rule](development-tools.md#node-or-bun-process-execution):
+   reuse the qualified mechanism or document why the native/specialized boundary
+   is necessary. Do not create another generic runner.
 4. Test the changed contract and credible failure modes. Choose unit, property,
    integration, concurrency, migration or E2E tests according to the risk.
    Include rejecting fixtures for new enforced boundaries. Do not add tests
@@ -705,7 +1030,9 @@ GitHub-specific limits.
 Keep process proportional to a demonstrated risk. Do not add approval rituals,
 passive cooldowns, repeated full CI on unchanged inputs or an abstract platform
 for hypothetical use. Required gates and real external restrictions still apply.
-Prefer small reviewable changes with independent rollback over a large mixed PR.
+Prefer coherent, reviewable increments with independent rollback; avoid both
+fragmented micro-PRs and a large mixed PR. Follow the
+[coherent delivery rule](#coherent-delivery-increments-and-productive-parallelism).
 
 When authenticated `gh` is available, owner-generated agent squash merges use the
 [fresh owner PR actor guard](../scripts/merge-owner-pr.mjs): explicit repository,
@@ -742,7 +1069,7 @@ opens a PR with `gh` before a failed-run rerun/current-input attestation.
 | Commit and PR authorship | [Maintained owner policy](../GOVERNANCE.md#commit-and-pull-request-authorship) and [canonical identity/status rule](../governance/commit-author-identity.json); preserve external human authorship |
 | Contributions and decisions | [Contribution rules](../CONTRIBUTING.md) and [governance boundaries](../GOVERNANCE.md) |
 | Security reporting and organization defaults | [Security policy](../SECURITY.md) and [security baseline](organization-security-baseline.md) |
-| Product architecture, best practices, runbooks and release requirements | The target repository's `AGENTS.md`, `CLAUDE.md`, README/documentation index, accepted ADRs and local profiles |
+| Product architecture, best practices, runbooks and release requirements | The target repository's `AGENTS.md`, optional `CLAUDE.md` when present, README/documentation index, accepted ADRs and local profiles |
 
 This file is a maintained common-practice baseline, not another immutable FMS
 version or conformance engine. Changes that alter an adopted architectural

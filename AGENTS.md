@@ -1,25 +1,59 @@
 # Agent Navigation
 
+**Live-update-first is a core product design principle.** Before designing,
+implementing or reviewing a module, read the
+[mandatory architecture route and executable examples](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here).
+Check their current source and qualification against the selected profile;
+do not copy a stale example or add an independent update mechanism.
+
 Use the [documentation map](docs/README.md) to select the applicable organization policy, standard or evidence.
+For document roles, current-plan structure and deterministic agent reading
+order, follow the [documentation model and agent context](docs/architecture/documentation-model-and-agent-context.md)
+and adapt the [implementation-plan template](docs/templates/implementation-plan.md)
+to the consumer's local Docs Protocol profile. These are organization
+recommendations; consumer schemas and accepted decisions remain authoritative.
 
 This repository owns organization-wide defaults and immutable shared
 architecture standards. It does not own product-specific architecture.
 
 For new owned production repositories and explicit older opt-ins, start at
-[new repository bootstrap](docs/repository-admission.md#new-repository-bootstrap).
-Install its explicit FMS, Foundation and CI configuration; GitHub does not
-automatically inherit those artifacts or required checks.
+[new repository bootstrap](docs/repository-admission.md#new-repository-bootstrap) and the [central bootstrap guide](https://github.com/agent-teams-ai/.github/blob/main/docs/repository-admission.md#new-repository-bootstrap), plus the [language-neutral starter scaffold](templates/agent-teams-repository/README.md).
+Prepare the complete applicable module, engineering and extension/update
+foundation before broad product implementation. Use its capability inventory,
+concrete feature journeys and qualified dependency gates; do not reduce the
+foundation to a Core/Assembly starter or install every tool without a real use.
+Then establish the explicit FMS, Foundation and CI configuration. GitHub does
+not automatically inherit those artifacts or required checks.
 
 For every assigned task, follow the [task-scope boundary](docs/engineering-quality-standard.md#task-scope-and-obvious-corrections).
 A plan or open decision does not assign additional work to an agent.
 
+For substantial delivery tasks, follow the
+[coherent increments and parallel delivery rule](docs/engineering-quality-standard.md#coherent-delivery-increments-and-productive-parallelism).
+Use the owning plan, preserve the same PR for a cohesive workstream, and
+continue independent authorized work during CI without weakening final gates.
+For eligible documentation and other explicitly admitted direct-main changes,
+prefer the [prompt delivery route](docs/ci-cd-practices.md#prompt-delivery-for-authorized-documentation)
+instead of creating a PR; retain the current actor, branch rules and main checks.
+Refresh current main and the owning PR/plan before resuming a dated handoff.
+
 For CI work, follow the mandatory
 [change selection and project boundaries](docs/engineering-quality-standard.md#ci-selection-and-project-boundaries)
 rule and the [implementation guide](docs/ci-cd-practices.md#applying-change-selection).
+Apply the [CI simplicity rules](docs/ci-cd-practices.md#keep-ci-proportional-to-risk)
+before adding or expanding a gate: name its real failure case and existing
+owner, reuse qualified source evidence, and keep current PR inputs checked.
+Retire superseded automatic callers; avoid one-off PR exceptions, heavy reruns
+for title/body edits, and additional approval or CI infrastructure.
+Keep existing required checks until their replacement is qualified and adopted.
 
 For cross-repository planning, read the [Foundation-first ecosystem vision](docs/architecture/ecosystem-vision.md)
 first. Preserve its library-first direction, owner boundaries, and separate
 qualification and adoption gates.
+For shared capability implementation, apply the
+[practical fixture-first qualification rule](docs/engineering-quality-standard.md#practical-fixture-first-qualification):
+reuse a bounded experimental consumer and stop expanding fixtures once the
+assigned shared profile is proven; keep later product adoption separate.
 
 For first public/durable contracts or long-term evolution work, use the
 [first-contract acceptance route](docs/architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change)
@@ -41,9 +75,22 @@ For new product architecture and shared-library research, follow the
 [greenfield product scope and legacy-reference boundary](README.md#new-product-scope-and-legacy-references)
 before selecting the implementation repository or first consumer.
 
+For new or changed JS/TS external-command execution, use the applicable shared
+[node-or-bun process execution rule](docs/development-tools.md#node-or-bun-process-execution).
+Check the existing qualified runner first; develop reusable missing mechanisms at
+their library owner instead of duplicating them. Keep specialized Host ownership
+and documented exceptions explicit; do not migrate unrelated working code.
+
 Before choosing or duplicating reusable development tooling, read the
 [development tools catalog](docs/development-tools.md) and follow its link to
 the owning guide. Check availability and repository adoption before using a tool.
+
+For every organization-owned SDK, follow the required
+[Universal SDK engineering standard](docs/universal-sdk-standard.md) and the
+linked Foundation authoring guide. Select the embedded, service and/or native
+profiles that apply, keep Foundation development-only, and record actual
+installed-artifact E2E and local adoption. This route does not certify existing
+SDKs or assign unrelated migrations.
 
 Before choosing or updating shared technologies, read the
 [Technology Stack Catalog](docs/technology-stack.md) and its owning section.
@@ -52,6 +99,13 @@ qualification evidence, and pin the tested version. For backend choices,
 also read the [backend stack reference](docs/backend-stack.md).
 Apply the target repository's explicit adoption and existing decisions;
 do not install the entire stack or change unrelated pins.
+For application persistence, follow the
+[ORM-first and direct-driver exception rule](docs/backend-stack.md#orm-first-persistence-and-direct-driver-exceptions)
+and inspect recorded qualification failures before extending an existing fallback.
+MikroORM is the required choice for new TypeScript/PostgreSQL application
+persistence. Use the newest qualified stable exact family from the backend
+version catalog; no new direct-pg CRUD, Drizzle or competing ORM. Existing
+fallbacks do not authorize new features; record explicit native exceptions.
 
 For feature-module architecture:
 
@@ -96,6 +150,8 @@ Apply it with this repository's instructions, accepted decisions and local
 adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
+
+For PR reviewer assignment and agent self-review, follow the [review assignment policy](GOVERNANCE.md#pull-request-review-assignment).
 
 Preserve the actual contributor's Git identity and existing authorship. Do not
 configure another contributor as the repository owner. Follow

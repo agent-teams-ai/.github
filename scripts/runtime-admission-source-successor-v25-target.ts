@@ -252,15 +252,21 @@ export function callerWorkflowBytes(sourceSHA: string): Buffer {
     JSON.stringify(
       {
         name: "Trusted Runtime and Admission Source Successor V26",
-        on: { pull_request_target: { types: ["opened", "synchronize", "reopened", "edited"] } },
+        on: {
+          pull_request_target: {
+            branches: ["main"],
+            types: ["opened", "synchronize", "reopened", "edited"],
+          },
+        },
         concurrency: {
           group:
-            "runtime-admission-v26-${{ github.workflow }}-${{ github.event.pull_request.number }}",
+            "runtime-admission-v26-${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && !github.event.changes.base && (github.event.changes.title || github.event.changes.body) && 'metadata' || 'qualification' }}",
           "cancel-in-progress": true,
         },
         permissions,
         jobs: {
           source: {
+            if: "${{ github.event.action != 'edited' || github.event.changes.base || !(github.event.changes.title || github.event.changes.body) }}",
             uses:
               TARGET.repository +
               "/.github/workflows/runtime-admission-source-successor-v26.yml@" +
@@ -376,33 +382,33 @@ export const INSTALLATION_BINDING: InstallationBinding = {
 export const SOURCE_COVERAGE_IMAGES = [
   {
     path: "docs/engineering-quality-profile.json",
-    blob: "209579cacd05f6aab0f2071950847ff3916532b8",
-    size: 9863,
+    blob: "f7cd2ccd83ee85cb7860637ed05f5f206aa85def",
+    size: 10349,
   },
   {
     path: "scripts/check-quality-scope.mjs",
-    blob: "ae60b6429fd6d8dc08692308636ae8b44e041181",
-    size: 48640,
+    blob: "4270080f9e855d001a36288e204bbed85fc681b0",
+    size: 49660,
   },
   {
     path: "scripts/check-quality-scope.test.mjs",
-    blob: "4e5064de58f3f487a44bf6aaa172815bf3cac3be",
-    size: 39903,
+    blob: "985f9a3ead4d437fd18ee4856da77fb8498eddf9",
+    size: 40373,
   },
   {
     path: "scripts/read-docs-portable-authority-r322.test.mjs",
-    blob: "918fefad08836385b9ad17e668bd683eb4325bea",
-    size: 42704,
+    blob: "eacecbdbdf888d34f760674eed9113a90f200497",
+    size: 43174,
   },
   {
     path: "toolchain.config.json",
-    blob: "805958c6b0ad6c03d2a053c717bc139f69a515e0",
-    size: 24413,
+    blob: "f03f79da3cd54594edb5fc99cb10b95b9fce6aa1",
+    size: 25385,
   },
   {
     path: "tsconfig.tooling.json",
-    blob: "280ff946924c29230819ff6a84307e363ad960f0",
-    size: 7757,
+    blob: "7f1dea5afb20f2a245a67d164ca0c06719316646",
+    size: 8227,
   },
 ] as const;
 export const PREINSTALL_CONTROLS = [

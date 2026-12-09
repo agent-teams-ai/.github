@@ -1,6 +1,14 @@
 {
   "extends": "./tsconfig.tooling.json",
   "include": [
+    "scripts/runtime-admission-renovate-dependencies.ts",
+    "scripts/runtime-admission-renovate-dependencies.test.ts",
+    "scripts/runtime-admission-renovate-evidence.ts",
+    "scripts/runtime-admission-renovate-evidence.test.ts",
+    "scripts/runtime-admission-source-installation.ts",
+    "scripts/runtime-admission-source-installation.test.ts",
+    "scripts/runtime-admission-source-qualification.ts",
+    "scripts/runtime-admission-source-qualification.test.ts",
     "scripts/runtime-admission-source-successor-v25-authority.test.ts",
     "scripts/runtime-admission-source-successor-v25-authority.ts",
     "scripts/runtime-admission-source-successor-v25-bootstrap.ts",

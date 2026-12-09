@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { parseCompleteTree, type CompleteTree } from "./runtime-admission-source-successor-v4.ts";
 import {
+  assertRenovateDependencyChange,
+  isRenovateDependencyChange,
+} from "./runtime-admission-renovate-dependencies.ts";
+import {
   checkOrdinarySource as checkFrozenV24,
   assertPreservedSourceInputs as assertFrozenV24Inputs,
   mapping,
@@ -67,6 +71,14 @@ export const INSTALLER_PATHS = Object.freeze([...MECHANISM_PATHS]);
 export const PRODUCT_INSTALLER_PATHS = Object.freeze([CALLER_WORKFLOW, ...MECHANISM_PATHS]);
 export const INSTALL_PATHS = Object.freeze([CALLER_WORKFLOW]);
 export const SOURCE_INPUTS = Object.freeze([
+  "scripts/runtime-admission-source-qualification.test.ts",
+  "scripts/runtime-admission-source-qualification.ts",
+  "scripts/runtime-admission-source-installation.test.ts",
+  "scripts/runtime-admission-source-installation.ts",
+  "scripts/runtime-admission-renovate-evidence.test.ts",
+  "scripts/runtime-admission-renovate-evidence.ts",
+  "scripts/runtime-admission-renovate-dependencies.ts",
+  "scripts/runtime-admission-renovate-dependencies.test.ts",
   "scripts/runtime-admission-source-successor-v25-authority.test.ts",
   "scripts/runtime-admission-source-successor-v25-authority.ts",
   "scripts/runtime-admission-source-successor-v25-bootstrap.ts",
@@ -161,12 +173,20 @@ export async function checkOrdinarySource(
     h = mapping(evidence.headTree);
   const base = parseCompleteTree(b, gitSHA(b.sha)),
     head = parseCompleteTree(h, gitSHA(h.sha));
-  for (const path of [...SOURCE_INPUTS, ...INSTALL_PATHS]) {
+  for (const path of [
+    ...SOURCE_INPUTS,
+    ...INSTALL_PATHS,
+    ".github/workflows/ci.yml",
+    ".github/workflows/node24-compatibility.yml",
+  ]) {
     assert.deepEqual(
       head.entries.get(path),
       base.entries.get(path),
       "Ordinary PR changes V26 authority: " + path,
     );
+  }
+  if (isRenovateDependencyChange(raw)) {
+    return assertRenovateDependencyChange(raw);
   }
   return checkFrozenV24(raw, baseManifest, baseLock, sourceSHA);
 }

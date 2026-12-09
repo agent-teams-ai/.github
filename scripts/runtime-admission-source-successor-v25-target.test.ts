@@ -428,7 +428,7 @@ void test("actual source retains the predecessor and bootstrap lock preimage", (
   );
 });
 
-void test("ordinary source after the reviewed lock update still uses the frozen owner", async () => {
+void test("ordinary docs retain the frozen owner and dependency changes require complete graph evidence", async () => {
   const sourceSHA = "a".repeat(40);
   const good = ordinaryFixture(
     "README.md",
@@ -442,7 +442,7 @@ void test("ordinary source after the reviewed lock update still uses the frozen 
   const bad = ordinaryFixture(LOCK_PATH, Buffer.from("Changed lock\n"), false, TARGET.productSHA);
   await assert.rejects(
     checkOrdinarySource(bad.evidence, bad.baseManifest, bad.baseLock, sourceSHA),
-    /Protected authority path/u,
+    /Complete base\/head Renovate dependency data required/u,
   );
   const workspace = ordinaryFixture(
     WORKSPACE_PATH,
@@ -452,7 +452,7 @@ void test("ordinary source after the reviewed lock update still uses the frozen 
   );
   await assert.rejects(
     checkOrdinarySource(workspace.evidence, workspace.baseManifest, workspace.baseLock, sourceSHA),
-    /Protected authority path/u,
+    /Complete base\/head Renovate dependency data required/u,
   );
   const caller = ordinaryFixture(
     CALLER_PATH,
