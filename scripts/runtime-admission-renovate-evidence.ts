@@ -46,8 +46,9 @@ const requiredSteps = [
   "Run pnpm check",
 ];
 const defaultWait: EvidenceWait = {
-  budgetMs: 300_000,
-  intervalMs: 5_000,
+  // Native jobs allow ten minutes; leave queue margin without a tight polling loop.
+  budgetMs: 900_000,
+  intervalMs: 15_000,
   now: () => performance.now(),
   delay: (milliseconds) =>
     new Promise((resolve) => {
@@ -261,9 +262,9 @@ export async function verifyRenovateEvidence(
   assert.ok(
     target.headRef.length > 0 &&
       wait.budgetMs >= 0 &&
-      wait.budgetMs <= 300_000 &&
+      wait.budgetMs <= 900_000 &&
       wait.intervalMs > 0 &&
-      wait.intervalMs <= 5_000,
+      wait.intervalMs <= 15_000,
   );
   const binding = await liveTarget(api, target),
     images = await workflowProof(api, target);
