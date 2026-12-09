@@ -33,6 +33,15 @@ export const TARGET = Object.freeze({
   ]),
 });
 
+/** Preserve all three published installer commits; r2 appends one caller repin. */
+export const INSTALLER_PREFIX = Object.freeze([
+  ...TARGET.prefix,
+  Object.freeze({
+    sha: "93427fd508ce0c2e158ee5654260b280268e6fc4",
+    parents: Object.freeze([TARGET.productSHA]),
+  }),
+]);
+
 /** One-time owner-reviewed migration from the frozen V24 admission input set. */
 export const MIGRATION_TARGET = Object.freeze({
   repository: "agent-teams-ai/.github",
@@ -266,7 +275,7 @@ export interface ReviewedLockInstaller extends ReviewedLockProduct {
   readonly callerBytes: Buffer;
 }
 
-/** Exact final F tree: the reviewed D product plus one generated caller only.
+/** Exact repinned F tree: the reviewed D product plus the r2 generated caller only.
  * The source/run/owner and native evidence must still be authenticated by
  * the source provider; this pure check is not itself publication authority.
  */
@@ -274,10 +283,11 @@ export function assertReviewedLockInstaller(input: ReviewedLockInstaller): void 
   assertReviewedLockProduct(input);
   assert.match(input.finalRevision, /^(?!0{40}$)[a-f0-9]{40}$/u);
   assert.notEqual(input.finalRevision, TARGET.productSHA);
+  assert.ok(!INSTALLER_PREFIX.some((row) => row.sha === input.finalRevision));
   assert.deepEqual(
     input.commits,
-    [...TARGET.prefix, { sha: input.finalRevision, parents: [TARGET.productSHA] }],
-    "Installer must append exactly one caller-only commit",
+    [...INSTALLER_PREFIX, { sha: input.finalRevision, parents: [INSTALLER_PREFIX.at(-1)!.sha] }],
+    "Installer must preserve the published prefix and append exactly one caller-only repin",
   );
   const product = parseCompleteTree(input.productTree, TARGET.productTreeSHA);
   const final = parseCompleteTree(input.finalTree, input.finalTreeSHA);

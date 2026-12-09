@@ -20,6 +20,7 @@ import {
   INSTALLATION_BINDING,
   INSTALLATION_BASE,
   INSTALLATION_CHANGES,
+  INSTALLER_PREFIX,
   LOCK_PATH,
   TARGET,
   type InstallationBinding,
@@ -80,24 +81,24 @@ export function assertInstallerCommitChain(
   const advanced = currentBase !== binding.baseSHA;
   assert.equal(
     commits.length,
-    binding.prefix.length + (advanced ? 2 : 1),
-    "Retain the reviewed prefix and caller-only F; advanced main requires one merge update",
+    INSTALLER_PREFIX.length + (advanced ? 2 : 1),
+    "Retain the published prefix and one caller repin; advanced main requires one merge update",
   );
-  for (let index = 0; index < binding.prefix.length; index += 1) {
+  for (let index = 0; index < INSTALLER_PREFIX.length; index += 1) {
     const actual = mapping(commits[index]),
-      expected = binding.prefix[index]!;
+      expected = INSTALLER_PREFIX[index]!;
     assert.equal(actual.sha, expected.sha, "Reviewed installer history changed");
     assert.deepEqual(
       array(actual.parents).map((value) => mapping(value).sha),
       expected.parents,
     );
   }
-  const final = mapping(commits[binding.prefix.length]);
+  const final = mapping(commits[INSTALLER_PREFIX.length]);
   const finalSHA = gitSHA(final.sha);
-  assert.ok(!binding.prefix.some((row) => row.sha === finalSHA));
+  assert.ok(!INSTALLER_PREFIX.some((row) => row.sha === finalSHA));
   assert.deepEqual(
     array(final.parents).map((value) => mapping(value).sha),
-    [binding.mechanismCommitSHA],
+    [INSTALLER_PREFIX.at(-1)!.sha],
   );
   const last = mapping(commits.at(-1));
   assert.equal(last.sha, gitSHA(headSHA));
@@ -246,7 +247,7 @@ export function assertInstaller(
   assert.equal(pull.number, binding.pullRequest);
   assert.equal(pull.id, binding.pullId);
   assert.equal(headRef.ref, binding.headRef);
-  assert.equal(pull.commits, binding.prefix.length + (baseRef.sha === binding.baseSHA ? 1 : 2));
+  assert.equal(pull.commits, INSTALLER_PREFIX.length + (baseRef.sha === binding.baseSHA ? 1 : 2));
   assert.equal(snapshot.base.revision, binding.baseSHA);
   assert.equal(snapshot.base.sha, binding.baseTreeSHA);
   assert.equal(snapshot.head.revision, headRef.sha);

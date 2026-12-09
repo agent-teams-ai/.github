@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - prep/runtime-admission-source-v26-corrected-20261209
+      - prep/runtime-admission-source-v26-r2-20261209
 
 permissions:
   contents: read

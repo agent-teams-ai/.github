@@ -32,6 +32,7 @@ import {
   LOCK_PATH,
   MIGRATION_TARGET,
   TARGET,
+  INSTALLER_PREFIX,
   type ReviewedLockProduct,
   type ReviewedLockInstaller,
 } from "./runtime-admission-source-successor-v25-target.ts";
@@ -175,7 +176,7 @@ void test("refuses incomplete, duplicate, missing, wrong-mode or additional tree
   );
 });
 
-void test("caller-only F proof accepts exact product history and rejects a second change", () => {
+void test("caller-only repin preserves the published installer and rejects a second change", () => {
   // Disposable local index only; the fixture does not publish a commit, ref or status.
   const directory = mkdtempSync(join(tmpdir(), "source26-f-"));
   const env = { ...process.env, GIT_INDEX_FILE: join(directory, "index") };
@@ -196,9 +197,34 @@ void test("caller-only F proof accepts exact product history and rejects a secon
       finalRevision,
       finalTreeSHA,
       finalTree: tree(finalTreeSHA),
-      commits: [...actual.prefix, { sha: finalRevision, parents: [TARGET.productSHA] }],
+      commits: [
+        ...INSTALLER_PREFIX,
+        { sha: finalRevision, parents: [INSTALLER_PREFIX.at(-1)!.sha] },
+      ],
     };
     assertReviewedLockInstaller(installer);
+    for (const commits of [
+      [...actual.prefix, { sha: finalRevision, parents: [TARGET.productSHA] }],
+      [...INSTALLER_PREFIX, { sha: finalRevision, parents: [TARGET.productSHA] }],
+      [
+        ...INSTALLER_PREFIX.slice(0, -1),
+        { sha: "8".repeat(40), parents: [TARGET.productSHA] },
+        { sha: finalRevision, parents: ["8".repeat(40)] },
+      ],
+      [...installer.commits, { sha: "8".repeat(40), parents: [finalRevision] }],
+    ]) {
+      assert.throws(() => assertReviewedLockInstaller({ ...installer, commits }));
+      assert.throws(() =>
+        assertInstallerCommitChain(
+          commits.map((row) => ({
+            sha: row.sha,
+            parents: row.parents.map((sha) => ({ sha })),
+          })),
+          TARGET.baseSHA,
+          finalRevision,
+        ),
+      );
+    }
     const base = {
       ...parseCompleteTree(observedBase, TARGET.baseTreeSHA),
       revision: TARGET.baseSHA,

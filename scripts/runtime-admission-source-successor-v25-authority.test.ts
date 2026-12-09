@@ -32,6 +32,7 @@ import {
 } from "./runtime-admission-source-successor-v24.ts";
 import {
   TARGET,
+  INSTALLER_PREFIX,
   MIGRATION_TARGET,
   LOCK_PATH,
   CALLER_PATH,
@@ -170,7 +171,7 @@ void test("new source lock cannot inherit owner bypass and predecessor is retain
   );
   assert.throws(() => assertPreservedSource24Protection([next]));
   assert.throws(() => assertSourceLock([old, { ...next, rules: next.rules.slice(0, 2) }]));
-  assert.throws(() =>
+  assert.equal(
     assertSourceLock([
       old,
       {
@@ -178,20 +179,24 @@ void test("new source lock cannot inherit owner bypass and predecessor is retain
         rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
       },
     ]),
+    999,
   );
-  assert.throws(() =>
-    assertSourceLock([
-      old,
-      {
-        ...next,
-        rules: [
-          { type: "deletion" },
-          { type: "non_fast_forward" },
-          { type: "update", parameters: { update_allows_fetch_and_merge: true } },
-        ],
-      },
-    ]),
-  );
+  for (const update of [
+    { type: "update", parameters: { update_allows_fetch_and_merge: true } },
+    { type: "update", parameters: { update_allows_fetch_and_merge: null } },
+    { type: "update", parameters: { update_allows_fetch_and_merge: false, extra: false } },
+    { type: "update", parameters: {} },
+    { type: "update", parameters: null },
+    { type: "update", parameters: undefined },
+    { type: "update", extra: false },
+  ]) {
+    assert.throws(() =>
+      assertSourceLock([
+        old,
+        { ...next, rules: [{ type: "deletion" }, { type: "non_fast_forward" }, update] },
+      ]),
+    );
+  }
 });
 
 function fixture() {
@@ -205,7 +210,7 @@ function fixture() {
       state: "open",
       merged: false,
       draft: false,
-      commits: binding.prefix.length + 1,
+      commits: INSTALLER_PREFIX.length + 1,
       changed_files: 2,
       updated_at: "2026-12-08T00:00:00Z",
       user: actor,
@@ -227,7 +232,10 @@ function fixture() {
 const advancedHeadSHA = "e".repeat(40);
 function history(advanced = false) {
   const person = { name: "iliya", email: "iliyazelenkog@gmail.com", date: "2026-12-08T00:00:00Z" };
-  const rows = [...binding.prefix, { sha: headSHA, parents: [binding.mechanismCommitSHA] }];
+  const rows: { sha: string; parents: readonly string[] }[] = [
+    ...INSTALLER_PREFIX,
+    { sha: headSHA, parents: [INSTALLER_PREFIX.at(-1)!.sha] },
+  ];
   if (advanced) {
     rows.push({ sha: advancedHeadSHA, parents: [headSHA, MIGRATION_TARGET.headSHA] });
   }
@@ -312,11 +320,7 @@ function sourceLocks() {
     conditions: { ref_name: { include: [SHARED_SOURCE_REF_PATTERN], exclude: [] } },
     bypass_actors: [],
     current_user_can_bypass: "never",
-    rules: [
-      { type: "deletion" },
-      { type: "non_fast_forward" },
-      { type: "update", parameters: { update_allows_fetch_and_merge: false } },
-    ],
+    rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
   };
   const retained = [...previous.keys()].filter((name) => name !== SOURCE_REF.slice(11));
   const locks = [

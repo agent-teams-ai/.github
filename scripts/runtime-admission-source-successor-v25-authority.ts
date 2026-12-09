@@ -12,9 +12,9 @@ import { TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 export const SOURCE_CONTEXT = "runtime-admission-source-successor-v26";
 export const PREDECESSOR_CONTEXT = "runtime-admission-source-successor-v24";
 export const EVIDENCE_CONTEXT = "trusted-admission-evidence";
-export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v26";
+export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v26-r2";
 export const INSTALLER_REF =
-  "refs/heads/governance/runtime-admission-source-successor-v26-installer";
+  "refs/heads/governance/runtime-admission-source-successor-v26-r2-installer";
 export const SHARED_SOURCE_REF_PATTERN =
   "refs/heads/governance/runtime-admission-source-successor-v*";
 const retained = ["check", "trusted-validation", "trusted-admission-authority-evolution-v1"];
@@ -188,7 +188,9 @@ export function assertSourceLock(
     "update",
   ]);
   for (const rule of rules) {
-    if (rule.type === "update") {
+    // GitHub's non-fork UI returns the closed update rule without parameters.
+    // Admit only that exact image or the explicit false form; never synthesize defaults.
+    if (rule.type === "update" && Object.hasOwn(rule, "parameters")) {
       assert.deepEqual(rule, {
         type: "update",
         parameters: { update_allows_fetch_and_merge: false },

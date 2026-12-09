@@ -72,6 +72,7 @@ import {
   assertReviewedLockInstaller,
   assertAdmissionMigration,
   MIGRATION_TARGET,
+  INSTALLER_PREFIX,
   LOCK_PATH,
   TARGET,
 } from "./runtime-admission-source-successor-v25-target.ts";
@@ -338,7 +339,7 @@ export async function collectSource(
     );
     const final = finalSHA === execution.targetHeadSHA ? head : await tree(api, finalSHA);
     assertCallerAddition(mechanism, final, execution.sourceSHA, binding);
-    const history = commits.slice(0, binding.prefix.length + 1).map((value) => {
+    const history = commits.slice(0, INSTALLER_PREFIX.length + 1).map((value) => {
       const row = mapping(value);
       return {
         sha: gitSHA(row.sha),
@@ -350,7 +351,7 @@ export async function collectSource(
       productRevision: TARGET.productSHA,
       baseTree: treeData(productBase),
       productTree: treeData(mechanism),
-      prefix: history.slice(0, -1),
+      prefix: history.slice(0, binding.prefix.length),
       beforeBytes: before.bytes,
       afterBytes: after.bytes,
       finalRevision: finalSHA,
