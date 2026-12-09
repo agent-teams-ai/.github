@@ -22,7 +22,7 @@
   },
   "jobs": {
     "source": {
-      "uses": "agent-teams-ai/.github/.github/workflows/runtime-admission-source-successor-v26.yml@c7b84c11ecced276a8e339aa233d845278c8ea48",
+      "uses": "agent-teams-ai/.github/.github/workflows/runtime-admission-source-successor-v26.yml@b4a510efd7912ad2a37d238fd66475f445c3e8b8",
       "permissions": {
         "actions": "read",
         "contents": "read",
