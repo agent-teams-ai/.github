@@ -1,6 +1,8 @@
 # CI delivery simplicity
 
-Status: active implementation plan. Owner: `agent-teams-ai/.github` maintainer.
+Status: implementation and rollout record. Owner: `agent-teams-ai/.github` maintainer.
+Live qualification, installation and merge results are recorded in
+[PR #589](https://github.com/agent-teams-ai/.github/pull/589).
 Baseline captured 2026-12-10, Europe/Kyiv. This plan does not assert that the
 proposed replacement is already qualified or installed.
 
@@ -58,18 +60,40 @@ checks pass, and observed savings or remaining limits are recorded. Until then,
 the current required checks remain authoritative. A pending job is not a failure
 or a completed qualification.
 
+### Implementation decisions
+
+- Keep the existing V26 required status and separate read-only verifier and
+  status publisher. No additional required gate, service or receipt store.
+- Reuse the exact protected source SHA’s successful defining qualification.
+  Ordinary requests still reread current source protection, PR/head/base,
+  commit identity and the actual selected run attempts.
+- Admit registry-only changes to the existing three Renovate dependency files
+  through one permanent bounded policy. Scripts, runtimes, hooks, build policy
+  and unrelated files remain outside that route. Require actual Node 26/24
+  CI evidence with frozen installation and native build.
+- Qualify source installation from the source’s exact canonical images, without
+  adding another PR-number or HEAD exception. Historical source ancestry and
+  frozen bootstrap inputs remain retained regression evidence.
+- Match the existing Actions event policy to the exact V26 caller path; preserve
+  the default restriction for unrelated privileged workflows. Retire the V24
+  caller after genuine V26 execution is confirmed.
+
 ### Estimate and main uncertainty
 
-| Work | Initial estimate |
-| --- | --- |
-| Handwritten workflow/verifier changes | 150–350 changed LOC |
-| Focused positive and rejecting tests | 120–250 changed LOC |
-| Guidance and this plan | 100–170 changed LOC |
-| Complexity | 5/10 |
-| Expected reliability after qualification | 8/10 |
-| Confidence in this estimate | 7/10 |
+| Work                                     | Initial estimate    |
+| ---------------------------------------- | ------------------- |
+| Handwritten workflow/verifier changes    | 150–350 changed LOC |
+| Focused positive and rejecting tests     | 120–250 changed LOC |
+| Guidance and this plan                   | 100–170 changed LOC |
+| Complexity                               | 5/10                |
+| Expected reliability after qualification | 8/10                |
+| Confidence in this estimate              | 7/10                |
 
-These are planning estimates, not measured savings or certification. The main
+The revised estimate includes the permanent dependency policy, genuine native
+evidence and removal of the old PR-specific active route. It is larger than
+initially expected because existing `trusted-admission-evidence` does not
+prove the native Renovate build. These are planning estimates, not measured
+savings or certification. The main
 uncertainty is preserving authority and result freshness while reusing source
 evidence. Falsify the design with mismatched-source and changed-base cases;
 update the estimate if the existing verifier needs a broader contract change.
@@ -79,14 +103,14 @@ update the estimate if the existing verifier needs a broader contract change.
 The following completed #588 runs are measurements of specific jobs, not an
 organization-wide average or a promise about the proposed route.
 
-| Measured route | Duration | Evidence |
-| --- | --- | --- |
-| Final PR: Node 26 `check` | 239 s | [run 48419534494](https://github.com/agent-teams-ai/.github/actions/runs/48419534494) |
-| Final PR: Node 24 compatibility | 225 s, parallel with Node 26 | [run 48419534405](https://github.com/agent-teams-ai/.github/actions/runs/48419534405) |
-| Final PR: validation / authority / evidence / identity | 6 / 4 / 6 / 12 s | [validation](https://github.com/agent-teams-ai/.github/actions/runs/48419951280), [authority](https://github.com/agent-teams-ai/.github/actions/runs/48419951153), [evidence](https://github.com/agent-teams-ai/.github/actions/runs/48419951195), [identity](https://github.com/agent-teams-ai/.github/actions/runs/48419951026) |
-| Obsolete V24: qualify + publish | 296 runner seconds; ended in rejection | [run 48419951738](https://github.com/agent-teams-ai/.github/actions/runs/48419951738) |
-| Protected V26 r3 initial qualification | 575 runner seconds; 581 s between first job start and last job completion | [run 48419951686](https://github.com/agent-teams-ai/.github/actions/runs/48419951686) |
-| Merged main: Node 26 / Node 24 | 204 / 257 s, parallel | [Node 26](https://github.com/agent-teams-ai/.github/actions/runs/48421859088), [Node 24](https://github.com/agent-teams-ai/.github/actions/runs/48421859068) |
+| Measured route                                         | Duration                                                                  | Evidence                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Final PR: Node 26 `check`                              | 239 s                                                                     | [run 48419534494](https://github.com/agent-teams-ai/.github/actions/runs/48419534494)                                                                                                                                                                                                                                             |
+| Final PR: Node 24 compatibility                        | 225 s, parallel with Node 26                                              | [run 48419534405](https://github.com/agent-teams-ai/.github/actions/runs/48419534405)                                                                                                                                                                                                                                             |
+| Final PR: validation / authority / evidence / identity | 6 / 4 / 6 / 12 s                                                          | [validation](https://github.com/agent-teams-ai/.github/actions/runs/48419951280), [authority](https://github.com/agent-teams-ai/.github/actions/runs/48419951153), [evidence](https://github.com/agent-teams-ai/.github/actions/runs/48419951195), [identity](https://github.com/agent-teams-ai/.github/actions/runs/48419951026) |
+| Obsolete V24: qualify + publish                        | 296 runner seconds; ended in rejection                                    | [run 48419951738](https://github.com/agent-teams-ai/.github/actions/runs/48419951738)                                                                                                                                                                                                                                             |
+| Protected V26 r3 initial qualification                 | 575 runner seconds; 581 s between first job start and last job completion | [run 48419951686](https://github.com/agent-teams-ai/.github/actions/runs/48419951686)                                                                                                                                                                                                                                             |
+| Merged main: Node 26 / Node 24                         | 204 / 257 s, parallel                                                     | [Node 26](https://github.com/agent-teams-ai/.github/actions/runs/48421859088), [Node 24](https://github.com/agent-teams-ai/.github/actions/runs/48421859068)                                                                                                                                                                      |
 
 Queue time is not included in these job durations. V26 r3 already restricts its
 full source suite to the protected defining-source branch; its initial 581 s
