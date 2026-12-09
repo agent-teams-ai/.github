@@ -354,9 +354,7 @@ void test("caller-only F proof accepts exact product history and rejects a secon
       ),
     );
     const restoredOldHead = { ...final, revision: mergedRevision };
-    assert.throws(() =>
-      assertInstaller({ ...migrationAdvance, head: restoredOldHead }, sourceSHA),
-    );
+    assert.throws(() => assertInstaller({ ...migrationAdvance, head: restoredOldHead }, sourceSHA));
     const reviewedCommits = installer.commits.map((row) => ({
       sha: row.sha,
       parents: row.parents.map((sha) => ({ sha })),

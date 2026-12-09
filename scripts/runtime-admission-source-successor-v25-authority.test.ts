@@ -581,8 +581,6 @@ async function verifyProvider(advanced: boolean) {
   prefixDrift = false;
 }
 void test("provider binds the exact reviewed product prefix, original native evidence and every frozen source", () =>
-  verifyProvider(false),
-);
+  verifyProvider(false));
 void test("provider preserves the original F proof and authenticates a strict main merge update", () =>
-  verifyProvider(true),
-);
+  verifyProvider(true));

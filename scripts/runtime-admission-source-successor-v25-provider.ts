@@ -168,7 +168,12 @@ async function collectLive(
       execution.mode === "push" ||
       (execution.mode === "reusable" && execution.pullRequest === binding.pullRequest)
     ) {
-      assertInstallerCommitChain(commits, execution.targetBaseSHA, execution.targetHeadSHA, binding);
+      assertInstallerCommitChain(
+        commits,
+        execution.targetBaseSHA,
+        execution.targetHeadSHA,
+        binding,
+      );
     }
     latestPRUpdatedAt = pull.updated_at;
     first ??= {
