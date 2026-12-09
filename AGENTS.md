@@ -40,6 +40,12 @@ Refresh current main and the owning PR/plan before resuming a dated handoff.
 For CI work, follow the mandatory
 [change selection and project boundaries](docs/engineering-quality-standard.md#ci-selection-and-project-boundaries)
 rule and the [implementation guide](docs/ci-cd-practices.md#applying-change-selection).
+Apply the [CI simplicity rules](docs/ci-cd-practices.md#keep-ci-proportional-to-risk)
+before adding or expanding a gate: name its real failure case and existing
+owner, reuse qualified source evidence, and keep current PR inputs checked.
+Retire superseded automatic callers; avoid one-off PR exceptions, heavy reruns
+for title/body edits, and additional approval or CI infrastructure.
+Keep existing required checks until their replacement is qualified and adopted.
 
 For cross-repository planning, read the [Foundation-first ecosystem vision](docs/architecture/ecosystem-vision.md)
 first. Preserve its library-first direction, owner boundaries, and separate

@@ -6,6 +6,55 @@ rule and related delivery practices. Each repository owns its executable require
 checks, release gates and adoption. Adopt optimizations with local evidence and
 negative tests; this document does not install or change enforcement by itself.
 
+## Keep CI proportional to risk
+
+Owner direction, 2026-12-10: agents must simplify repeated delivery work rather
+than add a new admission exception or approval procedure for every routine PR.
+Apply these rules when changing CI or admission policy:
+
+1. **One owner per guarantee.** Identify the concrete failure a new or expanded
+   gate prevents, its affected inputs and the gap in existing checks. Extend
+   the owning check when possible. Record the reason in the existing PR or
+   plan; do not create another approval flow, registry or mandatory checklist.
+2. **Make recurring changes ordinary.** Do not hard-code another PR number,
+   commit SHA or replacement blob as a one-time exception for each dependency
+   or configuration update. Qualify a narrow reusable change policy at the
+   existing owner. Every execution still binds its actual PR, head, base and
+   source identities; exact evidence binding is not an exception policy.
+3. **Qualify source changes once.** Fully qualify new or changed defining-source
+   inputs. Reuse successful evidence for the same complete immutable input
+   identity under the accepted reuse contract. On every PR, verify the current
+   candidate, base, applicable policy and source protection before publishing
+   its result. Missing, failed or mismatched source evidence cannot authorize
+   reuse; changed qualification inputs require fresh qualification.
+4. **Retire replaced automatic callers.** After the successor is qualified,
+   adopted and confirmed as the live required route, stop superseded callers
+   from automatically running on PR events. Preserve their immutable sources
+   and necessary regression evidence. Check the live workflow state; an old
+   YAML file alone does not prove that a workflow still runs.
+5. **Keep text edits cheap.** A change only to the PR title or body must not
+   cancel or restart expensive qualification of unchanged inputs. Preserve
+   checks for changed head, base, policy and authority. Handle base changes
+   carried by `edited`; do not drop that event or turn incomplete event data
+   into a successful omission without a qualified replacement route.
+6. **Use the existing mechanism.** Prefer a small correction to the owning
+   workflow or verifier. Do not add a CI framework, scheduler, cache service,
+   parallel permission store or approval flow to remove a local delay.
+7. **Keep the live guarantees.** Existing required checks, source identity,
+   release evidence and applicable review remain in force until the owning
+   replacement is qualified and adopted. Do not make a gate optional, forge
+   a successful result or remove a protection to deliver the optimization.
+8. **Measure comparable outcomes.** Record representative before/after runs,
+   the exact tested inputs, queue delay, required-path elapsed time and summed
+   runner time separately. Label estimates. Parallel job durations cannot be
+   added to claim wall-time savings; one-time source qualification is not an
+   ordinary PR baseline. Stop after the assigned improvement is proven.
+
+The current scoped implementation is tracked in the
+[CI delivery simplicity plan](plans/ci-delivery-simplicity-20261210.md).
+That plan separates observed baseline evidence from changes still awaiting
+qualification; it does not replace live GitHub state.
+
 ## Prompt delivery for authorized documentation
 
 For documentation work already assigned by the owner, commit and push the

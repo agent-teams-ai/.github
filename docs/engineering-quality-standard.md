@@ -883,7 +883,10 @@ resolve an intermittent failure; retain the failure and fix its cause without
 weakening assertions or raising timeouts merely to obtain green CI.
 
 See [CI/CD practices](ci-cd-practices.md) for the implementation pattern and
-GitHub-specific limits.
+GitHub-specific limits. Apply its mandatory
+[CI simplicity rules](ci-cd-practices.md#keep-ci-proportional-to-risk) when adding
+or changing a gate; use one owner per guarantee and qualify a reusable route
+for recurring changes instead of accumulating one-time PR exceptions.
 
 ## Coherent delivery increments and productive parallelism
 
