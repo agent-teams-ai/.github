@@ -1,17 +1,19 @@
 # Unpublished candidate: no defining-source ref, source lock or hosted qualification is asserted.
-name: Qualified Runtime and Admission Source Successor V25
+name: Qualified Runtime and Admission Source Successor V26
 
 on:
   push:
     branches:
-      - governance/runtime-admission-source-successor-v25
+      - governance/runtime-admission-source-successor-v26
+      - governance/runtime-admission-source-successor-v26-installer
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: runtime-admission-source-successor-v25-${{ github.event.pull_request.number || 'qualification' }}
+  group: runtime-admission-source-successor-v26-${{ github.event.pull_request.number || 'qualification' }}
   cancel-in-progress: false
 
 jobs:

@@ -86,7 +86,7 @@ export function createProvider(
             Accept: "application/vnd.github+json",
             Authorization: "Bearer " + token,
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "agent-teams-runtime-admission-v25",
+            "User-Agent": "agent-teams-runtime-admission-v26",
             ...(serializedBody === undefined ? {} : { "Content-Type": "application/json" }),
           },
           ...(serializedBody === undefined ? {} : { body: serializedBody }),

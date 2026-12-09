@@ -3,8 +3,9 @@ import { createHash } from "node:crypto";
 import { parseCompleteTree } from "./runtime-admission-source-successor-v4.ts";
 import type { CompleteTree } from "./runtime-admission-source-successor-v4.ts";
 
-// Exact lockfile product proof consumed by the authenticated source installer.
-// It does not publish statuses or authorize ruleset changes.
+// Source26 preparation only: this finite product proof neither publishes a
+// required status nor authorizes a ruleset change. Integrate it with the
+// existing authenticated source installer, native evidence, and publisher.
 export const LOCK_PATH = "tools/renovate-validation/pnpm-lock.yaml";
 export const TARGET = Object.freeze({
   repository: "agent-teams-ai/.github",
@@ -12,21 +13,160 @@ export const TARGET = Object.freeze({
   pullRequest: 581,
   pullId: 5700278328,
   headRef: "fix/renovate-validation-transitive-updates-20261207",
-  baseSHA: "e262b472cac181a8ca76640d56e0b4c0cebe85a5",
-  baseTreeSHA: "9e93cc5a8bb0b5843e743b564df3ff2ab64a882d",
-  productSHA: "6222f8b57283b89eca1b62bc76272ff2e6d0aeb0",
-  productTreeSHA: "0411d532751716b3a11b6f7231e0c8a43c7f620c",
+  baseSHA: "ced908bed7c4ef6b7f256c057b789f7e2af78c65",
+  baseTreeSHA: "60308e5bc8fd2ea3304dedc8c8973711ad31dc9d",
+  productSHA: "51283d1b7eecb182208fac67931d24ab65d79ee5",
+  productTreeSHA: "3952f7783ffcb1a38860aec85576be091659b70e",
   predecessorSHA: "3ded011a2f191694b9ad8bb817ce632420d40ef5",
   predecessorLock: 28868135,
   before: Object.freeze({ sha: "822e84110f87b46576f72fce566469b94f989603", size: 174427 }),
-  after: Object.freeze({ sha: "864824ea8b34da9b9dac256bb1a0c7406d9fb678", size: 173894 }),
+  after: Object.freeze({ sha: "5f871fb8ce045bc048575f7369505bebfa01c94f", size: 174551 }),
   prefix: Object.freeze([
     Object.freeze({
-      sha: "6222f8b57283b89eca1b62bc76272ff2e6d0aeb0",
-      parents: Object.freeze(["e262b472cac181a8ca76640d56e0b4c0cebe85a5"]),
+      sha: "d5d56070a931947817b14cf76183149a1b354a91",
+      parents: Object.freeze(["ced908bed7c4ef6b7f256c057b789f7e2af78c65"]),
+    }),
+    Object.freeze({
+      sha: "51283d1b7eecb182208fac67931d24ab65d79ee5",
+      parents: Object.freeze(["d5d56070a931947817b14cf76183149a1b354a91"]),
     }),
   ]),
 });
+
+/** One-time owner-reviewed migration from the frozen V24 admission input set. */
+export const MIGRATION_TARGET = Object.freeze({
+  repository: "agent-teams-ai/.github",
+  repositoryId: 1316243981,
+  pullRequest: 584,
+  pullId: 5702329597,
+  headRef: "docs/strict-agent-navigation-bootstrap-20261208",
+  baseSHA: "ced908bed7c4ef6b7f256c057b789f7e2af78c65",
+  baseTreeSHA: "60308e5bc8fd2ea3304dedc8c8973711ad31dc9d",
+  headSHA: "776b3eee60c9b3b305f280a5041e111318c00c2d",
+  headTreeSHA: "540b99cde133c35e52e100aa8e34653c28da93eb",
+  commits: 1,
+  files: [
+    {
+      path: "AGENTS.md",
+      before: "8de922b69dcb2166b1ced1ed33c9a3561022c815",
+      after: "90d9e7fcf9d8a1558c6ac1ca2312cf789e2175fe",
+    },
+    {
+      path: "docs/engineering-quality-standard.md",
+      before: "1ce7cdc0387afdff67f80f46466f7f964dd5e108",
+      after: "9b6bd4580443fd65b10cc513aee8f5b3bd67e6bd",
+    },
+    {
+      path: "docs/repository-admission.md",
+      before: "519a03360cdbdb3ebf6800a63c0c9c3af048d34a",
+      after: "adbdbc7bdd37b510a7f2526c84a1ce67a88f26ea",
+    },
+    {
+      path: "scripts/check-repository-admission.test.ts",
+      before: "7d3f51062e323c9fc932b63922d82e2089aa79d2",
+      after: "8f2d0e301733c012fe1a0faa0ef0383c2a4b3ce1",
+    },
+    {
+      path: "scripts/check-repository-admission.ts",
+      before: "7a411a6982fdf90744a83c2714902aa29d4908fe",
+      after: "3b2222d51416cc83de3fdedc7cd82f6d7b64d375",
+    },
+    {
+      path: "scripts/repository-bootstrap-observation.test.ts",
+      before: "e45ef691f2e0166f5a94c299fdf5d3feed157aed",
+      after: "37c88d9dfcca382c9ebdc878b55229f223449d1a",
+    },
+    {
+      path: "templates/agent-teams-repository/CLAUDE.md",
+      before: "43c994c2d3617f947bcb5adf1933e21dabe46bb5",
+      after: null,
+    },
+    {
+      path: "templates/agent-teams-repository/README.md",
+      before: "face0b40726239ac5d26fc776785021fbef70495",
+      after: "6d64f904a657ef3a81d7554be9fd3672a5a16676",
+    },
+    {
+      path: "templates/agent-teams-repository/README.template.md",
+      before: "0e43da8e61efdb9644b5dfd7827179b99b05f9f4",
+      after: "c1c6cd0696baabb6d363318b4ec418b6c94501a0",
+    },
+    {
+      path: "templates/agent-teams-repository/docs/README.template.md",
+      before: "274354960c727110ef62116c89c419274c5b7823",
+      after: "3a69a8ed6274c1d78f3f29d8159fe02488f94845",
+    },
+  ],
+});
+export function assertAdmissionMigration(input: {
+  readonly pull: unknown;
+  readonly baseTree: unknown;
+  readonly headTree: unknown;
+  readonly files: readonly unknown[];
+}): void {
+  const pull = record(input.pull);
+  assert.equal(pull.number, MIGRATION_TARGET.pullRequest);
+  assert.equal(pull.id, MIGRATION_TARGET.pullId);
+  assert.equal(pull.state, "open");
+  assert.equal(pull.draft, false);
+  assert.equal(pull.commits, MIGRATION_TARGET.commits);
+  assert.equal(pull.changed_files, MIGRATION_TARGET.files.length);
+  const base = record(pull.base),
+    head = record(pull.head);
+  assert.equal(base.ref, "main");
+  assert.equal(record(base.repo).full_name, MIGRATION_TARGET.repository);
+  assert.equal(base.sha, MIGRATION_TARGET.baseSHA);
+  assert.equal(head.ref, MIGRATION_TARGET.headRef);
+  assert.equal(record(head.repo).full_name, MIGRATION_TARGET.repository);
+  assert.equal(head.sha, MIGRATION_TARGET.headSHA);
+  const user = record(pull.user);
+  assert.equal(user.id, 13103045);
+  assert.equal(user.login, "777genius");
+  const baseTree = parseCompleteTree(input.baseTree, MIGRATION_TARGET.baseTreeSHA);
+  const headTree = parseCompleteTree(input.headTree, MIGRATION_TARGET.headTreeSHA);
+  const before = leaves(baseTree),
+    after = leaves(headTree);
+  const changed = [...new Set([...before.keys(), ...after.keys()])].filter((path) => {
+    const left = before.get(path),
+      right = after.get(path);
+    return left?.sha !== right?.sha || left?.mode !== right?.mode || left?.type !== right?.type;
+  });
+  assert.deepEqual(
+    changed.toSorted((left, right) => left.localeCompare(right)),
+    MIGRATION_TARGET.files
+      .map((file) => file.path)
+      .toSorted((left, right) => left.localeCompare(right)),
+  );
+  for (const file of MIGRATION_TARGET.files) {
+    const left = before.get(file.path),
+      right = after.get(file.path);
+    assert.equal(left?.sha ?? null, file.before);
+    assert.equal(right?.sha ?? null, file.after);
+    if (left !== undefined) {
+      assert.ok(left.type === "blob" && left.mode === "100644");
+    }
+    if (right !== undefined) {
+      assert.ok(right.type === "blob" && right.mode === "100644");
+    }
+  }
+  const actualFiles = input.files
+    .map((value) => {
+      const file = record(value);
+      return { path: String(file.filename), status: String(file.status) };
+    })
+    .toSorted((left, right) => left.path.localeCompare(right.path));
+  const expectedFiles = MIGRATION_TARGET.files
+    .map((file) => ({
+      path: file.path,
+      status: file.before === null ? "added" : file.after === null ? "removed" : "modified",
+    }))
+    .toSorted((left, right) => left.path.localeCompare(right.path));
+  assert.deepEqual(actualFiles, expectedFiles);
+}
+function record(value: unknown): Record<string, unknown> {
+  assert.ok(value !== null && typeof value === "object" && !Array.isArray(value));
+  return Object.fromEntries(Object.entries(value));
+}
 
 type CommitImage = Readonly<{ sha: string; parents: readonly string[] }>;
 
@@ -93,8 +233,13 @@ export function callerWorkflowBytes(sourceSHA: string): Buffer {
   return Buffer.from(
     JSON.stringify(
       {
-        name: "Trusted Runtime and Admission Source Successor V25",
+        name: "Trusted Runtime and Admission Source Successor V26",
         on: { pull_request_target: { types: ["opened", "synchronize", "reopened", "edited"] } },
+        concurrency: {
+          group:
+            "runtime-admission-v26-${{ github.workflow }}-${{ github.event.pull_request.number }}",
+          "cancel-in-progress": true,
+        },
         permissions,
         jobs: {
           source: {
@@ -233,9 +378,9 @@ export const SOURCE_COVERAGE_IMAGES = [
 ] as const;
 export const PREINSTALL_CONTROLS = [
   {
-    ref: "refs/heads/qualification/runtime-admission-positive-v25",
+    ref: "refs/heads/qualification/runtime-admission-positive-v26",
     path: "README.md",
-    suffix: "\n<!-- Source25 preinstallation positive control. -->\n",
+    suffix: "\n<!-- Source26 preinstallation positive control. -->\n",
     before: {
       blob: "26a681f9956a37b19198f5a0b594ce045a553293",
       size: 9396,
@@ -246,9 +391,9 @@ export const PREINSTALL_CONTROLS = [
     },
   },
   {
-    ref: "refs/heads/qualification/runtime-admission-runtime-negative-v25",
+    ref: "refs/heads/qualification/runtime-admission-runtime-negative-v26",
     path: "scripts/compiler-floor.ts",
-    suffix: "\n// Source25 preinstallation runtime-negative control.\n",
+    suffix: "\n// Source26 preinstallation runtime-negative control.\n",
     before: {
       blob: "ad1ea2749bf2f2b86f61ba9cbecd2e26249ba3cd",
       size: 6595,
@@ -259,9 +404,9 @@ export const PREINSTALL_CONTROLS = [
     },
   },
   {
-    ref: "refs/heads/qualification/runtime-admission-admission-negative-v25",
+    ref: "refs/heads/qualification/runtime-admission-admission-negative-v26",
     path: "scripts/docs-b304-policy-transition.ts",
-    suffix: "\n// Source25 preinstallation admission-negative control.\n",
+    suffix: "\n// Source26 preinstallation admission-negative control.\n",
     before: {
       blob: "82cb539d9c4c465486e16d27535cccb6efe80074",
       size: 91971,

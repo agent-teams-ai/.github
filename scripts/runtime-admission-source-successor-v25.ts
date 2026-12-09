@@ -52,9 +52,9 @@ export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-succe
 export const CALLER_WORKFLOW = CALLER_PATH;
 export const CANARY_WORKFLOW = ".github/workflows/runtime-admission-source-v25-canary.yml";
 export const CANARY_REFS = Object.freeze([
-  "refs/heads/qualification/runtime-admission-positive-v25",
-  "refs/heads/qualification/runtime-admission-runtime-negative-v25",
-  "refs/heads/qualification/runtime-admission-admission-negative-v25",
+  "refs/heads/qualification/runtime-admission-positive-v26",
+  "refs/heads/qualification/runtime-admission-runtime-negative-v26",
+  "refs/heads/qualification/runtime-admission-admission-negative-v26",
 ]);
 export const MECHANISM_PATHS = Object.freeze([LOCK_PATH]);
 export const INSTALLER_PATHS = Object.freeze([...MECHANISM_PATHS]);
@@ -159,7 +159,7 @@ export async function checkOrdinarySource(
     assert.deepEqual(
       head.entries.get(path),
       base.entries.get(path),
-      "Ordinary PR changes V25 authority: " + path,
+      "Ordinary PR changes V26 authority: " + path,
     );
   }
   return checkFrozenV24(raw, baseManifest, baseLock, sourceSHA);

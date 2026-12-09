@@ -26,6 +26,8 @@ import {
   type InstallationBinding,
   SOURCE_COVERAGE_IMAGES,
   PREINSTALL_CONTROLS,
+  MIGRATION_TARGET,
+  callerWorkflowBytes as reviewedCallerWorkflowBytes,
 } from "./runtime-admission-source-successor-v25-target.ts";
 import {
   assertNativeWorkflowImage as assertFrozenNativeWorkflow,
@@ -36,11 +38,11 @@ const sorted = (values: readonly string[]) => [...values].toSorted();
 export function requireInstallationBinding(
   input: InstallationBinding | null = INSTALLATION_BINDING,
 ): InstallationBinding {
-  assert.ok(input !== null, "Source25 installation binding is required");
+  assert.ok(input !== null, "Source26 installation binding is required");
   assert.deepEqual(
     input,
     INSTALLATION_BINDING,
-    "Only the actual complete reviewed Source25 installer prefix is admitted",
+    "Only the actual complete reviewed Source26 installer prefix is admitted",
   );
   positive(input.pullRequest);
   positive(input.pullId);
@@ -79,7 +81,7 @@ export function assertInstallerCommitChain(
   assert.equal(
     commits.length,
     binding.prefix.length + 1,
-    "Retain the entire reviewed Source25 installer prefix, then one caller-only F",
+    "Retain the entire reviewed Source26 installer prefix, then one caller-only F",
   );
   for (let index = 0; index < binding.prefix.length; index += 1) {
     const actual = mapping(commits[index]),
@@ -144,6 +146,9 @@ export function assertFiniteOwnerImage(tree: CompleteTree): "after" {
   return "after";
 }
 export function callerWorkflowBytes(sourceSHA: string, canary = false): Buffer {
+  if (!canary) {
+    return reviewedCallerWorkflowBytes(sourceSHA);
+  }
   const permissions = {
     actions: "read",
     contents: "read",
@@ -151,12 +156,8 @@ export function callerWorkflowBytes(sourceSHA: string, canary = false): Buffer {
     statuses: "write",
   };
   const value = {
-    name: canary
-      ? "Runtime and Admission Source Canary V25"
-      : "Trusted Runtime and Admission Source Successor V25",
-    on: canary
-      ? { push: { branches: CANARY_REFS.map((ref) => ref.slice("refs/heads/".length)) } }
-      : { pull_request_target: { types: ["opened", "synchronize", "reopened", "edited"] } },
+    name: "Runtime and Admission Source Canary V26",
+    on: { push: { branches: CANARY_REFS.map((ref) => ref.slice("refs/heads/".length)) } },
     permissions,
     jobs: {
       source: { uses: `${REPOSITORY}/${SOURCE_WORKFLOW}@${gitSHA(sourceSHA)}`, permissions },
@@ -263,21 +264,7 @@ export function assertInstaller(
   );
   assert.equal(comparison.behind_by, 0);
   const mainHasCaller = advance.head.entries.has(CALLER_WORKFLOW);
-  if (baseRef.sha === binding.baseSHA) {
-    assert.equal(comparison.status, "identical");
-    assert.equal(comparison.ahead_by, 0);
-    assert.deepEqual(array(comparison.files), []);
-    assert.equal(mainHasCaller, false);
-  } else {
-    assert.equal(comparison.status, "ahead");
-    assert.equal(comparison.ahead_by, 1);
-    assert.deepEqual(
-      array(comparison.files).map((value) => String(mapping(value).filename)),
-      [CALLER_WORKFLOW],
-      "Only the separately reviewed canonical caller may advance main after the product base",
-    );
-    assert.equal(mainHasCaller, true);
-  }
+  const migrationPaths = MIGRATION_TARGET.files.map((file) => file.path);
   const mainChanged: string[] = [];
   for (const path of new Set([...snapshot.base.entries.keys(), ...advance.head.entries.keys()])) {
     const before = snapshot.base.entries.get(path),
@@ -286,26 +273,74 @@ export function assertInstaller(
       mainChanged.push(path);
     }
   }
+  const changedMain = sorted(mainChanged);
+  const hasMigration = migrationPaths.every((path) => changedMain.includes(path));
+  const hasAnyMigration = migrationPaths.some((path) => changedMain.includes(path));
+  assert.equal(
+    hasAnyMigration,
+    hasMigration,
+    "The protected migration must be complete; partial navigation migration is refused",
+  );
+  if (hasMigration) {
+    assert.equal(MIGRATION_TARGET.baseSHA, binding.baseSHA);
+    assert.equal(MIGRATION_TARGET.baseTreeSHA, binding.baseTreeSHA);
+    for (const file of MIGRATION_TARGET.files) {
+      const before = snapshot.base.entries.get(file.path),
+        after = advance.head.entries.get(file.path);
+      assert.equal(before?.sha ?? null, file.before, "Migration preimage changed: " + file.path);
+      if (file.after === null) {
+        assert.equal(
+          after,
+          undefined,
+          "Migration must remove the exact retired file: " + file.path,
+        );
+      } else {
+        assert.ok(
+          after?.type === "blob" && after.mode === "100644" && after.sha === file.after,
+          "Migration image changed: " + file.path,
+        );
+      }
+    }
+  }
+  const expectedAdvancePaths = sorted([
+    ...(hasMigration ? migrationPaths : []),
+    ...(mainHasCaller ? [CALLER_WORKFLOW] : []),
+  ]);
+  if (baseRef.sha === binding.baseSHA) {
+    assert.equal(hasMigration, false);
+    assert.equal(mainHasCaller, false);
+    assert.equal(comparison.status, "identical");
+    assert.equal(comparison.ahead_by, 0);
+    assert.deepEqual(array(comparison.files), []);
+  } else {
+    assert.ok(
+      expectedAdvancePaths.length > 0,
+      "Protected main advanced without a reviewed migration or caller",
+    );
+    assert.equal(comparison.status, "ahead");
+    assert.equal(comparison.ahead_by, (hasMigration ? 1 : 0) + (mainHasCaller ? 1 : 0));
+    assert.deepEqual(
+      sorted(array(comparison.files).map((value) => String(mapping(value).filename))),
+      expectedAdvancePaths,
+      "Main comparison differs from the exact migration and caller paths",
+    );
+  }
   assert.deepEqual(
-    sorted(mainChanged),
-    mainHasCaller ? [CALLER_WORKFLOW] : [],
-    "Current main may advance only by the exact canonical V25 caller",
+    changedMain,
+    expectedAdvancePaths,
+    "Current main may advance only by the exact V24-to-V26 migration and canonical caller",
   );
   const comparisonFiles = comparison.files === undefined ? [] : array(comparison.files);
-  if (mainHasCaller) {
-    assert.deepEqual(
-      comparisonFiles.map((value) => String(mapping(value).filename)),
-      [CALLER_WORKFLOW],
-    );
-  } else {
-    assert.deepEqual(comparisonFiles, []);
-  }
+  assert.deepEqual(
+    sorted(comparisonFiles.map((value) => String(mapping(value).filename))),
+    expectedAdvancePaths,
+  );
   const comparisonCommits = comparison.commits === undefined ? [] : array(comparison.commits);
   if (baseRef.sha === binding.baseSHA) {
     assert.deepEqual(comparisonCommits, []);
   } else {
-    assert.equal(comparisonCommits.length, 1);
-    assert.equal(mapping(comparisonCommits[0]).sha, baseRef.sha);
+    assert.equal(comparisonCommits.length, comparison.ahead_by);
+    assert.equal(mapping(comparisonCommits.at(-1)).sha, baseRef.sha);
   }
   const mainCaller = advance.head.entries.get(CALLER_WORKFLOW);
   if (mainHasCaller) {

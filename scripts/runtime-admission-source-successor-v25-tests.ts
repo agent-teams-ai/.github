@@ -54,7 +54,7 @@ export const REPLAY_COORDINATES = Object.freeze({
   frozenV24Revision: FROZEN_V24_SHA,
   frozenV24Tree: FROZEN_V24_TREE,
 });
-export function partitionSource25Tests(files: readonly string[]) {
+export function partitionSource26Tests(files: readonly string[]) {
   const { after: before } = partitionSource24Tests(files);
   for (const path of FROZEN_V24_TESTS) {
     assert.equal(before.current.filter((entry) => entry === path).length, 1);
@@ -155,12 +155,12 @@ export async function createFrozenV24TestCheckout(
     throw error;
   }
 }
-export async function runSource25Tests(): Promise<void> {
+export async function runSource26Tests(): Promise<void> {
   const files = await discoverGovernanceTests(repository),
-    { before, after } = partitionSource25Tests(files);
+    { before, after } = partitionSource26Tests(files);
   console.log(
     JSON.stringify({
-      scope: "Source25 exact complete test census",
+      scope: "Source26 exact complete test census",
       before,
       after,
       ...REPLAY_COORDINATES,
@@ -273,7 +273,7 @@ export async function runSource25Tests(): Promise<void> {
   }
   console.log(
     JSON.stringify({
-      scope: "Source25 executed partition results",
+      scope: "Source26 executed partition results",
       currentPassed,
       historicalPassed,
       frozenV4Passed,
@@ -299,13 +299,13 @@ export async function runSource25Tests(): Promise<void> {
     "Every complete current/retained governance partition must pass",
   );
 }
-export async function runSource25FullChecks(): Promise<void> {
+export async function runSource26FullChecks(): Promise<void> {
   assertFullCheckRecipe(
     JSON.parse(await readFile(join(repository, "package.json"), "utf8")) as unknown,
   );
   const commands = [["pnpm", "precheck"], ...FULL_CHECK_PREFIX];
   for (const command of commands) {
-    console.log("Source25 full gate prefix: " + command.join(" "));
+    console.log("Source26 full gate prefix: " + command.join(" "));
     try {
       const result = await runQualityCommand({
         command: command[0]!,
@@ -324,11 +324,11 @@ export async function runSource25FullChecks(): Promise<void> {
       throw error;
     }
   }
-  await runSource25Tests();
+  await runSource26Tests();
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   assert.equal(process.argv.length, 2);
-  await runSource25FullChecks();
+  await runSource26FullChecks();
 }
 
 export {

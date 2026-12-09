@@ -20,6 +20,7 @@ import {
   assertSourceLock,
   assertPreservedSource24Protection,
   SOURCE_REF,
+  INSTALLER_REF,
   SHARED_SOURCE_REF_PATTERN,
   PREDECESSOR_CONTEXT,
   SOURCE_CONTEXT,
@@ -40,6 +41,7 @@ import {
   blobSHA,
   SOURCE_WORKFLOW,
   REPOSITORY,
+  REPOSITORY_ID,
   FROZEN_V18_SHA,
   FROZEN_V19_SHA,
   FROZEN_V20_SHA,
@@ -52,6 +54,7 @@ import {
   collectSource,
   verifySourceDecision,
 } from "./runtime-admission-source-successor-v25-provider.ts";
+import { executionFromEnvironment } from "./runtime-admission-source-successor-v25-execution.ts";
 import type { Execution } from "./runtime-admission-source-successor-v25-execution.ts";
 
 const checks = (value: unknown) =>
@@ -75,7 +78,7 @@ function initial() {
   }
   return p;
 }
-void test("only additive joint then final Source25 profile is accepted", () => {
+void test("only additive joint then final Source26 profile is accepted", () => {
   const { main, identity } = initial();
   assertMainProtection(main, identity);
   assert.throws(() => planProtectionTransition(main, identity, "finalize"));
@@ -132,6 +135,11 @@ void test("new source lock cannot inherit owner bypass and predecessor is retain
     ...old,
     id: 999,
     conditions: { ref_name: { include: [SHARED_SOURCE_REF_PATTERN], exclude: [] } },
+    rules: [
+      { type: "deletion" },
+      { type: "non_fast_forward" },
+      { type: "update", parameters: { update_allows_fetch_and_merge: false } },
+    ],
   };
   assert.ok(SOURCE_REF.startsWith(SHARED_SOURCE_REF_PATTERN.slice(0, -1)));
   assert.ok(
@@ -161,6 +169,28 @@ void test("new source lock cannot inherit owner bypass and predecessor is retain
   );
   assert.throws(() => assertPreservedSource24Protection([next]));
   assert.throws(() => assertSourceLock([old, { ...next, rules: next.rules.slice(0, 2) }]));
+  assert.throws(() =>
+    assertSourceLock([
+      old,
+      {
+        ...next,
+        rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
+      },
+    ]),
+  );
+  assert.throws(() =>
+    assertSourceLock([
+      old,
+      {
+        ...next,
+        rules: [
+          { type: "deletion" },
+          { type: "non_fast_forward" },
+          { type: "update", parameters: { update_allows_fetch_and_merge: true } },
+        ],
+      },
+    ]),
+  );
 });
 
 function fixture() {
@@ -258,7 +288,11 @@ function sourceLocks() {
     conditions: { ref_name: { include: [SHARED_SOURCE_REF_PATTERN], exclude: [] } },
     bypass_actors: [],
     current_user_can_bypass: "never",
-    rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
+    rules: [
+      { type: "deletion" },
+      { type: "non_fast_forward" },
+      { type: "update", parameters: { update_allows_fetch_and_merge: false } },
+    ],
   };
   const retained = [...previous.keys()].filter((name) => name !== SOURCE_REF.slice(11));
   const locks = [
@@ -279,6 +313,41 @@ function sourceLocks() {
   ];
   return { previous, locks };
 }
+void test("installer qualification push binds the exact PR without trusting a caller-supplied target", async () => {
+  const { value } = providerTrees();
+  const env = {
+    GITHUB_REPOSITORY: REPOSITORY,
+    SOURCE_WORKFLOW_REPOSITORY: REPOSITORY,
+    SOURCE_WORKFLOW_PATH: SOURCE_WORKFLOW,
+    SOURCE_WORKFLOW_SHA: sourceSHA,
+    SOURCE_WORKFLOW_REF: `${REPOSITORY}/${SOURCE_WORKFLOW}@${INSTALLER_REF}`,
+    GITHUB_WORKFLOW_SHA: sourceSHA,
+    GITHUB_WORKFLOW_REF: `${REPOSITORY}/${SOURCE_WORKFLOW}@${INSTALLER_REF}`,
+    GITHUB_RUN_ID: "12345",
+    GITHUB_RUN_ATTEMPT: "1",
+    GITHUB_EVENT_NAME: "push",
+    GITHUB_REF: INSTALLER_REF,
+    GITHUB_SHA: sourceSHA,
+  } as NodeJS.ProcessEnv;
+  const api = {
+    get: async (path: string): Promise<unknown> => {
+      assert.equal(path, `repos/${REPOSITORY}/pulls/${binding.pullRequest}`);
+      return value.pull;
+    },
+  };
+  const execution = await executionFromEnvironment(api, env, {
+    repository: { id: REPOSITORY_ID, full_name: REPOSITORY },
+    deleted: false,
+    after: sourceSHA,
+    ref: INSTALLER_REF,
+  });
+  assert.equal(execution.mode, "push");
+  assert.equal(execution.event, "push");
+  assert.equal(execution.pullRequest, binding.pullRequest);
+  assert.equal(execution.targetBaseSHA, binding.baseSHA);
+  assert.equal(execution.targetHeadSHA, headSHA);
+});
+
 void test("provider binds the exact reviewed product prefix, original native evidence and every frozen source", async () => {
   const { base, value, byRevision, byTree, blobs } = providerTrees();
   const execution: Execution = {
@@ -289,7 +358,7 @@ void test("provider binds the exact reviewed product prefix, original native evi
     runId: 12345,
     runAttempt: 1,
     callerWorkflowSHA: sourceSHA,
-    callerWorkflowRef: `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`,
+    callerWorkflowRef: `${REPOSITORY}/${SOURCE_WORKFLOW}@${INSTALLER_REF}`,
     mode: "push",
     event: "push",
     pullRequest: binding.pullRequest,
@@ -393,7 +462,7 @@ void test("provider binds the exact reviewed product prefix, original native evi
           event: "push",
           path: SOURCE_WORKFLOW,
           head_sha: sourceSHA,
-          head_branch: SOURCE_REF.slice(11),
+          head_branch: INSTALLER_REF.slice(11),
           actor,
           repository,
         };

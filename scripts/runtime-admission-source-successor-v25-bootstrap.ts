@@ -40,7 +40,7 @@ export function assertSourceAncestry(
   assert.deepEqual(
     values,
     [gitSHA(sourceSHA), FROZEN_V24_SHA, binding.mechanismCommitSHA],
-    "Source25 must preserve exact ordered Source24 and reviewed product D parents",
+    "Source26 must preserve exact ordered Source24 and reviewed product D parents",
   );
 }
 /** Source bootstrap retains all reviewed base inputs, including the isolated lock preimage. */
@@ -104,11 +104,28 @@ export async function preflightBootstrap(
     gitSHA(sourceSHA),
     "Bootstrap checkout is not the protected source",
   );
-  assertSourceAncestry(
-    git("rev-list", "--parents", "-n", "1", sourceSHA).toString().trim().split(/\s+/u),
-    sourceSHA,
-    binding,
-  );
+  let reviewedMerge = gitSHA(sourceSHA);
+  let ancestryQualified = false;
+  for (let depth = 0; depth < 16; depth += 1) {
+    const parents = git("rev-list", "--parents", "-n", "1", reviewedMerge)
+      .toString()
+      .trim()
+      .split(/\s+/u);
+    assert.equal(parents[0], reviewedMerge);
+    if (parents.length === 3) {
+      assertSourceAncestry(parents, reviewedMerge, binding);
+      ancestryQualified = true;
+      break;
+    }
+    assert.equal(
+      parents.length,
+      2,
+      "Source26 refinements must remain a linear chain over the exact two-parent source root",
+    );
+    reviewedMerge = gitSHA(parents[1]!);
+  }
+  assert.ok(ancestryQualified, "Source26 must retain its exact V24/product merge root");
+  git("merge-base", "--is-ancestor", reviewedMerge, sourceSHA);
   const rawEntries = git("ls-tree", "-r", "-t", "-l", "-z", sourceSHA)
     .toString()
     .split("\0")
