@@ -465,3 +465,18 @@ void test("ordinary docs retain the frozen owner and dependency changes require 
     /Ordinary PR changes V26 authority/u,
   );
 });
+
+void test("provider bootstrap imports only builtins before package-manager installation", () => {
+  const provider = new URL("./runtime-admission-source-successor-v25-provider.ts", import.meta.url);
+  const program = `
+    import assert from "node:assert/strict";
+    import { registerHooks } from "node:module";
+    registerHooks({resolve(specifier, context, next) {
+      assert.ok(/^(?:node:|file:|\\.\\.?\\/)/u.test(specifier), "Bootstrap cannot load an installed package: " + specifier);
+      return next(specifier, context);
+    }});
+    await assert.rejects(import("yaml"), /Bootstrap cannot load an installed package/u);
+    await import(${JSON.stringify(provider.href)});
+  `;
+  execFileSync(process.execPath, ["--input-type=module", "--eval", program], { timeout: 20_000 });
+});

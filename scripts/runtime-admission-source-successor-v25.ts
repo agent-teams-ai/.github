@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { parseCompleteTree, type CompleteTree } from "./runtime-admission-source-successor-v4.ts";
 import {
-  assertRenovateDependencyChange,
-  isRenovateDependencyChange,
-} from "./runtime-admission-renovate-dependencies.ts";
-import {
   checkOrdinarySource as checkFrozenV24,
   assertPreservedSourceInputs as assertFrozenV24Inputs,
   mapping,
@@ -185,6 +181,8 @@ export async function checkOrdinarySource(
       "Ordinary PR changes V26 authority: " + path,
     );
   }
+  const { assertRenovateDependencyChange, isRenovateDependencyChange } =
+    await import("./runtime-admission-renovate-dependencies.ts");
   if (isRenovateDependencyChange(raw)) {
     return assertRenovateDependencyChange(raw);
   }

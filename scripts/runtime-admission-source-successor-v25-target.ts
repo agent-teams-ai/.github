@@ -392,7 +392,7 @@ export const SOURCE_COVERAGE_IMAGES = [
   },
   {
     path: "scripts/check-quality-scope.test.mjs",
-    blob: "985f9a3ead4d437fd18ee4856da77fb8498eddf9",
+    blob: "c345e8d72b5e3af257bf8da64fb48ab602a6bc83",
     size: 40373,
   },
   {

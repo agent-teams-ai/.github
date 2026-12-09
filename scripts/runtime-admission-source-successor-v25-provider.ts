@@ -59,11 +59,6 @@ import {
 } from "./runtime-admission-source-successor-v25-execution.ts";
 export { createProvider, executionFromEnvironment };
 import { assertQualifiedSourceInstallation } from "./runtime-admission-source-installation.ts";
-import {
-  RENOVATE_DEPENDENCY_PATHS,
-  isRenovateDependencyChange,
-} from "./runtime-admission-renovate-dependencies.ts";
-import { verifyRenovateEvidence } from "./runtime-admission-renovate-evidence.ts";
 const root = "repos/" + REPOSITORY;
 export interface CollectedSource {
   readonly execution: Execution & { readonly sourceTreeSHA: string };
@@ -254,6 +249,9 @@ export async function collectSource(
       execution.sourceSHA,
     );
   }
+  // This route executes only after the builtin-only bootstrap and frozen install.
+  const { RENOVATE_DEPENDENCY_PATHS, isRenovateDependencyChange } =
+    await import("./runtime-admission-renovate-dependencies.ts");
   if (isRenovateDependencyChange(evidence)) {
     Object.assign(evidence, {
       renovateData: Object.fromEntries(
@@ -360,14 +358,15 @@ export async function verifySourceDecision(
   }
   result = owners[0].value;
   const native = owners[1].value;
-  const renovate: NativeEvidenceWitness | undefined =
-    result === "renovate-dependencies"
-      ? await verifyRenovateEvidence(
-          api,
-          { ...target, qualifiedSourceSHA: bound.execution.sourceSHA },
-          wait,
-        )
-      : undefined;
+  let renovate: NativeEvidenceWitness | undefined;
+  if (result === "renovate-dependencies") {
+    const { verifyRenovateEvidence } = await import("./runtime-admission-renovate-evidence.ts");
+    renovate = await verifyRenovateEvidence(
+      api,
+      { ...target, qualifiedSourceSHA: bound.execution.sourceSHA },
+      wait,
+    );
+  }
   const recheck = async (): Promise<void> => {
     await bound.recheck();
     await native.recheck();
