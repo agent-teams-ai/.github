@@ -13,8 +13,13 @@ without changing its contents.
 ## Copy and adapt
 
 - Copy AGENTS.md as the required local cross-agent entrypoint.
-- Copy CLAUDE.md, GEMINI.md and .github/copilot-instructions.md when those
-  clients are used; keep them as routes to AGENTS.md.
+- Copy GEMINI.md and .github/copilot-instructions.md when those clients are
+  used; keep them as routes to AGENTS.md.
+- Do not create CLAUDE.md by default: Claude Code 2.1.277+ reads AGENTS.md
+  directly when no CLAUDE.md/CLAUDE.local.md is present (some setups require
+  2.1.281+; see the [official release note](https://claude.com/changelog/claude-code-reads-agents-md)).
+  Add CLAUDE.md only for Claude-specific instructions or legacy compatibility,
+  and begin it with `@AGENTS.md`.
 - Copy README.template.md to README.md and fill in the repository purpose,
   ownership, scope and documentation map.
 - Copy BOOTSTRAP.template.md to BOOTSTRAP.md and record the actual

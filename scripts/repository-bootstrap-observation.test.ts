@@ -3,12 +3,15 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  ENGINEERING_QUALITY_STANDARD,
+  LIVE_UPDATE_FIRST_ROUTE,
+} from "./check-repository-admission.ts";
+import { validateSchema } from "./governance-schema.ts";
+import {
   auditRepositoryBootstrapConfigurations,
   loadRemoteBootstrapSource,
 } from "./repository-bootstrap-observation.ts";
-import { ENGINEERING_QUALITY_STANDARD } from "./check-repository-admission.ts";
 import type { BootstrapRepository } from "./repository-bootstrap-observation.ts";
-import { validateSchema } from "./governance-schema.ts";
 import type { RegistrationScope } from "./repository-registration.ts";
 
 const current: BootstrapRepository = {
@@ -19,9 +22,17 @@ const current: BootstrapRepository = {
   default_branch: "main",
   fork: false,
 };
+const validAgentInstructions =
+  "Read " +
+  ENGINEERING_QUALITY_STANDARD +
+  " before planning or implementation.\n" +
+  "Read " +
+  LIVE_UPDATE_FIRST_ROUTE +
+  " before planning or implementation.\n";
 const loadJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
 const absentFiles = new Map<string, string>();
+absentFiles.set("AGENTS.md", validAgentInstructions);
 const missingSource = async () => ({
   read: async (path: string) => absentFiles.get(path),
   workflows: async () => [],
@@ -29,6 +40,7 @@ const missingSource = async () => ({
 
 void test("live bootstrap backstop detects a wholly absent caller without migrating older repositories", async () => {
   const files = new Map<string, string>();
+  files.set("AGENTS.md", validAgentInstructions);
   const source = { read: async (path: string) => files.get(path), workflows: async () => [] };
   const results = await auditRepositoryBootstrapConfigurations(
     [
@@ -113,10 +125,8 @@ void test("centrally registered full-FMS scope remains mandatory after both cons
 
 void test("active repositories need local agent navigation before full bootstrap", async () => {
   const older = { ...current, created_at: "2026-01-01T00:00:00Z" };
-  const files = new Map<string, string>([
-    ["AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + " before planning or implementation.\n"],
-    ["CLAUDE.md", "@AGENTS.md\n"],
-  ]);
+  const files = new Map<string, string>();
+  files.set("AGENTS.md", validAgentInstructions);
   const source = {
     read: async (path: string) => files.get(path),
     workflows: async () => [],
@@ -128,7 +138,10 @@ void test("active repositories need local agent navigation before full bootstrap
   );
 
   const central = { ...older, full_name: "agent-teams-ai/.github" };
-  files.set("AGENTS.md", "Read docs/engineering-quality-standard.md before planning.\n");
+  files.set(
+    "AGENTS.md",
+    "Read docs/engineering-quality-standard.md#live-update-first-start-here before planning.\n",
+  );
   assert.deepEqual(
     await auditRepositoryBootstrapConfigurations([central], async () => source),
     [],
@@ -138,10 +151,26 @@ void test("active repositories need local agent navigation before full bootstrap
   const noCentralRoute = await auditRepositoryBootstrapConfigurations([older], async () => source);
   assert.ok(noCentralRoute[0]?.issues.some((issue) => issue.path === "AGENTS.md"));
   files.set("AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + " before planning.\n");
+  const noLiveRoute = await auditRepositoryBootstrapConfigurations([older], async () => source);
+  assert.ok(
+    noLiveRoute[0]?.issues.some(
+      (issue) => issue.path === "AGENTS.md" && issue.message.includes("live-update-first"),
+    ),
+    "older active repositories must keep the live-update-first route visible",
+  );
+  files.set("AGENTS.md", validAgentInstructions);
+  files.set("CLAUDE.md", "Standalone Claude-only instructions.\n");
+  const standaloneClaude = await auditRepositoryBootstrapConfigurations(
+    [older],
+    async () => source,
+  );
+  assert.ok(standaloneClaude[0]?.issues.some((issue) => issue.path === "CLAUDE.md"));
   files.delete("CLAUDE.md");
-  const missingClaude = await auditRepositoryBootstrapConfigurations([older], async () => source);
-  assert.ok(missingClaude[0]?.issues.some((issue) => issue.path === "CLAUDE.md"));
-  files.set("CLAUDE.md", "@AGENTS.md\n");
+  assert.deepEqual(
+    await auditRepositoryBootstrapConfigurations([older], async () => source),
+    [],
+    "modern Claude Code uses AGENTS.md directly when no CLAUDE.md is present",
+  );
 
   files.delete("AGENTS.md");
   const missing = await auditRepositoryBootstrapConfigurations([older], async () => source);
@@ -149,12 +178,10 @@ void test("active repositories need local agent navigation before full bootstrap
   assert.equal(missing[0]?.status, "incomplete");
   assert.ok(missing[0]?.issues.some((issue) => issue.path === "AGENTS.md"));
 
-  files.set("AGENTS.md", "Read " + ENGINEERING_QUALITY_STANDARD + ".\n");
+  files.set("AGENTS.md", validAgentInstructions);
   files.set(".github/copilot-instructions.md", "Competing standalone instructions.\n");
   const copilot = await auditRepositoryBootstrapConfigurations([older], async () => source);
-  assert.ok(
-    copilot[0]?.issues.some((issue) => issue.path === ".github/copilot-instructions.md"),
-  );
+  assert.ok(copilot[0]?.issues.some((issue) => issue.path === ".github/copilot-instructions.md"));
 });
 
 void test("bootstrap remote reader fails closed for truncated trees and inaccessible repository data", async () => {
