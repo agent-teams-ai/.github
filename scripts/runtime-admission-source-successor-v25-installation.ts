@@ -12,7 +12,6 @@ import {
   CALLER_WORKFLOW,
   CANARY_REFS,
   MECHANISM_PATHS,
-  PRODUCT_INSTALLER_PATHS,
   ORDINARY_AUTHORITY_PATHS,
   CANARY_WORKFLOW,
   SOURCE_REF,
@@ -75,13 +74,14 @@ export function assertInstallerCommitChain(
   baseSHA: string,
   headSHA: string,
   input: InstallationBinding | null = INSTALLATION_BINDING,
-): void {
+): string {
   const binding = requireInstallationBinding(input);
-  assert.equal(baseSHA, binding.baseSHA);
+  const currentBase = gitSHA(baseSHA);
+  const advanced = currentBase !== binding.baseSHA;
   assert.equal(
     commits.length,
-    binding.prefix.length + 1,
-    "Retain the entire reviewed Source26 installer prefix, then one caller-only F",
+    binding.prefix.length + (advanced ? 2 : 1),
+    "Retain the reviewed prefix and caller-only F; advanced main requires one merge update",
   );
   for (let index = 0; index < binding.prefix.length; index += 1) {
     const actual = mapping(commits[index]),
@@ -92,12 +92,24 @@ export function assertInstallerCommitChain(
       expected.parents,
     );
   }
-  const last = mapping(commits.at(-1));
-  assert.equal(last.sha, gitSHA(headSHA));
+  const final = mapping(commits[binding.prefix.length]);
+  const finalSHA = gitSHA(final.sha);
+  assert.ok(!binding.prefix.some((row) => row.sha === finalSHA));
   assert.deepEqual(
-    array(last.parents).map((value) => mapping(value).sha),
+    array(final.parents).map((value) => mapping(value).sha),
     [binding.mechanismCommitSHA],
   );
+  const last = mapping(commits.at(-1));
+  assert.equal(last.sha, gitSHA(headSHA));
+  if (advanced) {
+    assert.notEqual(last.sha, finalSHA);
+    assert.deepEqual(
+      array(last.parents).map((value) => mapping(value).sha),
+      [finalSHA, currentBase],
+      "Installer merge update must join the reviewed F and exact current main",
+    );
+  }
+  return finalSHA;
 }
 export function assertInstallerPrefix(
   base: CompleteTree,
@@ -234,7 +246,7 @@ export function assertInstaller(
   assert.equal(pull.number, binding.pullRequest);
   assert.equal(pull.id, binding.pullId);
   assert.equal(headRef.ref, binding.headRef);
-  assert.equal(pull.commits, binding.prefix.length + 1);
+  assert.equal(pull.commits, binding.prefix.length + (baseRef.sha === binding.baseSHA ? 1 : 2));
   assert.equal(snapshot.base.revision, binding.baseSHA);
   assert.equal(snapshot.base.sha, binding.baseTreeSHA);
   assert.equal(snapshot.head.revision, headRef.sha);
@@ -362,9 +374,16 @@ export function assertInstaller(
     sha: blobSHA(snapshot.callerBytes),
     size: snapshot.callerBytes.length,
   });
+  assert.deepEqual(snapshot.head.entries.get(LOCK_PATH), {
+    path: LOCK_PATH,
+    mode: "100644",
+    type: "blob",
+    ...TARGET.after,
+  });
+  const expectedPRFiles = mainHasCaller ? [LOCK_PATH] : [LOCK_PATH, CALLER_WORKFLOW];
   const changed: string[] = [];
-  for (const path of new Set([...snapshot.base.entries.keys(), ...snapshot.head.entries.keys()])) {
-    const before = snapshot.base.entries.get(path),
+  for (const path of new Set([...advance.head.entries.keys(), ...snapshot.head.entries.keys()])) {
+    const before = advance.head.entries.get(path),
       after = snapshot.head.entries.get(path);
     assert.ok(
       !before || !after || (before.type === "tree") === (after.type === "tree"),
@@ -376,11 +395,10 @@ export function assertInstaller(
   }
   assert.deepEqual(
     sorted(changed),
-    sorted(PRODUCT_INSTALLER_PATHS),
-    "Product installer must contain exactly the lock update and canonical caller",
+    sorted(expectedPRFiles),
+    "Live installer must preserve current main and contain only the reviewed installer delta",
   );
-  const files = snapshot.files.map(mapping),
-    expectedPRFiles = mainHasCaller ? [LOCK_PATH] : [LOCK_PATH, CALLER_WORKFLOW];
+  const files = snapshot.files.map(mapping);
   assert.equal(pull.changed_files, files.length);
   assert.deepEqual(
     sorted(files.map((file) => String(file.filename))),

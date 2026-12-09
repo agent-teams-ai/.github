@@ -168,7 +168,7 @@ async function collectLive(
       execution.mode === "push" ||
       (execution.mode === "reusable" && execution.pullRequest === binding.pullRequest)
     ) {
-      assertInstallerCommitChain(commits, binding.baseSHA, execution.targetHeadSHA, binding);
+      assertInstallerCommitChain(commits, execution.targetBaseSHA, execution.targetHeadSHA, binding);
     }
     latestPRUpdatedAt = pull.updated_at;
     first ??= {
@@ -320,13 +320,20 @@ export async function collectSource(
     assertInstaller(installer, execution.sourceSHA, binding);
     const mechanism = await tree(api, binding.mechanismCommitSHA);
     assertInstallerPrefix(productBase, mechanism, binding);
-    assertCallerAddition(mechanism, head, execution.sourceSHA, binding);
     const [before, after, commits] = await Promise.all([
       readVerifiedDocument(api, productBase, binding.baseSHA, LOCK_PATH),
       readVerifiedDocument(api, mechanism, binding.mechanismCommitSHA, LOCK_PATH),
       pages(api, root + "/pulls/" + execution.pullRequest + "/commits"),
     ]);
-    const history = commits.map((value) => {
+    const finalSHA = assertInstallerCommitChain(
+      commits,
+      execution.targetBaseSHA,
+      execution.targetHeadSHA,
+      binding,
+    );
+    const final = finalSHA === execution.targetHeadSHA ? head : await tree(api, finalSHA);
+    assertCallerAddition(mechanism, final, execution.sourceSHA, binding);
+    const history = commits.slice(0, binding.prefix.length + 1).map((value) => {
       const row = mapping(value);
       return {
         sha: gitSHA(row.sha),
@@ -341,9 +348,9 @@ export async function collectSource(
       prefix: history.slice(0, -1),
       beforeBytes: before.bytes,
       afterBytes: after.bytes,
-      finalRevision: execution.targetHeadSHA,
-      finalTreeSHA: head.sha,
-      finalTree: treeData(head),
+      finalRevision: finalSHA,
+      finalTreeSHA: final.sha,
+      finalTree: treeData(final),
       commits: history,
       sourceSHA: execution.sourceSHA,
       callerBytes: caller.bytes,

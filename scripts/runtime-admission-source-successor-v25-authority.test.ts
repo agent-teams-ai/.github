@@ -32,6 +32,7 @@ import {
 } from "./runtime-admission-source-successor-v24.ts";
 import {
   TARGET,
+  MIGRATION_TARGET,
   LOCK_PATH,
   CALLER_PATH,
   INSTALLATION_BINDING as binding,
@@ -223,26 +224,49 @@ function fixture() {
   };
 }
 
-function history() {
+const advancedHeadSHA = "e".repeat(40);
+function history(advanced = false) {
   const person = { name: "iliya", email: "iliyazelenkog@gmail.com", date: "2026-12-08T00:00:00Z" };
-  return [...binding.prefix, { sha: headSHA, parents: [binding.mechanismCommitSHA] }].map(
-    (row) => ({
-      sha: row.sha,
-      parents: row.parents.map((sha) => ({ sha })),
-      author: actor,
-      committer: actor,
-      commit: { author: person, committer: person },
-    }),
-  );
+  const rows = [...binding.prefix, { sha: headSHA, parents: [binding.mechanismCommitSHA] }];
+  if (advanced) {
+    rows.push({ sha: advancedHeadSHA, parents: [headSHA, MIGRATION_TARGET.headSHA] });
+  }
+  return rows.map((row) => ({
+    sha: row.sha,
+    parents: row.parents.map((sha) => ({ sha })),
+    author: actor,
+    committer: actor,
+    commit: { author: person, committer: person },
+  }));
 }
 
-function providerTrees() {
+function providerTrees(advanced = false) {
   const value = fixture();
   const base = value.base;
   const mechanism = actualTree(binding.mechanismCommitSHA);
-  const head = value.head;
+  const reviewedFinal = value.head;
+  const current = advanced ? actualTree(MIGRATION_TARGET.headSHA) : base;
+  const head = advanced
+    ? verified(
+        rawTree([
+          ...[...current.entries.values()].filter((entry) => entry.path !== LOCK_PATH),
+          mechanism.entries.get(LOCK_PATH)!,
+          leaf(CALLER_PATH, value.callerBytes),
+        ]),
+        advancedHeadSHA,
+      )
+    : reviewedFinal;
+  if (advanced) {
+    value.pull.commits += 1;
+    value.pull.base.sha = current.revision;
+    value.pull.head.sha = head.revision;
+    value.defaultBranch.commit.sha = current.revision;
+    value.head = head;
+  }
   const source = { ...actualTree("HEAD"), revision: sourceSHA };
-  const byRevision = new Map([base, mechanism, head, source].map((row) => [row.revision, row]));
+  const byRevision = new Map(
+    [base, current, mechanism, reviewedFinal, head, source].map((row) => [row.revision, row]),
+  );
   const byTree = new Map([...byRevision.values()].map((row) => [row.sha, row]));
   const blobs = new Map<string, Buffer>();
   for (const revision of [binding.baseSHA, binding.mechanismCommitSHA]) {
@@ -258,7 +282,7 @@ function providerTrees() {
     }
   }
   blobs.set(blobSHA(value.callerBytes), value.callerBytes);
-  return { base, value, byRevision, byTree, blobs };
+  return { base, current, value, byRevision, byTree, blobs };
 }
 function sourceLocks() {
   const previous = new Map([
@@ -369,8 +393,9 @@ void test("installer qualification push binds the exact PR without trusting a ca
   assert.equal(advanced.targetHeadSHA, headSHA);
 });
 
-void test("provider binds the exact reviewed product prefix, original native evidence and every frozen source", async () => {
-  const { base, value, byRevision, byTree, blobs } = providerTrees();
+async function verifyProvider(advanced: boolean) {
+  const { base, current, value, byRevision, byTree, blobs } = providerTrees(advanced);
+  const liveHeadSHA = value.pull.head.sha;
   const execution: Execution = {
     repository: REPOSITORY,
     sourceRef: SOURCE_REF,
@@ -383,15 +408,15 @@ void test("provider binds the exact reviewed product prefix, original native evi
     mode: "push",
     event: "push",
     pullRequest: binding.pullRequest,
-    targetBaseSHA: binding.baseSHA,
-    targetHeadSHA: headSHA,
+    targetBaseSHA: current.revision,
+    targetHeadSHA: liveHeadSHA,
   };
   const { previous, locks } = sourceLocks();
   const native = nativeFixture({
     pullRequest: binding.pullRequest,
     pullId: binding.pullId,
-    baseSHA: binding.baseSHA,
-    headSHA,
+    baseSHA: current.revision,
+    headSHA: liveHeadSHA,
     headRef: binding.headRef,
   });
   const protection = initial(),
@@ -415,11 +440,11 @@ void test("provider binds the exact reviewed product prefix, original native evi
         return {
           base_commit: { sha: binding.baseSHA },
           merge_base_commit: { sha: binding.baseSHA },
-          status: "identical",
-          ahead_by: 0,
+          status: advanced ? "ahead" : "identical",
+          ahead_by: advanced ? 1 : 0,
           behind_by: 0,
-          commits: [],
-          files: [],
+          commits: advanced ? [{ sha: current.revision }] : [],
+          files: advanced ? MIGRATION_TARGET.files.map((file) => ({ filename: file.path })) : [],
         };
       }
       if (route.startsWith("git/commits/")) {
@@ -453,7 +478,7 @@ void test("provider binds the exact reviewed product prefix, original native evi
       if (route === "branches/main") {
         return {
           ...mapping(value.defaultBranch),
-          commit: { sha: mainDrift ? headSHA : binding.baseSHA },
+          commit: { sha: mainDrift ? headSHA : current.revision },
         };
       }
       if (route.startsWith("branches/")) {
@@ -503,7 +528,7 @@ void test("provider binds the exact reviewed product prefix, original native evi
         return value.pull;
       }
       if (route.startsWith("pulls/" + binding.pullRequest + "/commits?")) {
-        return history();
+        return history(advanced);
       }
       if (route.startsWith("pulls/" + binding.pullRequest + "/files?")) {
         return value.files;
@@ -526,7 +551,7 @@ void test("provider binds the exact reviewed product prefix, original native evi
   await bound.recheck();
   mapping(mapping(value.pull).head).sha = "c".repeat(40);
   await assert.rejects(bound.recheck());
-  mapping(mapping(value.pull).head).sha = headSHA;
+  mapping(mapping(value.pull).head).sha = liveHeadSHA;
   frozenV19Drift = true;
   await assert.rejects(bound.recheck(), /Frozen V19 source changed/u);
   frozenV19Drift = false;
@@ -554,4 +579,10 @@ void test("provider binds the exact reviewed product prefix, original native evi
     /strictEqual|Expected values|mechanism|equal/u,
   );
   prefixDrift = false;
-});
+}
+void test("provider binds the exact reviewed product prefix, original native evidence and every frozen source", () =>
+  verifyProvider(false),
+);
+void test("provider preserves the original F proof and authenticates a strict main merge update", () =>
+  verifyProvider(true),
+);
