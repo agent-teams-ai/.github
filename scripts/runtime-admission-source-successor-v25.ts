@@ -46,7 +46,13 @@ export {
   assertSourceLock,
   assertPreservedSource24Protection,
 } from "./runtime-admission-source-successor-v25-authority.ts";
-import { CALLER_PATH, LOCK_PATH, TARGET } from "./runtime-admission-source-successor-v25-target.ts";
+import {
+  CALLER_PATH,
+  LOCK_PATH,
+  WORKSPACE_PATH,
+  TARGET,
+} from "./runtime-admission-source-successor-v25-target.ts";
+export { FROZEN_V26_SHA } from "./runtime-admission-source-successor-v25-target.ts";
 export const FROZEN_V24_SHA = TARGET.predecessorSHA;
 export const SOURCE_WORKFLOW = ".github/workflows/runtime-admission-source-successor-v26.yml";
 export const CALLER_WORKFLOW = CALLER_PATH;
@@ -56,7 +62,7 @@ export const CANARY_REFS = Object.freeze([
   "refs/heads/qualification/runtime-admission-runtime-negative-v26",
   "refs/heads/qualification/runtime-admission-admission-negative-v26",
 ]);
-export const MECHANISM_PATHS = Object.freeze([LOCK_PATH]);
+export const MECHANISM_PATHS = Object.freeze([LOCK_PATH, WORKSPACE_PATH]);
 export const INSTALLER_PATHS = Object.freeze([...MECHANISM_PATHS]);
 export const PRODUCT_INSTALLER_PATHS = Object.freeze([CALLER_WORKFLOW, ...MECHANISM_PATHS]);
 export const INSTALL_PATHS = Object.freeze([CALLER_WORKFLOW]);

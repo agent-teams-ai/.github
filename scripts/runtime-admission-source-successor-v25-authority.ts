@@ -12,9 +12,10 @@ import { TARGET } from "./runtime-admission-source-successor-v25-target.ts";
 export const SOURCE_CONTEXT = "runtime-admission-source-successor-v26";
 export const PREDECESSOR_CONTEXT = "runtime-admission-source-successor-v24";
 export const EVIDENCE_CONTEXT = "trusted-admission-evidence";
-export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v26-r2";
+export const SOURCE_REF = "refs/heads/governance/runtime-admission-source-successor-v26-r3";
+export const FROZEN_V26_REF = "refs/heads/governance/runtime-admission-source-successor-v26-r2";
 export const INSTALLER_REF =
-  "refs/heads/governance/runtime-admission-source-successor-v26-r2-installer";
+  "refs/heads/governance/runtime-admission-source-successor-v26-r3-installer";
 export const SHARED_SOURCE_REF_PATTERN =
   "refs/heads/governance/runtime-admission-source-successor-v*";
 const retained = ["check", "trusted-validation", "trusted-admission-authority-evolution-v1"];

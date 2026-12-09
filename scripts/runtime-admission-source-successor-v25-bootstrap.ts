@@ -13,6 +13,8 @@ import {
 } from "./runtime-admission-source-successor-v14.ts";
 import {
   INSTALLATION_BINDING,
+  FROZEN_V26_SHA,
+  BOOTSTRAP_SOURCE_SHA,
   type InstallationBinding,
 } from "./runtime-admission-source-successor-v25-target.ts";
 import { requireInstallationBinding } from "./runtime-admission-source-successor-v25-installation.ts";
@@ -39,38 +41,26 @@ export function assertSourceAncestry(
   const binding = requireInstallationBinding(input);
   assert.deepEqual(
     values,
-    [gitSHA(sourceSHA), FROZEN_V24_SHA, binding.mechanismCommitSHA],
-    "Source26 must preserve exact ordered Source24 and reviewed product D parents",
+    [gitSHA(sourceSHA), FROZEN_V26_SHA, binding.mechanismCommitSHA],
+    "Source26 r3 must preserve exact ordered Source26 r2 and reviewed product D parents",
   );
 }
-/** Source bootstrap retains all reviewed base inputs, including the isolated lock preimage. */
+/** Source bootstrap retains the immutable r2 inputs; target graph qualification is separate. */
 export function assertBootstrapInputs(
   tree: CompleteTree,
   baseInputs: ReadonlyMap<string, Buffer>,
   input: InstallationBinding | null = INSTALLATION_BINDING,
 ): void {
-  const binding = requireInstallationBinding(input);
+  requireInstallationBinding(input);
   assert.deepEqual([...baseInputs.keys()].toSorted(), [...BOOTSTRAP_INPUTS].toSorted());
   for (const path of BOOTSTRAP_INPUTS) {
     const before = baseInputs.get(path)!;
-    const change = binding.changes.find((image) => image.path === path);
     const entry = tree.entries.get(path);
     assert.ok(
       entry?.mode === "100644" && entry.type === "blob",
       "Bootstrap input must be a regular blob: " + path,
     );
     const expected = { blob: blobSHA(before), size: before.length };
-    if (change !== undefined) {
-      assert.ok(
-        path === "tools/renovate-validation/pnpm-lock.yaml",
-        "Only the exact isolated product lock may differ in D; source keeps its preimage",
-      );
-      assert.deepEqual(
-        change.before,
-        { blob: blobSHA(before), size: before.length },
-        "Bootstrap preimage differs from current installer base: " + path,
-      );
-    }
     assert.equal(entry.sha, expected.blob, "Bootstrap image differs from reviewed source: " + path);
     assert.equal(entry.size, expected.size, "Bootstrap image size changed: " + path);
   }
@@ -124,7 +114,7 @@ export async function preflightBootstrap(
     );
     reviewedMerge = gitSHA(parents[1]!);
   }
-  assert.ok(ancestryQualified, "Source26 must retain its exact V24/product merge root");
+  assert.ok(ancestryQualified, "Source26 r3 must retain its exact V26 r2/product merge root");
   git("merge-base", "--is-ancestor", reviewedMerge, sourceSHA);
   const rawEntries = git("ls-tree", "-r", "-t", "-l", "-z", sourceSHA)
     .toString()
@@ -162,13 +152,14 @@ export async function preflightBootstrap(
     FROZEN_V22_SHA,
     FROZEN_V23_SHA,
     FROZEN_V24_SHA,
+    FROZEN_V26_SHA,
   ]) {
     git("merge-base", "--is-ancestor", ancestor, sourceSHA);
   }
   await assertLocalSource(tree, root);
   assertBootstrapInputs(
     tree,
-    new Map(BOOTSTRAP_INPUTS.map((path) => [path, git("show", binding.baseSHA + ":" + path)])),
+    new Map(BOOTSTRAP_INPUTS.map((path) => [path, git("show", BOOTSTRAP_SOURCE_SHA + ":" + path)])),
     binding,
   );
   return tree;

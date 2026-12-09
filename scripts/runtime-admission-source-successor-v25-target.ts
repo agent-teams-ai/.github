@@ -7,40 +7,40 @@ import type { CompleteTree } from "./runtime-admission-source-successor-v4.ts";
 // required status nor authorizes a ruleset change. Integrate it with the
 // existing authenticated source installer, native evidence, and publisher.
 export const LOCK_PATH = "tools/renovate-validation/pnpm-lock.yaml";
+export const WORKSPACE_PATH = "tools/renovate-validation/pnpm-workspace.yaml";
+export const FROZEN_V26_SHA = "c7b84c11ecced276a8e339aa233d845278c8ea48";
+export const BOOTSTRAP_SOURCE_SHA = FROZEN_V26_SHA;
+export const SOURCE_BOOTSTRAP_IMAGES = Object.freeze([
+  { path: LOCK_PATH, blob: "822e84110f87b46576f72fce566469b94f989603", size: 174427 },
+  { path: WORKSPACE_PATH, blob: "2071f8a20fe474b01c1abd99cb1e3c1b638d6fd9", size: 354 },
+]);
 export const TARGET = Object.freeze({
   repository: "agent-teams-ai/.github",
   repositoryId: 1316243981,
-  pullRequest: 581,
-  pullId: 5700278328,
-  headRef: "fix/renovate-validation-transitive-updates-20261207",
-  baseSHA: "ced908bed7c4ef6b7f256c057b789f7e2af78c65",
-  baseTreeSHA: "60308e5bc8fd2ea3304dedc8c8973711ad31dc9d",
-  productSHA: "51283d1b7eecb182208fac67931d24ab65d79ee5",
-  productTreeSHA: "3952f7783ffcb1a38860aec85576be091659b70e",
+  pullRequest: 588,
+  pullId: 5743237557,
+  headRef: "fix/renovate-glob-security-20261210",
+  baseSHA: "c1ada09a3efa5caa42e20a9d28d5d955fa33d600",
+  baseTreeSHA: "9b781a3c6e963873f531df580a1215a81140eb42",
+  productSHA: "fdd4cbf95dfa5fe66cd12ca93f787e65e20ad2f1",
+  productTreeSHA: "0624ef30af56c804dbfedbea341e415aae9ea02d",
   predecessorSHA: "3ded011a2f191694b9ad8bb817ce632420d40ef5",
   predecessorLock: 28868135,
-  before: Object.freeze({ sha: "822e84110f87b46576f72fce566469b94f989603", size: 174427 }),
-  after: Object.freeze({ sha: "5f871fb8ce045bc048575f7369505bebfa01c94f", size: 174551 }),
+  before: Object.freeze({ sha: "5f871fb8ce045bc048575f7369505bebfa01c94f", size: 174551 }),
+  after: Object.freeze({ sha: "f8ea8bad97b2c4e9e95cafd206b3ac6a43fcd841", size: 166518 }),
+  workspaceBefore: Object.freeze({ sha: "2071f8a20fe474b01c1abd99cb1e3c1b638d6fd9", size: 354 }),
+  workspaceAfter: Object.freeze({ sha: "918254093991b52f01c2204f7506bb4d11168c15", size: 422 }),
+  callerBefore: Object.freeze({ sha: "d9171005c76b1071d4ff630ba2c2d5d6ed88459b", size: 828 }),
   prefix: Object.freeze([
     Object.freeze({
-      sha: "d5d56070a931947817b14cf76183149a1b354a91",
-      parents: Object.freeze(["ced908bed7c4ef6b7f256c057b789f7e2af78c65"]),
-    }),
-    Object.freeze({
-      sha: "51283d1b7eecb182208fac67931d24ab65d79ee5",
-      parents: Object.freeze(["d5d56070a931947817b14cf76183149a1b354a91"]),
+      sha: "fdd4cbf95dfa5fe66cd12ca93f787e65e20ad2f1",
+      parents: Object.freeze(["c1ada09a3efa5caa42e20a9d28d5d955fa33d600"]),
     }),
   ]),
 });
 
-/** Preserve all three published installer commits; r2 appends one caller repin. */
-export const INSTALLER_PREFIX = Object.freeze([
-  ...TARGET.prefix,
-  Object.freeze({
-    sha: "93427fd508ce0c2e158ee5654260b280268e6fc4",
-    parents: Object.freeze([TARGET.productSHA]),
-  }),
-]);
+/** Preserve the reviewed product commits and append exactly one caller repin. */
+export const INSTALLER_PREFIX = TARGET.prefix;
 
 /** One-time owner-reviewed migration from the frozen V24 admission input set. */
 export const MIGRATION_TARGET = Object.freeze({
@@ -187,6 +187,8 @@ export interface ReviewedLockProduct {
   readonly prefix: readonly CommitImage[];
   readonly beforeBytes: Buffer;
   readonly afterBytes: Buffer;
+  readonly workspaceBeforeBytes: Buffer;
+  readonly workspaceAfterBytes: Buffer;
 }
 
 function gitBlob(bytes: Buffer): string {
@@ -199,13 +201,14 @@ function leaves(tree: CompleteTree) {
 
 function assertImage(
   tree: CompleteTree,
+  path: string,
   expected: Readonly<{ sha: string; size: number }>,
   bytes: Buffer,
 ) {
-  const image = tree.entries.get(LOCK_PATH);
-  assert.deepEqual(image, { path: LOCK_PATH, mode: "100644", type: "blob", ...expected });
-  assert.equal(bytes.length, expected.size, "Lockfile byte length differs");
-  assert.equal(gitBlob(bytes), expected.sha, "Lockfile bytes differ from Git blob");
+  const image = tree.entries.get(path);
+  assert.deepEqual(image, { path, mode: "100644", type: "blob", ...expected });
+  assert.equal(bytes.length, expected.size, "Dependency input byte length differs");
+  assert.equal(gitBlob(bytes), expected.sha, "Dependency input bytes differ from Git blob");
 }
 
 /** Prove only the reviewed product prefix. No success status or live admission. */
@@ -223,9 +226,15 @@ export function assertReviewedLockProduct(input: ReviewedLockProduct): void {
       right = after.get(path);
     return left?.sha !== right?.sha || left?.mode !== right?.mode || left?.type !== right?.type;
   });
-  assert.deepEqual(changed, [LOCK_PATH], "Unexpected product Git leaf");
-  assertImage(base, TARGET.before, input.beforeBytes);
-  assertImage(product, TARGET.after, input.afterBytes);
+  assert.deepEqual(
+    changed.toSorted(),
+    [LOCK_PATH, WORKSPACE_PATH].toSorted(),
+    "Unexpected product Git leaf",
+  );
+  assertImage(base, LOCK_PATH, TARGET.before, input.beforeBytes);
+  assertImage(product, LOCK_PATH, TARGET.after, input.afterBytes);
+  assertImage(base, WORKSPACE_PATH, TARGET.workspaceBefore, input.workspaceBeforeBytes);
+  assertImage(product, WORKSPACE_PATH, TARGET.workspaceAfter, input.workspaceAfterBytes);
 }
 
 export const CALLER_PATH = ".github/workflows/runtime-admission-source-successor-v26-caller.yml";
@@ -275,7 +284,7 @@ export interface ReviewedLockInstaller extends ReviewedLockProduct {
   readonly callerBytes: Buffer;
 }
 
-/** Exact repinned F tree: the reviewed D product plus the r2 generated caller only.
+/** Exact repinned F tree: the reviewed D product plus the r3 generated caller only.
  * The source/run/owner and native evidence must still be authenticated by
  * the source provider; this pure check is not itself publication authority.
  */
@@ -291,7 +300,12 @@ export function assertReviewedLockInstaller(input: ReviewedLockInstaller): void 
   );
   const product = parseCompleteTree(input.productTree, TARGET.productTreeSHA);
   const final = parseCompleteTree(input.finalTree, input.finalTreeSHA);
-  assert.equal(product.entries.has(CALLER_PATH), false);
+  assert.deepEqual(product.entries.get(CALLER_PATH), {
+    path: CALLER_PATH,
+    mode: "100644",
+    type: "blob",
+    ...TARGET.callerBefore,
+  });
   const before = leaves(product);
   const after = leaves(final);
   const paths = new Set([...before.keys(), ...after.keys()]);
@@ -341,6 +355,11 @@ export const INSTALLATION_CHANGES: readonly InstallationChange[] = [
     path: LOCK_PATH,
     before: { blob: TARGET.before.sha, size: TARGET.before.size },
     after: { blob: TARGET.after.sha, size: TARGET.after.size },
+  },
+  {
+    path: WORKSPACE_PATH,
+    before: { blob: TARGET.workspaceBefore.sha, size: TARGET.workspaceBefore.size },
+    after: { blob: TARGET.workspaceAfter.sha, size: TARGET.workspaceAfter.size },
   },
 ];
 export const INSTALLATION_BINDING: InstallationBinding = {

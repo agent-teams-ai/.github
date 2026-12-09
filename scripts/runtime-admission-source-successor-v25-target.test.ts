@@ -30,6 +30,9 @@ import {
   callerWorkflowBytes,
   CALLER_PATH,
   LOCK_PATH,
+  WORKSPACE_PATH,
+  FROZEN_V26_SHA,
+  BOOTSTRAP_SOURCE_SHA,
   MIGRATION_TARGET,
   TARGET,
   INSTALLER_PREFIX,
@@ -78,8 +81,10 @@ const actual: ReviewedLockProduct = {
   prefix,
   beforeBytes: git("show", TARGET.baseSHA + ":" + LOCK_PATH),
   afterBytes: git("show", TARGET.productSHA + ":" + LOCK_PATH),
+  workspaceBeforeBytes: git("show", TARGET.baseSHA + ":" + WORKSPACE_PATH),
+  workspaceAfterBytes: git("show", TARGET.productSHA + ":" + WORKSPACE_PATH),
 };
-void test("real immutable product prefix changes exactly the reviewed isolated lockfile", () => {
+void test("real immutable product prefix changes exactly the reviewed isolated workspace and lockfile", () => {
   assertReviewedLockProduct(actual);
 });
 void test("refuses stale or substituted product revision", () => {
@@ -134,6 +139,15 @@ void test("refuses changed lock bytes, even with unchanged advertised identity",
   bytes[0] = (bytes[0] ?? 0) ^ 1;
   assert.throws(() => assertReviewedLockProduct({ ...actual, afterBytes: bytes }));
   assert.throws(() => assertReviewedLockProduct({ ...actual, beforeBytes: actual.afterBytes }));
+  assert.throws(() =>
+    assertReviewedLockProduct({ ...actual, workspaceBeforeBytes: actual.workspaceAfterBytes }),
+  );
+  assert.throws(() =>
+    assertReviewedLockProduct({
+      ...actual,
+      workspaceAfterBytes: Buffer.concat([actual.workspaceAfterBytes, Buffer.from("\n")]),
+    }),
+  );
 });
 void test("refuses incomplete, duplicate, missing, wrong-mode or additional tree leaves", () => {
   const candidate = observedProduct;
@@ -204,8 +218,8 @@ void test("caller-only repin preserves the published installer and rejects a sec
     };
     assertReviewedLockInstaller(installer);
     for (const commits of [
-      [...actual.prefix, { sha: finalRevision, parents: [TARGET.productSHA] }],
-      [...INSTALLER_PREFIX, { sha: finalRevision, parents: [TARGET.productSHA] }],
+      [...actual.prefix.slice(0, -1), { sha: finalRevision, parents: [TARGET.productSHA] }],
+      [...INSTALLER_PREFIX, { sha: finalRevision, parents: [TARGET.baseSHA] }],
       [
         ...INSTALLER_PREFIX.slice(0, -1),
         { sha: "8".repeat(40), parents: [TARGET.productSHA] },
@@ -254,7 +268,7 @@ void test("caller-only repin preserves the published installer and rejects a sec
       merged: false,
       draft: false,
       commits: installer.commits.length,
-      changed_files: 2,
+      changed_files: 3,
       user: { id: 13103045, type: "User", login: "777genius" },
       base: { sha: TARGET.baseSHA, ref: "main", repo },
       head: { sha: finalRevision, ref: TARGET.headRef, repo },
@@ -268,7 +282,8 @@ void test("caller-only repin preserves the published installer and rejects a sec
       callerBytes: bytes,
       files: [
         { filename: LOCK_PATH, status: "modified", sha: TARGET.after.sha },
-        { filename: CALLER_PATH, status: "added", sha: blob },
+        { filename: WORKSPACE_PATH, status: "modified", sha: TARGET.workspaceAfter.sha },
+        { filename: CALLER_PATH, status: "modified", sha: blob },
       ],
       baseAdvance: {
         baseSHA: TARGET.baseSHA,
@@ -286,146 +301,49 @@ void test("caller-only repin preserves the published installer and rejects a sec
       },
     };
     assert.equal(assertInstaller(snapshot, sourceSHA), finalRevision);
-    indexGit(["read-tree", TARGET.baseTreeSHA]);
-    const mainSHA = "c".repeat(40);
-    indexGit(["update-index", "--add", "--cacheinfo", "100644," + blob + "," + CALLER_PATH]);
-    const mainTreeSHA = indexGit(["write-tree"]).toString().trim();
-    const mainTree = {
-      ...parseCompleteTree(tree(mainTreeSHA), mainTreeSHA),
-      revision: mainSHA,
-    };
-    const updatedHeadSHA = "1".repeat(40);
-    const advanced = {
-      ...snapshot,
-      head: { ...final, revision: updatedHeadSHA },
-      pull: {
-        ...pull,
-        commits: pull.commits + 1,
-        changed_files: 1,
-        base: { ...pull.base, sha: mainSHA },
-        head: { ...pull.head, sha: updatedHeadSHA },
-      },
-      defaultBranch: { name: "main", protected: true, commit: { sha: mainSHA } },
-      files: [{ filename: LOCK_PATH, status: "modified", sha: TARGET.after.sha }],
-      baseAdvance: {
-        baseSHA: TARGET.baseSHA,
-        headSHA: mainSHA,
-        comparison: {
-          base_commit: { sha: TARGET.baseSHA },
-          merge_base_commit: { sha: TARGET.baseSHA },
-          status: "ahead",
-          ahead_by: 1,
-          behind_by: 0,
-          commits: [{ sha: mainSHA }],
-          files: [{ filename: CALLER_PATH, status: "added" }],
-        },
-        head: mainTree,
-      },
-    };
-    assert.equal(assertInstaller(advanced, sourceSHA), updatedHeadSHA);
-
-    // Strict main requires the installer head to include the exact admitted migration.
-    const migratedMainSHA = "d".repeat(40);
-    const migratedMain = {
-      ...parseCompleteTree(tree(MIGRATION_TARGET.headSHA), MIGRATION_TARGET.headTreeSHA),
-      revision: migratedMainSHA,
-    };
-    const migratedEntries = new Map(migratedMain.entries);
-    indexGit(["read-tree", MIGRATION_TARGET.headTreeSHA]);
-    indexGit(["update-index", "--cacheinfo", "100644," + TARGET.after.sha + "," + LOCK_PATH]);
-    indexGit(["update-index", "--add", "--cacheinfo", "100644," + blob + "," + CALLER_PATH]);
-    const mergedTreeSHA = indexGit(["write-tree"]).toString().trim();
-    const mergedRevision = "2".repeat(40);
-    const mergedHead = {
-      ...parseCompleteTree(tree(mergedTreeSHA), mergedTreeSHA),
-      revision: mergedRevision,
-    };
-    const migrationAdvance = {
-      ...snapshot,
-      head: mergedHead,
-      pull: {
-        ...pull,
-        commits: pull.commits + 1,
-        base: { ...pull.base, sha: migratedMainSHA },
-        head: { ...pull.head, sha: mergedRevision },
-      },
-      defaultBranch: { name: "main", protected: true, commit: { sha: migratedMainSHA } },
-      baseAdvance: {
-        baseSHA: TARGET.baseSHA,
-        headSHA: migratedMainSHA,
-        comparison: {
-          base_commit: { sha: TARGET.baseSHA },
-          merge_base_commit: { sha: TARGET.baseSHA },
-          status: "ahead",
-          ahead_by: 1,
-          behind_by: 0,
-          commits: [{ sha: migratedMainSHA }],
-          files: MIGRATION_TARGET.files.map((file) => ({
-            filename: file.path,
-            status: file.after === null ? "removed" : "modified",
+    const movedMainSHA = "c".repeat(40);
+    assert.throws(
+      () =>
+        assertInstaller(
+          {
+            ...snapshot,
+            pull: { ...pull, base: { ...pull.base, sha: movedMainSHA } },
+            defaultBranch: { name: "main", protected: true, commit: { sha: movedMainSHA } },
+            baseAdvance: {
+              ...snapshot.baseAdvance,
+              headSHA: movedMainSHA,
+              head: { ...base, revision: movedMainSHA },
+            },
+          },
+          sourceSHA,
+        ),
+      /reviewed base/u,
+    );
+    assert.throws(
+      () =>
+        assertInstallerCommitChain(
+          installer.commits.map((row) => ({
+            sha: row.sha,
+            parents: row.parents.map((sha) => ({ sha })),
           })),
-        },
-        head: migratedMain,
-      },
-    };
-    assert.equal(assertInstaller(migrationAdvance, sourceSHA), mergedRevision);
-    assert.throws(() =>
-      assertInstaller(
-        {
-          ...migrationAdvance,
-          head: final,
-          pull: { ...migrationAdvance.pull, commits: pull.commits, head: pull.head },
-        },
-        sourceSHA,
-      ),
-    );
-    const restoredOldHead = { ...final, revision: mergedRevision };
-    assert.throws(() => assertInstaller({ ...migrationAdvance, head: restoredOldHead }, sourceSHA));
-    const reviewedCommits = installer.commits.map((row) => ({
-      sha: row.sha,
-      parents: row.parents.map((sha) => ({ sha })),
-    }));
-    const updatedCommits = [
-      ...reviewedCommits,
-      { sha: mergedRevision, parents: [{ sha: finalRevision }, { sha: migratedMainSHA }] },
-    ];
-    assert.equal(
-      assertInstallerCommitChain(updatedCommits, migratedMainSHA, mergedRevision),
-      finalRevision,
+          movedMainSHA,
+          finalRevision,
+        ),
+      /reviewed base/u,
     );
     assert.throws(() =>
-      assertInstallerCommitChain(reviewedCommits, migratedMainSHA, finalRevision),
+      assertInstaller({ ...snapshot, pull: { ...pull, number: pull.number + 1 } }, sourceSHA),
     );
     assert.throws(() =>
-      assertInstallerCommitChain(
-        [
-          ...reviewedCommits,
-          { sha: mergedRevision, parents: [{ sha: finalRevision }, { sha: TARGET.baseSHA }] },
-        ],
-        migratedMainSHA,
-        mergedRevision,
-      ),
+      assertInstaller({ ...snapshot, pull: { ...pull, draft: true } }, sourceSHA),
     );
-    indexGit(["read-tree", finalTreeSHA]);
-    const wrongMigrationEntries = new Map(migratedEntries);
-    const wrongImage = MIGRATION_TARGET.files.find((file) => file.after !== null)!;
-    wrongMigrationEntries.set(wrongImage.path, {
-      path: wrongImage.path,
-      mode: "100644",
-      type: "blob",
+    const wrongCallerPreimage = new Map(base.entries);
+    wrongCallerPreimage.set(CALLER_PATH, {
+      ...wrongCallerPreimage.get(CALLER_PATH)!,
       sha: "9".repeat(40),
     });
     assert.throws(() =>
-      assertInstaller(
-        {
-          ...migrationAdvance,
-          baseAdvance: {
-            ...migrationAdvance.baseAdvance,
-            head: { ...migratedMain, entries: wrongMigrationEntries },
-          },
-        },
-        sourceSHA,
-      ),
+      assertInstaller({ ...snapshot, base: { ...base, entries: wrongCallerPreimage } }, sourceSHA),
     );
     assertInstallerCommitChain(
       installer.commits.map((row) => ({
@@ -486,7 +404,7 @@ void test("actual source retains the predecessor and bootstrap lock preimage", (
   const raw = tree("HEAD");
   const source = parseCompleteTree(raw, raw.sha);
   const inputs = new Map(
-    BOOTSTRAP_INPUTS.map((path) => [path, git("show", TARGET.baseSHA + ":" + path)]),
+    BOOTSTRAP_INPUTS.map((path) => [path, git("show", BOOTSTRAP_SOURCE_SHA + ":" + path)]),
   );
   assertPreservedSourceInputs(source);
   assertBootstrapInputs(source, inputs);
@@ -504,9 +422,9 @@ void test("actual source retains the predecessor and bootstrap lock preimage", (
   corrupted.set(path, { ...old, sha: "c".repeat(40) });
   assert.throws(() => assertPreservedSourceInputs({ ...source, entries: corrupted }));
   const sourceSHA = "a".repeat(40);
-  assertSourceAncestry([sourceSHA, TARGET.predecessorSHA, TARGET.productSHA], sourceSHA);
+  assertSourceAncestry([sourceSHA, FROZEN_V26_SHA, TARGET.productSHA], sourceSHA);
   assert.throws(() =>
-    assertSourceAncestry([sourceSHA, TARGET.productSHA, TARGET.predecessorSHA], sourceSHA),
+    assertSourceAncestry([sourceSHA, TARGET.productSHA, FROZEN_V26_SHA], sourceSHA),
   );
 });
 
@@ -524,6 +442,16 @@ void test("ordinary source after the reviewed lock update still uses the frozen 
   const bad = ordinaryFixture(LOCK_PATH, Buffer.from("Changed lock\n"), false, TARGET.productSHA);
   await assert.rejects(
     checkOrdinarySource(bad.evidence, bad.baseManifest, bad.baseLock, sourceSHA),
+    /Protected authority path/u,
+  );
+  const workspace = ordinaryFixture(
+    WORKSPACE_PATH,
+    Buffer.from("Changed workspace\n"),
+    false,
+    TARGET.productSHA,
+  );
+  await assert.rejects(
+    checkOrdinarySource(workspace.evidence, workspace.baseManifest, workspace.baseLock, sourceSHA),
     /Protected authority path/u,
   );
   const caller = ordinaryFixture(

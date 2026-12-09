@@ -21,6 +21,7 @@ import {
   assertPreservedSource24Protection,
   SOURCE_REF,
   INSTALLER_REF,
+  FROZEN_V26_REF,
   SHARED_SOURCE_REF_PATTERN,
   PREDECESSOR_CONTEXT,
   SOURCE_CONTEXT,
@@ -33,8 +34,9 @@ import {
 import {
   TARGET,
   INSTALLER_PREFIX,
-  MIGRATION_TARGET,
+  FROZEN_V26_SHA,
   LOCK_PATH,
+  WORKSPACE_PATH,
   CALLER_PATH,
   INSTALLATION_BINDING as binding,
   callerWorkflowBytes,
@@ -211,7 +213,7 @@ function fixture() {
       merged: false,
       draft: false,
       commits: INSTALLER_PREFIX.length + 1,
-      changed_files: 2,
+      changed_files: 3,
       updated_at: "2026-12-08T00:00:00Z",
       user: actor,
       base: { sha: binding.baseSHA, ref: "main", repo: repository },
@@ -220,25 +222,28 @@ function fixture() {
     repository,
     defaultBranch: { name: "main", protected: true, commit: { sha: binding.baseSHA } },
     base,
-    head: verified(rawTree([...mechanism.entries.values(), leaf(CALLER_PATH, caller)]), headSHA),
+    head: verified(
+      rawTree([
+        ...[...mechanism.entries.values()].filter((entry) => entry.path !== CALLER_PATH),
+        leaf(CALLER_PATH, caller),
+      ]),
+      headSHA,
+    ),
     callerBytes: caller,
     files: [
       { filename: LOCK_PATH, status: "modified", sha: TARGET.after.sha },
-      { filename: CALLER_PATH, status: "added", sha: blobSHA(caller) },
+      { filename: WORKSPACE_PATH, status: "modified", sha: TARGET.workspaceAfter.sha },
+      { filename: CALLER_PATH, status: "modified", sha: blobSHA(caller) },
     ],
   };
 }
 
-const advancedHeadSHA = "e".repeat(40);
-function history(advanced = false) {
+function history() {
   const person = { name: "iliya", email: "iliyazelenkog@gmail.com", date: "2026-12-08T00:00:00Z" };
   const rows: { sha: string; parents: readonly string[] }[] = [
     ...INSTALLER_PREFIX,
     { sha: headSHA, parents: [INSTALLER_PREFIX.at(-1)!.sha] },
   ];
-  if (advanced) {
-    rows.push({ sha: advancedHeadSHA, parents: [headSHA, MIGRATION_TARGET.headSHA] });
-  }
   return rows.map((row) => ({
     sha: row.sha,
     parents: row.parents.map((sha) => ({ sha })),
@@ -248,32 +253,19 @@ function history(advanced = false) {
   }));
 }
 
-function providerTrees(advanced = false) {
+function providerTrees(movedBase = false) {
   const value = fixture();
   const base = value.base;
   const mechanism = actualTree(binding.mechanismCommitSHA);
-  const reviewedFinal = value.head;
-  const current = advanced ? actualTree(MIGRATION_TARGET.headSHA) : base;
-  const head = advanced
-    ? verified(
-        rawTree([
-          ...[...current.entries.values()].filter((entry) => entry.path !== LOCK_PATH),
-          mechanism.entries.get(LOCK_PATH)!,
-          leaf(CALLER_PATH, value.callerBytes),
-        ]),
-        advancedHeadSHA,
-      )
-    : reviewedFinal;
-  if (advanced) {
-    value.pull.commits += 1;
+  const head = value.head;
+  const current = movedBase ? { ...base, revision: "d".repeat(40) } : base;
+  if (movedBase) {
     value.pull.base.sha = current.revision;
-    value.pull.head.sha = head.revision;
     value.defaultBranch.commit.sha = current.revision;
-    value.head = head;
   }
   const source = { ...actualTree("HEAD"), revision: sourceSHA };
   const byRevision = new Map(
-    [base, current, mechanism, reviewedFinal, head, source].map((row) => [row.revision, row]),
+    [base, current, mechanism, head, source].map((row) => [row.revision, row]),
   );
   const byTree = new Map([...byRevision.values()].map((row) => [row.sha, row]));
   const blobs = new Map<string, Buffer>();
@@ -282,6 +274,8 @@ function providerTrees(advanced = false) {
       "package.json",
       "pnpm-lock.yaml",
       LOCK_PATH,
+      WORKSPACE_PATH,
+      CALLER_PATH,
       ".github/workflows/docs-admission-evidence.yml",
       "scripts/docs-b304-policy-transition.ts",
     ]) {
@@ -295,6 +289,7 @@ function providerTrees(advanced = false) {
 function sourceLocks() {
   const previous = new Map([
     [SOURCE_REF.slice(11), sourceSHA],
+    [FROZEN_V26_REF.slice(11), FROZEN_V26_SHA],
     ["governance/runtime-admission-source-successor-v24", FROZEN_V24_SHA],
     ["governance/runtime-admission-source-successor-v23", FROZEN_V23_SHA],
     ["governance/runtime-admission-source-successor-v22", FROZEN_V22_SHA],
@@ -322,7 +317,9 @@ function sourceLocks() {
     current_user_can_bypass: "never",
     rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "update" }],
   };
-  const retained = [...previous.keys()].filter((name) => name !== SOURCE_REF.slice(11));
+  const retained = [...previous.keys()].filter(
+    (name) => name !== SOURCE_REF.slice(11) && name !== FROZEN_V26_REF.slice(11),
+  );
   const locks = [
     shared,
     ...retained.map((name, index) => ({
@@ -341,64 +338,65 @@ function sourceLocks() {
   ];
   return { previous, locks };
 }
-void test("installer qualification push binds the exact PR without trusting a caller-supplied target", async () => {
+void test("source and installer pushes bind only the exact reviewed PR and base", async () => {
   const { value } = providerTrees();
-  const env = {
-    GITHUB_REPOSITORY: REPOSITORY,
-    SOURCE_WORKFLOW_REPOSITORY: REPOSITORY,
-    SOURCE_WORKFLOW_PATH: SOURCE_WORKFLOW,
-    SOURCE_WORKFLOW_SHA: sourceSHA,
-    SOURCE_WORKFLOW_REF: `${REPOSITORY}/${SOURCE_WORKFLOW}@${INSTALLER_REF}`,
-    GITHUB_WORKFLOW_SHA: sourceSHA,
-    GITHUB_WORKFLOW_REF: `${REPOSITORY}/${SOURCE_WORKFLOW}@${INSTALLER_REF}`,
-    GITHUB_RUN_ID: "12345",
-    GITHUB_RUN_ATTEMPT: "1",
-    GITHUB_EVENT_NAME: "push",
-    GITHUB_REF: INSTALLER_REF,
-    GITHUB_SHA: sourceSHA,
-  } as NodeJS.ProcessEnv;
-  const api = {
-    get: async (path: string): Promise<unknown> => {
-      assert.equal(path, `repos/${REPOSITORY}/pulls/${binding.pullRequest}`);
-      return value.pull;
-    },
-  };
-  const execution = await executionFromEnvironment(api, env, {
-    repository: { id: REPOSITORY_ID, full_name: REPOSITORY },
-    deleted: false,
-    after: sourceSHA,
-    ref: INSTALLER_REF,
-  });
-  assert.equal(execution.mode, "push");
-  assert.equal(execution.event, "push");
-  assert.equal(execution.pullRequest, binding.pullRequest);
-  assert.equal(execution.targetBaseSHA, binding.baseSHA);
-  assert.equal(execution.targetHeadSHA, headSHA);
+  for (const ref of [SOURCE_REF, INSTALLER_REF]) {
+    const env = {
+      GITHUB_REPOSITORY: REPOSITORY,
+      SOURCE_WORKFLOW_REPOSITORY: REPOSITORY,
+      SOURCE_WORKFLOW_PATH: SOURCE_WORKFLOW,
+      SOURCE_WORKFLOW_SHA: sourceSHA,
+      SOURCE_WORKFLOW_REF: `${REPOSITORY}/${SOURCE_WORKFLOW}@${ref}`,
+      GITHUB_WORKFLOW_SHA: sourceSHA,
+      GITHUB_WORKFLOW_REF: `${REPOSITORY}/${SOURCE_WORKFLOW}@${ref}`,
+      GITHUB_RUN_ID: "12345",
+      GITHUB_RUN_ATTEMPT: "1",
+      GITHUB_EVENT_NAME: "push",
+      GITHUB_REF: ref,
+      GITHUB_SHA: sourceSHA,
+    } as NodeJS.ProcessEnv;
+    const event = {
+      repository: { id: REPOSITORY_ID, full_name: REPOSITORY },
+      deleted: false,
+      after: sourceSHA,
+      ref,
+    };
+    const api = {
+      get: async (path: string): Promise<unknown> => {
+        assert.equal(path, `repos/${REPOSITORY}/pulls/${binding.pullRequest}`);
+        return value.pull;
+      },
+    };
+    const execution = await executionFromEnvironment(api, env, event);
+    assert.equal(execution.mode, "push");
+    assert.equal(execution.event, "push");
+    assert.equal(execution.pullRequest, binding.pullRequest);
+    assert.equal(execution.targetBaseSHA, binding.baseSHA);
+    assert.equal(execution.targetHeadSHA, headSHA);
+    if (ref === SOURCE_REF) {
+      await assert.rejects(
+        executionFromEnvironment(api, { ...env, GITHUB_EVENT_NAME: "workflow_dispatch" }, event),
+        { code: "ERR_ASSERTION", actual: "workflow_dispatch", expected: "push" },
+      );
+    }
 
-  // The reviewed migration may be merged before the installer is published.
-  // Execution binds the actual current main SHA; assertInstaller later proves
-  // that this advance contains only the exact migration/caller images.
-  const advancedBaseSHA = "d".repeat(40);
-  const advancedPull = structuredClone(value.pull);
-  mapping(advancedPull.base).sha = advancedBaseSHA;
-  const advancedApi = {
-    get: async (path: string): Promise<unknown> => {
-      assert.equal(path, `repos/${REPOSITORY}/pulls/${binding.pullRequest}`);
-      return advancedPull;
-    },
-  };
-  const advanced = await executionFromEnvironment(advancedApi, env, {
-    repository: { id: REPOSITORY_ID, full_name: REPOSITORY },
-    deleted: false,
-    after: sourceSHA,
-    ref: INSTALLER_REF,
-  });
-  assert.equal(advanced.targetBaseSHA, advancedBaseSHA);
-  assert.equal(advanced.targetHeadSHA, headSHA);
+    const movedPull = structuredClone(value.pull);
+    movedPull.base.sha = "d".repeat(40);
+    const movedApi = {
+      get: async (path: string): Promise<unknown> => {
+        assert.equal(path, `repos/${REPOSITORY}/pulls/${binding.pullRequest}`);
+        return movedPull;
+      },
+    };
+    await assert.rejects(
+      executionFromEnvironment(movedApi, env, event),
+      /reviewed base|base moved/iu,
+    );
+  }
 });
 
-async function verifyProvider(advanced: boolean) {
-  const { base, current, value, byRevision, byTree, blobs } = providerTrees(advanced);
+async function verifyProvider(movedBase = false) {
+  const { base, current, value, byRevision, byTree, blobs } = providerTrees(movedBase);
   const liveHeadSHA = value.pull.head.sha;
   const execution: Execution = {
     repository: REPOSITORY,
@@ -408,7 +406,7 @@ async function verifyProvider(advanced: boolean) {
     runId: 12345,
     runAttempt: 1,
     callerWorkflowSHA: sourceSHA,
-    callerWorkflowRef: `${REPOSITORY}/${SOURCE_WORKFLOW}@${INSTALLER_REF}`,
+    callerWorkflowRef: `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`,
     mode: "push",
     event: "push",
     pullRequest: binding.pullRequest,
@@ -423,7 +421,9 @@ async function verifyProvider(advanced: boolean) {
     headSHA: liveHeadSHA,
     headRef: binding.headRef,
   });
-  const protection = initial(),
+  const predecessor = initial();
+  const joint = planProtectionTransition(predecessor.main, predecessor.identity, "add");
+  const protection = planProtectionTransition(joint.main, joint.identity, "finalize"),
     main = { ...protection.main, current_user_can_bypass: "never" },
     identity = { ...protection.identity, current_user_can_bypass: "never" };
   let frozenV19Drift = false,
@@ -431,6 +431,7 @@ async function verifyProvider(advanced: boolean) {
     frozenV22Drift = false,
     frozenV23Drift = false,
     frozenV24Drift = false,
+    frozenV26Drift = false,
     blobDrift = false,
     mainDrift = false,
     prefixDrift = false;
@@ -444,11 +445,11 @@ async function verifyProvider(advanced: boolean) {
         return {
           base_commit: { sha: binding.baseSHA },
           merge_base_commit: { sha: binding.baseSHA },
-          status: advanced ? "ahead" : "identical",
-          ahead_by: advanced ? 1 : 0,
+          status: movedBase ? "ahead" : "identical",
+          ahead_by: movedBase ? 1 : 0,
           behind_by: 0,
-          commits: advanced ? [{ sha: current.revision }] : [],
-          files: advanced ? MIGRATION_TARGET.files.map((file) => ({ filename: file.path })) : [],
+          commits: movedBase ? [{ sha: current.revision }] : [],
+          files: [],
         };
       }
       if (route.startsWith("git/commits/")) {
@@ -496,7 +497,8 @@ async function verifyProvider(advanced: boolean) {
               (frozenV21Drift && name.endsWith("-v21")) ||
               (frozenV22Drift && name.endsWith("-v22")) ||
               (frozenV23Drift && name.endsWith("-v23")) ||
-              (frozenV24Drift && name.endsWith("-v24"))
+              (frozenV24Drift && name.endsWith("-v24")) ||
+              (frozenV26Drift && name === FROZEN_V26_REF.slice(11))
                 ? headSHA
                 : previous.get(name),
           },
@@ -512,7 +514,7 @@ async function verifyProvider(advanced: boolean) {
           event: "push",
           path: SOURCE_WORKFLOW,
           head_sha: sourceSHA,
-          head_branch: INSTALLER_REF.slice(11),
+          head_branch: SOURCE_REF.slice(11),
           actor,
           repository,
         };
@@ -522,9 +524,9 @@ async function verifyProvider(advanced: boolean) {
       }
       if (route.startsWith("rulesets/")) {
         const id = Number(route.slice(9));
-        return id === main.id
+        return id === mapping(main).id
           ? main
-          : id === identity.id
+          : id === mapping(identity).id
             ? identity
             : locks.find((lock) => lock.id === id);
       }
@@ -532,7 +534,7 @@ async function verifyProvider(advanced: boolean) {
         return value.pull;
       }
       if (route.startsWith("pulls/" + binding.pullRequest + "/commits?")) {
-        return history(advanced);
+        return history();
       }
       if (route.startsWith("pulls/" + binding.pullRequest + "/files?")) {
         return value.files;
@@ -543,6 +545,10 @@ async function verifyProvider(advanced: boolean) {
       throw Error("Unexpected route: " + route);
     },
   };
+  if (movedBase) {
+    await assert.rejects(collectSource(api, execution), /reviewed base|base moved/iu);
+    return;
+  }
   const bound = await collectSource(api, execution),
     decision = await verifySourceDecision(api, bound, instantWait);
   assert.equal(decision.result, "exact-reviewed-installer-with-original-native-evidence");
@@ -571,6 +577,9 @@ async function verifyProvider(advanced: boolean) {
   frozenV24Drift = true;
   await assert.rejects(bound.recheck(), /Frozen Source24 source changed/u);
   frozenV24Drift = false;
+  frozenV26Drift = true;
+  await assert.rejects(bound.recheck(), /Frozen Source26 source changed/u);
+  frozenV26Drift = false;
   mainDrift = true;
   await assert.rejects(bound.recheck(), /Current protected main moved/u);
   mainDrift = false;
@@ -585,6 +594,6 @@ async function verifyProvider(advanced: boolean) {
   prefixDrift = false;
 }
 void test("provider binds the exact reviewed product prefix, original native evidence and every frozen source", () =>
-  verifyProvider(false));
-void test("provider preserves the original F proof and authenticates a strict main merge update", () =>
+  verifyProvider());
+void test("provider rejects a moved main even when its Git tree is unchanged", () =>
   verifyProvider(true));

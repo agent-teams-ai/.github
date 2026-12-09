@@ -74,6 +74,7 @@ import {
   MIGRATION_TARGET,
   INSTALLER_PREFIX,
   LOCK_PATH,
+  WORKSPACE_PATH,
   TARGET,
 } from "./runtime-admission-source-successor-v25-target.ts";
 const root = "repos/" + REPOSITORY;
@@ -326,9 +327,11 @@ export async function collectSource(
     assertInstaller(installer, execution.sourceSHA, binding);
     const mechanism = await tree(api, binding.mechanismCommitSHA);
     assertInstallerPrefix(productBase, mechanism, binding);
-    const [before, after, commits] = await Promise.all([
+    const [before, after, workspaceBefore, workspaceAfter, commits] = await Promise.all([
       readVerifiedDocument(api, productBase, binding.baseSHA, LOCK_PATH),
       readVerifiedDocument(api, mechanism, binding.mechanismCommitSHA, LOCK_PATH),
+      readVerifiedDocument(api, productBase, binding.baseSHA, WORKSPACE_PATH),
+      readVerifiedDocument(api, mechanism, binding.mechanismCommitSHA, WORKSPACE_PATH),
       pages(api, root + "/pulls/" + execution.pullRequest + "/commits"),
     ]);
     const finalSHA = assertInstallerCommitChain(
@@ -354,6 +357,8 @@ export async function collectSource(
       prefix: history.slice(0, binding.prefix.length),
       beforeBytes: before.bytes,
       afterBytes: after.bytes,
+      workspaceBeforeBytes: workspaceBefore.bytes,
+      workspaceAfterBytes: workspaceAfter.bytes,
       finalRevision: finalSHA,
       finalTreeSHA: final.sha,
       finalTree: treeData(final),

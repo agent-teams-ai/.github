@@ -35,17 +35,19 @@ import {
   assertPreservedSource23Protection,
   assertPreservedSource24Protection,
 } from "./runtime-admission-source-successor-v25.ts";
-import { INSTALLER_REF } from "./runtime-admission-source-successor-v25-authority.ts";
+import {
+  INSTALLER_REF,
+  FROZEN_V26_REF,
+} from "./runtime-admission-source-successor-v25-authority.ts";
 import { requireInstallationBinding } from "./runtime-admission-source-successor-v25-installation.ts";
-import { MIGRATION_TARGET, TARGET } from "./runtime-admission-source-successor-v25-target.ts";
+import { TARGET, FROZEN_V26_SHA } from "./runtime-admission-source-successor-v25-target.ts";
 import type { InstallationBinding } from "./runtime-admission-source-successor-v25-target.ts";
 type ExecutionFields = Omit<ProtectedExecutor, "sourceTreeSHA" | "event" | "mode">;
 export type Execution =
   | (ExecutionFields & { readonly event: "push"; readonly mode: "push" })
   | (ExecutionFields & { readonly event: "push"; readonly mode: "canary" })
   | (ExecutionFields & { readonly event: "push"; readonly mode: "migration" })
-  | (ExecutionFields & { readonly event: "pull_request_target"; readonly mode: "reusable" })
-  | (ExecutionFields & { readonly event: "workflow_dispatch"; readonly mode: "migration" });
+  | (ExecutionFields & { readonly event: "pull_request_target"; readonly mode: "reusable" });
 const root = "repos/" + REPOSITORY;
 const priorSHA = "72fa7a8af02e9ba7904c912f0bbb457254381002",
   priorRef = "governance/runtime-admission-source-successor-v4";
@@ -88,33 +90,6 @@ export async function executionFromEnvironment(
     callerWorkflowSHA,
     callerWorkflowRef: String(env.GITHUB_WORKFLOW_REF),
   };
-  if (env.GITHUB_EVENT_NAME === "workflow_dispatch") {
-    assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
-    assert.equal(env.GITHUB_REF, SOURCE_REF);
-    assert.equal(env.GITHUB_SHA, sourceSHA);
-    assert.equal(callerWorkflowSHA, sourceSHA);
-    assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
-    const pull = mapping(await api.get(`${root}/pulls/${MIGRATION_TARGET.pullRequest}`));
-    targetPullSnapshot(pull, false);
-    owner(pull.user);
-    assert.ok(
-      pull.number === MIGRATION_TARGET.pullRequest &&
-        pull.id === MIGRATION_TARGET.pullId &&
-        mapping(pull.base).sha === MIGRATION_TARGET.baseSHA &&
-        mapping(pull.head).sha === MIGRATION_TARGET.headSHA &&
-        mapping(pull.head).ref === MIGRATION_TARGET.headRef &&
-        pull.draft === false,
-      "Manual migration qualification is bound to the exact owner-reviewed PR",
-    );
-    return {
-      ...common,
-      mode: "migration",
-      event: "workflow_dispatch",
-      pullRequest: MIGRATION_TARGET.pullRequest,
-      targetBaseSHA: gitSHA(mapping(pull.base).sha),
-      targetHeadSHA: gitSHA(mapping(pull.head).sha),
-    };
-  }
   if (env.GITHUB_EVENT_NAME === "pull_request_target") {
     const pull = mapping(event.pull_request);
     targetPullSnapshot(pull, false);
@@ -136,36 +111,12 @@ export async function executionFromEnvironment(
   assert.equal(event.deleted, false);
   assert.equal(event.after, env.GITHUB_SHA);
   assert.equal(event.ref, env.GITHUB_REF);
-  if (event.ref === SOURCE_REF) {
-    assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
+  if ([SOURCE_REF, INSTALLER_REF].includes(String(event.ref))) {
+    const definingRef = String(event.ref);
+    assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${definingRef}`);
     assert.equal(event.after, sourceSHA);
     assert.equal(callerWorkflowSHA, sourceSHA);
-    assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${SOURCE_REF}`);
-    const pull = mapping(await api.get(`${root}/pulls/${MIGRATION_TARGET.pullRequest}`));
-    targetPullSnapshot(pull, false);
-    owner(pull.user);
-    assert.ok(
-      pull.number === MIGRATION_TARGET.pullRequest &&
-        pull.id === MIGRATION_TARGET.pullId &&
-        mapping(pull.base).sha === MIGRATION_TARGET.baseSHA &&
-        mapping(pull.head).sha === MIGRATION_TARGET.headSHA &&
-        mapping(pull.head).ref === MIGRATION_TARGET.headRef,
-      "Source26 push is bound to the exact owner-reviewed migration PR",
-    );
-    return {
-      ...common,
-      mode: "migration",
-      event: "push",
-      pullRequest: MIGRATION_TARGET.pullRequest,
-      targetBaseSHA: gitSHA(mapping(pull.base).sha),
-      targetHeadSHA: gitSHA(mapping(pull.head).sha),
-    };
-  }
-  if (event.ref === INSTALLER_REF) {
-    assert.equal(env.SOURCE_WORKFLOW_REF, `${REPOSITORY}/${SOURCE_WORKFLOW}@${INSTALLER_REF}`);
-    assert.equal(event.after, sourceSHA);
-    assert.equal(callerWorkflowSHA, sourceSHA);
-    assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${INSTALLER_REF}`);
+    assert.equal(common.callerWorkflowRef, `${REPOSITORY}/${SOURCE_WORKFLOW}@${definingRef}`);
     const pull = mapping(await api.get(`${root}/pulls/${TARGET.pullRequest}`));
     targetPullSnapshot(pull, false);
     owner(pull.user);
@@ -176,6 +127,11 @@ export async function executionFromEnvironment(
         mapping(pull.head).ref === TARGET.headRef &&
         pull.draft === false,
       "Installer push is bound to the exact owner-reviewed PR",
+    );
+    assert.equal(
+      mapping(pull.base).sha,
+      TARGET.baseSHA,
+      "Installer base differs from the exact reviewed base",
     );
     return {
       ...common,
@@ -243,6 +199,7 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
     frozenV22Raw,
     frozenV23Raw,
     frozenV24Raw,
+    frozenV26Raw,
     runRaw,
     currentRaw,
     listed,
@@ -271,6 +228,7 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
     api.get(
       root + "/branches/" + encodeURIComponent("governance/runtime-admission-source-successor-v24"),
     ),
+    api.get(`${root}/branches/${encodeURIComponent(FROZEN_V26_REF.slice("refs/heads/".length))}`),
     api.get(`${root}/actions/runs/${execution.runId}/attempts/${execution.runAttempt}`),
     api.get(`${root}/actions/runs/${execution.runId}`),
     pages(api, `${root}/rulesets?includes_parents=true`),
@@ -285,6 +243,7 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
     frozenV22 = mapping(frozenV22Raw),
     frozenV23 = mapping(frozenV23Raw),
     frozenV24 = mapping(frozenV24Raw),
+    frozenV26 = mapping(frozenV26Raw),
     run = mapping(runRaw),
     current = mapping(currentRaw);
   assertSourceRunPair(run, current);
@@ -347,6 +306,12 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
       frozenV24.protected === true &&
       mapping(frozenV24.commit).sha === FROZEN_V24_SHA,
     "Frozen Source24 source changed",
+  );
+  assert.ok(
+    frozenV26.name === FROZEN_V26_REF.slice("refs/heads/".length) &&
+      frozenV26.protected === true &&
+      mapping(frozenV26.commit).sha === FROZEN_V26_SHA,
+    "Frozen Source26 source changed",
   );
   const repository = mapping(run.repository);
   assert.ok(repository.id === REPOSITORY_ID && repository.full_name === REPOSITORY);
@@ -418,6 +383,7 @@ export async function sourceSnapshot(api: GitHubReadApi, execution: Execution): 
     frozenV22,
     frozenV23,
     frozenV24,
+    frozenV26,
     frozenV24Lock: rules.find((value) => mapping(value).id === frozenV24Lock),
     frozenV23Lock: rules.find((value) => mapping(value).id === frozenV23Lock),
     frozenV21Lock: rules.find((value) => mapping(value).id === frozenV21Lock),

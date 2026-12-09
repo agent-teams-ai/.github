@@ -21,12 +21,11 @@ import {
   INSTALLATION_BASE,
   INSTALLATION_CHANGES,
   INSTALLER_PREFIX,
-  LOCK_PATH,
   TARGET,
   type InstallationBinding,
   SOURCE_COVERAGE_IMAGES,
+  SOURCE_BOOTSTRAP_IMAGES,
   PREINSTALL_CONTROLS,
-  MIGRATION_TARGET,
   callerWorkflowBytes as reviewedCallerWorkflowBytes,
 } from "./runtime-admission-source-successor-v25-target.ts";
 import {
@@ -53,7 +52,7 @@ export function requireInstallationBinding(
     input.changes.map((row) => row.path).toSorted(),
     [...MECHANISM_PATHS].toSorted(),
   );
-  assert.equal(input.changes.length, 1);
+  assert.equal(input.changes.length, 2);
   assert.ok(input.prefix.length > 0);
   assert.equal(input.prefix.length, TARGET.prefix.length);
   assert.equal(input.prefix.at(-1)!.sha, input.mechanismCommitSHA);
@@ -77,12 +76,15 @@ export function assertInstallerCommitChain(
   input: InstallationBinding | null = INSTALLATION_BINDING,
 ): string {
   const binding = requireInstallationBinding(input);
-  const currentBase = gitSHA(baseSHA);
-  const advanced = currentBase !== binding.baseSHA;
+  assert.equal(
+    gitSHA(baseSHA),
+    binding.baseSHA,
+    "Installer base differs from the exact reviewed base",
+  );
   assert.equal(
     commits.length,
-    INSTALLER_PREFIX.length + (advanced ? 2 : 1),
-    "Retain the published prefix and one caller repin; advanced main requires one merge update",
+    INSTALLER_PREFIX.length + 1,
+    "Retain the exact product prefix and append one caller-only repin",
   );
   for (let index = 0; index < INSTALLER_PREFIX.length; index += 1) {
     const actual = mapping(commits[index]),
@@ -102,14 +104,7 @@ export function assertInstallerCommitChain(
   );
   const last = mapping(commits.at(-1));
   assert.equal(last.sha, gitSHA(headSHA));
-  if (advanced) {
-    assert.notEqual(last.sha, finalSHA);
-    assert.deepEqual(
-      array(last.parents).map((value) => mapping(value).sha),
-      [finalSHA, currentBase],
-      "Installer merge update must join the reviewed F and exact current main",
-    );
-  }
+
   return finalSHA;
 }
 export function assertInstallerPrefix(
@@ -214,15 +209,27 @@ export function assertCallerAddition(
 ): void {
   const binding = requireInstallationBinding(input);
   assert.equal(prefix.revision, binding.mechanismCommitSHA);
-  assert.equal(prefix.entries.has(CALLER_WORKFLOW), false);
-  assert.equal(head.entries.get(CALLER_WORKFLOW)?.sha, blobSHA(callerWorkflowBytes(sourceSHA)));
+  assert.deepEqual(prefix.entries.get(CALLER_WORKFLOW), {
+    path: CALLER_WORKFLOW,
+    mode: "100644",
+    type: "blob",
+    ...TARGET.callerBefore,
+  });
+  const caller = callerWorkflowBytes(sourceSHA);
+  assert.deepEqual(head.entries.get(CALLER_WORKFLOW), {
+    path: CALLER_WORKFLOW,
+    mode: "100644",
+    type: "blob",
+    sha: blobSHA(caller),
+    size: caller.length,
+  });
   for (const path of new Set([...prefix.entries.keys(), ...head.entries.keys()])) {
     const before = prefix.entries.get(path),
       after = head.entries.get(path);
     if (before?.type === "tree" || after?.type === "tree") {
-      assert.equal(before?.type, after?.type, "Caller addition replaces a directory");
+      assert.equal(before?.type, after?.type, "Caller repin replaces a directory");
     } else if (path !== CALLER_WORKFLOW) {
-      assert.ok(sameEntry(before, after), `Caller addition changes another leaf: ${path}`);
+      assert.ok(sameEntry(before, after), `Caller repin changes another leaf: ${path}`);
     }
   }
 }
@@ -247,7 +254,8 @@ export function assertInstaller(
   assert.equal(pull.number, binding.pullRequest);
   assert.equal(pull.id, binding.pullId);
   assert.equal(headRef.ref, binding.headRef);
-  assert.equal(pull.commits, INSTALLER_PREFIX.length + (baseRef.sha === binding.baseSHA ? 1 : 2));
+  assert.equal(pull.commits, INSTALLER_PREFIX.length + 1);
+  assert.equal(baseRef.sha, binding.baseSHA, "Installer base differs from the exact reviewed base");
   assert.equal(snapshot.base.revision, binding.baseSHA);
   assert.equal(snapshot.base.sha, binding.baseTreeSHA);
   assert.equal(snapshot.head.revision, headRef.sha);
@@ -276,98 +284,17 @@ export function assertInstaller(
     binding.baseSHA,
   );
   assert.equal(comparison.behind_by, 0);
-  const mainHasCaller = advance.head.entries.has(CALLER_WORKFLOW);
-  const migrationPaths = MIGRATION_TARGET.files.map((file) => file.path);
-  const mainChanged: string[] = [];
-  for (const path of new Set([...snapshot.base.entries.keys(), ...advance.head.entries.keys()])) {
-    const before = snapshot.base.entries.get(path),
-      after = advance.head.entries.get(path);
-    if (before?.type !== "tree" && after?.type !== "tree" && !sameEntry(before, after)) {
-      mainChanged.push(path);
-    }
-  }
-  const changedMain = sorted(mainChanged);
-  const hasMigration = migrationPaths.every((path) => changedMain.includes(path));
-  const hasAnyMigration = migrationPaths.some((path) => changedMain.includes(path));
-  assert.equal(
-    hasAnyMigration,
-    hasMigration,
-    "The protected migration must be complete; partial navigation migration is refused",
-  );
-  if (hasMigration) {
-    assert.equal(MIGRATION_TARGET.baseSHA, binding.baseSHA);
-    assert.equal(MIGRATION_TARGET.baseTreeSHA, binding.baseTreeSHA);
-    for (const file of MIGRATION_TARGET.files) {
-      const before = snapshot.base.entries.get(file.path),
-        after = advance.head.entries.get(file.path);
-      assert.equal(before?.sha ?? null, file.before, "Migration preimage changed: " + file.path);
-      if (file.after === null) {
-        assert.equal(
-          after,
-          undefined,
-          "Migration must remove the exact retired file: " + file.path,
-        );
-      } else {
-        assert.ok(
-          after?.type === "blob" && after.mode === "100644" && after.sha === file.after,
-          "Migration image changed: " + file.path,
-        );
-      }
-    }
-  }
-  const expectedAdvancePaths = sorted([
-    ...(hasMigration ? migrationPaths : []),
-    ...(mainHasCaller ? [CALLER_WORKFLOW] : []),
-  ]);
-  if (baseRef.sha === binding.baseSHA) {
-    assert.equal(hasMigration, false);
-    assert.equal(mainHasCaller, false);
-    assert.equal(comparison.status, "identical");
-    assert.equal(comparison.ahead_by, 0);
-    assert.deepEqual(array(comparison.files), []);
-  } else {
-    assert.ok(
-      expectedAdvancePaths.length > 0,
-      "Protected main advanced without a reviewed migration or caller",
-    );
-    assert.equal(comparison.status, "ahead");
-    assert.equal(comparison.ahead_by, (hasMigration ? 1 : 0) + (mainHasCaller ? 1 : 0));
-    assert.deepEqual(
-      sorted(array(comparison.files).map((value) => String(mapping(value).filename))),
-      expectedAdvancePaths,
-      "Main comparison differs from the exact migration and caller paths",
-    );
-  }
-  assert.deepEqual(
-    changedMain,
-    expectedAdvancePaths,
-    "Current main may advance only by the exact V24-to-V26 migration and canonical caller",
-  );
-  const comparisonFiles = comparison.files === undefined ? [] : array(comparison.files);
-  assert.deepEqual(
-    sorted(comparisonFiles.map((value) => String(mapping(value).filename))),
-    expectedAdvancePaths,
-  );
-  const comparisonCommits = comparison.commits === undefined ? [] : array(comparison.commits);
-  if (baseRef.sha === binding.baseSHA) {
-    assert.deepEqual(comparisonCommits, []);
-  } else {
-    assert.equal(comparisonCommits.length, comparison.ahead_by);
-    assert.equal(mapping(comparisonCommits.at(-1)).sha, baseRef.sha);
-  }
-  const mainCaller = advance.head.entries.get(CALLER_WORKFLOW);
-  if (mainHasCaller) {
-    assert.deepEqual(mainCaller, {
-      path: CALLER_WORKFLOW,
-      mode: "100644",
-      type: "blob",
-      sha: blobSHA(snapshot.callerBytes),
-      size: snapshot.callerBytes.length,
-    });
-  } else {
-    assert.equal(mainCaller, undefined);
-  }
-  assert.equal(snapshot.base.entries.has(CALLER_WORKFLOW), false);
+  assert.equal(comparison.status, "identical");
+  assert.equal(comparison.ahead_by, 0);
+  assert.deepEqual(array(comparison.files), []);
+  assert.deepEqual(array(comparison.commits), []);
+  assert.equal(advance.head.sha, binding.baseTreeSHA);
+  assert.deepEqual(snapshot.base.entries.get(CALLER_WORKFLOW), {
+    path: CALLER_WORKFLOW,
+    mode: "100644",
+    type: "blob",
+    ...TARGET.callerBefore,
+  });
   assert.deepEqual(snapshot.head.entries.get(CALLER_WORKFLOW), {
     path: CALLER_WORKFLOW,
     mode: "100644",
@@ -375,13 +302,24 @@ export function assertInstaller(
     sha: blobSHA(snapshot.callerBytes),
     size: snapshot.callerBytes.length,
   });
-  assert.deepEqual(snapshot.head.entries.get(LOCK_PATH), {
-    path: LOCK_PATH,
-    mode: "100644",
-    type: "blob",
-    ...TARGET.after,
-  });
-  const expectedPRFiles = mainHasCaller ? [LOCK_PATH] : [LOCK_PATH, CALLER_WORKFLOW];
+  for (const image of binding.changes) {
+    assert.ok(image.before);
+    assert.deepEqual(snapshot.base.entries.get(image.path), {
+      path: image.path,
+      mode: "100644",
+      type: "blob",
+      sha: image.before.blob,
+      size: image.before.size,
+    });
+    assert.deepEqual(snapshot.head.entries.get(image.path), {
+      path: image.path,
+      mode: "100644",
+      type: "blob",
+      sha: image.after.blob,
+      size: image.after.size,
+    });
+  }
+  const expectedPRFiles = [...MECHANISM_PATHS, CALLER_WORKFLOW];
   const changed: string[] = [];
   for (const path of new Set([...advance.head.entries.keys(), ...snapshot.head.entries.keys()])) {
     const before = advance.head.entries.get(path),
@@ -406,24 +344,17 @@ export function assertInstaller(
     sorted(expectedPRFiles),
     "Pull request file census must reflect the exact current-main caller state",
   );
-  const lockFile = files.find((file) => file.filename === LOCK_PATH);
-  assert.ok(
-    lockFile &&
-      lockFile.status === "modified" &&
-      lockFile.previous_filename === undefined &&
-      lockFile.sha === TARGET.after.sha,
-    "Exact reviewed lockfile API image changed",
-  );
-  const callerFile = files.find((file) => file.filename === CALLER_WORKFLOW);
-  if (mainHasCaller) {
-    assert.equal(callerFile, undefined);
-  } else {
+  for (const image of [
+    ...binding.changes.map((change) => ({ path: change.path, sha: change.after.blob })),
+    { path: CALLER_WORKFLOW, sha: blobSHA(snapshot.callerBytes) },
+  ]) {
+    const file = files.find((candidate) => candidate.filename === image.path);
     assert.ok(
-      callerFile &&
-        callerFile.status === "added" &&
-        callerFile.previous_filename === undefined &&
-        callerFile.sha === blobSHA(snapshot.callerBytes),
-      "Canonical caller must be the only additional installer image before its main installation",
+      file &&
+        file.status === "modified" &&
+        file.previous_filename === undefined &&
+        file.sha === image.sha,
+      "Exact reviewed installer API image changed: " + image.path,
     );
   }
   return gitSHA(headRef.sha);
@@ -433,7 +364,7 @@ export function assertInstallerSourceImages(
   tree: CompleteTree,
   input: InstallationBinding | null = INSTALLATION_BINDING,
 ): void {
-  const binding = requireInstallationBinding(input);
+  requireInstallationBinding(input);
   assert.deepEqual(
     SOURCE_COVERAGE_IMAGES.map((row) => row.path).toSorted(),
     [
@@ -446,13 +377,7 @@ export function assertInstallerSourceImages(
     ].toSorted(),
   );
   // Source execution keeps the frozen verified lock; F separately qualifies the new product lock.
-  const images = [
-    ...binding.changes.map((image) => {
-      assert.ok(image.before);
-      return { path: image.path, ...image.before };
-    }),
-    ...SOURCE_COVERAGE_IMAGES,
-  ];
+  const images = [...SOURCE_BOOTSTRAP_IMAGES, ...SOURCE_COVERAGE_IMAGES];
   assert.equal(new Set(images.map((image) => image.path)).size, images.length);
   for (const image of images) {
     const entry = tree.entries.get(image.path);
