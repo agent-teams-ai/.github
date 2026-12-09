@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -97,8 +97,13 @@ async function fixture(): Promise<{ files: Map<string, string>; source: Admissio
         )
       ).replaceAll("CENTRAL_REVISION", IDENTITY_REVISION),
     ],
-    ["AGENTS.md", `Follow ${BOOTSTRAP_GUIDE}\nRead ${ENGINEERING_QUALITY_STANDARD}\n${LIVE_UPDATE_FIRST_ROUTE}\n`],
-    ["CLAUDE.md", "@AGENTS.md\n"],
+    [
+      "AGENTS.md",
+      `Follow ${BOOTSTRAP_GUIDE}
+Read ${ENGINEERING_QUALITY_STANDARD}
+${LIVE_UPDATE_FIRST_ROUTE}
+`,
+    ],
     ["README.md", "Read architecture/profile.json\n"],
     ["pnpm-lock.yaml", "lockfileVersion: '9.0'\n"],
     ["docs/adoption.md", "Owner decision: adopt all production modules including this SDK.\n"],
@@ -1115,9 +1120,7 @@ void test("new repository agent entrypoints require central routes", async () =>
   files.set(".github/copilot-instructions.md", "Read AGENTS.md first.\n");
   files.set("GEMINI.md", "Competing standalone Gemini policy.\n");
   assert.ok(
-    (await checkRepositoryAdmission(source)).issues.some(
-      (issue) => issue.path === "GEMINI.md",
-    ),
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "GEMINI.md"),
   );
   files.set("GEMINI.md", "Read AGENTS.md.\n");
   files.set(
@@ -1132,8 +1135,19 @@ void test("new repository agent entrypoints require central routes", async () =>
   files.set("CLAUDE.md", "Standalone Claude-only instructions.\n");
   assert.ok(
     (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
-    "Claude Code must route through AGENTS.md",
+    "a present Claude entrypoint must route through AGENTS.md",
   );
+  files.set("CLAUDE.md", "This file merely mentions AGENTS.md; it does not import it.\n");
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
+    "a textual mention must not masquerade as Claude's @AGENTS.md import",
+  );
+  files.set("CLAUDE.md", "@AGENTS.md\n");
+  assert.ok(
+    !(await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
+    "a Claude compatibility/import file may extend the canonical AGENTS.md",
+  );
+  files.delete("CLAUDE.md");
 });
 
 void test("canonical callers reject secrets, moving pins and identity template drift", async () => {
@@ -1218,6 +1232,7 @@ void test("local reader rejects symlinks, oversized files, invalid UTF-8 and tra
     execFileSync("mkfifo", [join(root, "fifo")]);
     const source = await localAdmissionSource(root);
     assert.equal(await source.read("target"), "inert");
+    assert.equal(await source.read("missing-directory/optional-file.md"), undefined);
     assert.equal(
       await source.read("bom"),
       "\uFEFFinert",
@@ -1240,4 +1255,20 @@ void test("local reader rejects symlinks, oversized files, invalid UTF-8 and tra
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+void test("modern FMS adoption profile must be linked from README", async () => {
+  const { files, source } = await fixture();
+  const baseline = await checkRepositoryAdmission(source);
+  assert.ok(
+    !baseline.issues.some((issue) => issue.path === "README.md"),
+    "the fixture README links the owned adoption profile",
+  );
+  files.set("README.md", "No adoption profile is linked here.\n");
+  const result = await checkRepositoryAdmission(source);
+  assert.ok(
+    result.issues.some(
+      (issue) => issue.path === "README.md" && issue.message.includes("owned FMS adoption profile"),
+    ),
+  );
 });
