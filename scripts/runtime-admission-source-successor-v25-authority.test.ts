@@ -204,7 +204,7 @@ const installer = {
   baseSHA: "e".repeat(40),
   headRef: "fix/ci-delivery",
 };
-const installedPath = "AGENTS.md";
+const installedPath = "docs/repository-admission.md";
 
 function fixture() {
   const base = { ...actualTree(TARGET.baseSHA), revision: installer.baseSHA };
@@ -413,16 +413,24 @@ void test("source push discovers one current owner PR from its verified canonica
     executionFromEnvironment(api, { ...env, GITHUB_EVENT_NAME: "workflow_dispatch" }, event),
     { code: "ERR_ASSERTION", actual: "workflow_dispatch", expected: "push" },
   );
-  await assert.rejects(
-    executionFromEnvironment(
-      api,
-      { ...env, GITHUB_REF: INSTALLER_REF },
-      {
-        ...event,
-        ref: INSTALLER_REF,
-      },
-    ),
-  );
+  for (const ref of [
+    INSTALLER_REF,
+    "refs/heads/governance/runtime-admission-source-successor-v26-r5",
+  ]) {
+    const workflowRef = `${REPOSITORY}/${SOURCE_WORKFLOW}@${ref}`;
+    await assert.rejects(
+      executionFromEnvironment(
+        api,
+        {
+          ...env,
+          GITHUB_REF: ref,
+          SOURCE_WORKFLOW_REF: workflowRef,
+          GITHUB_WORKFLOW_REF: workflowRef,
+        },
+        { ...event, ref },
+      ),
+    );
+  }
 
   candidates = [value.pull, { ...value.pull, id: installer.id + 1, number: installer.number + 1 }];
   await assert.rejects(executionFromEnvironment(api, env, event), /exactly one owner PR/u);

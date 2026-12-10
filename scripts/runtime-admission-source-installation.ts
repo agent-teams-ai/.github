@@ -11,12 +11,9 @@ import {
 } from "./runtime-admission-source-successor-v25-target.ts";
 
 export const SOURCE_INSTALLATION_PATHS = Object.freeze([
-  ".github/workflows/ci.yml",
-  ".github/workflows/node24-compatibility.yml",
-  "AGENTS.md",
-  "docs/ci-cd-practices.md",
-  "docs/engineering-quality-standard.md",
-  "docs/plans/ci-delivery-simplicity-20261210.md",
+  "scripts/check-repository-admission.ts",
+  "scripts/check-repository-admission.test.ts",
+  "docs/repository-admission.md",
 ]);
 export interface QualifiedSourceInstallation {
   readonly source: CompleteTree;

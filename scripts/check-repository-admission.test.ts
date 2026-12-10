@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +9,8 @@ import { parseDocument } from "yaml";
 import {
   ADMISSION_CALLER,
   BOOTSTRAP_GUIDE,
+  ENGINEERING_QUALITY_STANDARD,
+  LIVE_UPDATE_FIRST_ROUTE,
   checkRepositoryAdmission,
   directCommands,
   expandAdmissionScript,
@@ -95,8 +97,13 @@ async function fixture(): Promise<{ files: Map<string, string>; source: Admissio
         )
       ).replaceAll("CENTRAL_REVISION", IDENTITY_REVISION),
     ],
-    ["AGENTS.md", `Follow ${BOOTSTRAP_GUIDE}\n`],
-    ["CLAUDE.md", "@AGENTS.md\n"],
+    [
+      "AGENTS.md",
+      `Follow ${BOOTSTRAP_GUIDE}
+Read ${ENGINEERING_QUALITY_STANDARD}
+${LIVE_UPDATE_FIRST_ROUTE}
+`,
+    ],
     ["README.md", "Read architecture/profile.json\n"],
     ["pnpm-lock.yaml", "lockfileVersion: '9.0'\n"],
     ["docs/adoption.md", "Owner decision: adopt all production modules including this SDK.\n"],
@@ -583,6 +590,54 @@ void test("coverage v5 accepts only the exact patched Stack 0.5.0 SDK graph", as
       entry.message.includes("reviewed Foundation"),
     ),
   );
+});
+
+void test("coverage v5 recognizes only the exact Foundation 4.3.1/FMS 0.4.14/Stack 0.6.0 graph", async () => {
+  const { files, source } = await modernFixture();
+  const manifest = manifestFrom(files);
+  const graph = {
+    "@agent-teams/engineering-foundation": "4.3.1",
+    "@agent-teams/feature-module-standard": "0.4.14",
+    "stack-toolchain": "0.6.0",
+  };
+  const select = (dependencies: Record<string, string>) => {
+    files.set("package.json", json({ ...manifest, devDependencies: dependencies }));
+  };
+  select(graph);
+  const accepted = await checkRepositoryAdmission(source);
+  assert.deepEqual(accepted.issues, []);
+  assert.equal(accepted.status, "configured_not_qualified");
+  const previous = {
+    "@agent-teams/engineering-foundation": "4.2.2",
+    "@agent-teams/feature-module-standard": "0.4.3",
+    "stack-toolchain": "0.5.0",
+  };
+  const rejected: Record<string, string>[] = [];
+  for (let mask = 1; mask < 7; mask += 1) {
+    const mixed: Record<string, string> = { ...graph };
+    for (const [index, [name, version]] of Object.entries(previous).entries()) {
+      if ((mask & (1 << index)) !== 0) {
+        mixed[name] = version;
+      }
+    }
+    rejected.push(mixed);
+  }
+  for (const [name, version] of Object.entries(graph)) {
+    rejected.push({ ...graph, [name]: "^" + version });
+    rejected.push(
+      Object.fromEntries(Object.entries(graph).filter(([dependency]) => dependency !== name)),
+    );
+  }
+  rejected.push(
+    { ...graph, "@agent-teams/engineering-foundation": "4.3.0" },
+    { ...graph, "@agent-teams/feature-module-standard": "0.4.13" },
+  );
+  for (const dependencies of rejected) {
+    select(dependencies);
+    const result = await checkRepositoryAdmission(source);
+    assert.equal(result.status, "incomplete", JSON.stringify(dependencies));
+    assert.ok(result.issues.some((entry) => entry.message.includes("reviewed Foundation")));
+  }
 });
 
 void test("patched Stack admission retains actual compiler and topology requirements", async () => {
@@ -1098,6 +1153,51 @@ void test("a legitimate single-package root module maps to its root compiler pro
   assert.deepEqual((await checkRepositoryAdmission(source)).issues, []);
 });
 
+void test("new repository agent entrypoints require central routes", async () => {
+  const { files, source } = await fixture();
+  files.set(".github/copilot-instructions.md", "Read AGENTS.md first.\n");
+  files.set("GEMINI.md", "Read and follow AGENTS.md.\n");
+  assert.deepEqual((await checkRepositoryAdmission(source)).issues, []);
+
+  files.set(".github/copilot-instructions.md", "Competing standalone Copilot policy.\n");
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some(
+      (issue) => issue.path === ".github/copilot-instructions.md",
+    ),
+  );
+  files.set(".github/copilot-instructions.md", "Read AGENTS.md first.\n");
+  files.set("GEMINI.md", "Competing standalone Gemini policy.\n");
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "GEMINI.md"),
+  );
+  files.set("GEMINI.md", "Read AGENTS.md.\n");
+  files.set(
+    "AGENTS.md",
+    "Follow " + BOOTSTRAP_GUIDE + "\nRead " + ENGINEERING_QUALITY_STANDARD + "\n",
+  );
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "AGENTS.md"),
+    "the live-update-first section is a required route for new repositories",
+  );
+  files.set("AGENTS.md", "Follow " + BOOTSTRAP_GUIDE + "\n" + LIVE_UPDATE_FIRST_ROUTE + "\n");
+  files.set("CLAUDE.md", "Standalone Claude-only instructions.\n");
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
+    "a present Claude entrypoint must route through AGENTS.md",
+  );
+  files.set("CLAUDE.md", "This file merely mentions AGENTS.md; it does not import it.\n");
+  assert.ok(
+    (await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
+    "a textual mention must not masquerade as Claude's @AGENTS.md import",
+  );
+  files.set("CLAUDE.md", "@AGENTS.md\n");
+  assert.ok(
+    !(await checkRepositoryAdmission(source)).issues.some((issue) => issue.path === "CLAUDE.md"),
+    "a Claude compatibility/import file may extend the canonical AGENTS.md",
+  );
+  files.delete("CLAUDE.md");
+});
+
 void test("canonical callers reject secrets, moving pins and identity template drift", async () => {
   for (const replacement of [
     renderRepositoryAdmissionCaller(revision).replace(revision, "main"),
@@ -1180,6 +1280,7 @@ void test("local reader rejects symlinks, oversized files, invalid UTF-8 and tra
     execFileSync("mkfifo", [join(root, "fifo")]);
     const source = await localAdmissionSource(root);
     assert.equal(await source.read("target"), "inert");
+    assert.equal(await source.read("missing-directory/optional-file.md"), undefined);
     assert.equal(
       await source.read("bom"),
       "\uFEFFinert",
@@ -1202,4 +1303,20 @@ void test("local reader rejects symlinks, oversized files, invalid UTF-8 and tra
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+void test("modern FMS adoption profile must be linked from README", async () => {
+  const { files, source } = await fixture();
+  const baseline = await checkRepositoryAdmission(source);
+  assert.ok(
+    !baseline.issues.some((issue) => issue.path === "README.md"),
+    "the fixture README links the owned adoption profile",
+  );
+  files.set("README.md", "No adoption profile is linked here.\n");
+  const result = await checkRepositoryAdmission(source);
+  assert.ok(
+    result.issues.some(
+      (issue) => issue.path === "README.md" && issue.message.includes("owned FMS adoption profile"),
+    ),
+  );
 });

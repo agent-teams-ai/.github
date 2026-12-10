@@ -72,6 +72,15 @@ function listed(
 
 void test("installs a qualified source and its exact bounded product images without a PR tuple", () => {
   const input = fixture();
+  assert.deepEqual(
+    input.files.map((file) => file.filename).toSorted(),
+    [
+      CALLER_PATH,
+      "scripts/check-repository-admission.ts",
+      "scripts/check-repository-admission.test.ts",
+      "docs/repository-admission.md",
+    ].toSorted(),
+  );
   assertQualifiedSourceInstallation(input, sourceSHA);
   assertQualifiedSourceInstallation(
     {
@@ -99,17 +108,36 @@ void test("allows a caller-only release and rejects an unchanged caller", () => 
 });
 void test("rejects unqualified allowed bytes and a matching-source change outside the bounded paths", () => {
   const input = fixture();
-  const mismatched = replace(input.head, image("AGENTS.md", "unqualified instructions"));
+  const mismatched = replace(
+    input.head,
+    image("scripts/check-repository-admission.ts", "unqualified admission checker"),
+  );
   assert.throws(
     () => assertQualifiedSourceInstallation(listed(input, mismatched), sourceSHA),
     /qualified source/u,
   );
-  const extra = image("scripts/compiler-floor.ts", "another authority");
-  const changed = {
-    ...listed(input, replace(input.head, extra)),
-    source: replace(input.source, extra),
-  };
-  assert.throws(() => assertQualifiedSourceInstallation(changed, sourceSHA), /unadmitted path/u);
+  for (const path of [
+    "scripts/compiler-floor.ts",
+    ".github/workflows/ci.yml",
+    ".github/workflows/node24-compatibility.yml",
+    "AGENTS.md",
+    "docs/ci-cd-practices.md",
+    "docs/engineering-quality-standard.md",
+    "docs/plans/ci-delivery-simplicity-20261210.md",
+    "scripts/repository-bootstrap-observation.ts",
+    "scripts/repository-bootstrap-observation.test.ts",
+  ]) {
+    const extra = image(path, "another authority");
+    const changed = {
+      ...listed(input, replace(input.head, extra)),
+      source: replace(input.source, extra),
+    };
+    assert.throws(
+      () => assertQualifiedSourceInstallation(changed, sourceSHA),
+      /unadmitted path/u,
+      path,
+    );
+  }
 });
 void test("rejects a wrong source pin, caller permissions and bytes not bound to head", () => {
   const input = fixture(false);

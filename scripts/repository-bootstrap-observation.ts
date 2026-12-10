@@ -4,7 +4,9 @@ import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import {
   ADMISSION_CALLER,
+  BOOTSTRAP_GUIDE,
   BOOTSTRAP_START,
+  checkAgentNavigationFiles,
   checkRepositoryAdmission,
   MAX_FILE_BYTES,
   MAX_FILES,
@@ -64,6 +66,13 @@ export async function auditRepositoryBootstrapConfigurations(
       "Bootstrap audit needs each repository's exact creation timestamp.",
     );
     const source = await loadSource(repository);
+    const navigationIssues = checkAgentNavigationFiles({
+      repository: repository.full_name,
+      agents: await source.read("AGENTS.md"),
+      claude: await source.read("CLAUDE.md"),
+      copilot: await source.read(".github/copilot-instructions.md"),
+      gemini: await source.read("GEMINI.md"),
+    });
     const caller = await source.read(ADMISSION_CALLER),
       manifestText = await source.read("package.json");
     let explicitOptIn = false;
@@ -80,6 +89,23 @@ export async function auditRepositoryBootstrapConfigurations(
       caller !== undefined ||
       explicitOptIn;
     if (!required) {
+      if (navigationIssues.length > 0) {
+        await source.recheck?.();
+        results.push({
+          repository: repository.full_name,
+          repository_id: repository.id,
+          revision: source.revision ?? null,
+          status: "incomplete",
+          guide: BOOTSTRAP_GUIDE,
+          issues: navigationIssues,
+          inspected_paths: [
+            "AGENTS.md",
+            "CLAUDE.md",
+            ".github/copilot-instructions.md",
+            "GEMINI.md",
+          ],
+        });
+      }
       continue;
     }
     const result = await checkRepositoryAdmission({
@@ -87,11 +113,19 @@ export async function auditRepositoryBootstrapConfigurations(
       defaultBranch: repository.default_branch,
     });
     await source.recheck?.();
+    const additionalNavigationIssues = navigationIssues.filter(
+      (navigationIssue) =>
+        !result.issues.some(
+          (existing) =>
+            existing.path === navigationIssue.path && existing.message === navigationIssue.message,
+        ),
+    );
     results.push({
       repository: repository.full_name,
       repository_id: repository.id,
       revision: source.revision ?? null,
       ...result,
+      issues: [...result.issues, ...additionalNavigationIssues],
     });
   }
   return results;

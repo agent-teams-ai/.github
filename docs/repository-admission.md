@@ -12,20 +12,68 @@ When preparing a repository or updating its agent instructions, make its local
 `AGENTS.md` explicitly require the
 [Engineering Quality Standard](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md),
 including [TypeScript for JavaScript runtimes](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#typescript-for-javascript-runtimes).
-Route the repository's `CLAUDE.md`, Copilot instructions or other supported
-agent entrypoints to that same authority where those files are used. Link the
-canonical rules rather than copying a second policy into each repository.
+Route any existing `CLAUDE.md`, Copilot instructions or other supported
+agent entrypoints to that same authority. Link the canonical rules rather than
+copying a second policy into each repository.
+Near the beginning of the local agent entrypoint, make the live-update-first
+principle visible and require the
+[canonical rule and executable examples](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here)
+before applicable module work. Other used agent entrypoints must route to
+that local instruction or the same current canonical rule. Keep the links
+and scope current when updating agent instructions; verify actual retrieval,
+not merely the presence of an instruction file. For older repositories this
+navigation requirement does not initiate an unrelated architecture migration.
 
 The organization `.github` repository's `AGENTS.md` does not automatically
 inherit into other repositories or every agent session. Supported community
 file defaults and a central link are not proof that an agent loaded the rules.
+Each active, non-archived, non-fork owned repository MUST have a local
+`AGENTS.md` that links to this central Engineering Quality Standard and
+prominently links the live-update-first rule and maintained executable examples.
+The central organization inventory audit checks both required routes. A
+separate `CLAUDE.md` is NOT required: Claude Code 2.1.277 and later reads
+`AGENTS.md` directly when no `CLAUDE.md` or `CLAUDE.local.md` exists in the
+working directory or an ancestor ([official release note](https://claude.com/changelog/claude-code-reads-agents-md)).
+Some environments require Claude Code 2.1.281 or later for this behavior. If a repository deliberately keeps
+`CLAUDE.md` for Claude-specific instructions or compatibility with older
+sessions, it MUST import the canonical file with `@AGENTS.md` rather than
+replace it. If a repository uses `.github/copilot-instructions.md` or
+`GEMINI.md`, that entrypoint MUST route to `AGENTS.md` instead of maintaining
+a competing policy. A missing or broken required route is drift.
+
+For new repositories, the local `AGENTS.md` MUST also link this bootstrap
+guide. The admission checker enforces the live-update-first route for every
+active repository and the bootstrap route for new repositories.
+This makes the principle visible to agents; it does not prove every agent client
+loaded the file or that product code is qualified.
+
+Use the [language-neutral repository starter scaffold](../templates/agent-teams-repository/README.md)
+for initial agent entrypoints and documentation navigation. It is a seed, not
+a full product bootstrap or a GitHub one-click template repository. Every new
+repository still needs its own role, FMS/Foundation/stack adoption, accepted
+contracts, native CI and product-specific qualification.
+
 Each repository owns its explicit local navigation, strict compiler project,
 source coverage and required typecheck gate. Establish those for new maintained
 TypeScript source; retain honest legacy coverage and the standard's bounded
 fixture/host exceptions. This routing does not change a pinned architecture
-standard, install a new gate or certify existing code.
+standard, install a new product runtime or certify existing code.
+
+For new or changed external-command execution in maintained JS/TS, route agents
+to the [node-or-bun process execution rule](development-tools.md#node-or-bun-process-execution).
+Use it through the existing quality-standard route; add a direct local pointer
+when process execution is central to the repository or when that route is absent.
+For review engines that cannot follow external references, include the short
+[local review rule](development-tools.md#local-agent-and-review-navigation) in
+applicable repository instructions instead of relying on a URL alone.
+No package installation is required for a repository without an applicable use.
 
 ## New repository bootstrap
+
+Start with the [repository starter scaffold](../templates/agent-teams-repository/README.md)
+for language-neutral local instructions and documentation entrypoints, then
+complete every applicable step below. Do not mistake the scaffold for FMS,
+Foundation, runtime, security, CI or product qualification.
 
 New organization-owned production repositories created on or after
 **2026-10-22 UTC** must explicitly adopt the full immutable
@@ -191,7 +239,9 @@ classification obligations.
    [tool catalog](development-tools.md) and immutable FMS before choosing tooling.
    Record owner-approved adoption in a repository-local architecture document
    and decision. Expose its one FMS profile from README and route AGENTS.md to
-   this exact bootstrap anchor. CLAUDE.md routes through AGENTS.md or this guide.
+   this exact bootstrap anchor. If a CLAUDE.md is present, it routes through
+   AGENTS.md or this guide; modern Claude Code can read AGENTS.md directly
+   without a shim.
    An older repository opting in also records `"repositoryAdmission": 1` in its
    root package.json. Retain that explicit intent so the independent audit still
    detects removal of its whole caller.
@@ -306,11 +356,14 @@ with root Foundation schema 3 and quality source-coverage schema 5:
 | `4.0.3`                | `0.4.4`                         | `0.4.0`         |
 | `4.2.2`                | `0.4.3`                         | `0.3.1`         |
 | `4.2.2`                | `0.4.3`                         | `0.5.0`         |
+| `4.3.1`                | `0.4.14`                        | `0.6.0`         |
 
 The retained legacy configuration and reviewed Stack 0.1.1 contract remain
 unchanged.
 Unknown releases, mixed graphs and duplicate runtime declarations fail closed;
 this recognition does not upgrade Central's own installed tooling.
+Recognition does not prove package publication, installed-byte qualification
+or production admission.
 
 Coverage v5 names `topologyPath` and `toolchainConfigPath`. Its topology schema 1
 contains explicit bounded root inventories and `derivedFrom` entries. Every

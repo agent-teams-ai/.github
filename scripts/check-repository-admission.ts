@@ -1,5 +1,5 @@
-import { constants } from "node:fs";
 import { createHash } from "node:crypto";
+import { constants } from "node:fs";
 import { lstat, open, readdir, realpath } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +7,9 @@ import { parseDocument } from "yaml";
 
 export const BOOTSTRAP_GUIDE =
   "https://github.com/agent-teams-ai/.github/blob/main/docs/repository-admission.md#new-repository-bootstrap";
+export const ENGINEERING_QUALITY_STANDARD =
+  "https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md";
+export const LIVE_UPDATE_FIRST_ROUTE = `${ENGINEERING_QUALITY_STANDARD}#live-update-first-start-here`;
 export const BOOTSTRAP_START = "2026-10-22T00:00:00Z";
 export const IDENTITY_REVISION = "77a0f46cbfc7688cbabbe12ee819e50ba6f64234";
 const revisionPattern = /^(?!0{40}$)[a-f0-9]{40}$/u;
@@ -30,6 +33,79 @@ export interface AdmissionResult {
   guide: string;
   issues: AdmissionIssue[];
   inspected_paths: string[];
+}
+export interface AgentNavigationFiles {
+  repository?: string | undefined;
+  agents?: string | undefined;
+  claude?: string | undefined;
+  copilot?: string | undefined;
+  gemini?: string | undefined;
+  requireBootstrap?: boolean | undefined;
+}
+
+/** Validate local routes; a link does not prove an agent loaded the target. */
+export function checkAgentNavigationFiles(files: AgentNavigationFiles): AdmissionIssue[] {
+  const issues: AdmissionIssue[] = [];
+  const agents = files.agents;
+  const centralRoute =
+    typeof agents === "string" &&
+    (agents.includes(ENGINEERING_QUALITY_STANDARD) ||
+      (files.repository === "agent-teams-ai/.github" &&
+        agents.includes("docs/engineering-quality-standard.md")));
+  if (!centralRoute) {
+    issues.push({
+      path: "AGENTS.md",
+      message:
+        "Every active repository must have a local AGENTS.md linking to the central " +
+        "Engineering Quality Standard.",
+    });
+  }
+  const liveUpdateRoute =
+    typeof agents === "string" &&
+    (agents.includes(LIVE_UPDATE_FIRST_ROUTE) ||
+      (files.repository === "agent-teams-ai/.github" &&
+        agents.includes("docs/engineering-quality-standard.md#live-update-first-start-here")));
+  if (!liveUpdateRoute) {
+    issues.push({
+      path: "AGENTS.md",
+      message:
+        "Every active repository must prominently link the mandatory live-update-first " +
+        "architecture rule and maintained executable examples.",
+    });
+  }
+  if (files.claude !== undefined && !/^\uFEFF?@AGENTS\.md(?:\r?\n|$)/u.test(files.claude)) {
+    issues.push({
+      path: "CLAUDE.md",
+      message:
+        "If present, CLAUDE.md must begin with @AGENTS.md so Claude Code loads the canonical repository AGENTS.md.",
+    });
+  }
+  if (files.copilot !== undefined && !files.copilot.includes("AGENTS.md")) {
+    issues.push({
+      path: ".github/copilot-instructions.md",
+      message:
+        "A repository Copilot instruction file must route to AGENTS.md " +
+        "rather than define a competing policy.",
+    });
+  }
+  if (files.gemini !== undefined && !files.gemini.includes("AGENTS.md")) {
+    issues.push({
+      path: "GEMINI.md",
+      message:
+        "A repository Gemini instruction file must route to AGENTS.md " +
+        "rather than define a competing policy.",
+    });
+  }
+  if (files.requireBootstrap === true) {
+    if (agents === undefined || !agents.includes(BOOTSTRAP_GUIDE)) {
+      issues.push({
+        path: "AGENTS.md",
+        message:
+          "New repositories must route agents to the central new-repository bootstrap guide.",
+      });
+    }
+  }
+  return issues;
 }
 const isData = (value: unknown): value is Data =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -70,7 +146,15 @@ export async function localAdmissionSource(root: string): Promise<AdmissionSourc
     let current = base;
     for (const part of path.split("/").slice(0, -1)) {
       current = join(current, part);
-      const stat = await lstat(current);
+      let stat;
+      try {
+        stat = await lstat(current);
+      } catch (error) {
+        if (data(error).code === "ENOENT") {
+          return undefined;
+        }
+        throw error;
+      }
       if (!stat.isDirectory() || stat.isSymbolicLink()) {
         throw new Error("File ancestors must be regular directories.");
       }
@@ -640,18 +724,16 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       "Install the exact centrally owned identity caller at its retained trusted implementation pin; use the identity onboarding guide.",
     );
   }
-  const texts: string[] = [];
-  for (const path of ["AGENTS.md", "CLAUDE.md", "README.md"]) {
-    texts.push((await read(path)) ?? "");
-  }
-  if (
-    !texts[0]?.includes(BOOTSTRAP_GUIDE) ||
-    !(texts[1]?.includes("AGENTS.md") || texts[1]?.includes(BOOTSTRAP_GUIDE))
-  ) {
-    issue(
-      "AGENTS.md",
-      "Route agents to the central new-repository bootstrap guide; CLAUDE.md must route through AGENTS.md or that guide.",
-    );
+  const agentFiles = {
+    agents: await read("AGENTS.md", false),
+    claude: await read("CLAUDE.md", false),
+    copilot: await read(".github/copilot-instructions.md", false),
+    gemini: await read("GEMINI.md", false),
+    requireBootstrap: true,
+  };
+  const readme = await read("README.md");
+  for (const navigationIssue of checkAgentNavigationFiles(agentFiles)) {
+    issue(navigationIssue.path, navigationIssue.message);
   }
   const foundation = await document("foundation.config.yaml");
   const capabilities = data(foundation.capabilities);
@@ -698,11 +780,14 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
         devDependencies["stack-toolchain"] === "0.3.1") ||
       (devDependencies["@agent-teams/engineering-foundation"] === "4.2.2" &&
         devDependencies["@agent-teams/feature-module-standard"] === "0.4.3" &&
-        devDependencies["stack-toolchain"] === "0.5.0"));
+        devDependencies["stack-toolchain"] === "0.5.0") ||
+      (devDependencies["@agent-teams/engineering-foundation"] === "4.3.1" &&
+        devDependencies["@agent-teams/feature-module-standard"] === "0.4.14" &&
+        devDependencies["stack-toolchain"] === "0.6.0"));
   if (modernCoverage && !approvedModernGraph) {
     issue(
       coveragePath ?? "foundation.config.yaml",
-      "Coverage v5 requires a reviewed Foundation/FMS/Stack graph (4.0.2/0.4.3/0.3.1, 4.0.3/0.4.4/0.4.0, 4.2.2/0.4.3/0.3.1, or 4.2.2/0.4.3/0.5.0) and root schema 3.",
+      "Coverage v5 requires a reviewed Foundation/FMS/Stack graph (4.0.2/0.4.3/0.3.1, 4.0.3/0.4.4/0.4.0, 4.2.2/0.4.3/0.3.1, 4.2.2/0.4.3/0.5.0, or 4.3.1/0.4.14/0.6.0) and root schema 3.",
     );
   }
   if (
@@ -819,7 +904,7 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
   for (const path of decisions) {
     await read(path.split("#")[0] ?? "");
   }
-  if (nonempty(profilePath) && !texts[2]?.includes(profilePath)) {
+  if (nonempty(profilePath) && !readme?.includes(profilePath)) {
     issue("README.md", "Link the one owned FMS adoption profile from the repository entry point.");
   }
   const modules = records(profile.modules);
