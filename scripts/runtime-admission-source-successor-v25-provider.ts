@@ -43,7 +43,6 @@ import {
 } from "./runtime-admission-source-successor-v25-bootstrap.ts";
 import {
   EVIDENCE_WORKFLOW,
-  verifyNativeEvidence,
   type EvidenceWait,
   type NativeEvidenceWitness,
 } from "./runtime-admission-source-successor-v18-evidence.ts";
@@ -320,7 +319,6 @@ export async function verifySourceDecision(
   bound: CollectedSource,
   wait?: EvidenceWait,
 ): Promise<{ result: string; digest: string; recheck: () => Promise<void> }> {
-  let result: string;
   const pull = mapping(bound.installer.pull),
     head = mapping(pull.head),
     base = mapping(pull.base);
@@ -346,18 +344,9 @@ export async function verifySourceDecision(
       bound.execution.sourceSHA,
     );
   }
-  const owners = await Promise.allSettled([
-    resultPromise,
-    verifyNativeEvidence(api, target, wait),
-  ] as const);
-  if (owners[0].status !== "fulfilled" || owners[1].status !== "fulfilled") {
-    throw new AggregateError(
-      owners.flatMap((value) => (value.status === "rejected" ? [value.reason as unknown] : [])),
-      "Runtime policy or genuine native evidence refused",
-    );
-  }
-  result = owners[0].value;
-  const native = owners[1].value;
+  // The separate required trusted-admission-evidence gate owns its verdict.
+  // assertMainProtection keeps it mandatory without duplicating its metadata run census.
+  const result = await resultPromise;
   let renovate: NativeEvidenceWitness | undefined;
   if (result === "renovate-dependencies") {
     const { verifyRenovateEvidence } = await import("./runtime-admission-renovate-evidence.ts");
@@ -369,7 +358,6 @@ export async function verifySourceDecision(
   }
   const recheck = async (): Promise<void> => {
     await bound.recheck();
-    await native.recheck();
     await renovate?.recheck();
   };
   await recheck();
@@ -382,7 +370,6 @@ export async function verifySourceDecision(
           execution: bound.execution,
           authority: bound.semanticAuthority,
           evidence: bound.evidence,
-          native: native.snapshot,
           renovate: renovate?.snapshot,
         }),
       ),

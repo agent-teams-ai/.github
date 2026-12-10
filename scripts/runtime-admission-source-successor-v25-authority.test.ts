@@ -466,6 +466,11 @@ async function verifyProvider(movedBase = false) {
     headSHA: liveHeadSHA,
     headRef: installer.headRef,
   });
+  const metadataNative = nativeFixture(native.target);
+  metadataNative.run.id = 1001;
+  metadataNative.job.id = 2001;
+  metadataNative.job.run_id = 1001;
+  let metadataEvidenceAdded = false;
   const predecessor = initial();
   const joint = planProtectionTransition(predecessor.main, predecessor.identity, "add");
   const protection = planProtectionTransition(joint.main, joint.identity, "finalize"),
@@ -529,8 +534,15 @@ async function verifyProvider(movedBase = false) {
           },
         };
       }
-      if (route.startsWith("actions/runs?") || route.startsWith("actions/runs/1000")) {
+      if (route.startsWith("actions/runs?")) {
+        const runs = metadataEvidenceAdded ? [native.run, metadataNative.run] : [native.run];
+        return structuredClone({ total_count: runs.length, workflow_runs: runs });
+      }
+      if (route.startsWith("actions/runs/1000")) {
         return native.api.get(path);
+      }
+      if (route.startsWith("actions/runs/1001")) {
+        return metadataNative.api.get(path);
       }
       if (route.startsWith("actions/runs/")) {
         return {
@@ -577,12 +589,12 @@ async function verifyProvider(movedBase = false) {
   const bound = await collectSource(api, execution),
     decision = await verifySourceDecision(api, bound, instantWait);
   assert.equal(decision.result, "qualified-source-installation");
-  native.run.conclusion = "failure";
-  native.job.conclusion = "failure";
-  await assert.rejects(verifySourceDecision(api, bound, instantWait));
-  native.run.conclusion = "success";
-  native.job.conclusion = "success";
+  metadataEvidenceAdded = true;
+  mapping(value.pull).title = "Metadata-only title update";
+  mapping(value.pull).body = "Metadata-only body update";
   mapping(value.pull).updated_at = "2026-12-04T00:00:00Z";
+  await decision.recheck();
+  assert.equal((await verifySourceDecision(api, bound, instantWait)).digest, decision.digest);
   await bound.recheck();
   mapping(mapping(value.pull).head).sha = "c".repeat(40);
   await assert.rejects(bound.recheck());
@@ -627,7 +639,7 @@ async function verifyProvider(movedBase = false) {
     /Installed bytes differ from the qualified source/u,
   );
 }
-void test("provider binds a qualified source installation, genuine native evidence and every frozen source", () =>
+void test("provider binds qualified installation and frozen sources without duplicating required evidence", () =>
   verifyProvider());
 void test("provider rejects main movement after discovery even when its Git tree is unchanged", () =>
   verifyProvider(true));
