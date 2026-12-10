@@ -415,7 +415,7 @@ void test("source push discovers one current owner PR from its verified canonica
   );
   for (const ref of [
     INSTALLER_REF,
-    "refs/heads/governance/runtime-admission-source-successor-v26-r5",
+    "refs/heads/governance/runtime-admission-source-successor-v26-r6",
   ]) {
     const workflowRef = `${REPOSITORY}/${SOURCE_WORKFLOW}@${ref}`;
     await assert.rejects(
