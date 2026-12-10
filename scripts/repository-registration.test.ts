@@ -221,8 +221,14 @@ void test("typed registration delegates each historical semantic validator and p
   const scope = await reader.loadRepositoryRegistrationScope({ inventory, ledger, docsProtocol });
   assert.deepEqual(calls, ["inventory", "ledger", "docs", "docs"]);
   const view = projectRepositoryRegistrations(inventory, docsProtocol, scope);
-  assert.equal(view.inventoryRecords.length, inventory.repositories.length + 1);
-  assert.equal(view.docsRecords.length, docsProtocol.repositories.length + 1);
+  assert.equal(
+    view.inventoryRecords.length,
+    inventory.repositories.length + scope.repositories.length,
+  );
+  assert.equal(
+    view.docsRecords.length,
+    docsProtocol.repositories.length + scope.repositories.length,
+  );
   assert.deepEqual(registrationContext, before);
 });
 
@@ -255,8 +261,11 @@ void test("current retirement projection preserves historical inputs and pending
   const before = structuredClone({ historical, policy, supplement });
   const view = projectRepositoryRegistrations(historical, policy, supplement);
   const current = projectCurrentRepositoryInventory(view.inventoryRecords, view.docsRecords);
-  assert.equal(view.inventoryRecords.length, inventory.repositories.length + 1);
-  assert.equal(current.length, inventory.repositories.length);
+  assert.equal(
+    view.inventoryRecords.length,
+    inventory.repositories.length + supplement.repositories.length,
+  );
+  assert.equal(current.length, inventory.repositories.length + supplement.repositories.length - 1);
   assert.ok(
     view.inventoryRecords.some(
       (record) => record.repository === "agent-teams-ai/docs-protocol-canary-20260817",
@@ -271,6 +280,12 @@ void test("current retirement projection preserves historical inputs and pending
   assert.equal(
     first(supplement).feature_module_standard.requirement,
     "full_adoption_all_production_modules",
+  );
+  const keeper = current.find((record) => record.repository === "agent-teams-ai/custody-keeper");
+  assert.equal(keeper?.id, 1477001557);
+  assert.strictEqual(
+    keeper,
+    supplement.repositories.find((record) => record.inventory.id === 1477001557)?.inventory,
   );
   assert.deepEqual({ historical, policy, supplement }, before);
   assert.notStrictEqual(current, view.inventoryRecords);
