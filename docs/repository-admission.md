@@ -356,11 +356,14 @@ with root Foundation schema 3 and quality source-coverage schema 5:
 | `4.0.3`                | `0.4.4`                         | `0.4.0`         |
 | `4.2.2`                | `0.4.3`                         | `0.3.1`         |
 | `4.2.2`                | `0.4.3`                         | `0.5.0`         |
+| `4.3.1`                | `0.4.14`                        | `0.6.0`         |
 
 The retained legacy configuration and reviewed Stack 0.1.1 contract remain
 unchanged.
 Unknown releases, mixed graphs and duplicate runtime declarations fail closed;
 this recognition does not upgrade Central's own installed tooling.
+Recognition does not prove package publication, installed-byte qualification
+or production admission.
 
 Coverage v5 names `topologyPath` and `toolchainConfigPath`. Its topology schema 1
 contains explicit bounded root inventories and `derivedFrom` entries. Every
