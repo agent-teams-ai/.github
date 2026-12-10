@@ -592,6 +592,54 @@ void test("coverage v5 accepts only the exact patched Stack 0.5.0 SDK graph", as
   );
 });
 
+void test("coverage v5 recognizes only the exact Foundation 4.3.1/FMS 0.4.14/Stack 0.6.0 graph", async () => {
+  const { files, source } = await modernFixture();
+  const manifest = manifestFrom(files);
+  const graph = {
+    "@agent-teams/engineering-foundation": "4.3.1",
+    "@agent-teams/feature-module-standard": "0.4.14",
+    "stack-toolchain": "0.6.0",
+  };
+  const select = (dependencies: Record<string, string>) => {
+    files.set("package.json", json({ ...manifest, devDependencies: dependencies }));
+  };
+  select(graph);
+  const accepted = await checkRepositoryAdmission(source);
+  assert.deepEqual(accepted.issues, []);
+  assert.equal(accepted.status, "configured_not_qualified");
+  const previous = {
+    "@agent-teams/engineering-foundation": "4.2.2",
+    "@agent-teams/feature-module-standard": "0.4.3",
+    "stack-toolchain": "0.5.0",
+  };
+  const rejected: Record<string, string>[] = [];
+  for (let mask = 1; mask < 7; mask += 1) {
+    const mixed: Record<string, string> = { ...graph };
+    for (const [index, [name, version]] of Object.entries(previous).entries()) {
+      if ((mask & (1 << index)) !== 0) {
+        mixed[name] = version;
+      }
+    }
+    rejected.push(mixed);
+  }
+  for (const [name, version] of Object.entries(graph)) {
+    rejected.push({ ...graph, [name]: "^" + version });
+    rejected.push(
+      Object.fromEntries(Object.entries(graph).filter(([dependency]) => dependency !== name)),
+    );
+  }
+  rejected.push(
+    { ...graph, "@agent-teams/engineering-foundation": "4.3.0" },
+    { ...graph, "@agent-teams/feature-module-standard": "0.4.13" },
+  );
+  for (const dependencies of rejected) {
+    select(dependencies);
+    const result = await checkRepositoryAdmission(source);
+    assert.equal(result.status, "incomplete", JSON.stringify(dependencies));
+    assert.ok(result.issues.some((entry) => entry.message.includes("reviewed Foundation")));
+  }
+});
+
 void test("patched Stack admission retains actual compiler and topology requirements", async () => {
   const { files, source } = await modernFixture();
   const manifest = manifestFrom(files);
