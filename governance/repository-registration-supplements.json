@@ -1,7 +1,7 @@
 {
   "$schema": "./repository-registration-supplements.schema.json",
   "schema_version": 1,
-  "registration_revision": "2026-10-23.1",
+  "registration_revision": "2026-12-10.1",
   "observation_scope": "individual_repository_metadata_not_complete_inventory",
   "complete_inventory_snapshot_revision": "2026-09-16.1",
   "historical_executable_ledger_revision": "2026-08-17.1",
@@ -128,6 +128,134 @@
         "Observed hosted checks and independently observed required-check enforcement; configuration does not establish either.",
         "Explicit Docs applicability decision; if adopted, a qualified exact Cohort, managed profile/integration/qualification contract, inputless caller, semantic gate and actual hosted admission proof.",
         "A future complete organization census before replacing the dated complete snapshot or reconciling a later historical ledger snapshot."
+      ]
+    },
+    {
+      "inventory": {
+        "repository": "agent-teams-ai/custody-keeper",
+        "id": 1477001557,
+        "created_at": "2026-11-29T19:48:50Z",
+        "archived": false,
+        "visibility": "public",
+        "default_branch": "main",
+        "is_fork": false,
+        "fork_parent": null
+      },
+      "owner_reference": "https://github.com/777genius",
+      "observed_at": "2026-12-10T14:34:12Z",
+      "metadata_endpoint": "https://api.github.com/repos/agent-teams-ai/custody-keeper",
+      "default_branch_revision": "2fedc63a13c89b7d0d6d59c994278fd674e2c401",
+      "source_change": {
+        "repository": "agent-teams-ai/custody-keeper",
+        "pull_request_number": 1,
+        "pull_request_url": "https://github.com/agent-teams-ai/custody-keeper/pull/1",
+        "observed_head": "8d8a36a672eedbd7362ac2d1ba18c09fdb24f963",
+        "status": "draft_unmerged_observation",
+        "entries": [
+          {
+            "path": "AGENTS.md",
+            "git_blob_sha": "90923ba7b2052b13dee68628be5ccef74f39a0c4"
+          },
+          {
+            "path": "README.md",
+            "git_blob_sha": "c75942e77ac3e01be36b1e2e86e7297b44e6ef77"
+          },
+          {
+            "path": "package.json",
+            "git_blob_sha": "d5b36338f8ea27766b27b5a67e979259fcd39324"
+          },
+          {
+            "path": "architecture/feature-module-profile.json",
+            "git_blob_sha": "3082a5a6b530fa824bdcdfe994cd23d072ce9397"
+          },
+          {
+            "path": "docs/decisions/0001-mixed-stack-bootstrap.md",
+            "git_blob_sha": "16508c033cbff48b20873fcd2c78669810825654"
+          },
+          {
+            "path": "docs/architecture/mixed-stack-source-ownership.md",
+            "git_blob_sha": "7e47f86a8e1eeeab4371de47a27972e186efc526"
+          },
+          {
+            "path": ".github/workflows/repository-quality.yml",
+            "git_blob_sha": "6120c9d4e585ff72f2936e28179d52f9344129f9"
+          }
+        ]
+      },
+      "executable_specification": {
+        "applicability": "applicable",
+        "specification_maturity": "not_assessed",
+        "implementation_qualification": "not_qualified",
+        "deployment_qualification": "not_qualified",
+        "accepted_revision": null,
+        "accepted_evidence": [],
+        "declared_full_gate_command": "pnpm check",
+        "remote_required_checks": "not_observed",
+        "statement": "This registers the actual mixed Rust/TypeScript custody owner's reviewed Draft bootstrap source and applicability only. The complete local route stopped at the missing Rust toolchain, and the published Foundation resolver reports two local-archive declaration refusals. Earlier native and Runtime TEST evidence belongs to its own source tuple; it does not qualify this changed SDK, repository bootstrap, deployment or remote required-check enforcement."
+      },
+      "docs_protocol": {
+        "repository": "agent-teams-ai/custody-keeper",
+        "repository_id": 1477001557,
+        "source_provenance": {
+          "kind": "original",
+          "parent_repository": null
+        },
+        "governance_ownership": "organization_owned",
+        "repository_lifecycle": "active",
+        "docs_role": "pending_classification",
+        "protocol_required": false,
+        "admission_status": "pending_classification",
+        "exact_package_version": null,
+        "exact_foundation_version": null,
+        "cohort_binding_status": "not_applicable",
+        "desired_cohort_id": null,
+        "observed_cohort_id": null,
+        "observed_cohort_record_digest": null,
+        "observed_cohort_event_digest": null,
+        "profile_path": null,
+        "caller_workflow_path": null,
+        "reusable_workflow_revision": null,
+        "qualification_evidence_path": null,
+        "fixed_gate_command": null,
+        "required_check_context": null,
+        "observed_default_branch_evidence": null,
+        "qualification": {
+          "status": "not_applicable",
+          "observed_revision": null,
+          "evidence_paths": []
+        },
+        "classification_evidence": {
+          "decision": "pending_onboarding",
+          "observed_revision": "8d8a36a672eedbd7362ac2d1ba18c09fdb24f963",
+          "evidence_paths": [
+            "README.md",
+            "package.json",
+            "architecture/feature-module-profile.json",
+            "docs/decisions/0001-mixed-stack-bootstrap.md",
+            "docs/architecture/mixed-stack-source-ownership.md"
+          ],
+          "rationale": "The owner has requested Keeper's complete mixed-stack bootstrap and ordinary registration. The observed Draft declares real root Foundation/FMS quality and native gates, but no admitted managed Docs Protocol profile, Cohort binding or semantic gate. Docs applicability and managed admission remain pending their explicit owner route; native/SDK qualification and FMS configuration grant no Docs exemption or admission.",
+          "v2_qualification_coordinates": null
+        },
+        "exemption": null,
+        "required_check_exception_id": null
+      },
+      "feature_module_standard": {
+        "requirement": "full_adoption_all_production_modules",
+        "standard_version": "v1.1",
+        "profile_path": "architecture/feature-module-profile.json",
+        "adoption_decision_path": "docs/decisions/0001-mixed-stack-bootstrap.md",
+        "qualification_status": "pending",
+        "qualified_revision": null,
+        "qualified_evidence_paths": []
+      },
+      "remaining_proof": [
+        "Final reviewed immutable Keeper source and its actual artifact/configuration coordinates after the Foundation archive-declaration and Runtime TEST input successors.",
+        "Complete same-source native, source-facts, full FMS, source-coverage, suppression, strict compiler and original-client qualification; preserve all 33 historical oracle entries and original failed attempts.",
+        "Original creation export, fresh-worker relocation and all three real PostgreSQL/native fault cases bound to the new SDK archive and exact Runtime source, followed by resulting-main qualification.",
+        "Observed hosted checks and independently observed required-check enforcement; caller installation and configured_not_qualified do not establish either.",
+        "Explicit Docs applicability decision; if adopted, an eligible qualified exact Cohort and the existing managed profile, semantic gate and actual hosted admission proof.",
+        "A future complete organization census before replacing the dated complete snapshot or reconciling a later historical ledger snapshot. Production native admission, capacity, H1/H2 and product receiver work remain separate owner scopes."
       ]
     }
   ]
