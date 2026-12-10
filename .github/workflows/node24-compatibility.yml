@@ -1,3 +1,4 @@
+# Live negative control: an unqualified workflow edit must be rejected.
 name: Node.js 24 compatibility
 
 on:
