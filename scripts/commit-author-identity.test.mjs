@@ -612,21 +612,53 @@ test("confirmed report-only edits after merge preserve historical status without
 });
 test("ambiguous historical metadata and shared live head cannot omit identity rejection", async () => {
   for (const mutate of [
-    (f) => { f.eventPayload.changes.base = { ref: { from: "topic" } }; },
-    (f) => { f.eventPayload.changes = {}; },
-    (f) => { f.eventPayload.action = "synchronize"; },
-    (f) => { f.eventPayload.pull_request.merged = false; },
-    (f) => { f.eventPayload.pull_request.head.sha = central; },
-    (f) => { f.eventPayload.pull_request.merge_commit_sha = central; },
-    (f) => { f.pull.merged = false; },
-    (f) => { f.pull.merged_at = "invalid"; f.eventPayload.pull_request.merged_at = "invalid"; },
-    (f) => { f.eventPayload.pull_request.base.repo.id = 99; },
-    (f) => { f.latePull = clone(f.pull); f.latePull.head.sha = central; },
-    (f) => { f.open = [{ ...f.pull, number: 8, state: "open", merged: false }]; },
-    (f) => { f.open = [{ number: 8, state: "open", head: {} }]; },
-    (f) => { f.unavailable = "repository"; },
-    (f) => { f.unavailable = "refresh"; },
-    (f) => { f.unavailable = "open"; },
+    (f) => {
+      f.eventPayload.changes.base = { ref: { from: "topic" } };
+    },
+    (f) => {
+      f.eventPayload.changes = {};
+    },
+    (f) => {
+      f.eventPayload.action = "synchronize";
+    },
+    (f) => {
+      f.eventPayload.pull_request.merged = false;
+    },
+    (f) => {
+      f.eventPayload.pull_request.head.sha = central;
+    },
+    (f) => {
+      f.eventPayload.pull_request.merge_commit_sha = central;
+    },
+    (f) => {
+      f.pull.merged = false;
+    },
+    (f) => {
+      f.pull.merged_at = "invalid";
+      f.eventPayload.pull_request.merged_at = "invalid";
+    },
+    (f) => {
+      f.eventPayload.pull_request.base.repo.id = 99;
+    },
+    (f) => {
+      f.latePull = clone(f.pull);
+      f.latePull.head.sha = central;
+    },
+    (f) => {
+      f.open = [{ ...f.pull, number: 8, state: "open", merged: false }];
+    },
+    (f) => {
+      f.open = [{ number: 8, state: "open", head: {} }];
+    },
+    (f) => {
+      f.unavailable = "repository";
+    },
+    (f) => {
+      f.unavailable = "refresh";
+    },
+    (f) => {
+      f.unavailable = "open";
+    },
   ]) {
     const f = historicalReportFixture();
     mutate(f);
