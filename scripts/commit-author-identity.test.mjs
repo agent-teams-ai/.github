@@ -151,7 +151,7 @@ async function run(f) {
   const context = {
     repo: { owner: "agent-teams-ai", repo: f.repository.full_name.split("/")[1] },
     eventName: f.event ?? "pull_request_target",
-    payload: {
+    payload: f.eventPayload ?? {
       pull_request: { number: f.pull.number, head: { sha: "e".repeat(40) }, user: human },
     },
   };
@@ -160,6 +160,7 @@ async function run(f) {
   await execute(context, github, {
     setFailed: (value) => f.failures.push(value),
     warning: () => {},
+    notice: () => {},
   });
   return f;
 }
@@ -582,6 +583,74 @@ test("rejects absent, deleted, broken, filtered, unpinned or changed caller", as
     },
   ])
     await rejected(mutate);
+});
+function historicalReportFixture() {
+  const f = fixture();
+  Object.assign(f.pull, {
+    state: "closed",
+    merged: true,
+    merged_at: "2026-12-11T17:09:57Z",
+    merge_commit_sha: "d".repeat(40),
+  });
+  f.open = [];
+  f.eventPayload = {
+    action: "edited",
+    changes: { body: { from: "previous report" } },
+    pull_request: clone(f.pull),
+  };
+  return f;
+}
+test("confirmed report-only edits after merge preserve historical status without admission", async () => {
+  for (const field of ["title", "body"]) {
+    const f = historicalReportFixture();
+    f.eventPayload.changes = { [field]: { from: "previous report" } };
+    await run(f);
+    assert.deepEqual(f.failures, []);
+    assert.deepEqual(states(f), []);
+    assert.deepEqual(f.operations, ["pull", "repository", "refresh", "open"]);
+  }
+});
+test("ambiguous historical metadata and shared live head cannot omit identity rejection", async () => {
+  for (const mutate of [
+    (f) => { f.eventPayload.changes.base = { ref: { from: "topic" } }; },
+    (f) => { f.eventPayload.changes = {}; },
+    (f) => { f.eventPayload.action = "synchronize"; },
+    (f) => { f.eventPayload.pull_request.merged = false; },
+    (f) => { f.eventPayload.pull_request.head.sha = central; },
+    (f) => { f.eventPayload.pull_request.merge_commit_sha = central; },
+    (f) => { f.pull.merged = false; },
+    (f) => { f.pull.merged_at = "invalid"; f.eventPayload.pull_request.merged_at = "invalid"; },
+    (f) => { f.eventPayload.pull_request.base.repo.id = 99; },
+    (f) => { f.latePull = clone(f.pull); f.latePull.head.sha = central; },
+    (f) => { f.open = [{ ...f.pull, number: 8, state: "open", merged: false }]; },
+    (f) => { f.open = [{ number: 8, state: "open", head: {} }]; },
+    (f) => { f.unavailable = "repository"; },
+    (f) => { f.unavailable = "refresh"; },
+    (f) => { f.unavailable = "open"; },
+  ]) {
+    const f = historicalReportFixture();
+    mutate(f);
+    await run(f);
+    assert.ok(f.failures.length > 0);
+    assert.equal(states(f).at(-1), "failure");
+    assert.ok(!states(f).includes("success"));
+  }
+});
+test("a live PR always takes the existing strict identity path even on a metadata edit", async () => {
+  const f = fixture();
+  f.eventPayload = {
+    action: "edited",
+    changes: { body: { from: "previous report" } },
+    pull_request: clone(f.pull),
+  };
+  await run(f);
+  assert.deepEqual(states(f), ["pending", "success"]);
+  const invalid = fixture();
+  invalid.eventPayload = clone(f.eventPayload);
+  invalid.pull.user = { type: "Bot", login: "renovate" };
+  await run(invalid);
+  assert.deepEqual(states(invalid), ["pending", "failure"]);
+  assert.ok(invalid.failures.length > 0);
 });
 test("head/base/user/count movement and API/status transport failure cannot pass", async () => {
   for (const mutate of [
