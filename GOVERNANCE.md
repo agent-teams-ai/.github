@@ -80,6 +80,11 @@ The canonical GitHub login for the organization's owner and designated
 the same maintainer, not separate people or a request to find another
 maintainer.
 
+Owner clarification, 2026-12-11: an agent explicitly authorized to work for
+the owner performs that maintainer's review and delivery responsibilities
+through the verified owner account. The agent is not another GitHub person;
+the role name does not require a second account or an additional human.
+
 Before acting on a `main-maintainer` task, an agent must verify the
 authenticated GitHub account for the active connection and compare its
 login exactly with `777genius`. Do not infer identity from a display name,
@@ -99,12 +104,20 @@ security, E2E, source-identity and release gate has passed. Never use the
 mapping to bypass a required check, manufacture an approval, change reviewer
 assignments without authorization, or modify branch protection.
 
+This is the current owner clarification for organization-owned repositories.
+Before treating older copied agent-review wording as a requirement to find a
+different person, apply this section and the [existing owner merge route](#github-plugin-merge-route).
+That reconciliation does not waive an independently required technical review,
+unresolved findings, checks, release prerequisites or live access controls.
+Repository instructions should link to this authority instead of maintaining
+another copy of the identity or delivery policy.
+
 ## Pull Request Review Assignment
 
 - An AI agent must not request or assign a reviewer, team, bot, or review service, or alter an existing reviewer assignment, unless the user explicitly instructs it to do so. Do not infer permission from CODEOWNERS, a required-review rule, a PR template, or an unassigned PR.
 - Without that instruction, the agent performs a complete self-review of the exact current diff, including correctness, security boundaries, compatibility, failure paths, and tests; fixes every actionable in-scope finding; and repeats review → fix → verification until no in-scope actionable findings remain. Record the reviewed HEAD and concrete findings on the PR.
-- Self-review is not an independent approval. Never submit or describe an author review as APPROVED, and never use it to satisfy an independent-approval rule. Existing branch protection, required checks, CODEOWNERS, and repository approval policies remain authoritative; do not bypass or weaken them.
-- If an independent approval is genuinely required and none has been provided, keep the PR open, report the exact requirement, and continue all independent work. Request or assign a reviewer only after the user explicitly authorizes that action; otherwise wait for the authorized owner/reviewer. Never self-approve or invent an alternative approval path.
+- Self-review is not an independent approval. Never submit or describe an author review as APPROVED, and never use it to satisfy an independent-approval rule. Existing branch protection, required checks, CODEOWNERS, and repository approval policies remain authoritative; do not weaken their configuration. An already-configured owner route may waive the GitHub approval restriction only under the [documented owner merge conditions](#github-plugin-merge-route); it does not convert self-review into independent approval.
+- Before stopping for an absent approval, resolve the actual actor and applicable delivery route through [maintainer identity resolution](#maintainer-identity-resolution). If an independent approval is still required by that route and none has been provided, keep the PR open, report the exact requirement, and continue all independent work. Request or assign a reviewer only after the user explicitly authorizes that action. Never self-approve, invent a reviewer or create an unconfigured delivery route.
 
 
 GitHub does not inherit the organization pull request template into a repository
