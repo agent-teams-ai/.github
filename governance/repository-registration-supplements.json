@@ -1,7 +1,7 @@
 {
   "$schema": "./repository-registration-supplements.schema.json",
   "schema_version": 1,
-  "registration_revision": "2026-12-10.1",
+  "registration_revision": "2026-12-11.1",
   "observation_scope": "individual_repository_metadata_not_complete_inventory",
   "complete_inventory_snapshot_revision": "2026-09-16.1",
   "historical_executable_ledger_revision": "2026-08-17.1",
@@ -256,6 +256,173 @@
         "Observed hosted checks and independently observed required-check enforcement; caller installation and configured_not_qualified do not establish either.",
         "Explicit Docs applicability decision; if adopted, an eligible qualified exact Cohort and the existing managed profile, semantic gate and actual hosted admission proof.",
         "A future complete organization census before replacing the dated complete snapshot or reconciling a later historical ledger snapshot. Production native admission, capacity, H1/H2 and product receiver work remain separate owner scopes."
+      ]
+    },
+    {
+      "inventory": {
+        "repository": "agent-teams-ai/live-module-updates",
+        "id": 1469193941,
+        "created_at": "2026-11-23T19:07:18Z",
+        "archived": false,
+        "visibility": "public",
+        "default_branch": "main",
+        "is_fork": false,
+        "fork_parent": null
+      },
+      "owner_reference": "https://github.com/777genius",
+      "observed_at": "2026-12-11T14:34:11Z",
+      "metadata_endpoint": "https://api.github.com/repos/agent-teams-ai/live-module-updates",
+      "default_branch_revision": "e525b13352b2f17c3e04750797ec4fe899eacd5b",
+      "source_change": {
+        "repository": "agent-teams-ai/live-module-updates",
+        "pull_request_number": 60,
+        "pull_request_url": "https://github.com/agent-teams-ai/live-module-updates/pull/60",
+        "observed_head": "b9d337290240904c2933a914ead0a0e63437ed9a",
+        "status": "draft_unmerged_observation",
+        "entries": [
+          {
+            "path": "AGENTS.md",
+            "git_blob_sha": "df6cf4c610512ce03b68ae064292e8ccf5cf91ba"
+          },
+          {
+            "path": "README.md",
+            "git_blob_sha": "1a10b4370a7dc18bf75f0b54bec55a8b5671c528"
+          },
+          {
+            "path": "BOOTSTRAP.md",
+            "git_blob_sha": "a2851faf20a48c0c6685d79639573c95eeb23c02"
+          },
+          {
+            "path": "package.json",
+            "git_blob_sha": "1a7a41be01b410d7d11fbd4570d2022924ccc681"
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "git_blob_sha": "74a6594b0aec6628cadbe2f252d8bd2701d997c7"
+          },
+          {
+            "path": "architecture/feature-module-profile.json",
+            "git_blob_sha": "fbe16bc0ddc8140d8e277220e925f3002ad18e98"
+          },
+          {
+            "path": "docs/decisions/0002-production-source-adoption.md",
+            "git_blob_sha": "21df1a04930d6f55d224a93ef8c829f170084e0d"
+          },
+          {
+            "path": "docs.config.yaml",
+            "git_blob_sha": "5539213e427afe8ff46deb05bda0cbb071502369"
+          },
+          {
+            "path": ".docs-protocol/document-authoring.yaml",
+            "git_blob_sha": "3b9ff5dbc4de4f5ef6cc612218ba0910c1301287"
+          },
+          {
+            "path": ".docs-protocol/metadata.schema.json",
+            "git_blob_sha": "86a8bf317cc7f8c677e3713170c468b01f219e44"
+          },
+          {
+            "path": ".docs-protocol/metadata.yaml",
+            "git_blob_sha": "278506fd9066599162111fcadd7912b8782d9a0a"
+          },
+          {
+            "path": ".docs-protocol/owners.yaml",
+            "git_blob_sha": "74975a2cbf81b76d0491a7c659b1f64eff6b6afe"
+          },
+          {
+            "path": ".agents/skills/docs-authoring/SKILL.md",
+            "git_blob_sha": "33e4d8e15afd324503c1c003b3688904a4a905d7"
+          },
+          {
+            "path": ".github/workflows/ci.yml",
+            "git_blob_sha": "689c5f90e2b944576bcb72c64609ca66ee40ab29"
+          },
+          {
+            "path": ".github/workflows/repository-admission.yml",
+            "git_blob_sha": "ca98bc9645b45e1076517aaeaf5cce332dcad915"
+          },
+          {
+            "path": ".github/workflows/commit-author-identity.yml",
+            "git_blob_sha": "5c1ae8528a4569e6f9a40ce932c4ef658c31e7bc"
+          }
+        ]
+      },
+      "executable_specification": {
+        "applicability": "applicable",
+        "specification_maturity": "not_assessed",
+        "implementation_qualification": "not_qualified",
+        "deployment_qualification": "not_qualified",
+        "accepted_revision": null,
+        "accepted_evidence": [],
+        "declared_full_gate_command": "pnpm check",
+        "remote_required_checks": "not_observed",
+        "statement": "This registers the substantive standalone portable update library whose root npm package remains private. The observed Draft retains its adopted production source and source-specific native evidence, corrects the current LMU delivery scope and adds local portable Docs checks to the real native route. Prior private archive and fixture results retain their original source coordinates; this pending registration grants no implementation, deployment, public release or remote required-check qualification."
+      },
+      "docs_protocol": {
+        "repository": "agent-teams-ai/live-module-updates",
+        "repository_id": 1469193941,
+        "source_provenance": {
+          "kind": "original",
+          "parent_repository": null
+        },
+        "governance_ownership": "organization_owned",
+        "repository_lifecycle": "active",
+        "docs_role": "pending_classification",
+        "protocol_required": false,
+        "admission_status": "pending_classification",
+        "exact_package_version": null,
+        "exact_foundation_version": null,
+        "cohort_binding_status": "not_applicable",
+        "desired_cohort_id": null,
+        "observed_cohort_id": null,
+        "observed_cohort_record_digest": null,
+        "observed_cohort_event_digest": null,
+        "profile_path": null,
+        "caller_workflow_path": null,
+        "reusable_workflow_revision": null,
+        "qualification_evidence_path": null,
+        "fixed_gate_command": null,
+        "required_check_context": null,
+        "observed_default_branch_evidence": null,
+        "qualification": {
+          "status": "not_applicable",
+          "observed_revision": null,
+          "evidence_paths": []
+        },
+        "classification_evidence": {
+          "decision": "pending_onboarding",
+          "observed_revision": "b9d337290240904c2933a914ead0a0e63437ed9a",
+          "evidence_paths": [
+            "README.md",
+            "BOOTSTRAP.md",
+            "package.json",
+            "pnpm-lock.yaml",
+            "architecture/feature-module-profile.json",
+            "docs/decisions/0002-production-source-adoption.md",
+            "docs.config.yaml",
+            ".docs-protocol/document-authoring.yaml",
+            ".docs-protocol/metadata.yaml"
+          ],
+          "rationale": "The owner has requested completion of the standalone LMU library and ordinary portable Docs onboarding. This active organization-owned library has substantive source and explicit full FMS adoption. The observed Draft configures an exact portable Docs development dependency, a strict repository-owned profile and maintained-document catalog, and real native semantic checks. The current central ordinary caller requires historical admitted consumer metadata, while this supported individual registration is pending-only; local/native Docs adoption grants no exemption, managed Cohort history, central hosted admission or required-check enforcement.",
+          "v2_qualification_coordinates": null
+        },
+        "exemption": null,
+        "required_check_exception_id": null
+      },
+      "feature_module_standard": {
+        "requirement": "full_adoption_all_production_modules",
+        "standard_version": "v1.1",
+        "profile_path": "architecture/feature-module-profile.json",
+        "adoption_decision_path": "docs/decisions/0002-production-source-adoption.md",
+        "qualification_status": "pending",
+        "qualified_revision": null,
+        "qualified_evidence_paths": []
+      },
+      "remaining_proof": [
+        "Final reviewed immutable LMU source and exact configuration/artifact coordinates after the ordinary portable Docs change, with actual resulting-main evidence; retain earlier private archives and receipts unchanged.",
+        "Complete same-source native Node 24 and selected Node 26 checks, full FMS, source coverage, suppression and strict compiler gates, and the applicable packed-library and independent Host qualification.",
+        "Complete same-source portable Docs catalog and positive/negative semantic checks with actual hosted native execution. Central ordinary admission requires a separately reviewed supported new-consumer registration contract and its genuine hosted receipt; no managed Cohort is implied.",
+        "Actual hosted identity and repository-admission checks plus independently observed required-check enforcement. The configuration inspector remains configured_not_qualified; successful CI is not enforcement proof.",
+        "A future complete authenticated organization census before replacing the dated historical snapshot or handing this identity into its owning ledgers. Public npm publication and product adoption retain their separate owner decisions."
       ]
     }
   ]
