@@ -241,7 +241,7 @@ function producerFixture(
   reconciliation = false,
   profileRoute = false,
   version = "0.7.1",
-  successor = false,
+  profileContract: "baseline" | "runtime" | "windows-projection" = "baseline",
 ) {
   const coordinate = { ...authorizePortableDocs(fixture()).coordinate, version };
   const packageMetadata = () => {
@@ -378,8 +378,23 @@ function producerFixture(
       entry.sha = "d".repeat(40);
     }
   }
-  if (successor) {
+  const projectionRevision = "839ac1be3839717a6068de5cdda58fdad91ca0a9";
+  const projectionTree = structuredClone(successorTree);
+  const projectionImages: Readonly<Record<string, string>> = {
+    "tools/dev.mts": "e".repeat(40),
+    "tools/profile-projection.ts": "f".repeat(40),
+    "tools/typescript-admission.ts": "1".repeat(40),
+  };
+  for (const entry of projectionTree.tree) {
+    const image = projectionImages[entry.path];
+    if (image !== undefined) {
+      entry.sha = image;
+    }
+  }
+  if (profileContract === "runtime") {
     tree.tree = structuredClone(successorTree.tree);
+  } else if (profileContract === "windows-projection") {
+    tree.tree = structuredClone(projectionTree.tree);
   }
   const adapters: PortableArtifactAdapters = {
     npmView: async () => packageMetadata(),
@@ -393,19 +408,21 @@ function producerFixture(
       assert.ok(
         commit === revision ||
           commit === baseline ||
-          (profileRoute && commit === successorRevision),
+          (profileRoute && [successorRevision, projectionRevision].includes(commit)),
       );
       return commit === baseline
         ? baselineTree
         : commit === successorRevision
           ? successorTree
-          : tree;
+          : commit === projectionRevision
+            ? projectionTree
+            : tree;
     },
     readRepositoryFile: async (_repository, path, commit) => {
       assert.ok(
         commit === revision ||
           commit === baseline ||
-          (profileRoute && commit === successorRevision),
+          (profileRoute && [successorRevision, projectionRevision].includes(commit)),
       );
       return (commit === revision ? sources : baselineSources)[path]!;
     },
@@ -446,7 +463,7 @@ await test("portable profile publication binds its runner closure while allowing
     const original = producerFixture(false, true, version);
     await verifyPortableArtifact(original.coordinate, original.adapters);
   }
-  const current = producerFixture(false, true, "0.7.2", true);
+  const current = producerFixture(false, true, "0.7.2", "runtime");
   await verifyPortableArtifact(current.coordinate, current.adapters);
   const mixed = producerFixture(false, true);
   const mixedEntry = mixed.tree.tree.find((entry) => entry.path === "tools/runtime-policy.mts");
@@ -496,6 +513,41 @@ await test("portable profile publication binds its runner closure while allowing
     const f = producerFixture(false, true);
     mutate(f);
     await assert.rejects(verifyPortableArtifact(f.coordinate, f.adapters));
+  }
+});
+
+await test("portable profile publication accepts the complete Windows projection successor only", async () => {
+  for (const version of ["0.7.3", "0.7.4"]) {
+    const f = producerFixture(false, true, version, "windows-projection");
+    await verifyPortableArtifact(f.coordinate, f.adapters);
+  }
+  for (const path of producerContractFiles) {
+    const f = producerFixture(false, true, "0.7.3", "windows-projection");
+    const entry = f.tree.tree.find((value) => value.path === path);
+    assert.ok(entry !== undefined, `The independent fixture must contain ${path}`);
+    entry.sha = "9".repeat(40);
+    await assert.rejects(
+      verifyPortableArtifact(f.coordinate, f.adapters),
+      /one complete reviewed contract/,
+      `Changed successor contract member must be refused: ${path}`,
+    );
+  }
+  for (const [path, image] of Object.entries({
+    "tools/dev.mts": "e".repeat(40),
+    "tools/profile-projection.ts": "f".repeat(40),
+    "tools/typescript-admission.ts": "1".repeat(40),
+  })) {
+    for (const contract of ["runtime", "windows-projection"] as const) {
+      const f = producerFixture(false, true, "0.7.3", contract);
+      const entry = f.tree.tree.find((value) => value.path === path);
+      assert.ok(entry !== undefined);
+      entry.sha = contract === "runtime" ? image : blob;
+      await assert.rejects(
+        verifyPortableArtifact(f.coordinate, f.adapters),
+        /one complete reviewed contract/,
+        `Mixed producer contracts must be refused: ${contract}, ${path}`,
+      );
+    }
   }
 });
 
