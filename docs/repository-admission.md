@@ -357,6 +357,7 @@ with root Foundation schema 3 and quality source-coverage schema 5:
 | `4.2.2`                | `0.4.3`                         | `0.3.1`         |
 | `4.2.2`                | `0.4.3`                         | `0.5.0`         |
 | `4.3.1`                | `0.4.14`                        | `0.6.0`         |
+| `4.3.2`                | `0.4.15`                        | `0.6.0`         |
 
 The retained legacy configuration and reviewed Stack 0.1.1 contract remain
 unchanged.
