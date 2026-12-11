@@ -57,7 +57,7 @@ import {
   type Execution,
 } from "./runtime-admission-source-successor-v25-execution.ts";
 export { createProvider, executionFromEnvironment };
-import { assertQualifiedSourceInstallation } from "./runtime-admission-source-installation.ts";
+import { assertQualifiedSourceReleaseInstallation } from "./runtime-admission-source-installation.ts";
 const root = "repos/" + REPOSITORY;
 export interface CollectedSource {
   readonly execution: Execution & { readonly sourceTreeSHA: string };
@@ -243,7 +243,7 @@ export async function collectSource(
     callerBytes: caller.bytes,
   };
   if (execution.mode === "push") {
-    assertQualifiedSourceInstallation(
+    assertQualifiedSourceReleaseInstallation(
       { source: sourceTree, base, head, files, callerBytes: caller.bytes },
       execution.sourceSHA,
     );
@@ -331,7 +331,7 @@ export async function verifySourceDecision(
   };
   let resultPromise: Promise<string>;
   if (bound.execution.mode === "push") {
-    assertQualifiedSourceInstallation(
+    assertQualifiedSourceReleaseInstallation(
       { source: bound.sourceTree, ...bound.installer },
       bound.execution.sourceSHA,
     );

@@ -1,12 +1,22 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { leaf, rawTree, verified } from "./runtime-admission-source-successor-v24-test-fixtures.ts";
+import {
+  actualTree,
+  git,
+  leaf,
+  rawTree,
+  verified,
+} from "./runtime-admission-source-successor-v24-test-fixtures.ts";
 import {
   CALLER_PATH,
   callerWorkflowBytes,
+  TARGET,
 } from "./runtime-admission-source-successor-v25-target.ts";
+import { checkOrdinarySource, treeData } from "./runtime-admission-source-successor-v25.ts";
 import {
   assertQualifiedSourceInstallation,
+  assertQualifiedSourceReleaseInstallation,
   SOURCE_INSTALLATION_PATHS,
   type QualifiedSourceInstallation,
 } from "./runtime-admission-source-installation.ts";
@@ -207,5 +217,171 @@ void test("rejects executable/symlink images and incomplete or substituted trees
         sourceSHA,
       ),
     /source revision/u,
+  );
+});
+
+// Independent reviewed product images; neither fixture nor expectation reads the guard's list.
+const reviewedDocsImages = [
+  {
+    path: "scripts/docs-portable-consumer.ts",
+    before: { sha: "eda885252b63838b4e7e0554676ad6bd66b5adc2", size: 44958 },
+    after: { sha: "1db89d75c33e68d0f7dcdb2550121870524e9c4f", size: 45083 },
+  },
+  {
+    path: "scripts/docs-portable-consumer.test.ts",
+    before: { sha: "bc5c632cdf83b15335afc53929df7034a5b15a7f", size: 26712 },
+    after: { sha: "cabc65dc915288d1be8fe119144160270ed8d56e", size: 29061 },
+  },
+] as const;
+function docsProducerFixture(): QualifiedSourceInstallation {
+  const original = fixture(false);
+  const withDocs = (value: CompleteTree, side: "before" | "after") =>
+    tree(
+      [
+        ...[...value.entries.values()].filter((entry) => entry.type !== "tree"),
+        ...reviewedDocsImages.map((row): GitEntry => ({
+          path: row.path,
+          mode: "100644",
+          type: "blob",
+          ...row[side],
+        })),
+      ],
+      value.revision!,
+    );
+  const input = {
+    ...original,
+    base: withDocs(original.base, "before"),
+    head: withDocs(original.head, "after"),
+    source: withDocs(original.source, "after"),
+  };
+  return listed(input, input.head);
+}
+void test("source release installs only the exact reviewed Docs pair and retains the old closed installer", () => {
+  const input = docsProducerFixture();
+  assertQualifiedSourceReleaseInstallation(input, sourceSHA);
+  assertQualifiedSourceReleaseInstallation(fixture(), sourceSHA);
+  assertQualifiedSourceReleaseInstallation(fixture(false), sourceSHA);
+  assert.throws(() => assertQualifiedSourceInstallation(input, sourceSHA), /unadmitted path/u);
+  assert.deepEqual(
+    input.files.map((raw) => (raw as { filename: string }).filename).toSorted(),
+    [
+      CALLER_PATH,
+      "scripts/docs-portable-consumer.ts",
+      "scripts/docs-portable-consumer.test.ts",
+    ].toSorted(),
+  );
+  for (const row of reviewedDocsImages) {
+    const actual = leaf(row.path, readFileSync(new URL("../" + row.path, import.meta.url)));
+    assert.deepEqual(actual, { path: row.path, mode: "100644", type: "blob", ...row.after });
+  }
+});
+void test("Docs source release rejects partial, stale and different qualified producer images", () => {
+  for (const { path } of reviewedDocsImages) {
+    const input = docsProducerFixture();
+    const old = input.base.entries.get(path)!;
+    assert.throws(
+      () =>
+        assertQualifiedSourceReleaseInstallation(
+          listed(input, replace(input.head, old)),
+          sourceSHA,
+        ),
+      /fixed reviewed image/u,
+    );
+    assert.throws(
+      () =>
+        assertQualifiedSourceReleaseInstallation(
+          { ...input, base: replace(input.base, image(path, "different base")) },
+          sourceSHA,
+        ),
+      /fixed reviewed image/u,
+    );
+    const unreviewed = image(path, "different bytes even on qualified source");
+    assert.throws(
+      () =>
+        assertQualifiedSourceReleaseInstallation(
+          {
+            ...listed(input, replace(input.head, unreviewed)),
+            source: replace(input.source, unreviewed),
+          },
+          sourceSHA,
+        ),
+      /fixed reviewed image/u,
+    );
+    for (const mode of ["100755", "120000"]) {
+      const changed = { ...input.head.entries.get(path)!, mode };
+      assert.throws(
+        () =>
+          assertQualifiedSourceReleaseInstallation(
+            listed(input, replace(input.head, changed)),
+            sourceSHA,
+          ),
+        /regular blobs/u,
+      );
+    }
+  }
+});
+void test("Docs source release rejects every extra authority path and incomplete installer observation", () => {
+  const input = docsProducerFixture();
+  for (const path of [
+    ...SOURCE_INSTALLATION_PATHS,
+    "scripts/runtime-admission-source-installation.ts",
+    "scripts/runtime-admission-source-successor-v25-provider.ts",
+    "scripts/compiler-floor.ts",
+    ".github/workflows/ci.yml",
+    ".github/workflows/runtime-admission-source-successor-v26.yml",
+    "AGENTS.md",
+  ]) {
+    const extra = image(path, "unreviewed extra installation");
+    const changed = {
+      ...listed(input, replace(input.head, extra)),
+      source: replace(input.source, extra),
+    };
+    assert.throws(
+      () => assertQualifiedSourceReleaseInstallation(changed, sourceSHA),
+      /unadmitted path/u,
+      path,
+    );
+  }
+  assert.throws(
+    () =>
+      assertQualifiedSourceReleaseInstallation(
+        { ...input, files: input.files.slice(1) },
+        sourceSHA,
+      ),
+    /Incomplete/u,
+  );
+  assert.throws(
+    () => assertQualifiedSourceReleaseInstallation(input, "c".repeat(40)),
+    /canonical/u,
+  );
+  assert.throws(
+    () =>
+      assertQualifiedSourceReleaseInstallation(
+        { ...input, source: { ...input.source, revision: "c".repeat(40) } },
+        sourceSHA,
+      ),
+    /source revision/u,
+  );
+});
+
+void test("ordinary requests still reject the exact reviewed Docs producer change", async () => {
+  const base = actualTree(TARGET.baseSHA);
+  const path = "scripts/docs-portable-consumer.ts";
+  const head = replace(
+    { ...base, revision: headSHA },
+    leaf(path, readFileSync(new URL("../" + path, import.meta.url))),
+  );
+  await assert.rejects(
+    checkOrdinarySource(
+      {
+        baseTree: treeData(base),
+        headTree: treeData(head),
+        files: [{ filename: path, status: "modified", sha: head.entries.get(path)!.sha }],
+      },
+      git("show", TARGET.baseSHA + ":package.json"),
+      git("show", TARGET.baseSHA + ":pnpm-lock.yaml"),
+      sourceSHA,
+    ),
+    /Ordinary PR changes imported authority: scripts\/docs-portable-consumer\.ts/u,
   );
 });
