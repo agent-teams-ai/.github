@@ -25,7 +25,7 @@ metadata on each relevant task even if this table has not yet been updated.
 | Protobuf ES / Buf stable | @bufbuild/protobuf and protoc-gen-es 2.17.0; @bufbuild/buf 1.75.0 | [Protobuf](https://www.npmjs.com/package/@bufbuild/protobuf), [Buf](https://www.npmjs.com/package/@bufbuild/buf); observed Identity graph. Keep generation and wire tests coupled. |
 | PostgreSQL stable | 19.0 new-major candidate; 18.7 existing 18.x candidate | [19 GA](https://www.postgresql.org/about/news/postgresql-19-released-3449/), [18.7](https://www.postgresql.org/docs/18/release-18-7.html). Identity's actual 18.7 test evidence is not qualification of 19. |
 | node-postgres stable | pg 8.23.1 | [npm](https://www.npmjs.com/package/pg?activeTab=versions); observed in Orchestrator main and Identity candidate. Keep transaction ownership and precise codecs. |
-| MikroORM, stable (selected 2026-12-06) | core, postgresql and migrations 7.2.13; CLI only if needed | [Release](https://github.com/mikro-orm/mikro-orm/releases/tag/v7.2.13), [core](https://www.npmjs.com/package/@mikro-orm/core), [postgresql](https://www.npmjs.com/package/@mikro-orm/postgresql), [migrations](https://www.npmjs.com/package/@mikro-orm/migrations). Newest observed stable family; exact consumer qualification pending. |
+| MikroORM, stable (selected 2026-12-06) | core, postgresql and migrations 7.2.13; CLI only if needed | [Release](https://github.com/mikro-orm/mikro-orm/releases/tag/v7.2.13), [core](https://www.npmjs.com/package/@mikro-orm/core), [postgresql](https://www.npmjs.com/package/@mikro-orm/postgresql), [migrations](https://www.npmjs.com/package/@mikro-orm/migrations). Newest observed stable family; the bounded Orchestrator core/PostgreSQL qualification includes the declaration-only patch and limitations recorded below. |
 | Embedded PostgreSQL wrapper, provisional beta | embedded-postgres 19.0.0-beta.20; 18.7.0-beta.19 for 18.x | [npm](https://www.npmjs.com/package/embedded-postgres?activeTab=versions). Actual engine/platform payload, offline lifecycle and restore qualification required; not released product pins. |
 | Dapr stable | 1.19.2 | [Release](https://github.com/dapr/dapr/releases/tag/v1.19.2). Actual private invocation boundary and topology qualification required. |
 | NATS server stable | 2.15.3 | [Release](https://github.com/nats-io/nats-server/releases/tag/v2.15.3). JetStream durability and local lifecycle qualification required. |
@@ -48,13 +48,35 @@ application persistence and feature-by-feature replacement of existing
 ordinary direct-driver repositories. Drizzle is historical evidence, not a
 second selectable default. See the [ORM-first rule](backend-stack.md#orm-first-persistence-and-direct-driver-exceptions).
 
-Use the newest eligible stable published family at adoption time; 7.2.13 is
-the latest stable release observed on 2026-12-06 (published 2026-11-27).
+Use the newest eligible stable published family at adoption time; 7.2.13 remains
+the latest stable release observed on 2026-12-11 (published 2026-11-27).
 Use exact matching core, PostgreSQL driver, migrations and CLI versions
 where applicable, checking published peer metadata, frozen install and
 registry integrity. Never use a floating tag or automatically select dev/RC.
-No consumer runtime qualification is claimed yet. The existing first
-consumer task is [Orchestrator #161](https://github.com/agent-teams-ai/agent-teams-orchestrator/issues/161).
+
+The first bounded Sandbox Manifest replacement merged through
+[Orchestrator #164](https://github.com/agent-teams-ai/agent-teams-orchestrator/pull/164)
+on 2026-12-08 at
+[`b9c93216201cb7dc6a826281d360cb9469517601`](https://github.com/agent-teams-ai/agent-teams-orchestrator/commit/b9c93216201cb7dc6a826281d360cb9469517601).
+Its [exact catalog](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/b9c93216201cb7dc6a826281d360cb9469517601/pnpm-workspace.yaml)
+pins core/PostgreSQL 7.2.13 with a
+[declaration-only CleanTypeConfig patch](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/b9c93216201cb7dc6a826281d360cb9469517601/patches/@mikro-orm__core@7.2.13.patch).
+That patch is part of the qualified strict TypeScript 7.0.2 tuple; it changes
+no runtime or SQL behavior and does not qualify the unpatched declarations.
+
+The resulting-main [Architecture run 48135291661](https://github.com/agent-teams-ai/agent-teams-orchestrator/actions/runs/48135291661)
+passed all five selected jobs, including the complete Node 24/26 checks and
+real PostgreSQL 16.16 tests. The native Manifest suite exercised immutable
+writes, transaction-local RLS and connection reuse, exact timestamps, atomic
+outbox, rollback, lost-commit-response reconciliation, restart and checked-out
+backend termination. Ordinary reads and writes now use the MikroORM adapter;
+the immutable owner-role DDL migration retains its narrow direct-pg exception.
+
+This evidence covers the existing Manifest adapter and installed consumer,
+not migrations/CLI packages, arbitrary features, other consumers, PgBouncer
+or every deployment profile. The query-formatting/logging limitation below
+still applies. [Orchestrator #161](https://github.com/agent-teams-ai/agent-teams-orchestrator/issues/161)
+remains the owning adoption task; its earlier raw-pg baseline is historical.
 
 Check strict TypeScript 7.0.2 with library checks enabled, Node 24/26,
 actual PostgreSQL, explicit entity metadata without a second reflection
