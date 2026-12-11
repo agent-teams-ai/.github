@@ -56,7 +56,7 @@ user of an AI tool. Repository access, required reviews and CI still apply.
 - State compatibility, migration, security, and rollback impact when applicable.
 - Do not mix generated churn or unrelated refactors into the change.
 - Resolve review conversations before merge.
-- Do not request or assign reviewers without the user's explicit instruction; perform and document full agent self-review, fix actionable findings, and preserve all independent-approval and branch-protection requirements under the [organization review assignment policy](GOVERNANCE.md#pull-request-review-assignment).
+- Do not request or assign reviewers without the user's explicit instruction; perform and document full agent self-review, fix actionable findings, and apply the [organization review assignment policy](GOVERNANCE.md#pull-request-review-assignment), including its verified existing owner route. Required technical review, checks and branch-protection settings remain in force.
 
 For an executable-specification change, identify the repository-owned schema or
 contract and its version, positive and negative fixtures, and the exact command
@@ -67,3 +67,7 @@ or enable a foundation capability, without a real repository-owned model and a
 gate that imports or executes it.
 
 Repository-specific instructions override this baseline where they are stricter.
+For older copied maintainer-review wording, first apply the
+[current owner identity and delivery clarification](GOVERNANCE.md#maintainer-identity-resolution)
+before inferring that a different person is required. This does not waive
+independently required technical review or qualification.

@@ -1052,6 +1052,14 @@ and post-merge CI; do not silently rewrite history after a discrepancy.
 The owner-only guard also inspects the complete head-bound source commit list;
 an owner-opened PR containing another contributor's commit cannot use this flow.
 
+Before declaring a maintainer approval blocker, apply the
+[current maintainer identity and owner clarification](../GOVERNANCE.md#maintainer-identity-resolution).
+`main-maintainer` names the owner's role, not an additional person. Resolve older
+copied agent-review wording through that authority, and verify the active account
+and live rules before selecting the existing owner merge route. Preserve required
+technical review, exact-head checks, release prerequisites and actual access controls;
+never represent an owner merge as an independent GitHub approval.
+
 Keep the canonical Actions PR creation/approval permission explicitly false at
 the organization default and current repositories. Disabling creation may leave
 a generated Changesets branch without a staging PR; the owner inspects it and
