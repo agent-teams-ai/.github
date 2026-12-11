@@ -1,0 +1,195 @@
+# Maintained TypeScript repository starter
+
+This guide owns the maintenance and adoption route for the intended
+`agent-teams-ai/typescript-foundation-template` repository. The starter is a
+maintained consumer of shared engineering tools and a reusable Library-profile
+example. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
+continues to serve repositories with other languages or a different foundation.
+
+**Preparation status, 2026-12-11:** the TypeScript starter is being prepared.
+Remote repository publication, the GitHub template setting, final qualification
+against published packages, and hosted enforcement remain pending. Prepared
+files and local source qualification do not establish those results. After
+publication, read the starter's current owner records and exact source/run
+evidence before selecting it; this dated observation is not a live status feed.
+
+## Start with the owning records
+
+Read the [repository bootstrap](../repository-admission.md#new-repository-bootstrap),
+[engineering standard](../engineering-quality-standard.md),
+[tool catalog](../development-tools.md) and
+[technology selection route](../technology-stack.md#how-agents-choose-a-version).
+The template applies those rules to a concrete TypeScript consumer; it does not
+replace repository admission or the immutable Feature Module Standard (FMS).
+
+The starter's maintained reading order is `AGENTS.md`, `README.md`,
+`BOOTSTRAP.md`, `docs/README.md`, then the owner document and current plan linked
+there. Its initial owner document is `docs/owners/starter.md`; its current
+delivery plan is `IMPLEMENTATION_PLAN.md`. The bootstrap record owns local
+applicability and adaptation instructions. The plan owns remaining work and
+blockers. Qualification links identify executed results. Follow the
+[documentation model](../architecture/documentation-model-and-agent-context.md)
+instead of creating another status ledger in this guide.
+
+The prepared example uses the
+[Universal SDK Library profile](../universal-sdk-standard.md): an independently
+usable contract package, portable feature behavior, replaceable storage adapters
+and an optional Get Modular (GM) composition adapter. Application ports express
+semantic operations; infrastructure and module-framework types stay at their
+actual adapters. The Host selects the implementation and owns resource lifetime.
+The example's static trusted Node profile does not promise browser, Desktop,
+untrusted extension, production database or live replacement qualification.
+
+## Ownership and update obligations
+
+The organization repository owns canonical policy and this navigation. Shared
+component owners own their released contracts, tooling and qualification. The
+template maintainer owns its coherent installed graph, examples, documentation,
+CI and readiness claims. A project created from the template owns its own
+adoption, product architecture and subsequent changes.
+
+A change to an adopted shared component or an applicable rule must include a
+template impact review in that producer's existing delivery record. Link the
+bounded template adoption change when work is required, or record a concrete
+no-impact reason. The template maintainer keeps the affected work visible in
+its existing plan until qualification is complete. This obligation follows the
+[existing synchronization route](../technology-stack.md#repository-synchronization);
+it does not assign unrelated consumer migrations.
+
+| Change owner or input | Review trigger | Template work and evidence |
+| --- | --- | --- |
+| [Engineering Foundation](https://github.com/agent-teams-ai/engineering-foundation) | Capability/configuration contracts, source or coverage semantics, scaffold recipes, recovery behavior, package exports or consumer adoption guidance | Update applicable configuration and real source selection; exercise the affected public CLI, rejecting controls and scaffold Plan/Apply/recovery behavior. Keep Foundation development-only. Report reusable defects to Foundation instead of copying a local engine. |
+| [FMS](../architecture/feature-module-standard/README.md) and its Foundation tooling | A published immutable standard successor, checker change, visibility or composition rule | Distinguish a tooling upgrade from adoption of a standard version. Review the local profile, exact standard digest, real feature/source roles, private-child and republication refusals. Never rewrite a published standard or silently adopt its successor. |
+| [Stack Toolchain](../development-tools.md#stack-toolchain) | Compiler, lint, format, build, native payload, engine or peer changes | Update the exact compatible graph and native lock; verify strict source/test coverage and the effective embedded compiler closure. Run the actual selected tools and supported runtime profiles. |
+| [Docs Protocol and authoring tools](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/open-source-docs-protocol.md) | Profile/schema, authoring assets, CLI, producer contract or trusted caller changes | Reconcile the consumer-owned profile and agent route through the owning authoring procedure; run the complete documentation gate. Preserve the applicable central authorization and immutable caller rules. An ordinary package update cannot change trusted authority. |
+| [Get Modular](https://github.com/agent-teams-ai/get-modular#packages) | Public contracts, descriptors, assembly, resources, conformance or compatible peers | Qualify the optional adapter and actual Host through public installed exports, invalid wiring and owned/borrowed lifetime behavior. Retain independent contract-only and non-GM feature consumption. |
+| [node-or-bun](../development-tools.md#node-or-bun-process-execution) | Executor/adapter contract, supported runtime, capture, cancellation or cleanup semantics | Select the runtime adapter explicitly and qualify the template's actual finite commands and applicable failure cases. Reuse the shared mechanism; develop reusable gaps at its owner. |
+| [Central CI and repository policy](../ci-cd-practices.md) | Reusable workflow implementation, canonical caller, action/runtime pins, security or required-check changes | Update only through the existing reviewed delivery route; verify exact callers and real native jobs. Read back remote enforcement separately from checked-in configuration. |
+| [Engineering standards and agent guidance](../engineering-quality-standard.md) | Applicable engineering, SDK, documentation, source-language or live-update guidance | Update local navigation, the affected example/profile and meaningful qualification. Preserve accepted owner decisions and route incompatible requirements to their existing owners. |
+
+Producers link to this guide and the template's maintained bootstrap route from
+their existing consumer/release guidance when the template is affected. Keep
+current guidance links on the owning default branch; use immutable revisions for
+executed evidence. Repair known incoming links when moving an owning document.
+
+## Select a published baseline and prove its installed graph
+
+At each baseline refresh, discover the newest published eligible releases from
+the actual owners and registry, review compatibility, and select one exact
+coherent set. Apply the existing stable-channel and failure-recording rules in
+the [technology catalog](../technology-stack.md). A catalog observation is not a
+version ceiling, and a moving `latest` tag is not a reproducible dependency pin.
+
+The template's manifests, package-manager catalog if used, native lockfile,
+runtime pins and immutable CI caller/action refs own its actual versions. Do
+not copy their values into another maintained version matrix. Update coupled
+packages and their peer requirements together. Regenerate the lock with the
+selected package manager; do not edit resolved dependency or integrity fields
+by hand.
+
+Qualification must use a clean checkout and the selected native package-manager
+route, with a frozen install for the committed graph. Inspect the physical
+installed roots, public exports, compatible peers, native platform payloads and
+effective compiler dependencies. A current root TypeScript version does not
+upgrade a tool's private parser or embedded compiler. A workspace alias, borrowed
+`node_modules`, partial install or source-only pass cannot stand in for this
+installed-graph evidence. Follow the selected
+[Node compatibility profiles](../node-runtime-compatibility.md) and claim only
+runtime/OS combinations that actually ran.
+
+An immutable reviewed source candidate may be built and packed for isolated
+qualification under the existing
+[artifact discovery route](../repository-admission.md#discover-artifacts-and-record-readiness).
+Record its source, archive and dependency identities as a candidate. The
+published starter baseline must adopt the actual released correction and repeat
+the public frozen-install and affected consumer checks. Preserve earlier failed
+transactions, source receipts and failure evidence with their original inputs;
+use the owning recovery route before changing an interrupted transaction's
+version or authority.
+
+## Prove the reusable example and a renamed project
+
+The starter's own declared commands and native CI are the executable authority.
+Keep changed/fast checks as editing feedback and the complete delivery gate as
+the final check. Preserve applicable strict TypeScript, source boundaries, full
+FMS, quality coverage, suppression, dependency, documentation and SDK checks.
+Do not replace them with a configuration probe or a template-specific checker.
+
+The [SDK standard](../universal-sdk-standard.md) requires evidence from the
+artifact a consumer receives. Pack the example packages and install them into
+independent temporary consumers outside the workspace. Prove the three initial
+claims through public package roots:
+
+1. The contract package is usable without the feature implementation, GM or
+   Foundation runtime dependencies.
+2. The ordinary feature is usable without GM or Node-specific infrastructure
+   entering its portable entrypoint. The same semantic port governs the
+   selected adapters and meaningful refusal behavior.
+3. The optional GM adapter composes the feature in a real Host with explicit
+   compatible peers, borrowed inputs and resource ownership. Its success does
+   not substitute for the independent consumers above.
+
+The copy/rename check must create a disposable project with a different
+repository identity, package scope and source location. Adapt its package
+names, workspace imports, project/owner identifiers, Foundation and Docs
+profiles, source catalog and relevant workflow metadata together. Regenerate
+its native lock, then run its full checks and packed consumers. Verify that it
+resolves its own packages and configuration without original checkout paths,
+workspace fallback, inherited credentials or stale example identifiers in active
+configuration.
+
+Saved scaffold Plans, transaction journals, authorizations and receipts describe
+their original repository and inputs. Preserve historical provenance where
+useful, but do not replay them or rename their identities as new execution
+evidence. A new project initializes its own applicable authority and completes
+[registration](../repository-registration.md), Docs applicability, commit identity
+and required-check setup through the existing
+[bootstrap](../repository-admission.md#new-repository-bootstrap).
+
+Bind the result to the exact source commit, packed artifact identity, installed
+graph, command and runtime/OS. Retain a clear record of pending, failed or
+unsupported work. Queued, cancelled, skipped or missing checks do not establish
+qualification. Read back the remote repository and template setting before
+advertising the GitHub template action as available.
+
+## Deliver and maintain one coherent update
+
+1. Identify the changed producer contract and affected starter behavior. Reuse
+   its current release evidence and the template's existing applicability record.
+2. Prepare the bounded adoption change in the template: exact dependencies and
+   lock, affected configuration/example, agent instructions and owner guidance.
+   Fix reusable mechanism defects at the shared owner within assigned scope.
+3. Run the relevant rejecting cases and all required delivery gates, including
+   the clean installed graph, packed consumers and copy/rename proof. Preserve
+   required native CI and current head/source binding.
+4. Review the result under the repository's existing governance. Link the exact
+   completed template result from the producer delivery record. A pending
+   release, authority transition or target qualification stays a named blocker
+   with its actual owner and next gate.
+5. Update the starter's current readiness and adaptation guidance, retaining
+   historical evidence. Projects copied earlier review and adopt the change in
+   their own repositories; template maintenance does not rewrite them.
+
+Use the [shared Renovate preset](../../renovate-config.json) where adopted and
+the existing [security-update owner](../../GOVERNANCE.md). Respect reserved
+Foundation/managed Docs update paths; a configured preset does not mean those
+updates run automatically. This guide introduces no additional version catalog,
+checker, update service, review bot or automatic approval mechanism.
+
+## Keep readiness claims separate
+
+Source/API compatibility says that the selected code and contracts fit together.
+Native installed-consumer qualification proves only the behavior, artifact and
+target that were exercised. Remote publication and required-check enforcement
+need their own observed repository state. None of those establishes a consuming
+product's business, authorization, durability, deployment or compatibility gates.
+
+Select additional profiles when a real project requires them. PostgreSQL
+persistence follows the [MikroORM adapter policy](../backend-stack.md#orm-first-persistence-and-direct-driver-exceptions)
+with its own transaction, concurrency, isolation and recovery qualification.
+Sync, extension installation, live replacement and browser/Desktop execution
+follow their [existing mechanism and product owners](../architecture/ecosystem-vision.md#ecosystem-ownership-map).
+The starter's applicability record keeps those requirements visible without
+installing unused runtimes or creating parallel state, lifecycle or update
+owners. Full preparation and honest pending states precede the corresponding
+product implementation and claims.

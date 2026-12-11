@@ -7,8 +7,22 @@ created repository, then complete the full
 
 This is not a separate GitHub repository with the **Use this template** feature
 enabled. It is a versioned scaffold inside the organization policy repository.
-A dedicated one-click template repository can be created later from this seed
-without changing its contents.
+
+## Maintained TypeScript consumer
+
+For Node/TypeScript projects, use the
+[maintained TypeScript starter guide](../../docs/development/maintained-typescript-starter.md)
+to inspect the intended `agent-teams-ai/typescript-foundation-template` consumer,
+its actual readiness and its adaptation/maintenance route. Its initial
+publication and full qualification are pending; the guide does not claim that
+the remote template action is already available.
+
+The language-neutral seed stays applicable to other stacks. The TypeScript
+consumer owns concrete package/toolchain configuration, a meaningful modular
+example and installed-consumer/copy qualification. Both routes still require
+the new project's own bootstrap and product gates. Shared component changes
+follow the guide's template impact review; versions remain in the owning
+manifests and lockfiles.
 
 ## Copy and adapt
 
