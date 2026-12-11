@@ -263,7 +263,17 @@ void test("source release installs only the exact reviewed Docs pair and retains
   assertQualifiedSourceReleaseInstallation(fixture(false), sourceSHA);
   assert.throws(() => assertQualifiedSourceInstallation(input, sourceSHA), /unadmitted path/u);
   assert.deepEqual(
-    input.files.map((raw) => (raw as { filename: string }).filename).toSorted(),
+    input.files
+      .map((raw) => {
+        assert.ok(
+          raw !== null &&
+            typeof raw === "object" &&
+            "filename" in raw &&
+            typeof raw.filename === "string",
+        );
+        return raw.filename;
+      })
+      .toSorted(),
     [
       CALLER_PATH,
       "scripts/docs-portable-consumer.ts",
