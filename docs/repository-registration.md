@@ -8,9 +8,10 @@ repository API response must not be presented as a new complete census.
 
 The [registration supplement](../governance/repository-registration-supplements.json)
 is the single authority for individually observed **pending** registrations that
-have not yet entered the complete historical authorities. Its
+have not yet entered the complete historical authorities, and the full-FMS
+obligations retained when those registrations enter the complete inventory. Its
 [strict schema](../governance/repository-registration-supplements.schema.json)
-permits only active, organization-owned original repositories, an explicit owner,
+permits pending registrations only for active, organization-owned original repositories, an explicit owner,
 dated repository metadata, immutable source observations, mandatory full FMS and
 unqualified/pending axes. It has no positive qualification or exemption mode.
 
@@ -71,7 +72,7 @@ results are not the reconstructed candidate's evidence.
 
 Full FMS adoption applies to all Payments production modules, including the SDK,
 provider integration, PostgreSQL custody and optional Get Modular integration.
-The live inventory audit selects this validated registration by repository ID
+The live inventory audit selects this validated pending or retained requirement by repository ID
 even if Payments removes both its admission caller and package opt-in marker.
 The repository owns its profile, semantic architecture decision and positive
 and negative conformance gates. A passing configuration check alone is
@@ -166,7 +167,19 @@ The typed registration owner reads the actual immutable beforeimages, validates
 both proposed and base views through the existing inventory, ledger, Docs and
 registration validators, and checks the transition. Every removed pending
 identity must enter the new inventory with the same ID, name and creation date.
-Its exact pending Docs classification moves with it. Existing Docs rows and
+Its exact pending Docs classification moves with it. The supplement retains only
+its repository identity, owner, original immutable source observation and full-FMS
+requirement in `retained_requirements`. Existing retained entries remain exact;
+only the projection of moved pending registrations may be appended. A pending
+refresh cannot add, edit or remove retained requirements. These entries are
+historical obligations, not current inventory metadata or positive conformance:
+their original draft/pending qualification values stay unchanged. A later
+legitimate deletion keeps the requirement bound to its exact Docs tombstone.
+
+The live bootstrap audit selects the union of pending and retained repository
+IDs even if consumer callers and opt-in markers disappear. Inventory and Docs
+projections and counts ignore retained requirements, so handoff cannot count an
+identity twice or enroll unrelated census discoveries into full FMS. Existing Docs rows and
 protocol/admission settings stay unchanged except the actual census coordinates,
 counts and the deletion retirement below. Remaining pending observations cannot
 be rewritten during handoff.

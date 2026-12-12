@@ -595,6 +595,28 @@ function fixture() {
   };
 }
 
+function qualificationV2Fixture() {
+  const input = fixture();
+  const path = "architecture/foundation/docs-consumer-integration.json";
+  const profileValue = JSON.parse(input.files[path]);
+  profileValue.schemaVersion = 2;
+  profileValue.qualification = {
+    contractPath: "architecture/foundation/docs-protocol-qualification.json",
+    gateCommand: "pnpm docs:protocol:check",
+  };
+  input.files[path] = `${JSON.stringify(profileValue)}\n`;
+  input.files["architecture/foundation/docs-protocol-qualification.json"] = `${JSON.stringify({
+    schemaVersion: 2,
+    scenarios: [{ id: "adr", type: "adr", intent: {}, expected: {} }],
+  })}\n`;
+  input.tree.push({
+    path: "architecture/foundation/docs-protocol-qualification.json",
+    type: "blob",
+    mode: "100644",
+  });
+  return input;
+}
+
 function cohortV2Fixture() {
   const input = fixture();
   const record = input.registry.cohorts.at(-1);
@@ -2631,26 +2653,34 @@ test("rejects devEngines packageManager as a competing pnpm identity authority",
 });
 
 test("authorizes the v2 qualification wrapper without weakening exact Cohort projection", () => {
-  const input = fixture();
-  const path = "architecture/foundation/docs-consumer-integration.json";
-  const profileValue = JSON.parse(input.files[path]);
-  profileValue.schemaVersion = 2;
-  profileValue.qualification = {
-    contractPath: "architecture/foundation/docs-protocol-qualification.json",
-    gateCommand: "pnpm docs:protocol:check",
-  };
-  input.files[path] = `${JSON.stringify(profileValue)}\n`;
-  input.files["architecture/foundation/docs-protocol-qualification.json"] = `${JSON.stringify({
-    schemaVersion: 2,
-    scenarios: [{ id: "adr", type: "adr", intent: {}, expected: {} }],
-  })}\n`;
-  input.tree.push({
-    path: "architecture/foundation/docs-protocol-qualification.json",
-    type: "blob",
-    mode: "100644",
-  });
-  assert.doesNotThrow(() => authorizeConsumerGate(input));
+  assert.doesNotThrow(() => authorizeConsumerGate(qualificationV2Fixture()));
 });
+
+for (const [version, createFixture] of [
+  [2, qualificationV2Fixture],
+  [3, cohortV2Fixture],
+]) {
+  test(`rejects generation3 adopted coordinates on managed profile ${version}`, () => {
+    const input = createFixture();
+    assert.doesNotThrow(() => authorizeConsumerGate(input));
+    const row = input.policy.repositories[0];
+    row.classification_evidence = {
+      decision: "adopted",
+      observed_revision: input.callerSha,
+      evidence_paths: [
+        row.profile_path,
+        row.caller_workflow_path,
+        "architecture/foundation/docs-protocol-qualification.json",
+      ],
+      rationale: "A generation3 declaration cannot replace a legacy managed profile.",
+      v2_qualification_coordinates: { ...GENERATION3_COORDINATES },
+    };
+    assert.throws(
+      () => authorizeConsumerGate(input),
+      /Generation3 adopted consumer policy requires managed integration profile4/u,
+    );
+  });
+}
 
 test("isolated install bypasses release age only for the exact authorized package pair", () => {
   const source = trustedInstallWorkspaceConfig([
@@ -3729,6 +3759,37 @@ async function strictCallerFixture() {
   input.registrySchema = registrySchema;
   return input;
 }
+
+test("authorizes truthful generation3 adopted classification with the owned schema", async () => {
+  const input = await strictCallerFixture();
+  const row = input.policy.repositories[0];
+  row.classification_evidence = {
+    decision: "adopted",
+    observed_revision: input.callerSha,
+    evidence_paths: [row.profile_path, row.caller_workflow_path, row.qualification_evidence_path],
+    rationale: "Synthetic first adoption using the actual generation3 contract.",
+    v2_qualification_coordinates: { ...GENERATION3_COORDINATES },
+  };
+  const authorization = authorizeConsumerGate(input);
+  assert.equal(authorization.qualificationProfile, "cohort-v3");
+  assert.equal(authorization.qualificationAuthority.qualificationReceipt.schemaVersion, 1);
+});
+
+test("retains historical legacy adopted coordinates while authorizing a generation3 profile", async () => {
+  const input = await strictCallerFixture();
+  const policySource = JSON.parse(
+    await readFile(new URL("../governance/docs-protocol-policy-v2.json", import.meta.url), "utf8"),
+  );
+  const historical = policySource.repositories.find(
+    ({ repository }) => repository === "agent-teams-ai/agent-teams-token",
+  ).classification_evidence;
+  input.policy.repositories[0].classification_evidence = clone(historical);
+  assert.notEqual(historical.observed_revision, input.callerSha);
+  assert.equal(historical.v2_qualification_coordinates.receipt_schema_version, 2);
+  const authorization = authorizeConsumerGate(input);
+  assert.equal(authorization.qualificationProfile, "cohort-v3");
+  assert.equal(authorization.qualificationAuthority.qualificationReceipt.schemaVersion, 1);
+});
 
 function withUnrelatedFutureRollout(input) {
   input.policy.repositories.push({

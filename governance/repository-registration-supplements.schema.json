@@ -43,6 +43,40 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "retained_requirements": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "repository_id",
+          "owner_reference",
+          "source_change",
+          "feature_module_standard"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "pattern": "^agent-teams-ai/[A-Za-z0-9_.-]+$"
+          },
+          "repository_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "owner_reference": {
+            "$ref": "#/properties/repositories/items/properties/owner_reference"
+          },
+          "source_change": {
+            "$ref": "#/properties/repositories/items/properties/source_change"
+          },
+          "feature_module_standard": {
+            "$ref": "#/properties/repositories/items/properties/feature_module_standard"
+          }
+        }
+      }
+    },
     "repositories": {
       "type": "array",
       "minItems": 0,
@@ -121,10 +155,7 @@
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": [
-                    "path",
-                    "git_blob_sha"
-                  ],
+                  "required": ["path", "git_blob_sha"],
                   "properties": {
                     "path": {
                       "type": "string",

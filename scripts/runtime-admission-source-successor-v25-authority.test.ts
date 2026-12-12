@@ -205,17 +205,24 @@ const installer = {
   baseSHA: "e".repeat(40),
   headRef: "fix/ci-delivery",
 };
-const installedPath = "docs/repository-admission.md";
-const installedRevision = "74e90272262a35db1504333e5b1f24092a4d0157";
-const handoffPaths = [
-  "docs/repository-admission.md",
+const installedPath = "docs/repository-registration.md";
+const installedRevision = "5c885d4d4c17a6d2155844a5cbdf22a75fa7a2a3";
+const correctionPaths = [
   "docs/repository-registration.md",
-  "scripts/governance-policy.mjs",
+  "governance/docs-protocol-policy-v2.schema.json",
+  "governance/repository-registration-supplements.schema.json",
+  "scripts/docs-admission-change.test.mjs",
+  "scripts/docs-admission-recovery.test.mjs",
+  "scripts/docs-portable-consumer.test.ts",
+  "scripts/docs-portable-consumer.ts",
   "scripts/governance-policy.test.mjs",
   "scripts/observe-org-repository-inventory.mjs",
-  "scripts/observe-org-repository-inventory.test.mjs",
+  "scripts/repository-bootstrap-observation.test.ts",
   "scripts/repository-registration.test.ts",
   "scripts/repository-registration.ts",
+  "scripts/verify-docs-cohort-evidence.mjs",
+  "scripts/verify-docs-consumer-gate.mjs",
+  "scripts/verify-docs-consumer-gate.test.mjs",
 ];
 
 function fixture() {
@@ -223,13 +230,13 @@ function fixture() {
   const caller = callerWorkflowBytes(sourceSHA);
   // This remains a synthetic provider witness, with independently checked real
   // product images. It is not a defining push or a source qualification receipt.
-  const installedImages = handoffPaths.map((path) =>
+  const installedImages = correctionPaths.map((path) =>
     leaf(path, readFileSync(new URL("../" + path, import.meta.url))),
   );
   const source = verified(
     rawTree([
       ...[...actualTree("HEAD").entries.values()].filter(
-        (entry) => !handoffPaths.includes(entry.path),
+        (entry) => !correctionPaths.includes(entry.path),
       ),
       ...installedImages,
     ]),
@@ -243,7 +250,7 @@ function fixture() {
       merged: false,
       draft: false,
       commits: 1,
-      changed_files: handoffPaths.length + 1,
+      changed_files: correctionPaths.length + 1,
       updated_at: "2026-12-10T00:00:00Z",
       user: actor,
       base: { sha: installer.baseSHA, ref: "main", repo: repository },
@@ -256,7 +263,7 @@ function fixture() {
     head: verified(
       rawTree([
         ...[...base.entries.values()].filter(
-          (entry) => entry.path !== CALLER_PATH && !handoffPaths.includes(entry.path),
+          (entry) => entry.path !== CALLER_PATH && !correctionPaths.includes(entry.path),
         ),
         leaf(CALLER_PATH, caller),
         ...installedImages,

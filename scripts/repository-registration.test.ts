@@ -17,6 +17,7 @@ import {
   parseRepositoryRegistrationJson,
   projectCurrentRepositoryInventory,
   projectRepositoryRegistrations,
+  requiredRepositoryBootstrapIds,
   validateRepositoryRegistrationTransition,
   verifyRepositoryRegistrationExecution,
 } from "./repository-registration.ts";
@@ -595,6 +596,13 @@ function handoffFixture(): {
       complete_inventory_snapshot_revision: proposedInventory.snapshot_revision,
       docs_policy_snapshot_revision: proposedDocs.snapshot_revision,
       repositories: [],
+      retained_requirements: before.repositories.map((record) => ({
+        repository: record.inventory.repository,
+        repository_id: record.inventory.id,
+        owner_reference: record.owner_reference,
+        source_change: structuredClone(record.source_change),
+        feature_module_standard: structuredClone(record.feature_module_standard),
+      })),
     },
     context: {
       base: structuredClone(registrationContext),
@@ -628,7 +636,170 @@ void test("complete handoff moves all four exact pending classifications and ret
   });
   assert.equal(after.registration_revision, "2026-12-12.1");
   assert.equal(context.proposed.ledger.snapshot_date, "2026-08-17");
+  assert.deepEqual(requiredRepositoryBootstrapIds(after), requiredRepositoryBootstrapIds(before));
+  assert.equal(after.retained_requirements?.length, 4);
+  const projection = projectRepositoryRegistrations(
+    context.proposed.inventory,
+    context.proposed.docsProtocol,
+    after,
+  );
+  assert.deepEqual(projection.inventoryRecords, context.proposed.inventory.repositories);
+  assert.deepEqual(projection.docsRecords, context.proposed.docsProtocol.repositories);
   assert.deepEqual({ before, after, context }, originals);
+});
+
+void test("handoff cannot erase, invent or rewrite retained full-FMS requirements", () => {
+  const mutations: ((scope: RegistrationScope) => void)[] = [
+    (scope) => {
+      delete scope.retained_requirements;
+    },
+    (scope) => {
+      scope.retained_requirements = [];
+    },
+    (scope) => {
+      scope.retained_requirements?.pop();
+    },
+    (scope) => {
+      const retained = scope.retained_requirements?.[0];
+      assert.ok(retained);
+      scope.retained_requirements?.push({ ...retained, repository_id: 2000000099 });
+    },
+    (scope) => {
+      const retained = scope.retained_requirements?.[0];
+      assert.ok(retained);
+      retained.source_change.observed_head = "a".repeat(40);
+    },
+    (scope) => {
+      const retained = scope.retained_requirements?.[0];
+      assert.ok(retained);
+      retained.owner_reference = "https://github.com/another-owner";
+    },
+  ];
+  for (const mutate of mutations) {
+    const { before, after, context } = handoffFixture();
+    mutate(after);
+    assert.throws(
+      () => validateRepositoryRegistrationTransition(before, after, context),
+      /preserve retained registration requirements/u,
+    );
+  }
+});
+
+void test("retained requirements stay exact across pending refreshes and later census handoffs", () => {
+  const { after: before, context: initial } = handoffFixture();
+  const sameBasis: RegistrationTransitionContext = {
+    base: initial.proposed,
+    proposed: initial.proposed,
+    changedFiles: ["governance/repository-registration-supplements.json"],
+  };
+  assert.deepEqual(
+    validateRepositoryRegistrationTransition(before, structuredClone(before), sameBasis),
+    {
+      mode: "pending-registration",
+      moved: 0,
+    },
+  );
+  const removed = structuredClone(before);
+  removed.retained_requirements?.pop();
+  assert.throws(
+    () => validateRepositoryRegistrationTransition(before, removed, sameBasis),
+    /preserve retained registration requirements/u,
+  );
+  const proposed = structuredClone(initial.proposed);
+  proposed.inventory.snapshot_revision = "2026-12-12.3";
+  proposed.docsProtocol.snapshot_revision = "2026-12-12.3";
+  proposed.docsProtocol.inventory_snapshot_revision = proposed.inventory.snapshot_revision;
+  const after = {
+    ...structuredClone(before),
+    complete_inventory_snapshot_revision: proposed.inventory.snapshot_revision,
+    docs_policy_snapshot_revision: proposed.docsProtocol.snapshot_revision,
+  };
+  const context = { ...initial, base: initial.proposed, proposed };
+  validateRepositoryRegistrationSupplements(after, registrationSchema, {
+    ...proposed,
+    inventorySchema,
+    docsProtocolSchema,
+  });
+  assert.deepEqual(validateRepositoryRegistrationTransition(before, after, context), {
+    mode: "registration-handoff",
+    moved: 0,
+  });
+  assert.equal(after.retained_requirements?.length, 4);
+  after.retained_requirements?.pop();
+  assert.throws(
+    () => validateRepositoryRegistrationTransition(before, after, context),
+    /preserve retained registration requirements/u,
+  );
+});
+
+void test("retained requirements reject identity/source spoofing and positive qualification", () => {
+  const mutations: ((scope: RegistrationScope) => void)[] = [
+    (scope) => {
+      const retained = scope.retained_requirements?.[0];
+      assert.ok(retained);
+      scope.retained_requirements?.push(structuredClone(retained));
+    },
+    (scope) => {
+      const retained = scope.retained_requirements?.[0];
+      assert.ok(retained);
+      retained.repository_id = 2000000099;
+    },
+    (scope) => {
+      const retained = scope.retained_requirements?.[0];
+      assert.ok(retained);
+      retained.source_change.repository = "agent-teams-ai/another";
+    },
+    (scope) => {
+      const retained = scope.retained_requirements?.[0];
+      assert.ok(retained);
+      retained.source_change.entries = retained.source_change.entries.filter(
+        (entry) => entry.path !== retained.feature_module_standard.profile_path,
+      );
+    },
+    (scope) => {
+      const retained = scope.retained_requirements?.[0];
+      assert.ok(retained);
+      retained.feature_module_standard.qualification_status = "qualified";
+    },
+    (scope) => {
+      scope.repositories.push(structuredClone(first(registrations)));
+    },
+  ];
+  for (const mutate of mutations) {
+    const { after, context } = handoffFixture();
+    mutate(after);
+    assert.throws(() =>
+      validateRepositoryRegistrationSupplements(after, registrationSchema, {
+        ...context.proposed,
+        inventorySchema,
+        docsProtocolSchema,
+      }),
+    );
+  }
+});
+
+void test("retained requirements preserve an exact deleted tombstone without inventing inventory rows", () => {
+  const { after, context } = handoffFixture();
+  const retired = after.retained_requirements?.[0];
+  assert.ok(retired);
+  context.proposed.inventory.repositories = context.proposed.inventory.repositories.filter(
+    (record) => record.id !== retired.repository_id,
+  );
+  const docs = context.proposed.docsProtocol.repositories.find(
+    (record) => record.repository_id === retired.repository_id,
+  );
+  assert.ok(docs);
+  docs.repository_lifecycle = "deleted";
+  const validate = () =>
+    validateRepositoryRegistrationSupplements(after, registrationSchema, {
+      ...context.proposed,
+      inventorySchema,
+      docsProtocolSchema,
+    });
+  validate();
+  assert.ok(requiredRepositoryBootstrapIds(after).has(retired.repository_id));
+  docs.repository_lifecycle = "active";
+  assert.throws(validate, /exact canonical inventory\/Docs identity/u);
 });
 
 void test("pending additions and genuine forward refreshes stay separate from census handoff", () => {

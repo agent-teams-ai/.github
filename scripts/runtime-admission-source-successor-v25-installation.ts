@@ -173,7 +173,9 @@ export function assertRegistrationWorkflowClosure(
   if (before !== after) {
     assert.equal(mode, "push", "Only a defining source push may install registration owners");
     assert.ok(
-      (before === "before" && after === "after") || (before === "after" && after === "handoff"),
+      (before === "before" && after === "after") ||
+        (before === "after" && after === "handoff") ||
+        (before === "handoff" && after === "admission"),
       "Registration execution cannot roll back or skip a reviewed phase",
     );
   }

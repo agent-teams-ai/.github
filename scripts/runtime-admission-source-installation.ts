@@ -122,6 +122,99 @@ const HANDOFF_EXECUTABLE_PATHS: readonly string[] = [
   "scripts/observe-org-repository-inventory.mjs",
   "scripts/repository-registration.ts",
 ];
+interface ReviewedImage {
+  readonly path: string;
+  readonly before: Readonly<{ sha: string; size: number }>;
+  readonly after: Readonly<{ sha: string; size: number }>;
+}
+// One closed correction of the installed census/admission owners. The fifteen
+// images bind the independently reviewed product freeze on the installed r12 base.
+const REVIEWED_ADMISSION_CORRECTION_IMAGES: readonly ReviewedImage[] = [
+  {
+    path: "docs/repository-registration.md",
+    before: { sha: "d949c3b9a419d83ab4ce8dbcfdd6601c98cd7cb4", size: 18023 },
+    after: { sha: "9def123acbadfe5e0204240ad98c1fe9bc0e505d", size: 19043 },
+  },
+  {
+    path: "governance/docs-protocol-policy-v2.schema.json",
+    before: { sha: "b5423e69812a42db5b509a04456fafc1cf04c18f", size: 20970 },
+    after: { sha: "d7765ff01d5c574347cb940cd3a529453072e38c", size: 21235 },
+  },
+  {
+    path: "governance/repository-registration-supplements.schema.json",
+    before: { sha: "17b4478ba00a92e35ba606c146c9262690e0d762", size: 7779 },
+    after: { sha: "e8eb0d90e1c10d67956138038a10d767965ef5d1", size: 8715 },
+  },
+  {
+    path: "scripts/docs-admission-change.test.mjs",
+    before: { sha: "21aed3b9578e2c8f7d64bd0f151bfc93a720b9cc", size: 120960 },
+    after: { sha: "9fde6bc566457143da65f8c24da02c5d30dd34c9", size: 121360 },
+  },
+  {
+    path: "scripts/docs-admission-recovery.test.mjs",
+    before: { sha: "67db20cd94d290c5e0f880acf4a7ac889710661c", size: 23758 },
+    after: { sha: "269d83e8c241985436428262b550e7226d25c689", size: 28538 },
+  },
+  {
+    path: "scripts/docs-portable-consumer.test.ts",
+    before: { sha: "cabc65dc915288d1be8fe119144160270ed8d56e", size: 29061 },
+    after: { sha: "21105b2ba36ba1bb699c1c1d7382a4a00d3a4a98", size: 30519 },
+  },
+  {
+    path: "scripts/docs-portable-consumer.ts",
+    before: { sha: "1db89d75c33e68d0f7dcdb2550121870524e9c4f", size: 45083 },
+    after: { sha: "8d64b3228949ac1349920be4bb6d50a6c80a5fe5", size: 46494 },
+  },
+  {
+    path: "scripts/governance-policy.test.mjs",
+    before: { sha: "de7a05f90641d01ea4dd201e26f83ae6b8ecb9c7", size: 64069 },
+    after: { sha: "d48fb22a3b6719f5e63cbf560de15a66749ce086", size: 67479 },
+  },
+  {
+    path: "scripts/observe-org-repository-inventory.mjs",
+    before: { sha: "c6cc8b572bc455c1695c82c2e0bae335d9a73e6f", size: 9048 },
+    after: { sha: "99b598c46b5ffbcccc1310a45609fbfed7039e17", size: 9055 },
+  },
+  {
+    path: "scripts/repository-bootstrap-observation.test.ts",
+    before: { sha: "37c88d9dfcca382c9ebdc878b55229f223449d1a", size: 13164 },
+    after: { sha: "1af2e4458e258b6cf99005cfe63ea76775109d67", size: 14243 },
+  },
+  {
+    path: "scripts/repository-registration.test.ts",
+    before: { sha: "ded823c3617fe8ab21e00805f454e231f2943296", size: 43142 },
+    after: { sha: "0649245ed0b74beecd80d1394efaf73c763db6e4", size: 49543 },
+  },
+  {
+    path: "scripts/repository-registration.ts",
+    before: { sha: "eb16dc30d59e6b25fa66611f9c3b769303f6ded7", size: 36975 },
+    after: { sha: "bacb55fa85ac0f4d21c2ebfd4af7719c660010b7", size: 40426 },
+  },
+  {
+    path: "scripts/verify-docs-cohort-evidence.mjs",
+    before: { sha: "35a38e0e0fee26de3339a764a5cfffd2d368305c", size: 82348 },
+    after: { sha: "73f30f99b67afd50e27a7bde7b575fa691ec3502", size: 82684 },
+  },
+  {
+    path: "scripts/verify-docs-consumer-gate.mjs",
+    before: { sha: "a3d9742e2e0bfb7c126c9227ecb6a214f4e5e30d", size: 100105 },
+    after: { sha: "39b68d1a9d643821a32083175c234f13db095445", size: 100692 },
+  },
+  {
+    path: "scripts/verify-docs-consumer-gate.test.mjs",
+    before: { sha: "cb1cf70e8276534f033beaeb6d6a31ad80d7d99b", size: 153744 },
+    after: { sha: "feb17a2e14ebe8a8be5d3674ef2caea7f8c4e5a7", size: 156384 },
+  },
+];
+const ADMISSION_EXECUTABLE_PATHS: readonly string[] = [
+  "governance/docs-protocol-policy-v2.schema.json",
+  "governance/repository-registration-supplements.schema.json",
+  "scripts/docs-portable-consumer.ts",
+  "scripts/observe-org-repository-inventory.mjs",
+  "scripts/repository-registration.ts",
+  "scripts/verify-docs-cohort-evidence.mjs",
+  "scripts/verify-docs-consumer-gate.mjs",
+];
 export interface QualifiedSourceInstallation {
   readonly source: CompleteTree;
   readonly base: CompleteTree;
@@ -151,13 +244,20 @@ const same = (left: GitEntry | undefined, right: GitEntry | undefined) =>
   left?.type === right?.type &&
   left?.size === right?.size;
 
-/** The immutable successor qualifies the complete handoff and retained r11 inputs. */
+/** The immutable successor qualifies the complete correction and retained inputs. */
 export function assertRegistrationSourceImages(source: CompleteTree): void {
   complete(source);
+  assert.equal(
+    REVIEWED_ADMISSION_CORRECTION_IMAGES.length,
+    15,
+    "Admission correction requires its complete reviewed product freeze",
+  );
   const images = new Map(
-    [...REVIEWED_REGISTRATION_IMAGES, ...REVIEWED_REGISTRATION_HANDOFF_IMAGES].map(
-      ({ path, after }) => [path, after],
-    ),
+    [
+      ...REVIEWED_REGISTRATION_IMAGES,
+      ...REVIEWED_REGISTRATION_HANDOFF_IMAGES,
+      ...REVIEWED_ADMISSION_CORRECTION_IMAGES,
+    ].map(({ path, after }) => [path, after]),
   );
   for (const [path, after] of images) {
     assert.deepEqual(
@@ -171,42 +271,52 @@ export function assertRegistrationSourceImages(source: CompleteTree): void {
 /** Installed execution remains coherent without freezing ordinary documentation. */
 export function assertRegistrationExecutableImages(
   tree: CompleteTree,
-): "before" | "after" | "handoff" {
+): "before" | "after" | "handoff" | "admission" {
   complete(tree);
   const workflow = REVIEWED_REGISTRATION_IMAGES[0];
   const registration = REVIEWED_REGISTRATION_HANDOFF_IMAGES[7];
+  const correction = REVIEWED_ADMISSION_CORRECTION_IMAGES.find(
+    ({ path }) => path === registration.path,
+  );
+  assert.ok(correction, "Admission correction lacks its reviewed registration owner");
   const phase =
     tree.entries.get(workflow.path)?.sha === workflow.before.sha
       ? "before"
-      : tree.entries.get(registration.path)?.sha === registration.after.sha
-        ? "handoff"
-        : "after";
+      : tree.entries.get(registration.path)?.sha === correction.after.sha
+        ? "admission"
+        : tree.entries.get(registration.path)?.sha === registration.after.sha
+          ? "handoff"
+          : "after";
+  const expected = new Map<string, Readonly<{ sha: string; size: number }>>();
   for (const image of REVIEWED_REGISTRATION_IMAGES) {
     if (REGISTRATION_EXECUTABLE_PATHS.includes(image.path)) {
-      const expected =
-        phase === "handoff" && image.path === registration.path
-          ? registration.after
-          : image[phase === "before" ? "before" : "after"];
-      assert.deepEqual(
-        tree.entries.get(image.path),
-        { path: image.path, mode: "100644", type: "blob", ...expected },
-        "Registration executable images must be one complete reviewed state: " + image.path,
-      );
+      expected.set(image.path, image[phase === "before" ? "before" : "after"]);
     }
   }
   for (const image of REVIEWED_REGISTRATION_HANDOFF_IMAGES) {
-    if (HANDOFF_EXECUTABLE_PATHS.includes(image.path) && image.path !== registration.path) {
-      assert.deepEqual(
-        tree.entries.get(image.path),
-        {
-          path: image.path,
-          mode: "100644",
-          type: "blob",
-          ...image[phase === "handoff" ? "after" : "before"],
-        },
-        "Registration executable images must be one complete reviewed state: " + image.path,
+    if (
+      HANDOFF_EXECUTABLE_PATHS.includes(image.path) &&
+      (image.path !== registration.path || phase === "handoff" || phase === "admission")
+    ) {
+      expected.set(
+        image.path,
+        image[phase === "handoff" || phase === "admission" ? "after" : "before"],
       );
     }
+  }
+  if (phase === "handoff" || phase === "admission") {
+    for (const image of REVIEWED_ADMISSION_CORRECTION_IMAGES) {
+      if (ADMISSION_EXECUTABLE_PATHS.includes(image.path)) {
+        expected.set(image.path, image[phase === "admission" ? "after" : "before"]);
+      }
+    }
+  }
+  for (const [path, image] of expected) {
+    assert.deepEqual(
+      tree.entries.get(path),
+      { path, mode: "100644", type: "blob", ...image },
+      "Registration executable images must be one complete reviewed state: " + path,
+    );
   }
   return phase;
 }
@@ -224,21 +334,21 @@ export function assertQualifiedSourceReleaseInstallation(
   input: QualifiedSourceInstallation,
   sourceSHA: string,
 ): void {
-  const handoffChanged = REVIEWED_REGISTRATION_HANDOFF_IMAGES.some(
+  const correctionChanged = REVIEWED_ADMISSION_CORRECTION_IMAGES.some(
     ({ path, after }) =>
       !same(input.base.entries.get(path), input.head.entries.get(path)) &&
-      (path !== "docs/repository-admission.md" || input.head.entries.get(path)?.sha === after.sha),
+      input.head.entries.get(path)?.sha === after.sha,
   );
-  if (handoffChanged) {
+  if (correctionChanged) {
     assertInstallation(
       input,
       sourceSHA,
-      REVIEWED_REGISTRATION_HANDOFF_IMAGES.map(({ path }) => path),
+      REVIEWED_ADMISSION_CORRECTION_IMAGES.map(({ path }) => path),
     );
     assertRegistrationSourceImages(input.source);
-    assert.equal(assertRegistrationExecutableImages(input.base), "after");
-    assert.equal(assertRegistrationExecutableImages(input.head), "handoff");
-    for (const { path, before, after } of REVIEWED_REGISTRATION_HANDOFF_IMAGES) {
+    assert.equal(assertRegistrationExecutableImages(input.base), "handoff");
+    assert.equal(assertRegistrationExecutableImages(input.head), "admission");
+    for (const { path, before, after } of REVIEWED_ADMISSION_CORRECTION_IMAGES) {
       for (const [tree, expected] of [
         [input.base, before],
         [input.head, after],
@@ -246,11 +356,19 @@ export function assertQualifiedSourceReleaseInstallation(
         assert.deepEqual(
           tree.entries.get(path),
           { path, mode: "100644", type: "blob", ...expected },
-          "Registration handoff differs from its fixed reviewed image: " + path,
+          "Admission correction differs from its fixed reviewed image: " + path,
         );
       }
     }
     return;
+  }
+  const handoffChanged = REVIEWED_REGISTRATION_HANDOFF_IMAGES.some(
+    ({ path, after }) =>
+      !same(input.base.entries.get(path), input.head.entries.get(path)) &&
+      (path !== "docs/repository-admission.md" || input.head.entries.get(path)?.sha === after.sha),
+  );
+  if (handoffChanged) {
+    assert.fail("The original r12 handoff release is retired in this defining source");
   }
   assert.ok(
     REVIEWED_REGISTRATION_IMAGES.every(({ path }) =>
