@@ -1487,74 +1487,89 @@ test("rejects private-plan ruleset unavailability on a public repository", () =>
   );
 });
 
-test("a newer census may observe a dated private claim as public without losing identity checks", () => {
-  const census = clone(inventory);
-  const platform = census.repositories.find(
-    ({ repository }) => repository === "agent-teams-ai/agent-teams-platform",
-  );
-  platform.visibility = "public";
-  assert.ok(ledger.snapshot_date < census.observed_at);
-  assert.ok(security.repository_attachments[0].observed_at < census.observed_at);
-  assert.doesNotThrow(() =>
-    validateGovernanceReferences(
-      clone(ledger),
-      clone(security),
-      clone(actions),
-      census,
-      clone(docsProtocol),
-    ),
-  );
-  const moved = clone(census);
-  moved.repositories.find(({ id }) => id === platform.id).id += 1;
+test("only the listed historical divergence may observe a dated private claim as public", () => {
+  // A later census of the same fleet where Platform has become public.
+  const later = (mutate = () => {}) => {
+    const census = clone(inventory);
+    census.observed_at = "2026-12-12";
+    census.repositories.find(
+      ({ repository }) => repository === "agent-teams-ai/agent-teams-platform",
+    ).visibility = "public";
+    mutate(census);
+    const docs = clone(docsProtocol);
+    docs.observed_at = census.observed_at;
+    return { census, docs };
+  };
+  const check = (
+    { census, docs },
+    changedLedger = clone(ledger),
+    changedSecurity = clone(security),
+  ) => validateGovernanceReferences(changedLedger, changedSecurity, clone(actions), census, docs);
+  const platformId = 1319378484;
+  assert.doesNotThrow(() => check(later()));
+
+  // A census dated before the first public observation still compares exactly.
   assert.throws(
     () =>
-      validateGovernanceReferences(
-        clone(ledger),
-        clone(security),
-        clone(actions),
-        moved,
-        clone(docsProtocol),
+      check(
+        later((census) => {
+          census.observed_at = "2026-10-18";
+        }),
+      ),
+    /private-repository ruleset unavailability/u,
+  );
+  // Identity checks still apply to the listed repository.
+  assert.throws(
+    () =>
+      check(
+        later((census) => {
+          census.repositories.find(({ id }) => id === platformId).id += 1;
+        }),
       ),
     /active ledger identity/u,
   );
-  const archived = clone(census);
-  archived.repositories.find(({ id }) => id === platform.id).archived = true;
   assert.throws(() =>
-    validateGovernanceReferences(
-      clone(ledger),
-      clone(security),
-      clone(actions),
-      archived,
-      clone(docsProtocol),
+    check(
+      later((census) => {
+        census.repositories.find(({ id }) => id === platformId).archived = true;
+      }),
     ),
   );
-  // Only claims dated through the 2026-10-19 retirement are historical.
-  const later = clone(census);
-  later.observed_at = "2026-12-12";
-  const laterDocs = clone(docsProtocol);
-  laterDocs.observed_at = later.observed_at;
-  assert.doesNotThrow(() =>
-    validateGovernanceReferences(clone(ledger), clone(security), clone(actions), later, laterDocs),
-  );
+  // Claims dated on or after the first public observation compare exactly.
+  const freshLedger = clone(ledger);
+  freshLedger.snapshot_date = "2026-10-19";
+  assert.throws(() => check(later(), freshLedger), /private-repository ruleset unavailability/u);
   const freshAttachment = clone(security);
-  freshAttachment.repository_attachments[0].observed_at = "2026-10-20";
+  freshAttachment.repository_attachments[0].observed_at = "2026-10-19";
   assert.throws(
-    () =>
-      validateGovernanceReferences(
-        clone(ledger),
-        freshAttachment,
-        clone(actions),
-        later,
-        laterDocs,
-      ),
+    () => check(later(), clone(ledger), freshAttachment),
     /security attachment identity/u,
   );
-  const freshLedger = clone(ledger);
-  freshLedger.snapshot_date = "2026-10-20";
+  // Only the listed historical visibility may differ.
+  const otherClaim = clone(security);
+  otherClaim.repository_attachments[0].visibility = "internal";
+  assert.throws(() => check(later(), clone(ledger), otherClaim), /security attachment identity/u);
+
+  // A repository outside the list with a diverging visibility claim fails.
+  const unlisted = clone(security);
+  const foundation = inventory.repositories.find(
+    ({ repository }) => repository === "agent-teams-ai/engineering-foundation",
+  );
+  assert.equal(foundation.visibility, "public");
+  unlisted.repository_attachments.push({
+    ...clone(security.repository_attachments[0]),
+    repository: foundation.repository,
+    repository_id: foundation.id,
+    visibility: "private",
+  });
+  assert.throws(() => check(later(), clone(ledger), unlisted), /security attachment identity/u);
+  const unlistedLedger = clone(ledger);
+  unlistedLedger.repositories.find(
+    ({ repository }) => repository === foundation.repository,
+  ).gate_contract.remote_required_checks.status = "unavailable_free_private_repository";
   assert.throws(
-    () =>
-      validateGovernanceReferences(freshLedger, clone(security), clone(actions), later, laterDocs),
-    /private-repository ruleset unavailability/u,
+    () => check(later(), unlistedLedger),
+    /engineering-foundation private-repository ruleset unavailability/u,
   );
 });
 

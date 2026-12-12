@@ -674,14 +674,16 @@ projection. Historical ledger and security checks still use the original
 inventory. A missing policy row, a different ID or name, and an archived or
 transferred lifecycle cannot suppress an inventory identity.
 
-The 2026-10-19 Platform retirement made earlier dated ledger and security
-records historical claims. Their repository ID, name and active state are
-always checked against the inventory. Their visibility claims (private-plan
-ruleset unavailability, attachment visibility) may differ only from a later
-census when the claim is dated on or before 2026-10-19, so a newer complete
-census may observe a repository that has since become public. This is the only
-relaxed cross-check; claims dated after 2026-10-19 or on the census day still
-compare exactly. A live archived repository is represented by its exact
+Dated ledger and security records keep their repository ID, name and active
+state checked against the inventory. Their visibility claims (private-plan
+ruleset unavailability, attachment visibility) compare exactly, except for one
+reviewed list of historical divergences next to the check in
+`scripts/governance-policy.mjs`. It currently holds only
+`agent-teams-ai/agent-teams-platform` (ID `1319378484`), first observed public
+in the 2026-10-19 Platform retirement evidence. Its earlier private claims may
+differ only from a census dated on or after that observation. This is the only
+relaxed cross-check; any other repository, a later claim or another visibility
+still compares exactly. A live archived repository is represented by its exact
 archived Docs tombstone, not by an active row.
 
 A retirement must cite authoritative provider evidence, such as the exact

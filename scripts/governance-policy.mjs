@@ -917,9 +917,31 @@ export function validateActionsPolicy(policy, schema) {
   assert(new Set(pending).size === pending.length, "Pending Actions repositories must be unique.");
 }
 
-// The 2026-10-19 Platform retirement made earlier dated ledger and security
-// visibility claims historical. Later claims always compare exactly.
-const HISTORICAL_VISIBILITY_CLAIMS_THROUGH = "2026-10-19";
+// Reviewed historical visibility divergences. Dated claims for this exact
+// identity that predate its first public observation (the 2026-10-19 Platform
+// retirement evidence) may differ from a later census. Every other claim
+// compares exactly.
+const HISTORICAL_VISIBILITY_DIVERGENCES = Object.freeze([
+  Object.freeze({
+    repository: "agent-teams-ai/agent-teams-platform",
+    repository_id: 1319378484,
+    historical_visibility: "private",
+    observed_visibility: "public",
+    observed_on: "2026-10-19",
+  }),
+]);
+
+function isHistoricalVisibilityDivergence(record, claimedVisibility, claimDate, censusDate) {
+  return HISTORICAL_VISIBILITY_DIVERGENCES.some(
+    (entry) =>
+      record?.repository === entry.repository &&
+      record.id === entry.repository_id &&
+      record.visibility === entry.observed_visibility &&
+      claimedVisibility === entry.historical_visibility &&
+      claimDate < entry.observed_on &&
+      entry.observed_on <= censusDate,
+  );
+}
 
 export function validateGovernanceReferences(
   ledger,
@@ -930,9 +952,6 @@ export function validateGovernanceReferences(
   registrations,
 ) {
   const organizationApi = `https://api.github.com/orgs/${inventory.organization}`;
-  // A historical claim may differ only from a newer census; identity checks still apply.
-  const historicalVisibility = (date) =>
-    date <= HISTORICAL_VISIBILITY_CLAIMS_THROUGH && date < inventory.observed_at;
   assert(
     security.organization === inventory.organization &&
       ledger.approval_policy.evidence_reference ===
@@ -991,7 +1010,12 @@ export function validateGovernanceReferences(
         "unavailable_free_private_repository" ||
         record?.visibility === "private" ||
         isDeletedTombstone ||
-        historicalVisibility(ledger.snapshot_date),
+        isHistoricalVisibilityDivergence(
+          record,
+          "private",
+          ledger.snapshot_date,
+          inventory.observed_at,
+        ),
       `${ledgerRecord.repository} private-repository ruleset unavailability requires private inventory visibility.`,
     );
   }
@@ -1079,7 +1103,12 @@ export function validateGovernanceReferences(
         !inventoryRecord.archived &&
         inventoryRecord.id === attachment.repository_id &&
         (inventoryRecord.visibility === attachment.visibility ||
-          historicalVisibility(attachment.observed_at)),
+          isHistoricalVisibilityDivergence(
+            inventoryRecord,
+            attachment.visibility,
+            attachment.observed_at,
+            inventory.observed_at,
+          )),
       `${attachment.repository} security attachment identity must match the active organization inventory.`,
     );
   }
