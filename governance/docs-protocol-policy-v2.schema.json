@@ -240,7 +240,11 @@
         },
         "rationale": { "type": "string", "minLength": 1, "pattern": "\\S" },
         "v2_qualification_coordinates": {
-          "oneOf": [{ "$ref": "#/$defs/v2QualificationCoordinates" }, { "type": "null" }]
+          "oneOf": [
+            { "$ref": "#/$defs/v2QualificationCoordinates" },
+            { "$ref": "#/$defs/generation3QualificationCoordinates" },
+            { "type": "null" }
+          ]
         }
       },
       "allOf": [
@@ -248,7 +252,12 @@
           "if": { "properties": { "decision": { "const": "adopted" } }, "required": ["decision"] },
           "then": {
             "properties": {
-              "v2_qualification_coordinates": { "$ref": "#/$defs/v2QualificationCoordinates" }
+              "v2_qualification_coordinates": {
+                "oneOf": [
+                  { "$ref": "#/$defs/v2QualificationCoordinates" },
+                  { "$ref": "#/$defs/generation3QualificationCoordinates" }
+                ]
+              }
             }
           },
           "else": { "properties": { "v2_qualification_coordinates": { "type": "null" } } }

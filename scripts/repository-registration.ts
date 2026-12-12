@@ -62,6 +62,13 @@ export interface RepositoryRegistration extends Data {
   docs_protocol: DocsRepository;
   feature_module_standard: Data & { profile_path: string; adoption_decision_path: string };
 }
+export interface RetainedRegistrationRequirement {
+  repository: string;
+  repository_id: number;
+  owner_reference: RepositoryRegistration["owner_reference"];
+  source_change: RepositoryRegistration["source_change"];
+  feature_module_standard: RepositoryRegistration["feature_module_standard"];
+}
 export interface RegistrationScope extends Data {
   registration_revision: string;
   observation_scope: string;
@@ -69,6 +76,7 @@ export interface RegistrationScope extends Data {
   historical_executable_ledger_revision: string;
   docs_policy_snapshot_revision: string;
   repositories: RepositoryRegistration[];
+  retained_requirements?: RetainedRegistrationRequirement[];
 }
 export interface RegistrationBaseContext {
   inventory: InventorySnapshot;
@@ -183,6 +191,53 @@ export function projectCurrentRepositoryInventory<
   });
 }
 
+function validateRegistrationSource(
+  repository: string,
+  source: RepositoryRegistration["source_change"],
+  fms: RepositoryRegistration["feature_module_standard"],
+): void {
+  assert.ok(
+    source.repository === repository &&
+      source.pull_request_url ===
+        `https://github.com/${repository}/pull/${source.pull_request_number}`,
+    "Registration source change must belong to the exact registered repository.",
+  );
+  const paths = source.entries.map((entry) => entry.path);
+  assert.ok(
+    new Set(paths).size === paths.length &&
+      paths.every(canonicalPath) &&
+      [
+        "AGENTS.md",
+        "README.md",
+        "package.json",
+        fms.profile_path,
+        fms.adoption_decision_path,
+      ].every((path) => paths.includes(path)),
+    "Registration source coordinates must uniquely cover owner routes, package, FMS profile and adoption decision.",
+  );
+}
+
+// This is an obligation inherited from registration, not another inventory or
+// qualification axis. Consumer markers cannot revoke the centrally owned scope.
+export function requiredRepositoryBootstrapIds(scope: RegistrationScope): Set<number> {
+  return new Set([
+    ...scope.repositories.map((record) => record.inventory.id),
+    ...(scope.retained_requirements ?? []).map((record) => record.repository_id),
+  ]);
+}
+
+function retainRegistrationRequirement(
+  registration: RepositoryRegistration,
+): RetainedRegistrationRequirement {
+  return {
+    repository: registration.inventory.repository,
+    repository_id: registration.inventory.id,
+    owner_reference: registration.owner_reference,
+    source_change: registration.source_change,
+    feature_module_standard: registration.feature_module_standard,
+  };
+}
+
 function validateRegistrations(
   value: unknown,
   schema: unknown,
@@ -249,25 +304,11 @@ function validateRegistrations(
     latestObservation =
       [latestObservation, registration.observed_at.slice(0, 10)].toSorted().at(-1) ?? "";
     assert.ok(
-      registration.metadata_endpoint === `https://api.github.com/repos/${record.repository}` &&
-        source.repository === record.repository &&
-        source.pull_request_url ===
-          `https://github.com/${record.repository}/pull/${source.pull_request_number}`,
-      "Registration metadata and source change must belong to the exact registered repository.",
+      registration.metadata_endpoint === `https://api.github.com/repos/${record.repository}`,
+      "Registration metadata must belong to the exact registered repository.",
     );
+    validateRegistrationSource(record.repository, source, fms);
     const paths = source.entries.map((entry) => entry.path);
-    assert.ok(
-      new Set(paths).size === paths.length &&
-        paths.every(canonicalPath) &&
-        [
-          "AGENTS.md",
-          "README.md",
-          "package.json",
-          fms.profile_path,
-          fms.adoption_decision_path,
-        ].every((path) => paths.includes(path)),
-      "Registration source coordinates must uniquely cover owner routes, package, FMS profile and adoption decision.",
-    );
     assert.ok(
       docs.repository === record.repository &&
         docs.repository_id === record.id &&
@@ -281,6 +322,36 @@ function validateRegistrations(
         docs.classification_evidence.observed_revision === source.observed_head &&
         docs.classification_evidence.evidence_paths.every((path) => paths.includes(path)),
       "Registration Docs classification must remain pending and bind the same immutable source observation.",
+    );
+  }
+  const retainedIds = new Set(registrations.repositories.map((record) => record.inventory.id));
+  const retainedNames = new Set(
+    registrations.repositories.map((record) => record.inventory.repository),
+  );
+  for (const retained of registrations.retained_requirements ?? []) {
+    assert.ok(
+      !retainedIds.has(retained.repository_id) && !retainedNames.has(retained.repository),
+      "Retained registration requirements must have unique identities outside pending registrations.",
+    );
+    retainedIds.add(retained.repository_id);
+    retainedNames.add(retained.repository);
+    const current = inventory.repositories.find((record) => record.id === retained.repository_id);
+    const docs = docsProtocol.repositories.find(
+      (record) => record.repository_id === retained.repository_id,
+    );
+    assert.ok(
+      docs?.repository === retained.repository &&
+        docs.governance_ownership === "organization_owned" &&
+        docs.source_provenance.kind === "original" &&
+        docs.source_provenance.parent_repository === null &&
+        (current?.repository === retained.repository ||
+          (current === undefined && docs.repository_lifecycle === "deleted")),
+      "Retained registration requirements must bind the exact canonical inventory/Docs identity or its deleted tombstone.",
+    );
+    validateRegistrationSource(
+      retained.repository,
+      retained.source_change,
+      retained.feature_module_standard,
     );
   }
   const revisionDate = registrations.registration_revision.slice(0, 10);
@@ -400,6 +471,11 @@ export function validateRepositoryRegistrationTransition(
     before.historical_executable_ledger_revision === after.historical_executable_ledger_revision &&
     before.docs_policy_snapshot_revision === after.docs_policy_snapshot_revision;
   if (moved.length === 0 && sameBasis) {
+    assert.deepEqual(
+      after.retained_requirements ?? [],
+      before.retained_requirements ?? [],
+      "Pending updates must preserve retained registration requirements exactly.",
+    );
     assert.ok(
       changedFiles.every((path) => path === REGISTRATION_PATH || /^docs\/.*\.md$/u.test(path)),
       "Pending registration updates may include only their data and accompanying documentation.",
@@ -440,15 +516,19 @@ export function validateRepositoryRegistrationTransition(
     "The proposed census date must match the fresh handoff observation day.",
   );
   assert.deepEqual(
-    after,
+    { ...after, retained_requirements: after.retained_requirements ?? [] },
     {
       ...before,
       registration_revision: after.registration_revision,
       complete_inventory_snapshot_revision: proposed.inventory.snapshot_revision,
       docs_policy_snapshot_revision: proposed.docsProtocol.snapshot_revision,
       repositories: after.repositories,
+      retained_requirements: [
+        ...(before.retained_requirements ?? []),
+        ...moved.map(retainRegistrationRequirement),
+      ],
     },
-    "Handoff may change only the current inventory/Docs basis and remaining pending rows.",
+    "Handoff must preserve retained registration requirements and append exactly the moved obligations while changing only the inventory/Docs basis and pending rows.",
   );
   const previousById = new Map(before.repositories.map((record) => [record.inventory.id, record]));
   for (const next of after.repositories) {

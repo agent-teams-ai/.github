@@ -12,6 +12,7 @@ import {
 import {
   projectCurrentRepositoryInventory,
   projectRepositoryRegistrations,
+  requiredRepositoryBootstrapIds,
 } from "./repository-registration.ts";
 export {
   auditRepositoryBootstrapConfigurations,
@@ -230,7 +231,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     bootstrap = await auditRepositoryBootstrapConfigurations(
       first,
       loadRemoteBootstrapSource,
-      new Set(registrations.repositories.map((record) => record.inventory.id)),
+      requiredRepositoryBootstrapIds(registrations),
     );
   }
   const bootstrapFailed = bootstrap.some(({ status }) => status !== "configured_not_qualified");

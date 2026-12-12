@@ -1118,7 +1118,13 @@ export function authorizeConsumerGate(input) {
       JSON_LIMITS[QUALIFICATION_CONTRACT_PATH],
     );
     validateQualificationContractV2Structure(profile, qualificationContract);
-    if (policyEntry.classification_evidence?.decision === "adopted") {
+    // Classification is dated history; the selected Cohort below owns the
+    // current generation. Preserve profile2's original structural requirement.
+    if (
+      policyEntry.classification_evidence?.decision === "adopted" &&
+      (profile.schemaVersion === 2 ||
+        policyEntry.classification_evidence.v2_qualification_coordinates?.schema_version === 2)
+    ) {
       const coordinates = policyEntry.classification_evidence.v2_qualification_coordinates;
       assert(
         coordinates?.schema_version === 2 &&
