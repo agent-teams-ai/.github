@@ -1,0 +1,313 @@
+{
+  "cohort_id": "docs-2026-12-12-typescript-starter-v3",
+  "status": "proposed",
+  "evidenceClass": "proposed-lifecycle-append-from-hosted-trusted-validation",
+  "recordDigest": "sha256:81c0d88c85936cde161277cc5d68074b61abc983d010847c23ab1ef356925823",
+  "candidateDigest": "sha256:d49fff5bfce08ab2f50bbc466150c58033bddd1d5968ec160ae8f831ebe9663a",
+  "runtimeClosureDigest": "sha256:e31330be22dc9bced525d7990e44c2f2962ec43c069a2e2ccccdfbef030a021a",
+  "verifiedEventDigest": "sha256:330b8452d37d596ba0b15c5cef17f597ef61d19b8753a857235feda22445bd05",
+  "qualificationEventDigest": "sha256:587f33d8e5f36eda0166f03e9f5dd75dfeb20c692266804d7891ebf9130100f0",
+  "proposedEvents": [
+    {
+      "sequence": 218,
+      "cohort_id": "docs-2026-12-12-typescript-starter-v3",
+      "state": "VERIFIED",
+      "effective_at": "2026-12-12T04:41:33Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-12-12-typescript-starter-v3/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-12-12-typescript-starter-v3/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/48932033501/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/48932033501/job/150496385777",
+        "https://github.com/agent-teams-ai/.github/blob/7df11d8af92c0f44c9f6f93ce4b3dad7860308bf/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:bbb1c719d937424a474b192c8dc63a300c1b38edd39b903f0e8eabec8998a2a6",
+      "event_digest": "sha256:330b8452d37d596ba0b15c5cef17f597ef61d19b8753a857235feda22445bd05"
+    },
+    {
+      "sequence": 219,
+      "cohort_id": "docs-2026-12-12-typescript-starter-v3",
+      "state": "QUALIFIED",
+      "effective_at": "2026-12-12T04:41:33Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-12-12-typescript-starter-v3/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-12-12-typescript-starter-v3/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/48932033501/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/48932033501/job/150496385777",
+        "https://github.com/agent-teams-ai/.github/blob/7df11d8af92c0f44c9f6f93ce4b3dad7860308bf/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:330b8452d37d596ba0b15c5cef17f597ef61d19b8753a857235feda22445bd05",
+      "event_digest": "sha256:587f33d8e5f36eda0166f03e9f5dd75dfeb20c692266804d7891ebf9130100f0"
+    }
+  ],
+  "timeSemantics": "Both ordered states bind one genuine original FULL A1 completion, 2026-12-12T04:41:33Z. No second execution, producer receipt or managed consumer qualification is inferred. The proposed positive append must pass its own fresh FULL A1 and required checks before protected delivery.",
+  "publicationSource": {
+    "repository": "agent-teams-ai/.github",
+    "repositoryId": 1316243981,
+    "pullRequest": 601,
+    "pullRequestId": 5787885923,
+    "testedHead": "7df11d8af92c0f44c9f6f93ce4b3dad7860308bf",
+    "trustedBase": "3be67a0523e4217999a052e8842393785f8e3300",
+    "tree": "59af0a1286d91c5e000d21ae050f8c6f2183ebe1",
+    "immutableImages": [
+      {
+        "path": "governance/docs-qualified-cohorts.json",
+        "revision": "7df11d8af92c0f44c9f6f93ce4b3dad7860308bf",
+        "blob": "18370a52ac8cd6f283964a46617a0210c019092b",
+        "bytes": 745209,
+        "sha256": "sha256:56ce7e2b6138ef8ee18476d8b49cb13681f289e8309e1c6dc24a7be5610fb866"
+      },
+      {
+        "path": "governance/docs-runtime-closures/sha256-e31330be22dc9bced525d7990e44c2f2962ec43c069a2e2ccccdfbef030a021a.json",
+        "revision": "7df11d8af92c0f44c9f6f93ce4b3dad7860308bf",
+        "blob": "fef8694af20c9c4ac3f683840b9f7cd581677404",
+        "bytes": 29294,
+        "sha256": "sha256:e31330be22dc9bced525d7990e44c2f2962ec43c069a2e2ccccdfbef030a021a"
+      },
+      {
+        "path": "governance/evidence/docs-cohorts/docs-2026-12-12-typescript-starter-v3/candidate-input.json",
+        "revision": "7df11d8af92c0f44c9f6f93ce4b3dad7860308bf",
+        "blob": "fb164fe9e26840d4c3e749bcf0506179e2bc4bc8",
+        "bytes": 19659,
+        "sha256": "sha256:d49fff5bfce08ab2f50bbc466150c58033bddd1d5968ec160ae8f831ebe9663a"
+      },
+      {
+        "path": "governance/evidence/docs-cohorts/docs-2026-12-12-typescript-starter-v3/publication.json",
+        "revision": "7df11d8af92c0f44c9f6f93ce4b3dad7860308bf",
+        "blob": "f8668494293cbe56e2d6a4360b5a0e02b40f576c",
+        "bytes": 5530,
+        "sha256": "sha256:d4f43c0960f6ef2a826ea1d28f76042b556ddf6291dc13df4f32b45e0170edd5"
+      }
+    ]
+  },
+  "mergedPublicationSource": {
+    "revision": "d6c7dc69100cfd382dfaf499a9572fc531438cc6",
+    "tree": "59af0a1286d91c5e000d21ae050f8c6f2183ebe1",
+    "pullRequest": 601,
+    "pullRequestId": 5787885923,
+    "mergedAt": "2026-12-12T05:10:04Z",
+    "mergeCommitParents": [
+      "3be67a0523e4217999a052e8842393785f8e3300"
+    ],
+    "originalTestedHead": "7df11d8af92c0f44c9f6f93ce4b3dad7860308bf",
+    "fullTreeEquality": true,
+    "exactImageEquality": true,
+    "ancestryOfTestedHeadRequired": false,
+    "meaning": "Publication was squash-merged. Original tested source remains the evidence identity; its exact complete tree and four immutable source images equal the separate merge commit."
+  },
+  "hostedValidation": {
+    "workflow_id": 335855222,
+    "workflow_path": ".github/workflows/docs-cohort-append-only.yml",
+    "run_id": 48932033501,
+    "attempt": 1,
+    "event": "pull_request_target",
+    "head": "7df11d8af92c0f44c9f6f93ce4b3dad7860308bf",
+    "trusted_checkout_base": "3be67a0523e4217999a052e8842393785f8e3300",
+    "job_id": 150496385777,
+    "check_run_id": 150496385777,
+    "check_suite_id": 132283776256,
+    "app_id": 15368,
+    "job_name": "trusted-validation",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-12T04:40:44Z",
+    "completed_at": "2026-12-12T04:41:33Z",
+    "run_url": "https://github.com/agent-teams-ai/.github/actions/runs/48932033501/attempts/1",
+    "job_url": "https://github.com/agent-teams-ai/.github/actions/runs/48932033501/job/150496385777",
+    "check_url": "https://github.com/agent-teams-ai/.github/actions/runs/48932033501/job/150496385777",
+    "mode": "full",
+    "changed_cohorts": 1,
+    "successful_owner_steps": [
+      {
+        "name": "Verify trusted package-manager binaries",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-12T04:41:09Z",
+        "completed_at": "2026-12-12T04:41:11Z"
+      },
+      {
+        "name": "Install trusted base dependencies with patched pnpm",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-12T04:41:11Z",
+        "completed_at": "2026-12-12T04:41:13Z"
+      },
+      {
+        "name": "Validate untrusted head with trusted base code",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-12T04:41:13Z",
+        "completed_at": "2026-12-12T04:41:13Z"
+      },
+      {
+        "name": "Verify live evidence for every appended Cohort record or event",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-12T04:41:13Z",
+        "completed_at": "2026-12-12T04:41:30Z"
+      }
+    ],
+    "emergency_step": {
+      "name": "Validate negative emergency append without network dependencies",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 10,
+      "started_at": "2026-12-12T04:41:13Z",
+      "completed_at": "2026-12-12T04:41:13Z"
+    },
+    "verifier_host_node": "24.21.0",
+    "current_physical_closure_pnpm": "11.28.10",
+    "log_sha256": "1ef7f4175c1fbe6ebc8cf0531b5cd1c5b0ba27590c0fd4c8d7eaa88fe47eec61",
+    "log_bytes": 38212,
+    "original_log_BOM_preserved": true,
+    "actual_stdout_markers": [
+      "Qualified Docs Cohort head is schema-valid, lifecycle-valid, digest-bound, and append-only against the trusted base.",
+      "Qualified Docs Cohort live evidence verified for 1 changed Cohort(s)."
+    ],
+    "jobsCensus": {
+      "totalCount": 1,
+      "capturedCount": 1,
+      "complete": true
+    },
+    "checkSelection": {
+      "checkRunId": 150496385777,
+      "checkSuiteId": 132283776256,
+      "headCheckCount": 21,
+      "exactRunAttemptJobCheck": true,
+      "integrationId": 15368,
+      "selection": "Exact original run/attempt/job/check; no union with later automatic executions."
+    },
+    "rawLog": "﻿2026-12-12T04:40:44.9974812Z Current runner version: '2.338.2'\n2026-12-12T04:40:45.0001780Z ##[group]Runner Image Provisioner\n2026-12-12T04:40:45.0002650Z Hosted Compute Agent\n2026-12-12T04:40:45.0003311Z Version: 20261111.635\n2026-12-12T04:40:45.0004156Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-12T04:40:45.0004941Z Build Date: 2026-11-11T01:49:01Z\n2026-12-12T04:40:45.0005665Z Worker ID: {6f4ee8fa-757b-4f70-9251-85096c2c28ea}\n2026-12-12T04:40:45.0006378Z Region: us-east-1\n2026-12-12T04:40:45.0006972Z Cloud: AWS\n2026-12-12T04:40:45.0007514Z ##[endgroup]\n2026-12-12T04:40:45.0009151Z ##[group]Operating System\n2026-12-12T04:40:45.0009798Z Ubuntu\n2026-12-12T04:40:45.0010276Z 24.04.5\n2026-12-12T04:40:45.0010773Z LTS\n2026-12-12T04:40:45.0011267Z ##[endgroup]\n2026-12-12T04:40:45.0011819Z ##[group]Runner Image\n2026-12-12T04:40:45.0012512Z Image: ubuntu-24.04\n2026-12-12T04:40:45.0013100Z Version: 20261129.29.1\n2026-12-12T04:40:45.0014674Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md\n2026-12-12T04:40:45.0016512Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29\n2026-12-12T04:40:45.0017527Z ##[endgroup]\n2026-12-12T04:40:45.0018974Z ##[group]GITHUB_TOKEN Permissions\n2026-12-12T04:40:45.0021451Z Actions: read\n2026-12-12T04:40:45.0022099Z Checks: read\n2026-12-12T04:40:45.0022653Z Contents: read\n2026-12-12T04:40:45.0023210Z Metadata: read\n2026-12-12T04:40:45.0024110Z PullRequests: read\n2026-12-12T04:40:45.0024641Z ##[endgroup]\n2026-12-12T04:40:45.0026970Z Secret source: Actions\n2026-12-12T04:40:45.0027947Z Cache mode: read\n2026-12-12T04:40:45.0028636Z Prepare workflow directory\n2026-12-12T04:40:45.0365699Z Prepare all required actions\n2026-12-12T04:40:45.0442393Z Getting action download info\n2026-12-12T04:40:45.3398583Z Download action repository 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd' (SHA:ed597411d8f924073f98dfc5c65a23a2325f34cd)\n2026-12-12T04:40:47.0924307Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)\n2026-12-12T04:40:47.1738718Z Download action repository 'pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9' (SHA:008330803749db0355799c700092d9a85fd074e9)\n2026-12-12T04:40:47.2590768Z Download action repository 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020' (SHA:820762786026740c76f36085b0efc47a31fe5020)\n2026-12-12T04:40:47.5930156Z Complete job name: trusted-validation\n2026-12-12T04:40:47.6704071Z ##[group]Run actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd\n2026-12-12T04:40:47.6705765Z with:\n2026-12-12T04:40:47.6753184Z   script: const fs = require(\"node:fs/promises\");\nconst path = require(\"node:path\");\nconst pull = context.payload.pull_request;\nconst registryPath = \"governance/docs-qualified-cohorts.json\";\nconst allowedRegistryPath = \"governance/docs-qualified-cohorts.json\";\nconst allowedEvidence = /^governance\\/evidence\\/docs-cohorts\\/[a-z0-9][a-z0-9._/-]*\\.(?:json|md)$/;\nconst allowedRuntimeClosure = /^governance\\/docs-runtime-closures\\/sha256-[0-9a-f]{64}\\.json$/;\nconst changedFileCap = 3000;\nif (!Number.isSafeInteger(pull.changed_files) || pull.changed_files < 1 ||\n    pull.changed_files > changedFileCap) {\n  core.setFailed(`PR changed_files must be within 1..${changedFileCap}.`);\n  return;\n}\nconst changed = await github.paginate(github.rest.pulls.listFiles, {\n  owner: context.repo.owner,\n  repo: context.repo.repo,\n  pull_number: pull.number,\n  per_page: 100\n});\nif (changed.length !== pull.changed_files ||\n    new Set(changed.map(({ filename }) => filename)).size !== changed.length) {\n  core.setFailed(\"Paginated PR file evidence is incomplete or contains duplicate filenames.\");\n  return;\n}\nconst changesRegistry = changed.some(({ filename, previous_filename: prior }) =>\n  filename === registryPath || prior === registryPath);\nif (!changesRegistry) {\n  core.setOutput(\"mode\", \"noop\");\n  return;\n}\nconst controller = await github.rest.repos.get({\n  owner: context.repo.owner,\n  repo: context.repo.repo\n});\nif (pull.base.ref !== controller.data.default_branch) {\n  core.setFailed(\"Cohort lifecycle PR base must be the live controller default branch.\");\n  return;\n}\nconst branch = await github.rest.repos.getBranch({\n  owner: context.repo.owner,\n  repo: context.repo.repo,\n  branch: controller.data.default_branch\n});\nif (branch.data.commit.sha !== pull.base.sha) {\n  core.setFailed(\"PR base is stale; update it before appending lifecycle history.\");\n  return;\n}\nconst forbidden = changed.filter((file) => {\n  const paths = [file.filename, file.previous_filename].filter(Boolean);\n  if (paths.some((entry) => entry !== allowedRegistryPath &&\n      !allowedEvidence.test(entry) && !allowedRuntimeClosure.test(entry))) return true;\n  if (file.filename === allowedRegistryPath) return ![\"added\", \"modified\"].includes(file.status);\n  return file.status !== \"added\" || file.previous_filename !== undefined;\n});\nif (forbidden.length > 0) {\n  core.setFailed(`Lifecycle PRs may change only the registry and new inert Cohort evidence. Renames, deletes, executable authority, dependencies, schemas, policy, workflows, and scripts require a separate PR: ${forbidden.map(({ filename, previous_filename: prior }) => prior ? prior + \" -> \" + filename : filename).join(\", \")}`);\n  return;\n}\nasync function load(ref, allowMissing = false) {\n  try {\n    const response = await github.rest.repos.getContent({\n      owner: context.repo.owner,\n      repo: context.repo.repo,\n      path: registryPath,\n      ref\n    });\n    if (Array.isArray(response.data) || response.data.type !== \"file\" ||\n        response.data.encoding !== \"base64\") {\n      throw new Error(\"Qualified Docs Cohort registry is not one base64-encoded file.\");\n    }\n    return Buffer.from(response.data.content, \"base64\").toString(\"utf8\");\n  } catch (error) {\n    if (allowMissing && error.status === 404) return undefined;\n    throw error;\n  }\n}\nconst head = await load(pull.head.sha);\nconst baseSource = await load(pull.base.sha, true);\nconst base = baseSource ?? (() => {\n  const bootstrap = JSON.parse(head);\n  return JSON.stringify({ ...bootstrap, cohorts: [], events: [] });\n})();\nlet mode = \"full\";\ntry {\n  const baseValue = JSON.parse(base);\n  const headValue = JSON.parse(head);\n  const baseCohorts = Array.isArray(baseValue.cohorts) ? baseValue.cohorts : [];\n  const headCohorts = Array.isArray(headValue.cohorts) ? headValue.cohorts : [];\n  const baseClosurePaths = new Set(baseCohorts.map((entry) =>\n    entry.runtime_closure?.projection_path).filter(Boolean));\n  const requiredNewClosures = new Set(headCohorts.slice(baseCohorts.length)\n    .map((entry) => entry.runtime_closure?.projection_path).filter((entry) =>\n      typeof entry === \"string\" && !baseClosurePaths.has(entry)));\n  const addedClosures = new Set(changed.filter(({ filename, status, previous_filename: prior }) =>\n    allowedRuntimeClosure.test(filename) && status === \"added\" && prior === undefined)\n    .map(({ filename }) => filename));\n  if (JSON.stringify([...requiredNewClosures].sort()) !==\n      JSON.stringify([...addedClosures].sort())) {\n    core.setFailed(\"New runtime closure evidence must be create-only and referenced exactly by an appended Cohort record.\");\n    return;\n  }\n  const { events: baseEvents, ...baseAuthority } = baseValue;\n  const { events: headEvents, ...headAuthority } = headValue;\n  const appended = Array.isArray(baseEvents) && Array.isArray(headEvents)\n    ? headEvents.slice(baseEvents.length)\n    : [];\n  if (JSON.stringify(baseAuthority) === JSON.stringify(headAuthority) &&\n      headEvents.length > baseEvents.length &&\n      JSON.stringify(headEvents.slice(0, baseEvents.length)) === JSON.stringify(baseEvents) &&\n      appended.every(({ state }) => [\"SUPPORT_ENDED\", \"SUSPENDED\", \"WITHDRAWN\"].includes(state))) {\n    mode = \"emergency\";\n  }\n} catch {\n  mode = \"full\";\n}\nconst basePath = path.join(process.env.RUNNER_TEMP, \"docs-cohort-base.json\");\nconst headPath = path.join(process.env.RUNNER_TEMP, \"docs-cohort-head.json\");\nconst changedFilesPath = path.join(process.env.RUNNER_TEMP, \"docs-cohort-changed-files.json\");\nawait Promise.all([\n  fs.writeFile(basePath, base, { flag: \"wx\" }),\n  fs.writeFile(headPath, head, { flag: \"wx\" }),\n  fs.writeFile(changedFilesPath, JSON.stringify(changed), { flag: \"wx\" })\n]);\ncore.setOutput(\"base-path\", basePath);\ncore.setOutput(\"head-path\", headPath);\ncore.setOutput(\"mode\", mode);\ncore.setOutput(\"changed-files-path\", changedFilesPath);\n\n2026-12-12T04:40:47.6815485Z   github-token: ***\n2026-12-12T04:40:47.6816330Z   debug: false\n2026-12-12T04:40:47.6817212Z   user-agent: actions/github-script\n2026-12-12T04:40:47.6818199Z   result-encoding: json\n2026-12-12T04:40:47.6819030Z   retries: 0\n2026-12-12T04:40:47.6819879Z   retry-exempt-status-codes: 400,401,403,404,422\n2026-12-12T04:40:47.6821982Z ##[endgroup]\n2026-12-12T04:40:51.6323162Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n2026-12-12T04:40:51.6323813Z with:\n2026-12-12T04:40:51.6324094Z   ref: 3be67a0523e4217999a052e8842393785f8e3300\n2026-12-12T04:40:51.6324431Z   persist-credentials: false\n2026-12-12T04:40:51.6324736Z   repository: agent-teams-ai/.github\n2026-12-12T04:40:51.6326737Z   token: ***\n2026-12-12T04:40:51.6327012Z   ssh-strict: true\n2026-12-12T04:40:51.6327273Z   ssh-user: git\n2026-12-12T04:40:51.6327491Z   clean: true\n2026-12-12T04:40:51.6327735Z   sparse-checkout-cone-mode: true\n2026-12-12T04:40:51.6327980Z   fetch-depth: 1\n2026-12-12T04:40:51.6328219Z   fetch-tags: false\n2026-12-12T04:40:51.6328435Z   show-progress: true\n2026-12-12T04:40:51.6328687Z   lfs: false\n2026-12-12T04:40:51.6328900Z   submodules: false\n2026-12-12T04:40:51.6329141Z   set-safe-directory: true\n2026-12-12T04:40:51.6329448Z   allow-unsafe-pr-checkout: false\n2026-12-12T04:40:51.6329698Z ##[endgroup]\n2026-12-12T04:40:51.7134045Z Syncing repository: agent-teams-ai/.github\n2026-12-12T04:40:51.7136453Z ##[group]Getting Git version info\n2026-12-12T04:40:51.7137058Z Working directory is '/home/runner/work/.github/.github'\n2026-12-12T04:40:51.7138044Z [command]/usr/bin/git version\n2026-12-12T04:40:51.8929533Z git version 2.56.1\n2026-12-12T04:40:51.8944145Z ##[endgroup]\n2026-12-12T04:40:51.8952081Z Temporarily overriding HOME='/home/runner/work/_temp/f4425f6f-531b-4e8b-ae6a-189aa10009d5' before making global git config changes\n2026-12-12T04:40:51.8952909Z Adding repository directory to the temporary git global config as a safe directory\n2026-12-12T04:40:51.8956458Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/.github/.github\n2026-12-12T04:40:51.9000923Z Deleting the contents of '/home/runner/work/.github/.github'\n2026-12-12T04:40:51.9003168Z ##[group]Determining repository object format\n2026-12-12T04:40:51.9004590Z ##[endgroup]\n2026-12-12T04:40:51.9005029Z ##[group]Initializing the repository\n2026-12-12T04:40:51.9007704Z [command]/usr/bin/git init /home/runner/work/.github/.github\n2026-12-12T04:40:51.9783661Z hint: Using 'master' as the name for the initial branch. This default branch name\n2026-12-12T04:40:51.9784248Z hint: will change to \"main\" in Git 3.0. To configure the initial branch name\n2026-12-12T04:40:51.9784954Z hint: to use in all of your new repositories, which will suppress this warning,\n2026-12-12T04:40:51.9785300Z hint: call:\n2026-12-12T04:40:51.9785513Z hint:\n2026-12-12T04:40:51.9785846Z hint: \tgit config --global init.defaultBranch <name>\n2026-12-12T04:40:51.9786124Z hint:\n2026-12-12T04:40:51.9786451Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\n2026-12-12T04:40:51.9786930Z hint: 'development'. The just-created branch can be renamed via this command:\n2026-12-12T04:40:51.9787261Z hint:\n2026-12-12T04:40:51.9787507Z hint: \tgit branch -m <name>\n2026-12-12T04:40:51.9787761Z hint:\n2026-12-12T04:40:51.9788096Z hint: Disable this message with \"git config set advice.defaultBranchName false\"\n2026-12-12T04:40:51.9795993Z Initialized empty Git repository in /home/runner/work/.github/.github/.git/\n2026-12-12T04:40:51.9805080Z [command]/usr/bin/git remote add origin https://github.com/agent-teams-ai/.github\n2026-12-12T04:40:51.9857530Z ##[endgroup]\n2026-12-12T04:40:51.9858092Z ##[group]Disabling automatic garbage collection\n2026-12-12T04:40:51.9860192Z [command]/usr/bin/git config --local gc.auto 0\n2026-12-12T04:40:51.9887602Z ##[endgroup]\n2026-12-12T04:40:51.9888107Z ##[group]Setting up auth\n2026-12-12T04:40:51.9892045Z Removing SSH command configuration\n2026-12-12T04:40:51.9892748Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-12T04:40:51.9923073Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-12T04:40:52.3168001Z Removing HTTP extra header\n2026-12-12T04:40:52.3173322Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-12T04:40:52.3201615Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-12T04:40:52.3355073Z Removing includeIf entries pointing to credentials config files\n2026-12-12T04:40:52.3359604Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-12T04:40:52.3386752Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-12T04:40:52.3541772Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config http.https://github.com/.extraheader AUTHORIZATION: basic ***\n2026-12-12T04:40:52.3571382Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/.github/.github/.git.path /home/runner/work/_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config\n2026-12-12T04:40:52.3596988Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/.github/.github/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config\n2026-12-12T04:40:52.3620781Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config\n2026-12-12T04:40:52.3644148Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config\n2026-12-12T04:40:52.3665018Z ##[endgroup]\n2026-12-12T04:40:52.3665422Z ##[group]Fetching the repository\n2026-12-12T04:40:52.3669494Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3be67a0523e4217999a052e8842393785f8e3300\n2026-12-12T04:40:52.9753854Z From https://github.com/agent-teams-ai/.github\n2026-12-12T04:40:52.9754468Z  * branch            3be67a0523e4217999a052e8842393785f8e3300 -> FETCH_HEAD\n2026-12-12T04:40:52.9762457Z [command]/usr/bin/git rev-parse --verify --quiet 3be67a0523e4217999a052e8842393785f8e3300^{object}\n2026-12-12T04:40:52.9787384Z 3be67a0523e4217999a052e8842393785f8e3300\n2026-12-12T04:40:52.9790353Z ##[endgroup]\n2026-12-12T04:40:52.9790808Z ##[group]Determining the checkout info\n2026-12-12T04:40:52.9791394Z ##[endgroup]\n2026-12-12T04:40:52.9794547Z [command]/usr/bin/git sparse-checkout disable\n2026-12-12T04:40:52.9857094Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig\n2026-12-12T04:40:52.9883261Z ##[group]Checking out the ref\n2026-12-12T04:40:52.9886809Z [command]/usr/bin/git checkout --progress --force 3be67a0523e4217999a052e8842393785f8e3300\n2026-12-12T04:40:53.0315553Z Note: switching to '3be67a0523e4217999a052e8842393785f8e3300'.\n2026-12-12T04:40:53.0315946Z \n2026-12-12T04:40:53.0316521Z You are in 'detached HEAD' state. You can look around, make experimental\n2026-12-12T04:40:53.0317106Z changes and commit them, and you can discard any commits you make in this\n2026-12-12T04:40:53.0317644Z state without impacting any branches by switching back to a branch.\n2026-12-12T04:40:53.0317915Z \n2026-12-12T04:40:53.0318276Z If you want to create a new branch to retain commits you create, you may\n2026-12-12T04:40:53.0318666Z do so (now or later) by using -c with the switch command. Example:\n2026-12-12T04:40:53.0318898Z \n2026-12-12T04:40:53.0319062Z   git switch -c <new-branch-name>\n2026-12-12T04:40:53.0319283Z \n2026-12-12T04:40:53.0319413Z Or undo this operation with:\n2026-12-12T04:40:53.0319567Z \n2026-12-12T04:40:53.0319669Z   git switch -\n2026-12-12T04:40:53.0319823Z \n2026-12-12T04:40:53.0319995Z Turn off this advice by setting config variable advice.detachedHead to false\n2026-12-12T04:40:53.0320255Z \n2026-12-12T04:40:53.0320443Z HEAD is now at 3be67a0 feat(admission): accept Foundation 4.3.3 and FMS 0.4.16 (#600)\n2026-12-12T04:40:53.0333113Z ##[endgroup]\n2026-12-12T04:40:53.0382128Z [command]/usr/bin/git log -1 --format=%H\n2026-12-12T04:40:53.0403441Z 3be67a0523e4217999a052e8842393785f8e3300\n2026-12-12T04:40:53.0409500Z ##[group]Removing auth\n2026-12-12T04:40:53.0409960Z Removing SSH command configuration\n2026-12-12T04:40:53.0411909Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-12T04:40:53.0437625Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-12T04:40:53.0589432Z Removing HTTP extra header\n2026-12-12T04:40:53.0591283Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-12T04:40:53.0616400Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-12T04:40:53.0771549Z Removing includeIf entries pointing to credentials config files\n2026-12-12T04:40:53.0772018Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-12T04:40:53.0795759Z includeif.gitdir:/home/runner/work/.github/.github/.git.path\n2026-12-12T04:40:53.0796415Z includeif.gitdir:/home/runner/work/.github/.github/.git/worktrees/*.path\n2026-12-12T04:40:53.0796879Z includeif.gitdir:/github/workspace/.git.path\n2026-12-12T04:40:53.0797309Z includeif.gitdir:/github/workspace/.git/worktrees/*.path\n2026-12-12T04:40:53.0805329Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/.github/.github/.git.path\n2026-12-12T04:40:53.0821784Z /home/runner/work/_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config\n2026-12-12T04:40:53.0863175Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/.github/.github/.git.path \\/home\\/runner\\/work\\/_temp\\/git\\-credentials\\-cba6bf92\\-9bad\\-4b21\\-b19a\\-da5d7f06dee1\\.config\n2026-12-12T04:40:53.0889875Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/.github/.github/.git/worktrees/*.path\n2026-12-12T04:40:53.0908236Z /home/runner/work/_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config\n2026-12-12T04:40:53.0914702Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/.github/.github/.git/worktrees/*.path \\/home\\/runner\\/work\\/_temp\\/git\\-credentials\\-cba6bf92\\-9bad\\-4b21\\-b19a\\-da5d7f06dee1\\.config\n2026-12-12T04:40:53.0939609Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path\n2026-12-12T04:40:53.0960493Z /github/runner_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config\n2026-12-12T04:40:53.0963932Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \\/github\\/runner_temp\\/git\\-credentials\\-cba6bf92\\-9bad\\-4b21\\-b19a\\-da5d7f06dee1\\.config\n2026-12-12T04:40:53.0988823Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path\n2026-12-12T04:40:53.1006815Z /github/runner_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config\n2026-12-12T04:40:53.1011532Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \\/github\\/runner_temp\\/git\\-credentials\\-cba6bf92\\-9bad\\-4b21\\-b19a\\-da5d7f06dee1\\.config\n2026-12-12T04:40:53.1036688Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-12T04:40:53.1185383Z Removing credentials config '/home/runner/work/_temp/git-credentials-cba6bf92-9bad-4b21-b19a-da5d7f06dee1.config'\n2026-12-12T04:40:53.1190626Z ##[endgroup]\n2026-12-12T04:40:53.1318976Z ##[group]Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9\n2026-12-12T04:40:53.1319331Z with:\n2026-12-12T04:40:53.1319558Z   version: 11.28.10\n2026-12-12T04:40:53.1319843Z   dest: /home/runner/work/_temp/docs-cohort-pnpm-current\n2026-12-12T04:40:53.1320127Z   run_install: false\n2026-12-12T04:40:53.1320329Z   cache: false\n2026-12-12T04:40:53.1320597Z   cache_dependency_path: pnpm-lock.yaml\n2026-12-12T04:40:53.1320860Z   package_json_file: package.json\n2026-12-12T04:40:53.1321133Z   standalone: false\n2026-12-12T04:40:53.1321356Z ##[endgroup]\n2026-12-12T04:40:53.2424037Z ##[group]Running self-installer...\n2026-12-12T04:40:59.3895409Z \n2026-12-12T04:40:59.3896516Z added 1 package, and audited 2 packages in 2s\n2026-12-12T04:40:59.3896856Z \n2026-12-12T04:40:59.3896986Z 1 package is looking for funding\n2026-12-12T04:40:59.3897367Z   run `npm fund` for details\n2026-12-12T04:40:59.3980694Z \n2026-12-12T04:40:59.3981163Z 1 high severity vulnerability\n2026-12-12T04:40:59.3981711Z \n2026-12-12T04:40:59.3981815Z To address all issues, run:\n2026-12-12T04:40:59.3982065Z   npm audit fix --force\n2026-12-12T04:40:59.3982218Z \n2026-12-12T04:40:59.3982336Z Run `npm audit` for details.\n2026-12-12T04:41:00.2164938Z Checking for updates...\n2026-12-12T04:41:00.4333810Z Switching pnpm from v11.7.0 to v11.28.10...\n2026-12-12T04:41:00.8913751Z .../.bin/global/v11/8fb-1a2688dea79      | Progress: resolved 1, reused 0, downloaded 0, added 0\n2026-12-12T04:41:00.8931447Z .../.bin/global/v11/8fb-1a2688dea79      |   +1 +\n2026-12-12T04:41:01.0702356Z .../.bin/global/v11/8fb-1a2688dea79      | Progress: resolved 1, reused 0, downloaded 1, added 1, done\n2026-12-12T04:41:01.1231737Z [WARN] Detected a pnpm v10 installation layout at PNPM_HOME. The pnpm shims at PNPM_HOME have been refreshed so the new version is active, but pnpm v11 expects bins in PNPM_HOME/bin. Run \"pnpm setup\" to migrate your PATH to the v11 layout.\n2026-12-12T04:41:01.1263057Z Successfully updated pnpm to v11.28.10\n2026-12-12T04:41:01.4418986Z ##[endgroup]\n2026-12-12T04:41:01.4419288Z Installation Completed!\n2026-12-12T04:41:01.4546983Z ##[group]Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020\n2026-12-12T04:41:01.4547368Z with:\n2026-12-12T04:41:01.4547615Z   node-version: 24.21.0\n2026-12-12T04:41:01.4547863Z   cache: pnpm\n2026-12-12T04:41:01.4548070Z   check-latest: false\n2026-12-12T04:41:01.4550069Z   token: ***\n2026-12-12T04:41:01.4550323Z   package-manager-cache: true\n2026-12-12T04:41:01.4550566Z env:\n2026-12-12T04:41:01.4550882Z   PNPM_HOME: /home/runner/work/_temp/docs-cohort-pnpm-current/node_modules/.bin\n2026-12-12T04:41:01.4551235Z ##[endgroup]\n2026-12-12T04:41:01.6724732Z Attempting to download 24.21.0...\n2026-12-12T04:41:02.1015621Z Acquiring 24.21.0 - x64 from https://github.com/actions/node-versions/releases/download/24.21.0-34304089047/node-24.21.0-linux-x64.tar.gz\n2026-12-12T04:41:02.4499012Z Extracting ...\n2026-12-12T04:41:02.4588738Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/1339de9e-2489-47ca-abdf-0d746163c517 -f /home/runner/work/_temp/516ff6c1-4302-4d01-a918-49c8365c854e\n2026-12-12T04:41:03.5019979Z Adding to the cache ...\n2026-12-12T04:41:04.5089054Z ##[group]Environment details\n2026-12-12T04:41:04.9821164Z node: v24.21.0\n2026-12-12T04:41:04.9821504Z npm: 11.19.0\n2026-12-12T04:41:04.9821837Z yarn: 1.22.22\n2026-12-12T04:41:04.9822359Z ##[endgroup]\n2026-12-12T04:41:04.9837614Z [command]/home/runner/work/_temp/docs-cohort-pnpm-current/node_modules/.bin/bin/pnpm store path --silent\n2026-12-12T04:41:05.4974450Z /home/runner/work/_temp/docs-cohort-pnpm-current/node_modules/.bin/store/v11\n2026-12-12T04:41:05.5579533Z pnpm cache is not found\n2026-12-12T04:41:05.5722996Z ##[group]Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9\n2026-12-12T04:41:05.5723358Z with:\n2026-12-12T04:41:05.5724407Z   version: 11.18.0\n2026-12-12T04:41:05.5724671Z   dest: /home/runner/work/_temp/docs-cohort-pnpm-v1\n2026-12-12T04:41:05.5725036Z   package_json_file: governance/docs-qualified-cohorts.schema.json\n2026-12-12T04:41:05.5725375Z   run_install: false\n2026-12-12T04:41:05.5725646Z   cache: false\n2026-12-12T04:41:05.5725882Z   cache_dependency_path: pnpm-lock.yaml\n2026-12-12T04:41:05.5726147Z   standalone: false\n2026-12-12T04:41:05.5726354Z env:\n2026-12-12T04:41:05.5726671Z   PNPM_HOME: /home/runner/work/_temp/docs-cohort-pnpm-current/node_modules/.bin\n2026-12-12T04:41:05.5727033Z ##[endgroup]\n2026-12-12T04:41:05.6890384Z ##[group]Running self-installer...\n2026-12-12T04:41:06.2306024Z \n2026-12-12T04:41:06.2314667Z added 1 package, and audited 2 packages in 487ms\n2026-12-12T04:41:06.2315146Z \n2026-12-12T04:41:06.2315654Z 1 package is looking for funding\n2026-12-12T04:41:06.2316185Z   run `npm fund` for details\n2026-12-12T04:41:06.2417131Z \n2026-12-12T04:41:06.2417704Z 1 high severity vulnerability\n2026-12-12T04:41:06.2417950Z \n2026-12-12T04:41:06.2418099Z To address all issues, run:\n2026-12-12T04:41:06.2419107Z   npm audit fix --force\n2026-12-12T04:41:06.2419288Z \n2026-12-12T04:41:06.2419462Z Run `npm audit` for details.\n2026-12-12T04:41:06.6935706Z Checking for updates...\n2026-12-12T04:41:06.7264827Z Switching pnpm from v11.7.0 to v11.18.0...\n2026-12-12T04:41:07.0166407Z .../.bin/global/v11/957-1a2688e0259      | Progress: resolved 1, reused 0, downloaded 0, added 0\n2026-12-12T04:41:07.0216291Z .../.bin/global/v11/957-1a2688e0259      |   +1 +\n2026-12-12T04:41:07.2778196Z .../.bin/global/v11/957-1a2688e0259      | Progress: resolved 1, reused 0, downloaded 1, added 1, done\n2026-12-12T04:41:07.2941503Z [WARN] Detected a pnpm v10 installation layout at PNPM_HOME. The pnpm shims at PNPM_HOME have been refreshed so the new version is active, but pnpm v11 expects bins in PNPM_HOME/bin. Run \"pnpm setup\" to migrate your PATH to the v11 layout.\n2026-12-12T04:41:07.2970896Z Successfully updated pnpm to v11.18.0\n2026-12-12T04:41:07.5505138Z ##[endgroup]\n2026-12-12T04:41:07.5506873Z Installation Completed!\n2026-12-12T04:41:07.5624588Z ##[group]Run pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9\n2026-12-12T04:41:07.5625121Z with:\n2026-12-12T04:41:07.5625400Z   version: 11.20.0\n2026-12-12T04:41:07.5625775Z   dest: /home/runner/work/_temp/docs-cohort-pnpm-v2\n2026-12-12T04:41:07.5626299Z   package_json_file: governance/docs-qualified-cohorts.schema.json\n2026-12-12T04:41:07.5626795Z   run_install: false\n2026-12-12T04:41:07.5627122Z   cache: false\n2026-12-12T04:41:07.5627451Z   cache_dependency_path: pnpm-lock.yaml\n2026-12-12T04:41:07.5627834Z   standalone: false\n2026-12-12T04:41:07.5628134Z env:\n2026-12-12T04:41:07.5628566Z   PNPM_HOME: /home/runner/work/_temp/docs-cohort-pnpm-v1/node_modules/.bin\n2026-12-12T04:41:07.5629063Z ##[endgroup]\n2026-12-12T04:41:07.6782549Z ##[group]Running self-installer...\n2026-12-12T04:41:08.1752730Z \n2026-12-12T04:41:08.1755008Z added 1 package, and audited 2 packages in 439ms\n2026-12-12T04:41:08.1755453Z \n2026-12-12T04:41:08.1755819Z 1 package is looking for funding\n2026-12-12T04:41:08.1756394Z   run `npm fund` for details\n2026-12-12T04:41:08.1850139Z \n2026-12-12T04:41:08.1850971Z 1 high severity vulnerability\n2026-12-12T04:41:08.1851302Z \n2026-12-12T04:41:08.1851465Z To address all issues, run:\n2026-12-12T04:41:08.1852143Z   npm audit fix --force\n2026-12-12T04:41:08.1852371Z \n2026-12-12T04:41:08.1852564Z Run `npm audit` for details.\n2026-12-12T04:41:08.6316059Z Checking for updates...\n2026-12-12T04:41:08.6654410Z Switching pnpm from v11.7.0 to v11.20.0...\n2026-12-12T04:41:08.9285888Z .../.bin/global/v11/97d-1a2688e09cc      | Progress: resolved 1, reused 0, downloaded 0, added 0\n2026-12-12T04:41:08.9287757Z .../.bin/global/v11/97d-1a2688e09cc      |   +1 +\n2026-12-12T04:41:09.1720447Z .../.bin/global/v11/97d-1a2688e09cc      | Progress: resolved 1, reused 0, downloaded 1, added 1, done\n2026-12-12T04:41:09.1887104Z [WARN] Detected a pnpm v10 installation layout at PNPM_HOME. The pnpm shims at PNPM_HOME have been refreshed so the new version is active, but pnpm v11 expects bins in PNPM_HOME/bin. Run \"pnpm setup\" to migrate your PATH to the v11 layout.\n2026-12-12T04:41:09.1915624Z Successfully updated pnpm to v11.20.0\n2026-12-12T04:41:09.4640189Z ##[endgroup]\n2026-12-12T04:41:09.4640831Z Installation Completed!\n2026-12-12T04:41:09.4745912Z ##[group]Run probe_root=\"$(mktemp -d \"$RUNNER_TEMP/docs-cohort-pnpm-probe.XXXXXX\")\"\n2026-12-12T04:41:09.4746551Z \u001b[36;1mprobe_root=\"$(mktemp -d \"$RUNNER_TEMP/docs-cohort-pnpm-probe.XXXXXX\")\"\u001b[0m\n2026-12-12T04:41:09.4746958Z \u001b[36;1mtrap 'rm -rf \"$probe_root\"' EXIT\u001b[0m\n2026-12-12T04:41:09.4747357Z \u001b[36;1mprintf '%s\\n' 'manage-package-manager-versions=false' > \"$probe_root/.npmrc\"\u001b[0m\n2026-12-12T04:41:09.4747792Z \u001b[36;1mtest ! -e \"$probe_root/package.json\"\u001b[0m\n2026-12-12T04:41:09.4748150Z \u001b[36;1mtest \"$(cd \"$probe_root\" && \"$DOCS_COHORT_PNPM_V1_BIN\" --version)\" = \"11.18.0\"\u001b[0m\n2026-12-12T04:41:09.4748579Z \u001b[36;1mtest \"$(cd \"$probe_root\" && \"$DOCS_COHORT_PNPM_V2_BIN\" --version)\" = \"11.20.0\"\u001b[0m\n2026-12-12T04:41:09.4749006Z \u001b[36;1mtest \"$(cd \"$probe_root\" && \"$DOCS_COHORT_PNPM_CURRENT_BIN\" --version)\" = \"11.28.10\"\u001b[0m\n2026-12-12T04:41:09.4749423Z \u001b[36;1mtest \"$DOCS_COHORT_PNPM_V1_BIN\" != \"$DOCS_COHORT_PNPM_V2_BIN\"\u001b[0m\n2026-12-12T04:41:09.4749907Z \u001b[36;1mtest \"$DOCS_COHORT_PNPM_CURRENT_BIN\" != \"$DOCS_COHORT_PNPM_V1_BIN\"\u001b[0m\n2026-12-12T04:41:09.4750295Z \u001b[36;1mtest \"$DOCS_COHORT_PNPM_CURRENT_BIN\" != \"$DOCS_COHORT_PNPM_V2_BIN\"\u001b[0m\n2026-12-12T04:41:10.0731871Z shell: /usr/bin/bash -e {0}\n2026-12-12T04:41:10.0732190Z env:\n2026-12-12T04:41:10.0732541Z   PNPM_HOME: /home/runner/work/_temp/docs-cohort-pnpm-v2/node_modules/.bin\n2026-12-12T04:41:10.0733052Z   DOCS_COHORT_PNPM_V1_BIN: /home/runner/work/_temp/docs-cohort-pnpm-v1/node_modules/.bin/bin/pnpm\n2026-12-12T04:41:10.0733763Z   DOCS_COHORT_PNPM_V2_BIN: /home/runner/work/_temp/docs-cohort-pnpm-v2/node_modules/.bin/bin/pnpm\n2026-12-12T04:41:10.0734346Z   DOCS_COHORT_PNPM_CURRENT_BIN: /home/runner/work/_temp/docs-cohort-pnpm-current/node_modules/.bin/bin/pnpm\n2026-12-12T04:41:10.0734750Z ##[endgroup]\n2026-12-12T04:41:11.3347749Z ##[group]Run \"$DOCS_COHORT_PNPM_CURRENT_BIN\" install --frozen-lockfile --ignore-scripts --ignore-pnpmfile\n2026-12-12T04:41:11.3348390Z \u001b[36;1m\"$DOCS_COHORT_PNPM_CURRENT_BIN\" install --frozen-lockfile --ignore-scripts --ignore-pnpmfile\u001b[0m\n2026-12-12T04:41:11.3377466Z shell: /usr/bin/bash -e {0}\n2026-12-12T04:41:11.3377761Z env:\n2026-12-12T04:41:11.3378189Z   PNPM_HOME: /home/runner/work/_temp/docs-cohort-pnpm-v2/node_modules/.bin\n2026-12-12T04:41:11.3378719Z   DOCS_COHORT_PNPM_CURRENT_BIN: /home/runner/work/_temp/docs-cohort-pnpm-current/node_modules/.bin/bin/pnpm\n2026-12-12T04:41:11.3379151Z ##[endgroup]\n2026-12-12T04:41:11.7541657Z ? Verifying lockfile against supply-chain policies (157 entries)...\n2026-12-12T04:41:11.7690859Z ✓ Lockfile passes supply-chain policies (157 entries in 15ms)\n2026-12-12T04:41:11.7697460Z Lockfile is up to date, resolution step is skipped\n2026-12-12T04:41:11.7884248Z Progress: resolved 1, reused 0, downloaded 0, added 0\n2026-12-12T04:41:11.7975538Z Packages: +57\n2026-12-12T04:41:11.7993364Z +++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n2026-12-12T04:41:12.2257877Z Packages are hard linked from the content-addressable store to the virtual store.\n2026-12-12T04:41:12.2261738Z   Content-addressable store is at: /home/runner/work/_temp/docs-cohort-pnpm-v2/node_modules/.bin/store/v11\n2026-12-12T04:41:12.2262349Z   Virtual store is at:             node_modules/.pnpm\n2026-12-12T04:41:12.7904970Z Progress: resolved 57, reused 0, downloaded 54, added 8\n2026-12-12T04:41:13.2203967Z Progress: resolved 57, reused 0, downloaded 57, added 57, done\n2026-12-12T04:41:13.2725188Z \n2026-12-12T04:41:13.2725933Z devDependencies:\n2026-12-12T04:41:13.2726347Z + @agent-teams/ci-input-proof 0.1.0-rc.0\n2026-12-12T04:41:13.2726744Z + @agent-teams/engineering-foundation 3.0.0\n2026-12-12T04:41:13.2727089Z + @types/node 24.19.1\n2026-12-12T04:41:13.2727328Z + ajv 8.20.0\n2026-12-12T04:41:13.2727550Z + node-or-bun 0.2.1\n2026-12-12T04:41:13.2727802Z + stack-toolchain 0.1.1\n2026-12-12T04:41:13.2728053Z + yaml 2.9.0\n2026-12-12T04:41:13.2728183Z \n2026-12-12T04:41:13.2954527Z Done in 1.9s using pnpm v11.28.10\n2026-12-12T04:41:13.3375126Z ##[group]Run node scripts/check-cohort-append-only.mjs\n2026-12-12T04:41:13.3375453Z \u001b[36;1mnode scripts/check-cohort-append-only.mjs\u001b[0m\n2026-12-12T04:41:13.3406678Z shell: /usr/bin/bash -e {0}\n2026-12-12T04:41:13.3406894Z env:\n2026-12-12T04:41:13.3407134Z   PNPM_HOME: /home/runner/work/_temp/docs-cohort-pnpm-v2/node_modules/.bin\n2026-12-12T04:41:13.3407484Z   DOCS_COHORT_BASE_PATH: /home/runner/work/_temp/docs-cohort-base.json\n2026-12-12T04:41:13.3407806Z   DOCS_COHORT_CURRENT_PATH: /home/runner/work/_temp/docs-cohort-head.json\n2026-12-12T04:41:13.3408078Z ##[endgroup]\n2026-12-12T04:41:13.7199097Z Qualified Docs Cohort head is schema-valid, lifecycle-valid, digest-bound, and append-only against the trusted base.\n2026-12-12T04:41:13.7345441Z ##[group]Run node scripts/verify-docs-cohort-evidence.mjs --registry \"$DOCS_COHORT_CURRENT_PATH\" --schema governance/docs-qualified-cohorts.schema.json --changed-from \"$DOCS_COHORT_BASE_PATH\"\n2026-12-12T04:41:13.7346973Z \u001b[36;1mnode scripts/verify-docs-cohort-evidence.mjs --registry \"$DOCS_COHORT_CURRENT_PATH\" --schema governance/docs-qualified-cohorts.schema.json --changed-from \"$DOCS_COHORT_BASE_PATH\"\u001b[0m\n2026-12-12T04:41:13.7380343Z shell: /usr/bin/bash -e {0}\n2026-12-12T04:41:13.7380623Z env:\n2026-12-12T04:41:13.7380971Z   PNPM_HOME: /home/runner/work/_temp/docs-cohort-pnpm-v2/node_modules/.bin\n2026-12-12T04:41:13.7381978Z   GH_TOKEN: ***\n2026-12-12T04:41:13.7382320Z   DOCS_COHORT_BASE_PATH: /home/runner/work/_temp/docs-cohort-base.json\n2026-12-12T04:41:13.7382852Z   DOCS_COHORT_CURRENT_PATH: /home/runner/work/_temp/docs-cohort-head.json\n2026-12-12T04:41:13.7383363Z   DOCS_COHORT_EVIDENCE_REF: 7df11d8af92c0f44c9f6f93ce4b3dad7860308bf\n2026-12-12T04:41:13.7384135Z   DOCS_COHORT_PNPM_V1_BIN: /home/runner/work/_temp/docs-cohort-pnpm-v1/node_modules/.bin/bin/pnpm\n2026-12-12T04:41:13.7384827Z   DOCS_COHORT_PNPM_V2_BIN: /home/runner/work/_temp/docs-cohort-pnpm-v2/node_modules/.bin/bin/pnpm\n2026-12-12T04:41:13.7385549Z   DOCS_COHORT_PNPM_CURRENT_BIN: /home/runner/work/_temp/docs-cohort-pnpm-current/node_modules/.bin/bin/pnpm\n2026-12-12T04:41:13.7386077Z ##[endgroup]\n2026-12-12T04:41:30.5018175Z Organization defaults verified: 39 files\n2026-12-12T04:41:30.5064087Z Qualified Docs Cohort live evidence verified for 1 changed Cohort(s).\n2026-12-12T04:41:30.5249717Z Post job cleanup.\n2026-12-12T04:41:30.6343051Z Pruning is unnecessary.\n2026-12-12T04:41:30.6431875Z Post job cleanup.\n2026-12-12T04:41:30.7577751Z Pruning is unnecessary.\n2026-12-12T04:41:30.7673875Z Post job cleanup.\n2026-12-12T04:41:30.8840022Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/.github/.github --files-from manifest.txt --use-compress-program zstdmt\n2026-12-12T04:41:31.0494487Z ##[warning]Failed to save: Unable to reserve cache with key node-cache-Linux-x64-pnpm-3681d1a592eb17f12065d447aaa9275b3dc7a477b47985b2015dac164054b860. More details: cache write denied: token has no writable scopes\n2026-12-12T04:41:31.0588942Z Post job cleanup.\n2026-12-12T04:41:31.1699186Z Pruning is unnecessary.\n2026-12-12T04:41:31.1828712Z Post job cleanup.\n2026-12-12T04:41:31.2564856Z [command]/usr/bin/git version\n2026-12-12T04:41:31.2600992Z git version 2.56.1\n2026-12-12T04:41:31.2631456Z Temporarily overriding HOME='/home/runner/work/_temp/75b328fc-14c7-4b39-9d1d-d0b00aeafd76' before making global git config changes\n2026-12-12T04:41:31.2632532Z Adding repository directory to the temporary git global config as a safe directory\n2026-12-12T04:41:31.2634575Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/.github/.github\n2026-12-12T04:41:31.2665414Z Removing SSH command configuration\n2026-12-12T04:41:31.2670257Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-12T04:41:31.2700325Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-12T04:41:31.2858976Z Removing HTTP extra header\n2026-12-12T04:41:31.2863162Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-12T04:41:31.2889109Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-12T04:41:31.3079477Z Removing includeIf entries pointing to credentials config files\n2026-12-12T04:41:31.3080140Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-12T04:41:31.3102405Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-12T04:41:31.3411324Z Cleaning up orphan processes\n",
+    "captures": [
+      {
+        "file": "a1-run-attempt1.json",
+        "bytes": 13765,
+        "sha256": "sha256:9419ed04588afde38d24b1156a8c3ffdfc2e08c6fd49e25af4cbf23325cde049"
+      },
+      {
+        "file": "a1-jobs-attempt1.json",
+        "bytes": 4546,
+        "sha256": "sha256:98fce906ad66b8161d08d077945feccd776b5e2b08ea2918fb41c0370036c328"
+      },
+      {
+        "file": "a1-head-checks.json",
+        "bytes": 75885,
+        "sha256": "sha256:e0451a19c7657a753d8259c8ca5b44de22bf16e7d9ee6a9f5083ce5a43bf4b90"
+      },
+      {
+        "file": "a1-job-150496385777.log",
+        "bytes": 38212,
+        "sha256": "sha256:1ef7f4175c1fbe6ebc8cf0531b5cd1c5b0ba27590c0fd4c8d7eaa88fe47eec61"
+      },
+      {
+        "file": "publication-commit.json",
+        "bytes": 1679,
+        "sha256": "sha256:0e0f9a9caad5334b5876ba468ccd29432b05895756dcedffc448b7b2f092d0a7"
+      },
+      {
+        "file": "publication-tree.json",
+        "bytes": 171374,
+        "sha256": "sha256:ae2f8f707388368f2e4b4d7cc0e41bd0f624c8056a7f99900424718693cc8217"
+      },
+      {
+        "file": "merged-pr.json",
+        "bytes": 31225,
+        "sha256": "sha256:77200ed7b1b0c5e2db3840a61a2c22c649db66825adfc5a0346c74f671a70a72"
+      },
+      {
+        "file": "merged-commit.json",
+        "bytes": 5401,
+        "sha256": "sha256:87c6abe417e50ff2ac60d9d40525cedd7788b1add06d19d262cfd6e9186d2cd1"
+      },
+      {
+        "file": "protected-main.json",
+        "bytes": 7958,
+        "sha256": "sha256:e903c68bae3ca110e19cbcd6d613bcad6bdd3e1cfec80c54f9147fefdade8409"
+      },
+      {
+        "file": "protected-main-tree.json",
+        "bytes": 171374,
+        "sha256": "sha256:ae2f8f707388368f2e4b4d7cc0e41bd0f624c8056a7f99900424718693cc8217"
+      }
+    ]
+  },
+  "nativeOwnerImages": [
+    {
+      "path": ".github/workflows/docs-cohort-append-only.yml",
+      "revision": "3be67a0523e4217999a052e8842393785f8e3300",
+      "blob": "acafa391fdcc7d42eafa1129b59f8b4de31918a9"
+    },
+    {
+      "path": "scripts/check-cohort-append-only.mjs",
+      "revision": "3be67a0523e4217999a052e8842393785f8e3300",
+      "blob": "0eb0776edd5c2cff591cc67e47709d85c93825a7"
+    },
+    {
+      "path": "scripts/docs-cohort-policy.mjs",
+      "revision": "3be67a0523e4217999a052e8842393785f8e3300",
+      "blob": "5523214f1477cfee543c0a3ff152f7d5ce4f0d37"
+    },
+    {
+      "path": "scripts/verify-docs-cohort-evidence.mjs",
+      "revision": "3be67a0523e4217999a052e8842393785f8e3300",
+      "blob": "35a38e0e0fee26de3339a764a5cfffd2d368305c"
+    },
+    {
+      "path": "governance/docs-qualified-cohorts.schema.json",
+      "revision": "3be67a0523e4217999a052e8842393785f8e3300",
+      "blob": "23b65763e65290f2de86b76d6abb3c7a3932898c"
+    }
+  ],
+  "localConstruction": {
+    "observedAt": "2026-12-12T05:10:25.935Z",
+    "ownerRevision": "d6c7dc69100cfd382dfaf499a9572fc531438cc6",
+    "ownerTree": "59af0a1286d91c5e000d21ae050f8c6f2183ebe1",
+    "nativeImportClosureFiles": 19,
+    "allNativeSourceBlobsMatch": true,
+    "node": "v26.11.1",
+    "platform": "linux",
+    "architecture": "x64",
+    "functions": [
+      "cohortRecordDigest",
+      "cohortEventDigest",
+      "validateDocsQualifiedCohorts",
+      "assertDocsCohortAppendOnly",
+      "qualifiedCohortProjection",
+      "isDocsCohortSelectableForRepository"
+    ],
+    "changedProductionLines": 0,
+    "packageInstallationPerformed": false,
+    "runtimeClosureResolved": false,
+    "cryptographicVerificationReexecuted": false,
+    "localFullLiveGateExecutionClaimed": false
+  },
+  "targetQualificationRuntime": {
+    "node_version": "26.12.1",
+    "pnpm_version": "11.28.10",
+    "platform": "linux",
+    "architecture": "x64"
+  },
+  "canaryRepositories": [
+    {
+      "repository_id": 1316243988,
+      "repository": "agent-teams-ai/engineering-foundation"
+    },
+    {
+      "repository_id": 1493257728,
+      "repository": "agent-teams-ai/typescript-foundation-template"
+    }
+  ],
+  "producerCanaryExecuted": false,
+  "consumerQualificationExecuted": false,
+  "templateRegistrationPerformed": false,
+  "remoteRequiredCheckEnforcementClaimed": false,
+  "lifecycleAppendDelivered": false,
+  "verificationScope": "Genuine original hosted FULL A1 publication/source evidence supports this two-file positive proposal. Its own fresh exact-head FULL A1, independent review, all mandatory checks and protected delivery remain required. Selection after delivery is restricted to the two immutable canary identities. No CANARY/RECOMMENDED, producer receipt, managed consumer runtime, organization census, template registration/admission or remote enforcement is claimed."
+}
