@@ -1,0 +1,36 @@
+{
+  "kind": "repository-deletion-provider-evidence",
+  "provenance": {
+    "source": "user-supplied GitHub web audit export",
+    "supplied_on": "2026-12-12",
+    "retention": "Selected event fields from the JSON supplied by the repository owner in this task.",
+    "observation_boundary": "The event was supplied by the user. No independent authenticated UI or REST retrieval, provider signature, or native execution receipt is claimed."
+  },
+  "event": {
+    "action": "repo.destroy",
+    "_document_id": "wRukT75rdgiWnlWTVTmjfg",
+    "operation_type": "remove",
+    "repo": "agent-teams-ai/uap-external-submission-fixture",
+    "repo_id": "1341702691",
+    "org_id": "280712041",
+    "actor": "777genius",
+    "actor_id": "13103045",
+    "actor_is_bot": "false",
+    "created_at": "2026-11-21 17:51:27 +0200",
+    "visibility": "public"
+  },
+  "normalized_event_time_utc": "2026-11-21T15:51:27Z",
+  "supported_change": {
+    "repository": "agent-teams-ai/uap-external-submission-fixture",
+    "repository_id": 1341702691,
+    "previous_lifecycle": "active",
+    "lifecycle": "deleted",
+    "identity_and_other_historical_fields": "unchanged"
+  },
+  "scope": "This provider event supports the fixture deletion decision only. The existing native census comparator, registration transition and original Docs admission checks still determine whether the proposed handoff is accepted.",
+  "prior_missing_input": "governance/evidence/docs-admission/template-registration-handoff-20261212.json",
+  "owner_routes": [
+    "docs/repository-admission.md#inventory-and-drift",
+    "docs/repository-registration.md#pending-transitions-and-complete-inventory-handoff"
+  ]
+}
