@@ -1528,6 +1528,34 @@ test("a newer census may observe a dated private claim as public without losing 
       clone(docsProtocol),
     ),
   );
+  // Only claims dated through the 2026-10-19 retirement are historical.
+  const later = clone(census);
+  later.observed_at = "2026-12-12";
+  const laterDocs = clone(docsProtocol);
+  laterDocs.observed_at = later.observed_at;
+  assert.doesNotThrow(() =>
+    validateGovernanceReferences(clone(ledger), clone(security), clone(actions), later, laterDocs),
+  );
+  const freshAttachment = clone(security);
+  freshAttachment.repository_attachments[0].observed_at = "2026-10-20";
+  assert.throws(
+    () =>
+      validateGovernanceReferences(
+        clone(ledger),
+        freshAttachment,
+        clone(actions),
+        later,
+        laterDocs,
+      ),
+    /security attachment identity/u,
+  );
+  const freshLedger = clone(ledger);
+  freshLedger.snapshot_date = "2026-10-20";
+  assert.throws(
+    () =>
+      validateGovernanceReferences(freshLedger, clone(security), clone(actions), later, laterDocs),
+    /private-repository ruleset unavailability/u,
+  );
 });
 
 test("rejects a security snapshot rebound to another organization", () => {

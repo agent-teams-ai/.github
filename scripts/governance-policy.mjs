@@ -917,6 +917,10 @@ export function validateActionsPolicy(policy, schema) {
   assert(new Set(pending).size === pending.length, "Pending Actions repositories must be unique.");
 }
 
+// The 2026-10-19 Platform retirement made earlier dated ledger and security
+// visibility claims historical. Later claims always compare exactly.
+const HISTORICAL_VISIBILITY_CLAIMS_THROUGH = "2026-10-19";
+
 export function validateGovernanceReferences(
   ledger,
   security,
@@ -926,6 +930,9 @@ export function validateGovernanceReferences(
   registrations,
 ) {
   const organizationApi = `https://api.github.com/orgs/${inventory.organization}`;
+  // A historical claim may differ only from a newer census; identity checks still apply.
+  const historicalVisibility = (date) =>
+    date <= HISTORICAL_VISIBILITY_CLAIMS_THROUGH && date < inventory.observed_at;
   assert(
     security.organization === inventory.organization &&
       ledger.approval_policy.evidence_reference ===
@@ -979,14 +986,12 @@ export function validateGovernanceReferences(
         isDeletedTombstone,
       `${ledgerRecord.repository} active ledger identity must match the organization inventory.`,
     );
-    // Dated ledger and security claims are historical (2026-10-19 Platform retirement).
-    // A newer census may observe changed visibility; identity checks above still apply.
     assert(
       ledgerRecord.gate_contract.remote_required_checks.status !==
         "unavailable_free_private_repository" ||
         record?.visibility === "private" ||
         isDeletedTombstone ||
-        ledger.snapshot_date < inventory.observed_at,
+        historicalVisibility(ledger.snapshot_date),
       `${ledgerRecord.repository} private-repository ruleset unavailability requires private inventory visibility.`,
     );
   }
@@ -1068,14 +1073,13 @@ export function validateGovernanceReferences(
     );
   }
   for (const attachment of security.repository_attachments) {
-    // A dated attachment's visibility is historical once the census is newer.
     const inventoryRecord = inventoryByRepository.get(attachment.repository);
     assert(
       inventoryRecord &&
         !inventoryRecord.archived &&
         inventoryRecord.id === attachment.repository_id &&
         (inventoryRecord.visibility === attachment.visibility ||
-          attachment.observed_at < inventory.observed_at),
+          historicalVisibility(attachment.observed_at)),
       `${attachment.repository} security attachment identity must match the active organization inventory.`,
     );
   }

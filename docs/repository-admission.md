@@ -670,17 +670,19 @@ The current inventory projection and policy must contain exactly the same active
 repository identities. The dated inventory remains unchanged when a later
 owner-reviewed policy records a confirmed deletion: only a non-archived record
 with the exact same repository ID and full name is omitted from the current
-projection. A missing policy row, a different ID or name, and an archived or
+projection. Historical ledger and security checks still use the original
+inventory. A missing policy row, a different ID or name, and an archived or
 transferred lifecycle cannot suppress an inventory identity.
 
-Dated ledger and security records are historical claims. Their repository ID,
-name and active state are always checked against the current inventory. Their
-visibility claims (private-plan ruleset unavailability, attachment visibility)
-are compared only with an inventory observed on or before the record's own date,
-so a later complete census may observe a repository that has since become
-public. This is the only relaxed cross-check; current records still compare
-exactly. A live archived repository is represented by its exact archived Docs
-tombstone, not by an active row.
+The 2026-10-19 Platform retirement made earlier dated ledger and security
+records historical claims. Their repository ID, name and active state are
+always checked against the inventory. Their visibility claims (private-plan
+ruleset unavailability, attachment visibility) may differ only from a later
+census when the claim is dated on or before 2026-10-19, so a newer complete
+census may observe a repository that has since become public. This is the only
+relaxed cross-check; claims dated after 2026-10-19 or on the census day still
+compare exactly. A live archived repository is represented by its exact
+archived Docs tombstone, not by an active row.
 
 A retirement must cite authoritative provider evidence, such as the exact
 GitHub repository-deletion audit event. An inaccessible repository or HTTP 404
