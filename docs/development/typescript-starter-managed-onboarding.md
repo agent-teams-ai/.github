@@ -50,8 +50,22 @@ Route A selection recorded in the template's `BOOTSTRAP.md` and
   [main engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190494)
   used the installed Central `28c6ba8` caller and reported
   `configured_not_qualified`, no issues and 28 inspected paths. Both canonical
-  engineering/identity callers are installed. Identity administration and a real
-  later PR execution remain separate; the inspector does not grant Docs admission.
+  engineering/identity callers are installed. Identity administration and a
+  successful PR execution remain separate; the inspector does not grant Docs admission.
+- The later [template PR #4](https://github.com/agent-teams-ai/typescript-foundation-template/pull/4)
+  at `2591b5acf19ea5d3b19de38aa5a11cbbcf350022` exposed a provider prerequisite:
+  identity runs [48912935207](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48912935207)
+  and [48912954605](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48912954605)
+  ended in `startup_failure` before any job started. Both annotations state that
+  GitHub's default public-repository policy restricts `pull_request_target` and
+  requires an Actions policy. No identity verifier ran. Complete the existing
+  [public repository identity event policy route](../repository-admission.md#public-repository-identity-event-policy)
+  through an authorized administrator: read all existing and inherited policies,
+  allow the event only for the installed canonical identity workflow, preserve
+  other constraints and read back the effective setting. The current identity
+  onboarding CLI does not configure Actions event policies. Actual identity
+  job/status and enforcement evidence remain pending; this independent admin
+  prerequisite does not replace the Docs census, Cohort or admission work below.
 - Fresh inventory run `48812171920`, **attempt 2**, job `150368603043`,
   failed on 2026-12-11 at 23:02:01 UTC with
   `ORG_INVENTORY_READ_TOKEN is not configured`. The observer did not execute;
