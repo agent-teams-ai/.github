@@ -25,6 +25,12 @@ foundation to a Core/Assembly starter or install every tool without a real use.
 Then establish the explicit FMS, Foundation and CI configuration. GitHub does
 not automatically inherit those artifacts or required checks.
 
+For a Node/TypeScript starting point, read the
+[maintained TypeScript starter guide](docs/development/maintained-typescript-starter.md).
+Check its actual publication and qualification state. Changes to shared tools
+or applicable standards require a template impact review and an owned update
+or no-impact record; copied projects retain their own adoption and product gates.
+
 For every assigned task, follow the [task-scope boundary](docs/engineering-quality-standard.md#task-scope-and-obvious-corrections).
 A plan or open decision does not assign additional work to an agent.
 

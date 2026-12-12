@@ -316,7 +316,9 @@ classification obligations.
    exact owner email and the two exact accepted names `iliya` and `Илия`.
    The checker rejects the canonical-only predecessor and the broader proposed
    account-association implementation. Read the publication and adoption
-   boundary below before installing the caller.
+   boundary below before installing the caller. Public repositories also need
+   the separate [identity event policy prerequisite](#public-repository-identity-event-policy)
+   before the installed caller can provide live PR evidence.
 
 6. Check the inert consumer configuration from the central checkout:
 
@@ -781,6 +783,11 @@ sources of rules and caller bytes are the
 Central itself has a separately bootstrapped base-relative caller and is refused
 by this route. No consumer copies policy or receives a second template.
 
+For a public repository, complete the separate
+[identity event policy prerequisite](#public-repository-identity-event-policy)
+after installing the exact caller and before using a PR run as live evidence.
+The onboarding command does not read or configure Actions event policies.
+
 1. Prepare the accepted alias-aware caller from the matching reviewed checkout,
    subject to the [publication and adoption boundary](#accepted-identity-policy-and-runtime-publication):
 
@@ -880,3 +887,74 @@ The final committer must be the exact ordinary owner identity or GitHub's
 `web-flow` / `GitHub <noreply@github.com>` technical identity. Message verification
 permits omitted terminal line endings as observed in GitHub squash responses;
 interior text and all issue references must match the frozen body file.
+
+### Public repository identity event policy
+
+GitHub's [default public-repository event policy](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)
+can reject `pull_request_target` before any job starts. Installing the caller,
+changing workflow token permissions or adding its required status does not
+configure that policy. Check the provider's actual startup annotation and
+effective policies; a `startup_failure` with no identity job is not a verifier
+result. The current onboarding command and shared configuration audit do not
+establish this event-policy prerequisite.
+
+An authorized repository administrator uses **Settings → Actions → Policies**,
+as described in [Control workflow execution](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution),
+or the [repository Actions policies REST API](https://docs.github.com/en/rest/actions/policies?apiVersion=2026-03-10).
+This is provider administration, not a policy file installed in the repository.
+The API documents repository `Administration: write` permission even for listing
+and reading these policies; an ordinary code-reading token is insufficient.
+
+1. Read every page of
+   `GET /repos/{owner}/{repo}/actions/policies?has_parents=true&per_page=100`
+   and the applicable policy details. Retain actual policy IDs, repository
+   identity, default head and canonical caller/pin with the observation. Include
+   inherited organization and enterprise constraints before choosing any change.
+2. Confirm that `.github/workflows/commit-author-identity.yml` on the default
+   branch is the reviewed canonical caller for the admitted immutable metadata
+   verifier. That verifier reads GitHub metadata and publishes the head-bound
+   status; it does not check out or execute PR-head code. Scope the event allowance
+   to that exact installed caller and `pull_request_target` only. Do not select
+   all workflows, wildcard paths, an empty include list or future workflows.
+3. Review a bounded repository-policy create or update against that complete
+   observation. Preserve other policies, rules, actor restrictions, required
+   checks and workflow permissions. If an existing matching policy is updated,
+   retain its unrelated fields and rules. A restricting parent policy requires
+   its existing owner's decision; do not weaken or bypass it locally.
+4. Read back the actual policy ID, active enforcement, exact workflow path and
+   effective event allowance with the inherited policy set. If the current
+   effective policy already allows that exact caller and event, preserve it
+   without a write and observe a real PR run. For an observed startup-policy
+   rejection, retry only after the blocking prerequisite has actually changed.
+   Inspect the actual identity job and canonical status on the exact PR head.
+   A saved policy does not itself qualify the workflow or prove merge enforcement.
+
+If the complete readback shows that a new repository policy is appropriate,
+this is the bounded **create proposal** for
+`POST /repos/{owner}/{repo}/actions/policies` with API version `2026-03-10`:
+
+```json
+{
+  "name": "Trusted commit-author identity event",
+  "enforcement": "active",
+  "conditions": {
+    "workflow_path": {
+      "include": [".github/workflows/commit-author-identity.yml"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "restrict_action_events",
+      "parameters": {
+        "allowed_events": ["pull_request_target"]
+      }
+    }
+  ]
+}
+```
+
+Do not use this single-rule create body to replace an existing policy wholesale.
+Keep the canonical trigger, immutable pin and metadata-only verifier unchanged.
+Missing administrator access leaves this prerequisite pending; rerunning the
+workflow without a policy change does not resolve the provider rejection.
