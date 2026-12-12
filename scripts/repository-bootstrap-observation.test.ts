@@ -12,6 +12,7 @@ import {
   loadRemoteBootstrapSource,
 } from "./repository-bootstrap-observation.ts";
 import type { BootstrapRepository } from "./repository-bootstrap-observation.ts";
+import { requiredRepositoryBootstrapIds } from "./repository-registration.ts";
 import type { RegistrationScope } from "./repository-registration.ts";
 
 const current: BootstrapRepository = {
@@ -88,39 +89,62 @@ void test("centrally registered full-FMS scope remains mandatory after both cons
     inventorySchema,
     docsSchema,
   ]);
-  const payment = registrations.repositories.find(
+  const pending = registrations.repositories.find(
     (record) => record.inventory.repository === "agent-teams-ai/payments-sdk",
   );
-  assert.ok(payment, "the canonical pending registration includes Payments");
+  const retained = registrations.retained_requirements?.find(
+    (record) => record.repository === "agent-teams-ai/payments-sdk",
+  );
+  assert.ok(pending || retained, "the canonical registration scope retains Payments");
+  const paymentId = pending?.inventory.id ?? retained?.repository_id;
+  assert.ok(paymentId);
+  // Frozen pre-cutoff metadata exercises the inherited obligation even after a
+  // legitimate later deletion. This fixture is not evidence of live membership.
   const repository = {
     ...current,
-    full_name: payment.inventory.repository,
-    id: payment.inventory.id,
-    created_at: payment.inventory.created_at,
+    full_name: "agent-teams-ai/payments-sdk",
+    id: paymentId,
+    created_at: "2026-10-19T19:00:14Z",
   };
   assert.deepEqual(
     await auditRepositoryBootstrapConfigurations([repository], missingSource),
     [],
     "creation before the generic cutoff does not implicitly migrate an older repository",
   );
-  const results = await auditRepositoryBootstrapConfigurations(
-    [repository],
-    missingSource,
-    new Set(registrations.repositories.map((record) => record.inventory.id)),
-  );
-  assert.equal(results.length, 1);
-  const observed = results[0];
-  assert.ok(observed);
-  assert.equal(observed.repository_id, payment.inventory.id);
-  assert.equal(observed.status, "unsupported_stack_pending");
-  assert.ok(
-    observed.issues.some(
-      (issue) =>
-        issue.path === ".github/workflows/repository-admission.yml" &&
-        issue.message.includes("missing"),
-    ),
-  );
-  assert.ok(observed.issues.some((issue) => issue.path === "foundation.config.yaml"));
+  const afterHandoff: RegistrationScope = {
+    ...registrations,
+    repositories: [],
+    retained_requirements: [
+      ...(registrations.retained_requirements ?? []),
+      ...registrations.repositories.map((record) => ({
+        repository: record.inventory.repository,
+        repository_id: record.inventory.id,
+        owner_reference: record.owner_reference,
+        source_change: record.source_change,
+        feature_module_standard: record.feature_module_standard,
+      })),
+    ],
+  };
+  for (const scope of [registrations, afterHandoff]) {
+    const results = await auditRepositoryBootstrapConfigurations(
+      [repository, current],
+      missingSource,
+      requiredRepositoryBootstrapIds(scope),
+    );
+    assert.equal(results.length, 1, "an unrelated older census row remains navigation-only");
+    const observed = results[0];
+    assert.ok(observed);
+    assert.equal(observed.repository_id, paymentId);
+    assert.equal(observed.status, "unsupported_stack_pending");
+    assert.ok(
+      observed.issues.some(
+        (issue) =>
+          issue.path === ".github/workflows/repository-admission.yml" &&
+          issue.message.includes("missing"),
+      ),
+    );
+    assert.ok(observed.issues.some((issue) => issue.path === "foundation.config.yaml"));
+  }
 });
 
 void test("active repositories need local agent navigation before full bootstrap", async () => {

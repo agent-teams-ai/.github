@@ -496,17 +496,25 @@ void test("provider bootstrap imports only builtins before package-manager insta
 // bytes. They exercise the native predicates and do not represent a source run.
 const registrationProductPaths = [
   ".github/workflows/docs-admission-evidence.yml",
+  "docs/repository-admission.md",
   "docs/repository-registration.md",
+  "governance/docs-protocol-policy-v2.schema.json",
   "governance/repository-registration-supplements.schema.json",
   "scripts/docs-admission-change.test.mjs",
+  "scripts/docs-admission-recovery.test.mjs",
   "scripts/docs-admission-workflow.test.mjs",
-  "scripts/repository-registration.test.ts",
-  "scripts/repository-registration.ts",
-  "docs/repository-admission.md",
+  "scripts/docs-portable-consumer.test.ts",
+  "scripts/docs-portable-consumer.ts",
   "scripts/governance-policy.mjs",
   "scripts/governance-policy.test.mjs",
   "scripts/observe-org-repository-inventory.mjs",
   "scripts/observe-org-repository-inventory.test.mjs",
+  "scripts/repository-bootstrap-observation.test.ts",
+  "scripts/repository-registration.test.ts",
+  "scripts/repository-registration.ts",
+  "scripts/verify-docs-cohort-evidence.mjs",
+  "scripts/verify-docs-consumer-gate.mjs",
+  "scripts/verify-docs-consumer-gate.test.mjs",
 ];
 function registrationClosureFixture() {
   const base = actualTree("c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f");
@@ -524,6 +532,7 @@ function registrationClosureFixture() {
   return {
     base,
     installed: actualTree("74e90272262a35db1504333e5b1f24092a4d0157"),
+    handoff: actualTree("5c885d4d4c17a6d2155844a5cbdf22a75fa7a2a3"),
     source,
     head: { ...source, revision: "b".repeat(40) },
   };
@@ -540,10 +549,11 @@ function replaceClosureEntry(value: CompleteTree, entry: GitEntry): CompleteTree
   );
 }
 void test("registration closure permits only one forward phase on a defining push", () => {
-  const { source, base, installed, head } = registrationClosureFixture();
+  const { source, base, installed, handoff, head } = registrationClosureFixture();
   for (const [before, after] of [
     [base, installed],
-    [installed, head],
+    [installed, handoff],
+    [handoff, head],
   ]) {
     assertRegistrationWorkflowClosure(source, before!, after!, "push");
     for (const mode of ["reusable", "canary", "migration"] as const) {
@@ -553,16 +563,21 @@ void test("registration closure permits only one forward phase on a defining pus
       );
     }
   }
-  for (const state of [base, installed, head]) {
+  for (const state of [base, installed, handoff, head]) {
     for (const mode of ["push", "reusable", "canary"] as const) {
       assertRegistrationWorkflowClosure(source, state, state, mode);
     }
   }
   for (const [before, after] of [
+    [base, handoff],
     [base, head],
     [installed, base],
-    [head, installed],
+    [installed, head],
+    [handoff, base],
+    [handoff, installed],
     [head, base],
+    [head, installed],
+    [head, handoff],
   ]) {
     assert.throws(
       () => assertRegistrationWorkflowClosure(source, before!, after!, "push"),
@@ -621,6 +636,29 @@ void test("registration closure rejects a partial source tuple and partial base 
         ),
       /complete reviewed state/u,
     );
+  }
+});
+void test("admission closure rejects every mixed corrected executable owner", () => {
+  const { source, handoff, head } = registrationClosureFixture();
+  for (const path of [
+    "governance/docs-protocol-policy-v2.schema.json",
+    "governance/repository-registration-supplements.schema.json",
+    "scripts/docs-portable-consumer.ts",
+    "scripts/observe-org-repository-inventory.mjs",
+    "scripts/repository-registration.ts",
+    "scripts/verify-docs-cohort-evidence.mjs",
+    "scripts/verify-docs-consumer-gate.mjs",
+  ]) {
+    for (const [before, after] of [
+      [replaceClosureEntry(handoff, head.entries.get(path)!), head],
+      [handoff, replaceClosureEntry(head, handoff.entries.get(path)!)],
+    ]) {
+      assert.throws(
+        () => assertRegistrationWorkflowClosure(source, before!, after!, "push"),
+        /complete reviewed state/u,
+        path,
+      );
+    }
   }
 });
 void test("installed registration documentation retains the original ordinary owner predicate", async () => {

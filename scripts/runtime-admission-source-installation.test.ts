@@ -283,7 +283,10 @@ void test("source release installs only the exact reviewed Docs pair and retains
     ].toSorted(),
   );
   for (const row of reviewedDocsImages) {
-    const actual = leaf(row.path, readFileSync(new URL("../" + row.path, import.meta.url)));
+    const actual = leaf(
+      row.path,
+      git("show", "25d9a66ea499a6fb20d85de3dc18c5a7b2d5db50:" + row.path),
+    );
     assert.deepEqual(actual, { path: row.path, mode: "100644", type: "blob", ...row.after });
   }
 });
@@ -532,26 +535,136 @@ function handoffFixture(): QualifiedSourceInstallation {
     head,
   );
 }
-void test("handoff source release installs the whole frozen eight-image tuple and canonical caller", () => {
-  const input = handoffFixture();
+// Independent product freeze; expectations do not read the installer table.
+const reviewedAdmissionCorrectionImages = [
+  {
+    path: "docs/repository-registration.md",
+    before: { sha: "d949c3b9a419d83ab4ce8dbcfdd6601c98cd7cb4", size: 18023 },
+    after: { sha: "9def123acbadfe5e0204240ad98c1fe9bc0e505d", size: 19043 },
+  },
+  {
+    path: "governance/docs-protocol-policy-v2.schema.json",
+    before: { sha: "b5423e69812a42db5b509a04456fafc1cf04c18f", size: 20970 },
+    after: { sha: "d7765ff01d5c574347cb940cd3a529453072e38c", size: 21235 },
+  },
+  {
+    path: "governance/repository-registration-supplements.schema.json",
+    before: { sha: "17b4478ba00a92e35ba606c146c9262690e0d762", size: 7779 },
+    after: { sha: "e8eb0d90e1c10d67956138038a10d767965ef5d1", size: 8715 },
+  },
+  {
+    path: "scripts/docs-admission-change.test.mjs",
+    before: { sha: "21aed3b9578e2c8f7d64bd0f151bfc93a720b9cc", size: 120960 },
+    after: { sha: "9fde6bc566457143da65f8c24da02c5d30dd34c9", size: 121360 },
+  },
+  {
+    path: "scripts/docs-admission-recovery.test.mjs",
+    before: { sha: "67db20cd94d290c5e0f880acf4a7ac889710661c", size: 23758 },
+    after: { sha: "269d83e8c241985436428262b550e7226d25c689", size: 28538 },
+  },
+  {
+    path: "scripts/docs-portable-consumer.test.ts",
+    before: { sha: "cabc65dc915288d1be8fe119144160270ed8d56e", size: 29061 },
+    after: { sha: "21105b2ba36ba1bb699c1c1d7382a4a00d3a4a98", size: 30519 },
+  },
+  {
+    path: "scripts/docs-portable-consumer.ts",
+    before: { sha: "1db89d75c33e68d0f7dcdb2550121870524e9c4f", size: 45083 },
+    after: { sha: "8d64b3228949ac1349920be4bb6d50a6c80a5fe5", size: 46494 },
+  },
+  {
+    path: "scripts/governance-policy.test.mjs",
+    before: { sha: "de7a05f90641d01ea4dd201e26f83ae6b8ecb9c7", size: 64069 },
+    after: { sha: "d48fb22a3b6719f5e63cbf560de15a66749ce086", size: 67479 },
+  },
+  {
+    path: "scripts/observe-org-repository-inventory.mjs",
+    before: { sha: "c6cc8b572bc455c1695c82c2e0bae335d9a73e6f", size: 9048 },
+    after: { sha: "99b598c46b5ffbcccc1310a45609fbfed7039e17", size: 9055 },
+  },
+  {
+    path: "scripts/repository-bootstrap-observation.test.ts",
+    before: { sha: "37c88d9dfcca382c9ebdc878b55229f223449d1a", size: 13164 },
+    after: { sha: "1af2e4458e258b6cf99005cfe63ea76775109d67", size: 14243 },
+  },
+  {
+    path: "scripts/repository-registration.test.ts",
+    before: { sha: "ded823c3617fe8ab21e00805f454e231f2943296", size: 43142 },
+    after: { sha: "0649245ed0b74beecd80d1394efaf73c763db6e4", size: 49543 },
+  },
+  {
+    path: "scripts/repository-registration.ts",
+    before: { sha: "eb16dc30d59e6b25fa66611f9c3b769303f6ded7", size: 36975 },
+    after: { sha: "bacb55fa85ac0f4d21c2ebfd4af7719c660010b7", size: 40426 },
+  },
+  {
+    path: "scripts/verify-docs-cohort-evidence.mjs",
+    before: { sha: "35a38e0e0fee26de3339a764a5cfffd2d368305c", size: 82348 },
+    after: { sha: "73f30f99b67afd50e27a7bde7b575fa691ec3502", size: 82684 },
+  },
+  {
+    path: "scripts/verify-docs-consumer-gate.mjs",
+    before: { sha: "a3d9742e2e0bfb7c126c9227ecb6a214f4e5e30d", size: 100105 },
+    after: { sha: "b4cb22561d0651873f282d4a1148f84e214eda7f", size: 100409 },
+  },
+  {
+    path: "scripts/verify-docs-consumer-gate.test.mjs",
+    before: { sha: "cb1cf70e8276534f033beaeb6d6a31ad80d7d99b", size: 153744 },
+    after: { sha: "a4855cf5bdc30bf28ec1cc13c0a65316f67f896b", size: 160263 },
+  },
+] as const;
+function correctionFixture(): QualifiedSourceInstallation {
+  const previous = handoffFixture();
+  const withCorrection = (value: CompleteTree, side: "before" | "after") =>
+    tree(
+      [
+        ...[...value.entries.values()].filter(
+          (entry) =>
+            entry.type !== "tree" &&
+            !reviewedAdmissionCorrectionImages.some((row) => row.path === entry.path),
+        ),
+        ...reviewedAdmissionCorrectionImages.map((row): GitEntry => ({
+          path: row.path,
+          mode: "100644",
+          type: "blob",
+          ...row[side],
+        })),
+      ],
+      value.revision!,
+    );
+  const base = replace(withCorrection(previous.head, "before"), leaf(CALLER_PATH, oldCaller));
+  const head = withCorrection(previous.head, "after");
+  return listed(
+    {
+      source: withCorrection(previous.source, "after"),
+      base,
+      head,
+      files: [],
+      callerBytes,
+    },
+    head,
+  );
+}
+void test("admission correction installs the whole frozen fifteen-image tuple and canonical caller", () => {
+  const input = correctionFixture();
   assertQualifiedSourceReleaseInstallation(input, sourceSHA);
   assertRegistrationSourceImages(input.source);
-  assert.equal(assertRegistrationExecutableImages(input.base), "after");
-  assert.equal(assertRegistrationExecutableImages(input.head), "handoff");
-  assert.equal(input.files.length, 9);
+  assert.equal(assertRegistrationExecutableImages(input.base), "handoff");
+  assert.equal(assertRegistrationExecutableImages(input.head), "admission");
+  assert.equal(input.files.length, 16);
   assert.throws(() => assertQualifiedSourceInstallation(input, sourceSHA), /unadmitted path/u);
-  for (const row of reviewedHandoffImages) {
+  for (const row of reviewedAdmissionCorrectionImages) {
     const actual = leaf(row.path, readFileSync(new URL("../" + row.path, import.meta.url)));
     assert.deepEqual(actual, { path: row.path, mode: "100644", type: "blob", ...row.after });
     assert.deepEqual(
-      leaf(row.path, git("show", "74e90272262a35db1504333e5b1f24092a4d0157:" + row.path)),
+      leaf(row.path, git("show", "5c885d4d4c17a6d2155844a5cbdf22a75fa7a2a3:" + row.path)),
       { path: row.path, mode: "100644", type: "blob", ...row.before },
     );
   }
 });
-void test("registration release rejects every omitted, substituted or stale reviewed image", () => {
-  for (const { path } of reviewedHandoffImages) {
-    const input = handoffFixture();
+void test("admission correction rejects every omitted, substituted or stale reviewed image", () => {
+  for (const { path } of reviewedAdmissionCorrectionImages) {
+    const input = correctionFixture();
     assert.throws(() =>
       assertQualifiedSourceReleaseInstallation(
         listed(input, replace(input.head, input.base.entries.get(path)!)),
@@ -589,8 +702,8 @@ void test("registration release rejects every omitted, substituted or stale revi
     }
   }
 });
-void test("registration release rejects mixed installers and every extra authority or live-data leaf", () => {
-  const input = handoffFixture();
+void test("admission correction rejects mixed installers and every extra authority or live-data leaf", () => {
+  const input = correctionFixture();
   for (const path of [
     ...SOURCE_INSTALLATION_PATHS,
     ...reviewedDocsImages.map((row) => row.path),
@@ -605,7 +718,9 @@ void test("registration release rejects mixed installers and every extra authori
     "package.json",
     "pnpm-lock.yaml",
     ".unlisted-authority",
-  ].filter((candidate) => !reviewedHandoffImages.some((row) => row.path === candidate))) {
+  ].filter(
+    (candidate) => !reviewedAdmissionCorrectionImages.some((row) => row.path === candidate),
+  )) {
     const extra = image(path, "unreviewed extra image");
     assert.throws(
       () =>
@@ -651,12 +766,16 @@ void test("registration release rejects mixed installers and every extra authori
     ),
   );
 });
-void test("registration executable states reject partial owners but retain documentation freedom", () => {
-  const input = handoffFixture();
+void test("admission executable states reject partial owners but retain documentation freedom", () => {
+  const input = correctionFixture();
   for (const path of [
-    "scripts/governance-policy.mjs",
+    "governance/docs-protocol-policy-v2.schema.json",
+    "governance/repository-registration-supplements.schema.json",
+    "scripts/docs-portable-consumer.ts",
     "scripts/observe-org-repository-inventory.mjs",
     "scripts/repository-registration.ts",
+    "scripts/verify-docs-cohort-evidence.mjs",
+    "scripts/verify-docs-consumer-gate.mjs",
   ]) {
     assert.throws(() =>
       assertRegistrationExecutableImages(replace(input.head, input.base.entries.get(path)!)),
@@ -669,7 +788,7 @@ void test("registration executable states reject partial owners but retain docum
     input.head,
     image("docs/repository-registration.md", "ordinary documentation update"),
   );
-  assert.equal(assertRegistrationExecutableImages(documented), "handoff");
+  assert.equal(assertRegistrationExecutableImages(documented), "admission");
   assert.throws(() => assertRegistrationSourceImages(documented));
   // The new defining release remains separate from both retained installer lanes.
   assertQualifiedSourceReleaseInstallation(fixture(), sourceSHA);
@@ -677,10 +796,11 @@ void test("registration executable states reject partial owners but retain docum
   assertQualifiedSourceReleaseInstallation(docsProducerFixture(), sourceSHA);
 });
 
-void test("handoff refuses a retired r11 release and a guide-only partial installation", () => {
+void test("admission correction refuses retired r11/r12 releases and partial installations", () => {
   assert.throws(() => assertQualifiedSourceReleaseInstallation(registrationFixture(), sourceSHA));
-  const input = handoffFixture();
-  for (const path of ["docs/repository-admission.md", "docs/repository-registration.md"]) {
+  assert.throws(() => assertQualifiedSourceReleaseInstallation(handoffFixture(), sourceSHA));
+  const input = correctionFixture();
+  for (const path of ["docs/repository-registration.md", "scripts/verify-docs-consumer-gate.mjs"]) {
     const head = replace(
       replace(input.base, leaf(CALLER_PATH, callerBytes)),
       input.head.entries.get(path)!,
