@@ -9,7 +9,10 @@ import {
   validateDocsProtocolPolicy,
   validateGovernanceReferences,
   validateOrganizationRepositoryInventory,
+  validateExecutableSpecLedger,
 } from "./governance-policy.mjs";
+import { verifyMaterializedRepositoryRegistrationChange } from "./repository-registration.ts";
+import { assertRepositoryInventoryCurrent } from "./observe-org-repository-inventory.mjs";
 import {
   validateDocsGovernanceReferences,
   validateDocsProtocolExceptions,
@@ -196,8 +199,9 @@ export async function verifyDocsAdmissionChange(paths, overrides = {}) {
   validateDocsProtocolPolicy(basePolicy, policySchema);
   validateDocsProtocolExceptions(exceptions, exceptionsSchema, { asOf: clock().slice(0, 10) });
   validateDocsGovernanceReferences(registry, exceptions, policy, security, { asOf: clock() });
+  let inventory;
   if (paths.inventory) {
-    const inventory = JSON.parse(await readFile(paths.inventory));
+    inventory = JSON.parse(await readFile(paths.inventory));
     const [inventorySchema, ledger, actions] = await Promise.all([
       loadJson("governance/organization-repository-inventory.schema.json"),
       loadJson("governance/executable-spec-qualification.json"),
@@ -219,6 +223,39 @@ export async function verifyDocsAdmissionChange(paths, overrides = {}) {
       isDeepStrictEqual(await readBaseFile(REGISTRY_PATH, execution.base), registryBytes),
     "Checkout authority is not the exact base.",
   );
+  let registrationChange;
+  if (paths.registrations || paths.registrationMode || paths.census) {
+    need(
+      paths.registrations &&
+        paths.inventory &&
+        ["pending-registration", "registration-handoff"].includes(paths.registrationMode),
+      "Registration verification requires materialized inputs and one explicit trusted mode.",
+    );
+    registrationChange = await verifyMaterializedRepositoryRegistrationChange(
+      {
+        mode: paths.registrationMode,
+        baseRevision: execution.base,
+        changedFiles: execution.changed_files,
+        proposedInventory: inventory,
+        proposedDocs: policy,
+        registrationsPath: paths.registrations,
+        ...(paths.census ? { censusPath: paths.census } : {}),
+        asOf: clock(),
+        readBaseFile,
+      },
+      {
+        inventory: validateOrganizationRepositoryInventory,
+        ledger: validateExecutableSpecLedger,
+        docs: validateDocsProtocolPolicy,
+        references: validateGovernanceReferences,
+        currentInventory: assertRepositoryInventoryCurrent,
+      },
+    );
+    if (registrationChange.mode === "pending-registration") {
+      await verifyController(execution);
+      return { registration_change: registrationChange, execution };
+    }
+  }
   // Lazy consumption preserves normal successful admissions even when another
   // PR has separately staged incident authority. No failed row can skip proof.
   let capability;
@@ -396,6 +433,9 @@ export async function verifyDocsAdmissionChange(paths, overrides = {}) {
     reconcileLegacyPending(report);
   }
   report.execution = execution;
+  if (registrationChange) {
+    report.registration_change = registrationChange;
+  }
   if (platformValidity) {
     // GitHub reads are sequential observations; repeat authorization after all
     // fleet and controller awaits, then check time without another await.
@@ -474,6 +514,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     "Trusted admission verification requires materialized policy, exceptions, inventory and execution paths.",
   );
   console.log(
-    JSON.stringify(await verifyDocsAdmissionChange({ policy, exceptions, inventory, execution })),
+    JSON.stringify(
+      await verifyDocsAdmissionChange({
+        policy,
+        exceptions,
+        inventory,
+        execution,
+        registrations: process.env.DOCS_ADMISSION_REGISTRATIONS_PATH,
+        registrationMode: process.env.DOCS_REGISTRATION_MODE,
+        census: process.env.DOCS_REGISTRATION_CENSUS_PATH,
+      }),
+    ),
   );
 }

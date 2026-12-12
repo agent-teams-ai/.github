@@ -280,10 +280,20 @@ function validateRegistrations(
       "Registration Docs classification must remain pending and bind the same immutable source observation.",
     );
   }
+  const revisionDate = registrations.registration_revision.slice(0, 10);
+  const revisionTime = Date.parse(`${revisionDate}T00:00:00Z`);
   assert.ok(
-    registrations.registration_revision.startsWith(`${latestObservation}.`),
-    "Registration revision date must match its latest individual observation; it is not a census date.",
+    Number.isFinite(revisionTime) &&
+      new Date(revisionTime).toISOString().slice(0, 10) === revisionDate &&
+      revisionDate <= (context.asOf ?? new Date().toISOString()).slice(0, 10),
+    "Registration revision must contain a real, nonfuture observation date.",
   );
+  if (registrations.repositories.length > 0) {
+    assert.ok(
+      registrations.registration_revision.startsWith(`${latestObservation}.`),
+      "Registration revision date must match its latest individual observation; it is not a census date.",
+    );
+  }
   const { docsRecords } = projectRepositoryRegistrations(inventory, docsProtocol, registrations);
   validateDocs(
     {
@@ -336,4 +346,330 @@ export function createRepositoryRegistrationReader(validators: HistoricalPolicyV
       );
     },
   };
+}
+
+const REGISTRATION_PATH = "governance/repository-registration-supplements.json";
+const INVENTORY_PATH = "governance/organization-repository-inventory.json";
+const LEDGER_PATH = "governance/executable-spec-qualification.json";
+const DOCS_PATH = "governance/docs-protocol-policy-v2.json";
+type RegistrationChangeMode = "pending-registration" | "registration-handoff";
+
+export interface RegistrationTransitionContext {
+  base: RegistrationBaseContext;
+  proposed: RegistrationBaseContext;
+  changedFiles: readonly string[];
+}
+export interface RegistrationTransitionResult {
+  mode: RegistrationChangeMode;
+  moved: number;
+}
+
+// Both scopes must first pass the existing reader against their own exact basis.
+// This transition preserves pending classifications; it grants no positive axis.
+export function validateRepositoryRegistrationTransition(
+  before: RegistrationScope,
+  after: RegistrationScope,
+  context: RegistrationTransitionContext,
+): RegistrationTransitionResult {
+  const { base, proposed, changedFiles } = context;
+  assert.ok(
+    changedFiles.includes(REGISTRATION_PATH) &&
+      new Set(changedFiles).size === changedFiles.length &&
+      changedFiles.every(canonicalPath),
+    "A registration transition requires its complete canonical changed-file set.",
+  );
+  assert.deepEqual(
+    proposed.ledger,
+    base.ledger,
+    "The historical executable ledger must stay unchanged.",
+  );
+  if (after.repositories.length === 0) {
+    assert.equal(
+      after.registration_revision,
+      before.registration_revision,
+      "An empty supplement must retain the exact previous registration revision.",
+    );
+  }
+  const remaining = new Map(after.repositories.map((record) => [record.inventory.id, record]));
+  const moved = before.repositories.filter((record) => !remaining.has(record.inventory.id));
+  const sameBasis =
+    before.complete_inventory_snapshot_revision === after.complete_inventory_snapshot_revision &&
+    before.historical_executable_ledger_revision === after.historical_executable_ledger_revision &&
+    before.docs_policy_snapshot_revision === after.docs_policy_snapshot_revision;
+  if (moved.length === 0 && sameBasis) {
+    assert.ok(
+      changedFiles.every((path) => path === REGISTRATION_PATH || /^docs\/.*\.md$/u.test(path)),
+      "Pending registration updates may include only their data and accompanying documentation.",
+    );
+    assert.deepEqual(
+      proposed.inventory,
+      base.inventory,
+      "Pending updates cannot change the inventory basis.",
+    );
+    assert.deepEqual(
+      proposed.docsProtocol,
+      base.docsProtocol,
+      "Pending updates cannot change the Docs basis.",
+    );
+    for (const previous of before.repositories) {
+      const next = remaining.get(previous.inventory.id);
+      assert.ok(
+        next?.inventory.repository === previous.inventory.repository &&
+          next.observed_at >= previous.observed_at,
+        "A pending refresh must preserve repository identity and cannot backdate its observation.",
+      );
+    }
+    return { mode: "pending-registration", moved: 0 };
+  }
+  const handoffPaths = [INVENTORY_PATH, DOCS_PATH, REGISTRATION_PATH];
+  assert.ok(
+    handoffPaths.every((path) => changedFiles.includes(path)) &&
+      changedFiles.every(
+        (path) =>
+          handoffPaths.includes(path) ||
+          /^governance\/evidence\/docs-admission\/[a-z0-9][a-z0-9._/-]*\.(?:json|md)$/u.test(path),
+      ),
+    "Registration removal or basis changes require the atomic inventory, Docs policy and supplement handoff.",
+  );
+  assert.equal(
+    proposed.inventory.observed_at,
+    (proposed.asOf ?? new Date().toISOString()).slice(0, 10),
+    "The proposed census date must match the fresh handoff observation day.",
+  );
+  assert.deepEqual(
+    after,
+    {
+      ...before,
+      registration_revision: after.registration_revision,
+      complete_inventory_snapshot_revision: proposed.inventory.snapshot_revision,
+      docs_policy_snapshot_revision: proposed.docsProtocol.snapshot_revision,
+      repositories: after.repositories,
+    },
+    "Handoff may change only the current inventory/Docs basis and remaining pending rows.",
+  );
+  const previousById = new Map(before.repositories.map((record) => [record.inventory.id, record]));
+  for (const next of after.repositories) {
+    assert.deepEqual(
+      next,
+      previousById.get(next.inventory.id),
+      "Handoff cannot add or refresh individual observations.",
+    );
+  }
+  const inventoryById = new Map(
+    proposed.inventory.repositories.map((record) => [record.id, record]),
+  );
+  for (const record of moved) {
+    const observed = inventoryById.get(record.inventory.id);
+    assert.ok(
+      observed?.repository === record.inventory.repository &&
+        observed.created_at === record.inventory.created_at &&
+        !observed.archived &&
+        !observed.is_fork &&
+        observed.fork_parent === null,
+      "Every removed registration must enter the census with the same active original identity.",
+    );
+  }
+  const knownIdentities = new Map([
+    ...base.inventory.repositories.map((record) => [record.id, record.repository] as const),
+    ...moved.map((record) => [record.inventory.id, record.inventory.repository] as const),
+  ]);
+  assert.ok(
+    proposed.inventory.repositories.every(
+      (record) => knownIdentities.get(record.id) === record.repository,
+    ),
+    "A registration handoff cannot introduce an unregistered or renamed census identity.",
+  );
+  const expectedDocs = new Map([
+    ...base.docsProtocol.repositories.map((record) => [record.repository_id, record] as const),
+    ...moved.map((record) => [record.inventory.id, record.docs_protocol] as const),
+  ]);
+  assert.equal(
+    proposed.docsProtocol.repositories.length,
+    expectedDocs.size,
+    "Handoff must preserve every existing Docs row and move every pending classification.",
+  );
+  assert.deepEqual(
+    proposed.docsProtocol,
+    {
+      ...base.docsProtocol,
+      snapshot_revision: proposed.docsProtocol.snapshot_revision,
+      observed_at: proposed.inventory.observed_at,
+      inventory_snapshot_revision: proposed.inventory.snapshot_revision,
+      admission: {
+        ...base.docsProtocol.admission,
+        expected_repository_count:
+          base.docsProtocol.admission.expected_repository_count + moved.length,
+        owned_repository_count: base.docsProtocol.admission.owned_repository_count + moved.length,
+      },
+      repositories: proposed.docsProtocol.repositories.map((record) =>
+        expectedDocs.get(record.repository_id),
+      ),
+    },
+    "Handoff must preserve Docs authority and move the exact pending classifications without admission.",
+  );
+  return { mode: "registration-handoff", moved: moved.length };
+}
+
+export interface RegistrationChangeInput {
+  mode: RegistrationChangeMode;
+  baseRevision: string;
+  changedFiles: readonly string[];
+  proposedInventory: unknown;
+  proposedDocs: unknown;
+  registrationsPath: string;
+  censusPath?: string;
+  asOf: string;
+  readBaseFile: (path: string, revision: string) => Promise<Uint8Array | null>;
+}
+export interface RegistrationChangeValidators extends HistoricalPolicyValidators {
+  references: (
+    ledger: LedgerSnapshot,
+    security: unknown,
+    actions: unknown,
+    inventory: InventorySnapshot,
+    docs: DocsSnapshot,
+    registrations: RegistrationScope,
+  ) => void;
+  currentInventory: (
+    repositories: readonly unknown[],
+    inventory: InventorySnapshot,
+    docs: DocsSnapshot,
+    registrations?: RegistrationScope,
+  ) => unknown;
+}
+
+// The base-owned host supplies only materialized JSON and its exact Git reader.
+// No candidate code, credential, observer or replacement ledger is accepted.
+export async function verifyMaterializedRepositoryRegistrationChange(
+  input: RegistrationChangeInput,
+  validators: RegistrationChangeValidators,
+): Promise<RegistrationTransitionResult> {
+  const [schema, inventorySchema, docsProtocolSchema, ledgerSchema, security, actions] =
+    await Promise.all([
+      loadJson("governance/repository-registration-supplements.schema.json"),
+      loadJson("governance/organization-repository-inventory.schema.json"),
+      loadJson("governance/docs-protocol-policy-v2.schema.json"),
+      loadJson("governance/executable-spec-qualification.schema.json"),
+      loadJson("governance/code-security-defaults.json"),
+      loadJson("governance/actions-policy.json"),
+    ]);
+  const readBase = async (path: string): Promise<unknown> => {
+    const bytes = await input.readBaseFile(path, input.baseRevision);
+    assert.ok(bytes, "Registration transition requires every exact base authority file.");
+    return parseRepositoryRegistrationJson(Buffer.from(bytes).toString("utf8"));
+  };
+  const [inventoryValue, ledgerValue, docsValue, beforeValue, afterSource] = await Promise.all([
+    readBase(INVENTORY_PATH),
+    readBase(LEDGER_PATH),
+    readBase(DOCS_PATH),
+    readBase(REGISTRATION_PATH),
+    readFile(input.registrationsPath, "utf8"),
+  ]);
+  const inventory = validateSchema<InventorySnapshot>(
+    inventoryValue,
+    inventorySchema,
+    "Base inventory",
+  );
+  const ledger = validateSchema<LedgerSnapshot>(ledgerValue, ledgerSchema, "Historical ledger");
+  const docs = validateSchema<DocsSnapshot>(docsValue, docsProtocolSchema, "Base Docs");
+  const proposedInventory = validateSchema<InventorySnapshot>(
+    input.proposedInventory,
+    inventorySchema,
+    "Proposed inventory",
+  );
+  const proposedDocs = validateSchema<DocsSnapshot>(
+    input.proposedDocs,
+    docsProtocolSchema,
+    "Proposed Docs",
+  );
+  validators.ledger(ledger, ledgerSchema);
+  const base = { inventory, ledger, docsProtocol: docs, asOf: input.asOf };
+  const proposed = {
+    inventory: proposedInventory,
+    ledger,
+    docsProtocol: proposedDocs,
+    asOf: input.asOf,
+  };
+  const { validateRepositoryRegistrationSupplements } =
+    createRepositoryRegistrationReader(validators);
+  const before = validateRepositoryRegistrationSupplements(beforeValue, schema, {
+    ...base,
+    inventorySchema,
+    docsProtocolSchema,
+  });
+  const after = validateRepositoryRegistrationSupplements(
+    parseRepositoryRegistrationJson(afterSource),
+    schema,
+    { ...proposed, inventorySchema, docsProtocolSchema },
+  );
+  for (const [view, registrations] of [
+    [base, before],
+    [proposed, after],
+  ] as const) {
+    validators.inventory(view.inventory, inventorySchema);
+    validators.docs(view.docsProtocol, docsProtocolSchema);
+    validators.references(
+      ledger,
+      security,
+      actions,
+      view.inventory,
+      view.docsProtocol,
+      registrations,
+    );
+  }
+  const result = validateRepositoryRegistrationTransition(before, after, {
+    base,
+    proposed,
+    changedFiles: input.changedFiles,
+  });
+  assert.equal(
+    result.mode,
+    input.mode,
+    "Materialized registration mode does not match the actual transition.",
+  );
+  if (result.mode === "registration-handoff") {
+    assert.ok(input.censusPath, "Registration handoff requires a successful fresh native census.");
+    try {
+      const source = await readFile(input.censusPath, "utf8");
+      assert.ok(Buffer.byteLength(source) <= 16 * 1024 * 1024);
+      const observation: unknown = JSON.parse(source);
+      assert.ok(
+        observation !== null && typeof observation === "object" && !Array.isArray(observation),
+      );
+      assert.ok(
+        "organization" in observation &&
+          observation.organization === "agent-teams-ai" &&
+          "registration_scope" in observation &&
+          observation.registration_scope === before.observation_scope &&
+          "registration_revision" in observation &&
+          observation.registration_revision === before.registration_revision &&
+          "drift_status" in observation &&
+          observation.drift_status === "not_evaluated" &&
+          "bootstrap_status" in observation &&
+          observation.bootstrap_status === "not_evaluated" &&
+          "bootstrap" in observation &&
+          Array.isArray(observation.bootstrap) &&
+          observation.bootstrap.length === 0 &&
+          "repositories" in observation &&
+          Array.isArray(observation.repositories) &&
+          "repository_count" in observation &&
+          observation.repository_count === observation.repositories.length,
+      );
+      assert.equal(observation.repositories.length, proposedInventory.repositories.length);
+      validators.currentInventory(observation.repositories, proposedInventory, proposedDocs);
+      validators.currentInventory(observation.repositories, proposedInventory, proposedDocs, after);
+    } catch {
+      // The native diff can name private repositories absent from the public PR.
+      throw new Error(
+        "Fresh native census does not match the proposed registration view; private diagnostics are not published.",
+      );
+    }
+  } else {
+    assert.equal(
+      input.censusPath,
+      undefined,
+      "Pending registration updates do not consume census evidence.",
+    );
+  }
+  return result;
 }

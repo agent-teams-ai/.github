@@ -27,6 +27,7 @@ jobs:
             const policyPath = "governance/docs-protocol-policy-v2.json";
             const exceptionsPath = "governance/docs-protocol-exceptions.json";
             const inventoryPath = "governance/organization-repository-inventory.json";
+            const registrationPath = "governance/repository-registration-supplements.json";
             const recoveryPath = "governance/docs-admission-recovery.json";
             const platformRecoveryPath = "governance/docs-platform-admission-recovery.json";
             const b304RecoveryPath = "governance/docs-b304-registry-recovery.json";
@@ -64,7 +65,10 @@ jobs:
               "scripts/docs-managed-runtime-policy.ts",
               "scripts/verify-docs-cohort-evidence.mjs",
               "scripts/docs-cohort-policy.mjs",
-              "scripts/governance-policy.mjs"
+              "scripts/governance-policy.mjs",
+              "scripts/repository-registration.ts",
+              "governance/repository-registration-supplements.schema.json",
+              "scripts/observe-org-repository-inventory.mjs"
             ]);
             const installAuthorityNames = new Set([
               ".npmrc", ".pnpmfile.cjs", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"
@@ -96,6 +100,8 @@ jobs:
             }
             const changesAdmission = changed.some((file) =>
               allPaths(file).some((entry) => allowedData.has(entry)));
+            const changesRegistration = changed.some((file) =>
+              allPaths(file).includes(registrationPath));
             if (changed.some((file) => allPaths(file).some((entry) =>
               entry === recoveryPath || entry === platformRecoveryPath || entry.startsWith(recoveryEvidencePrefix)))) {
               core.setFailed("Recovery authority additions, revocations and proof changes require a separately trusted exact staging transition; this data gate cannot authorize them.");
@@ -107,7 +113,33 @@ jobs:
               entry === b304PolicyPath || entry.startsWith(b304PolicyEvidencePrefix)));
             let mode = "admission";
             let candidatePath;
-            if (changesB304Policy) {
+            if (changesRegistration) {
+              const registration = changed.find((file) => allPaths(file).includes(registrationPath));
+              if (registration.filename !== registrationPath || registration.status !== "modified" ||
+                  registration.previous_filename !== undefined) {
+                core.setFailed("Registration supplements must remain modified regular files; deletion and rename cannot take no-op.");
+                return;
+              }
+              if (changesAdmission) {
+                const handoffData = new Set([inventoryPath, policyPath, registrationPath]);
+                if (![...handoffData].every((entry) => changed.some((file) => file.filename === entry)) ||
+                    changed.some((file) => file.previous_filename !== undefined ||
+                      (handoffData.has(file.filename) ? file.status !== "modified" :
+                        !allowedEvidence.test(file.filename) || file.status !== "added"))) {
+                  core.setFailed("Registration handoff requires exactly modified inventory, Docs policy and supplement data, plus only new inert admission evidence.");
+                  return;
+                }
+                mode = "registration-handoff";
+              } else {
+                if (changed.some((file) => file.filename !== registrationPath &&
+                    (!/^docs\/.*\.md$/u.test(file.filename) ||
+                      !["added", "modified"].includes(file.status) || file.previous_filename !== undefined))) {
+                  core.setFailed("Pending registration updates may include only their data and accompanying documentation.");
+                  return;
+                }
+                mode = "pending-registration";
+              }
+            } else if (changesB304Policy) {
               const file = changed[0];
               if (changed.length !== 1 || changesAdmission || changesB304 ||
                   file.previous_filename !== undefined ||
@@ -139,7 +171,7 @@ jobs:
               return;
             }
             if (pull.head.repo.full_name !== `${context.repo.owner}/${context.repo.repo}`) {
-              core.setFailed("Admission changes from forks are not eligible for the credentialed trusted verifier.");
+              core.setFailed("Admission and registration changes from forks are not eligible for the materialized trusted verifier.");
               return;
             }
             const forbidden = changed.filter((file) => {
@@ -250,7 +282,8 @@ jobs:
               }
             }
             need(actualChanged.length === changed.length, "Paginated files do not equal the complete immutable tree diff.");
-            for (const filePath of allowedData) need(newTree.get(filePath)?.type === "blob" && newTree.get(filePath).mode === "100644",
+            const materializedData = changesRegistration ? [...allowedData, registrationPath] : [...allowedData];
+            for (const filePath of materializedData) need(newTree.get(filePath)?.type === "blob" && newTree.get(filePath).mode === "100644",
               "Admission data must remain regular files at canonical paths.");
             async function loadHead(filePath) {
               const entry = newTree.get(filePath);
@@ -276,10 +309,13 @@ jobs:
             const policyOutput = path.join(process.env.RUNNER_TEMP, "docs-admission-policy.json");
             const exceptionsOutput = path.join(process.env.RUNNER_TEMP, "docs-admission-exceptions.json");
             const inventoryOutput = path.join(process.env.RUNNER_TEMP, "docs-admission-inventory.json");
+            const registrationOutput = path.join(process.env.RUNNER_TEMP, "docs-admission-registrations.json");
             const executionOutput = path.join(process.env.RUNNER_TEMP, "docs-admission-execution.json");
             const candidateOutput = path.join(process.env.RUNNER_TEMP, "docs-b304-candidate.json");
-            const values = mode === "admission" ? await Promise.all([
-              loadHead(policyPath), loadHead(exceptionsPath), loadHead(inventoryPath)
+            const dataMode = ["admission", "pending-registration", "registration-handoff"].includes(mode);
+            const values = dataMode ? await Promise.all([
+              loadHead(policyPath), loadHead(exceptionsPath), loadHead(inventoryPath),
+              ...(changesRegistration ? [loadHead(registrationPath)] : [])
             ]) : [await loadHead(candidatePath)];
             await stablePull();
             const finalBranch = await github.rest.repos.getBranch({ owner: context.repo.owner, repo: context.repo.repo,
@@ -294,48 +330,86 @@ jobs:
               changed_files: changed.map((file) => file.filename).sort() };
             need(Number.isSafeInteger(execution.run_attempt) && execution.run_attempt > 0,
               "Invalid trusted GITHUB_RUN_ATTEMPT.");
-            const dataWrites = mode === "admission" ? [
+            const dataWrites = dataMode ? [
               fs.writeFile(policyOutput, values[0], { flag: "wx" }),
               fs.writeFile(exceptionsOutput, values[1], { flag: "wx" }),
-              fs.writeFile(inventoryOutput, values[2], { flag: "wx" })
+              fs.writeFile(inventoryOutput, values[2], { flag: "wx" }),
+              ...(changesRegistration ? [fs.writeFile(registrationOutput, values[3], { flag: "wx" })] : [])
             ] : [fs.writeFile(candidateOutput, values[0], { flag: "wx" })];
             await Promise.all([...dataWrites,
               fs.writeFile(executionOutput, JSON.stringify(execution), { flag: "wx" })
             ]);
             core.setOutput("mode", mode);
-            if (mode === "admission") {
+            if (dataMode) {
               core.setOutput("policy-path", policyOutput);
               core.setOutput("exceptions-path", exceptionsOutput);
               core.setOutput("inventory-path", inventoryOutput);
+              if (changesRegistration) core.setOutput("registrations-path", registrationOutput);
             } else {
               core.setOutput("candidate-path", candidateOutput);
             }
             core.setOutput("execution-path", executionOutput);
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
+        if: contains(fromJSON('["admission","pending-registration","registration-handoff","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
+        if: contains(fromJSON('["admission","pending-registration","registration-handoff","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
         with:
           version: 11.28.10
           run_install: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
+        if: contains(fromJSON('["admission","pending-registration","registration-handoff","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
         with:
           node-version: 24.21.0
           cache: pnpm
-      - if: contains(fromJSON('["admission","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
+      - if: contains(fromJSON('["admission","pending-registration","registration-handoff","archive","stage","b304-policy-archive","b304-policy-stage"]'), steps.materialize.outputs.mode)
         run: >-
           pnpm install --frozen-lockfile --ignore-scripts
           --ignore-pnpmfile
+      - name: Observe complete inventory with trusted base code
+        id: census
+        if: steps.materialize.outputs.mode == 'registration-handoff'
+        env:
+          GH_TOKEN: ${{ secrets.ORG_INVENTORY_READ_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "::error::ORG_INVENTORY_READ_TOKEN is required for the complete native census."
+            exit 1
+          fi
+          umask 077
+          set -o noclobber
+          census="$RUNNER_TEMP/docs-registration-census.json"
+          diagnostics="$RUNNER_TEMP/docs-registration-census.stderr"
+          if ! node scripts/observe-org-repository-inventory.mjs >"$census" 2>"$diagnostics"; then
+            rm -f "$census" "$diagnostics"
+            echo "::error::Native inventory observation failed; private output is not published."
+            exit 1
+          fi
+          printf 'path=%s\n' "$census" >> "$GITHUB_OUTPUT"
+      - name: Verify pending registration with trusted base code
+        if: steps.materialize.outputs.mode == 'pending-registration'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOCS_REGISTRATION_MODE: ${{ steps.materialize.outputs.mode }}
+          DOCS_ADMISSION_POLICY_PATH: ${{ steps.materialize.outputs.policy-path }}
+          DOCS_ADMISSION_EXCEPTIONS_PATH: ${{ steps.materialize.outputs.exceptions-path }}
+          DOCS_ADMISSION_INVENTORY_PATH: ${{ steps.materialize.outputs.inventory-path }}
+          DOCS_ADMISSION_REGISTRATIONS_PATH: ${{ steps.materialize.outputs.registrations-path }}
+          DOCS_ADMISSION_EXECUTION_PATH: ${{ steps.materialize.outputs.execution-path }}
+        run: node scripts/verify-docs-admission-change.mjs
       - name: Verify materialized admission data with trusted base code
-        if: steps.materialize.outputs.mode == 'admission'
+        if: steps.materialize.outputs.mode == 'admission' || steps.materialize.outputs.mode == 'registration-handoff'
         env:
           GH_TOKEN: ${{ secrets.DOCS_GOVERNANCE_READ_TOKEN || github.token }}
           DOCS_GOVERNANCE_READ_TOKEN: ${{ secrets.DOCS_GOVERNANCE_READ_TOKEN }}
+          DOCS_REGISTRATION_MODE: ${{ steps.materialize.outputs.mode == 'registration-handoff' && 'registration-handoff' || '' }}
+          DOCS_ADMISSION_REGISTRATIONS_PATH: ${{ steps.materialize.outputs.registrations-path }}
+          DOCS_REGISTRATION_CENSUS_PATH: ${{ steps.census.outputs.path }}
           DOCS_ADMISSION_POLICY_PATH: ${{ steps.materialize.outputs.policy-path }}
           DOCS_ADMISSION_EXCEPTIONS_PATH: ${{ steps.materialize.outputs.exceptions-path }}
           DOCS_ADMISSION_INVENTORY_PATH: ${{ steps.materialize.outputs.inventory-path }}
@@ -357,3 +431,7 @@ jobs:
           DOCS_B304_POLICY_CANDIDATE_PATH: ${{ steps.materialize.outputs.candidate-path }}
           DOCS_ADMISSION_EXECUTION_PATH: ${{ steps.materialize.outputs.execution-path }}
         run: node scripts/docs-b304-policy-transition.ts
+      - name: Remove private census output
+        if: always() && steps.materialize.outputs.mode == 'registration-handoff'
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/docs-registration-census.json" "$RUNNER_TEMP/docs-registration-census.stderr"
