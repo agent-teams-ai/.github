@@ -46,8 +46,8 @@
     }
   },
   "admission": {
-    "expected_repository_count": 28,
-    "owned_repository_count": 28,
+    "expected_repository_count": 27,
+    "owned_repository_count": 27,
     "external_repository_count": 0,
     "fork_source_count": 1,
     "new_owned_repository_status": "pending_classification",
@@ -727,7 +727,7 @@
         "parent_repository": null
       },
       "governance_ownership": "organization_owned",
-      "repository_lifecycle": "active",
+      "repository_lifecycle": "deleted",
       "docs_role": "not_applicable",
       "protocol_required": false,
       "admission_status": "not_applicable",
