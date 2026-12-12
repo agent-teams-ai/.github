@@ -1,0 +1,112 @@
+{
+  "evidenceClass": "actual-publication-observations-for-unqualified-candidate",
+  "cohortId": "docs-2026-12-12-typescript-starter-v3",
+  "qualified": false,
+  "observedAt": "2026-12-12T03:54:36.377311+00:00",
+  "packages": [
+    {
+      "name": "@agent-teams/repository-mutation",
+      "version": "0.5.2",
+      "role": "transitive",
+      "integrity": "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
+      "registry": "https://registry.npmjs.org/",
+      "published_at": "2026-11-26T12:19:37.492Z",
+      "provenance": {
+        "source_repository": "agent-teams-ai/engineering-foundation",
+        "source_repository_id": 1316243988,
+        "source_workflow": ".github/workflows/release.yml",
+        "source_commit": "da1868240b96113582b508b0c15341c477d6334b",
+        "workflow_run_id": 45816094753,
+        "workflow_run_attempt": 1,
+        "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2",
+        "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/45816094753",
+        "signature_verified": true
+      }
+    },
+    {
+      "name": "@agent-teams/document-authoring",
+      "version": "0.3.10",
+      "role": "transitive",
+      "integrity": "sha512-GwwoWOwBD61qi0mnyCNGUxSmx+iaH8iA9C0UirnoUm8M2XoIWbJL6MoLQ8ZRXnFcN46gI64bandjLLGnDDTuqg==",
+      "registry": "https://registry.npmjs.org/",
+      "published_at": "2026-12-05T23:53:09.299Z",
+      "provenance": {
+        "source_repository": "agent-teams-ai/engineering-foundation",
+        "source_repository_id": 1316243988,
+        "source_workflow": ".github/workflows/release.yml",
+        "source_commit": "bac7c27527dca1d88d57f2301734fee11145c17a",
+        "workflow_run_id": 47583555348,
+        "workflow_run_attempt": 1,
+        "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.10",
+        "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/47583555348",
+        "signature_verified": true
+      }
+    },
+    {
+      "name": "@agent-teams/docs-protocol",
+      "version": "0.7.3",
+      "role": "direct",
+      "integrity": "sha512-Dyk3LwShC7kR6qWv5TnQ2DwSq6H31IdrsVNhwnvDh8+8JJcxs6dgjkOdtn2suZt6T1YKZ+nMRJxyxatNhl8lEA==",
+      "registry": "https://registry.npmjs.org/",
+      "published_at": "2026-12-09T23:11:52.189Z",
+      "provenance": {
+        "source_repository": "agent-teams-ai/engineering-foundation",
+        "source_repository_id": 1316243988,
+        "source_workflow": ".github/workflows/release.yml",
+        "source_commit": "839ac1be3839717a6068de5cdda58fdad91ca0a9",
+        "workflow_run_id": 48425884095,
+        "workflow_run_attempt": 1,
+        "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.3",
+        "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/48425884095",
+        "signature_verified": true
+      }
+    },
+    {
+      "name": "@agent-teams/docs-protocol-agent-teams",
+      "version": "0.11.2",
+      "role": "direct",
+      "integrity": "sha512-g93QL2s8dqdAE/Tm/9B2/aHmYQRiTZzX0XkuFnXW5C1fXHcvP3+jUhSjKqToklL9xXfw5HkaomceoIlLE0JH3w==",
+      "registry": "https://registry.npmjs.org/",
+      "published_at": "2026-12-09T23:13:51.370Z",
+      "provenance": {
+        "source_repository": "agent-teams-ai/engineering-foundation",
+        "source_repository_id": 1316243988,
+        "source_workflow": ".github/workflows/release.yml",
+        "source_commit": "839ac1be3839717a6068de5cdda58fdad91ca0a9",
+        "workflow_run_id": 48425884095,
+        "workflow_run_attempt": 1,
+        "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.11.2",
+        "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/48425884095",
+        "signature_verified": true
+      }
+    },
+    {
+      "name": "@agent-teams/engineering-foundation",
+      "version": "4.3.3",
+      "role": "direct",
+      "integrity": "sha512-ZA5kMmw6ZrZqpb1Twe6fsO1fMKdlQKq4x3en/+SK5KCej/ZXDGVuZGETuS/IyvxWTOvJAunV/ECiCdkMsH8izg==",
+      "registry": "https://registry.npmjs.org/",
+      "published_at": "2026-12-12T03:21:35.088Z",
+      "provenance": {
+        "source_repository": "agent-teams-ai/engineering-foundation",
+        "source_repository_id": 1316243988,
+        "source_workflow": ".github/workflows/release.yml",
+        "source_commit": "c7253c803529f57aef94c259cdbcaefd75fe1b79",
+        "workflow_run_id": 48923000124,
+        "workflow_run_attempt": 1,
+        "registry_attestation_url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.3.3",
+        "workflow_run_url": "https://github.com/agent-teams-ai/engineering-foundation/actions/runs/48923000124",
+        "signature_verified": true
+      }
+    }
+  ],
+  "latestRealPublication": "2026-12-12T03:21:35.088Z",
+  "sourceVerification": "Native cryptographic signature verification plus native verifyPackage predicate against retained actual provider observations; not hosted A1.",
+  "publicProducerPair": {
+    "source": "c7253c803529f57aef94c259cdbcaefd75fe1b79",
+    "release": "https://github.com/agent-teams-ai/engineering-foundation/pull/545"
+  },
+  "lifecycleEventsCreated": false,
+  "registryModified": false,
+  "templateEnrollmentAuthorityCreated": false
+}
