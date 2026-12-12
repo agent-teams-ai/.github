@@ -1107,6 +1107,15 @@ export function authorizeConsumerGate(input) {
     INTEGRATION_PROFILE_PATH,
     JSON_LIMITS[INTEGRATION_PROFILE_PATH],
   );
+  if (
+    policyEntry.classification_evidence?.decision === "adopted" &&
+    policyEntry.classification_evidence.v2_qualification_coordinates?.cohort_schema_version === 3
+  ) {
+    assert(
+      profile.schemaVersion === 4,
+      "Generation3 adopted consumer policy requires managed integration profile4.",
+    );
+  }
   if ([2, 4].includes(profile.schemaVersion)) {
     assert(
       typeof input.files[QUALIFICATION_CONTRACT_PATH] === "string",

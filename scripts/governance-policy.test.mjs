@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+import { qualifiedCohortProjection } from "./docs-cohort-policy.mjs";
 import {
   loadJson,
   validateActionsPolicy,
@@ -30,6 +31,20 @@ const stableDocsProtocolSchemaSource = await readFile(
   "utf8",
 );
 const clone = (value) => structuredClone(value);
+// This immutable qualified record is shared by the retained source and current
+// main; a repository's current observed generation is independent history.
+const generation3Projection = qualifiedCohortProjection(
+  await loadJson("governance/docs-qualified-cohorts.json"),
+  "docs-2026-11-29-orchestrator-v6",
+);
+const generation3ClassificationCoordinates = {
+  profile_schema_version: generation3Projection.schemas.consumerIntegration,
+  cohort_schema_version: generation3Projection.schemaVersion,
+  managed_state_schema_version: generation3Projection.schemas.managedState,
+  receipt_schema_version: generation3Projection.schemas.qualificationReceipt,
+  execution_envelope_schema_version: 1,
+  evidence_class: "cohort-v3-supporting-canary",
+};
 
 const qualifyDocsConsumer = (policy, repository = "agent-teams-ai/agent-runtime") => {
   const record = policy.repositories.find((candidate) => candidate.repository === repository);
@@ -217,21 +232,23 @@ test("accepts generation3 adopted classification alongside historical legacy cla
   const orchestrator = changed.repositories.find(
     ({ repository }) => repository === "agent-teams-ai/agent-teams-orchestrator",
   );
-  assert.equal(orchestrator.observed_cohort_generation, 3);
+  assert.equal(generation3Projection.schemaVersion, 3);
+  assert.equal(
+    generation3Projection.recordDigest,
+    "sha256:ba7404460d532f93d3f4802da3be3269a0beb43d5947d12da610f27cd7c1c830",
+  );
   orchestrator.classification_evidence = {
     decision: "adopted",
     observed_revision: orchestrator.qualification.observed_revision,
     evidence_paths: orchestrator.qualification.evidence_paths,
     rationale: "Test fixture for truthful first generation3 adoption.",
-    v2_qualification_coordinates: clone(orchestrator.v3_qualification_coordinates),
+    v2_qualification_coordinates: clone(generation3ClassificationCoordinates),
   };
   assert.doesNotThrow(() => validateDocsProtocolPolicy(changed, docsProtocolSchema));
 });
 
 test("rejects null, hybrid and incorrect generation3 adopted coordinates", () => {
-  const coordinates = docsProtocol.repositories.find(
-    ({ repository }) => repository === "agent-teams-ai/agent-teams-orchestrator",
-  ).v3_qualification_coordinates;
+  const coordinates = generation3ClassificationCoordinates;
   for (const invalid of [
     null,
     { ...coordinates, schema_version: 2 },
@@ -255,9 +272,7 @@ test("keeps bootstrap classification coordinates null for both supported adopted
     docsProtocol.repositories.find(
       ({ repository }) => repository === "agent-teams-ai/agent-teams-token",
     ).classification_evidence.v2_qualification_coordinates,
-    docsProtocol.repositories.find(
-      ({ repository }) => repository === "agent-teams-ai/agent-teams-orchestrator",
-    ).v3_qualification_coordinates,
+    generation3ClassificationCoordinates,
   ]) {
     candidate.classification_evidence.v2_qualification_coordinates = clone(coordinates);
     assert.throws(() => validateDocsProtocolPolicy(changed, docsProtocolSchema), /JSON Schema/u);

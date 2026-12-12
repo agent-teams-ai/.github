@@ -26,7 +26,7 @@
   "jobs": {
     "source": {
       "if": "${{ github.event.action != 'edited' || github.event.changes.base || !(github.event.changes.title || github.event.changes.body) }}",
-      "uses": "agent-teams-ai/.github/.github/workflows/runtime-admission-source-successor-v26.yml@84df2f409bf3205ae638e1178763f0774c605abc",
+      "uses": "agent-teams-ai/.github/.github/workflows/runtime-admission-source-successor-v26.yml@f6d0c57b69fd8b9203cc59b2cb4ac2952a7b38e2",
       "permissions": {
         "actions": "read",
         "contents": "read",
