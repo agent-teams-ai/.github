@@ -1,17 +1,23 @@
 # Maintained TypeScript repository starter
 
-This guide owns the maintenance and adoption route for the intended
-`agent-teams-ai/typescript-foundation-template` repository. The starter is a
+This guide owns the maintenance and adoption route for the
+[TypeScript Foundation template](https://github.com/agent-teams-ai/typescript-foundation-template).
+The starter is a
 maintained consumer of shared engineering tools and a reusable Library-profile
 example. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
 continues to serve repositories with other languages or a different foundation.
 
-**Preparation status, 2026-12-11:** the TypeScript starter is being prepared.
-Remote repository publication, the GitHub template setting, final qualification
-against published packages, and hosted enforcement remain pending. Prepared
-files and local source qualification do not establish those results. After
-publication, read the starter's current owner records and exact source/run
-evidence before selecting it; this dated observation is not a live status feed.
+**Observed snapshot, 2026-12-12 (Europe/Kyiv):** the public candidate repository
+exists with GitHub ID `1493257728`. Its complete Node 24/26 checks passed after
+the initial cold-consumer correction, including the
+[post-merge run](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48894924992)
+at `e8ba7c467393bb93a85296a81460da35e98c686b`. The GitHub template setting,
+managed Docs admission, required-check enforcement, and publication/adoption of
+the Foundation scaffold correction remain pending. Read the starter's current owner
+records and exact source/run evidence before selecting it; this dated observation
+is not a live status feed. Complete the existing
+[first managed onboarding plan](typescript-starter-managed-onboarding.md) for
+the remaining registration, native configuration and independent admission work.
 
 ## Start with the owning records
 
@@ -31,7 +37,7 @@ blockers. Qualification links identify executed results. Follow the
 [documentation model](../architecture/documentation-model-and-agent-context.md)
 instead of creating another status ledger in this guide.
 
-The prepared example uses the
+The starter example uses the
 [Universal SDK Library profile](../universal-sdk-standard.md): an independently
 usable contract package, portable feature behavior, replaceable storage adapters
 and an optional Get Modular (GM) composition adapter. Application ports express
@@ -101,7 +107,7 @@ An immutable reviewed source candidate may be built and packed for isolated
 qualification under the existing
 [artifact discovery route](../repository-admission.md#discover-artifacts-and-record-readiness).
 Record its source, archive and dependency identities as a candidate. The
-published starter baseline must adopt the actual released correction and repeat
+fully qualified starter baseline must adopt the actual released correction and repeat
 the public frozen-install and affected consumer checks. Preserve earlier failed
 transactions, source receipts and failure evidence with their original inputs;
 use the owning recovery route before changing an interrupted transaction's

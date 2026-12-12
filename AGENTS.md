@@ -157,7 +157,12 @@ adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
 
-For PR reviewer assignment and agent self-review, follow the [review assignment policy](GOVERNANCE.md#pull-request-review-assignment).
+For maintainer review and delivery, first resolve the
+[maintainer role and current owner clarification](GOVERNANCE.md#maintainer-identity-resolution),
+then follow the [review assignment policy](GOVERNANCE.md#pull-request-review-assignment).
+Before treating an absent GitHub approval as a blocker, check the
+[existing owner merge route](GOVERNANCE.md#github-plugin-merge-route) against the
+verified active account and live target-repository rules.
 
 Preserve the actual contributor's Git identity and existing authorship. Do not
 configure another contributor as the repository owner. Follow

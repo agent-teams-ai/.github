@@ -23,6 +23,7 @@ export const PORTABLE_PRODUCER_ACTION =
   "changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d";
 const PROFILE_PRODUCER_BASELINE = "3b9567633362e31834536c43a430389151481e5b";
 const PROFILE_PRODUCER_SUCCESSOR = "ca7daaeefc78c22ab0c67a6b29119c5324ff4c77";
+const PROFILE_PRODUCER_WINDOWS_PROJECTION = "839ac1be3839717a6068de5cdda58fdad91ca0a9";
 // Invocation/eligibility owners, not the Docs product being qualified. A change
 // to this release mechanism is reviewed once; ordinary artifact versions vary.
 const PRODUCER_QUALIFICATION_CONTRACT = [
@@ -671,7 +672,7 @@ export async function verifyProducerExecutionContract(
     ...(profile ? PROFILE_PRODUCER_CONTRACT : []),
   ]);
   const baselines = profile
-    ? [PROFILE_PRODUCER_BASELINE, PROFILE_PRODUCER_SUCCESSOR]
+    ? [PROFILE_PRODUCER_BASELINE, PROFILE_PRODUCER_SUCCESSOR, PROFILE_PRODUCER_WINDOWS_PROJECTION]
     : [PORTABLE_PRODUCER_BASELINE];
   const candidates = await Promise.all(
     baselines.map(async (revision) => {

@@ -12,10 +12,10 @@ enabled. It is a versioned scaffold inside the organization policy repository.
 
 For Node/TypeScript projects, use the
 [maintained TypeScript starter guide](../../docs/development/maintained-typescript-starter.md)
-to inspect the intended `agent-teams-ai/typescript-foundation-template` consumer,
-its actual readiness and its adaptation/maintenance route. Its initial
-publication and full qualification are pending; the guide does not claim that
-the remote template action is already available.
+to inspect the published `agent-teams-ai/typescript-foundation-template` consumer,
+its actual qualification and its adaptation/maintenance route. The guide owns
+the dated evidence and remaining onboarding steps; read those observations
+before treating the remote template action or managed admission as available.
 
 The language-neutral seed stays applicable to other stacks. The TypeScript
 consumer owns concrete package/toolchain configuration, a meaningful modular

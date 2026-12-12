@@ -1,0 +1,250 @@
+{
+  "evidenceClass": "dated-public-registry-observation-not-cohort-qualification",
+  "observedAtStart": "2026-12-11T22:55:01.068815+00:00",
+  "observedAtEnd": "2026-12-11T22:55:01.194730+00:00",
+  "selectedChannel": "highest-published-stable-nondeprecated",
+  "qualificationStatus": "not_executed",
+  "packages": [
+    {
+      "name": "@agent-teams/repository-mutation",
+      "version": "0.5.2",
+      "latestTag": "0.5.2",
+      "observedAt": "2026-12-11T22:55:01.123517+00:00",
+      "metadataUrl": "https://registry.npmjs.org/@agent-teams%2frepository-mutation",
+      "publishedAt": "2026-11-26T12:19:37.492Z",
+      "dist": {
+        "shasum": "ffd261362c683841fa6771a9f166df4e3244c52f",
+        "tarball": "https://registry.npmjs.org/@agent-teams/repository-mutation/-/repository-mutation-0.5.2.tgz",
+        "fileCount": 353,
+        "integrity": "sha512-eK/HsE/1qt+TXzrrbggXykZJXloFZfZD0ZlwdGbm2Jc9O6lAlhu7+w9BdSeryX/vCyMYWeRLv38S/7V717RPMg==",
+        "signatures": [
+          {
+            "sig": "MEUCIQD+Dk4EE/Tyjvcj/HDd//hAEC4RkQlMlDb+8L6bVxpUkAIgL1KkrltrSD0vt4tu4pHnIlgT5c2xkIt3ud/WDsipMyQ=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+            "sig": "MEUCIC2TlCEZojM1gO2zbpTFvxbQGK9/EYgmkO0oZHn9BL6iAiEAlGhGmlI4ZZmjMhq6cSVDXNAqawz30b3bS2TK7Nlzxk0="
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2frepository-mutation@0.5.2",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 861712
+      },
+      "dependencies": {},
+      "gitHead": null,
+      "repository": {
+        "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+        "type": "git",
+        "directory": "packages/repository-mutation"
+      },
+      "engines": {
+        "node": "^24.18.0 || ^26.0.0",
+        "pnpm": ">=11.17.0 <12"
+      }
+    },
+    {
+      "name": "@agent-teams/document-authoring",
+      "version": "0.3.10",
+      "latestTag": "0.3.10",
+      "observedAt": "2026-12-11T22:55:01.090820+00:00",
+      "metadataUrl": "https://registry.npmjs.org/@agent-teams%2fdocument-authoring",
+      "publishedAt": "2026-12-05T23:53:09.299Z",
+      "dist": {
+        "shasum": "44e1e62eb4cc6554741b9e4efdc69e65391113d7",
+        "tarball": "https://registry.npmjs.org/@agent-teams/document-authoring/-/document-authoring-0.3.10.tgz",
+        "fileCount": 689,
+        "integrity": "sha512-GwwoWOwBD61qi0mnyCNGUxSmx+iaH8iA9C0UirnoUm8M2XoIWbJL6MoLQ8ZRXnFcN46gI64bandjLLGnDDTuqg==",
+        "signatures": [
+          {
+            "sig": "MEUCIF1bGhC+yMdud4NVAOnoR0eb08j5Hs5sOARrD9hPxkjJAiEAhoKe7ZKvFs7eD9A8ey8SkqMk0f0ACkFQMwXz5AwGxY0=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+            "sig": "MEUCIA9B2+gu3eC7lD3/fsKIw/OY2MuCZ7JSYqQrfDwz2BHMAiEAu7KT/kxGhz6mKEcUd4dMLJ2+yW2oSkaHN/xmvh/dZJU="
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocument-authoring@0.3.10",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 2195448
+      },
+      "dependencies": {
+        "ajv": "8.20.0",
+        "yaml": "2.9.0",
+        "@agent-teams/repository-mutation": "0.5.2"
+      },
+      "gitHead": null,
+      "repository": {
+        "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+        "type": "git",
+        "directory": "packages/document-authoring"
+      },
+      "engines": {
+        "node": "^24.18.0 || ^26.0.0",
+        "pnpm": ">=11.17.0 <12"
+      }
+    },
+    {
+      "name": "@agent-teams/docs-protocol",
+      "version": "0.7.3",
+      "latestTag": "0.7.3",
+      "observedAt": "2026-12-11T22:55:01.097405+00:00",
+      "metadataUrl": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol",
+      "publishedAt": "2026-12-09T23:11:52.189Z",
+      "dist": {
+        "shasum": "7f521029a373476704ec9cd3564d3fef209c2f3a",
+        "tarball": "https://registry.npmjs.org/@agent-teams/docs-protocol/-/docs-protocol-0.7.3.tgz",
+        "fileCount": 357,
+        "integrity": "sha512-Dyk3LwShC7kR6qWv5TnQ2DwSq6H31IdrsVNhwnvDh8+8JJcxs6dgjkOdtn2suZt6T1YKZ+nMRJxyxatNhl8lEA==",
+        "signatures": [
+          {
+            "sig": "MEUCICq3FbvkDhH/XsnGiBj05PZWjFIr0WQoTah6UEjiiZe2AiEAzJj8xwArgVhcSaRAQo2TOvadxj9Z9RaIWheAH33/cTk=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+            "sig": "MEUCIQCi8nxlKrupTZ6rTXv18EAHy2GDAX+467jMZYGjIn2AGAIgA1gs5zKRazYensEvKS0ubpWifR3vRr3KMJyiFPtDyRs="
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol@0.7.3",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 857909
+      },
+      "dependencies": {
+        "ajv": "8.20.0",
+        "yaml": "2.9.0",
+        "minisearch": "7.2.0",
+        "ajv-formats": "3.0.1",
+        "@agent-teams/document-authoring": "0.3.10",
+        "@agent-teams/repository-mutation": "0.5.2"
+      },
+      "gitHead": null,
+      "repository": {
+        "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+        "type": "git",
+        "directory": "packages/docs-protocol"
+      },
+      "engines": {
+        "node": "^24.18.0 || ^26.0.0",
+        "pnpm": ">=11.17.0 <12"
+      }
+    },
+    {
+      "name": "@agent-teams/docs-protocol-agent-teams",
+      "version": "0.11.2",
+      "latestTag": "0.11.2",
+      "observedAt": "2026-12-11T22:55:01.194730+00:00",
+      "metadataUrl": "https://registry.npmjs.org/@agent-teams%2fdocs-protocol-agent-teams",
+      "publishedAt": "2026-12-09T23:13:51.370Z",
+      "dist": {
+        "shasum": "dd439d3e779f3e47f5bf698d6c7701e389cc4d01",
+        "tarball": "https://registry.npmjs.org/@agent-teams/docs-protocol-agent-teams/-/docs-protocol-agent-teams-0.11.2.tgz",
+        "fileCount": 582,
+        "integrity": "sha512-g93QL2s8dqdAE/Tm/9B2/aHmYQRiTZzX0XkuFnXW5C1fXHcvP3+jUhSjKqToklL9xXfw5HkaomceoIlLE0JH3w==",
+        "signatures": [
+          {
+            "sig": "MEYCIQCUKwnwcUxMR7yCDgUGXcxodW+F4e451iNvJfORu4WDSAIhAOzVjALIa+EIHEa2SP9CxhK6PCGrFwWsQtsvfBHENbXK",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+            "sig": "MEQCIBQuE4Dbt5yGx6XAqQINy77QvRyR8PzMy3J1UvxKqRT7AiBjHfWwp8QJWl5egCZi/NUXEb8fOZHRA68KFtv0yWzDBw=="
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fdocs-protocol-agent-teams@0.11.2",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 2201015
+      },
+      "dependencies": {
+        "ajv": "8.20.0",
+        "yaml": "2.9.0",
+        "jsonc-parser": "3.3.1",
+        "@agent-teams/docs-protocol": "0.7.3",
+        "@agent-teams/repository-mutation": "0.5.2"
+      },
+      "gitHead": null,
+      "repository": {
+        "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+        "type": "git",
+        "directory": "packages/docs-protocol-agent-teams"
+      },
+      "engines": {
+        "node": "^24.18.0 || ^26.0.0",
+        "pnpm": ">=11.17.0 <12"
+      }
+    },
+    {
+      "name": "@agent-teams/engineering-foundation",
+      "version": "4.3.2",
+      "latestTag": "4.3.2",
+      "observedAt": "2026-12-11T22:55:01.068815+00:00",
+      "metadataUrl": "https://registry.npmjs.org/@agent-teams%2fengineering-foundation",
+      "publishedAt": "2026-12-11T17:30:17.958Z",
+      "dist": {
+        "shasum": "b7e18c5f97a5995a2332861f74c4039967c86621",
+        "tarball": "https://registry.npmjs.org/@agent-teams/engineering-foundation/-/engineering-foundation-4.3.2.tgz",
+        "fileCount": 2992,
+        "integrity": "sha512-Zs+0NB0J+J/Tt+n6hfF71SwmqUqq/2yDKzZuLnZuiP7lvc4BgfBW7iq+tF4RglZGUjU5NMkwZOoALIkqFGrODg==",
+        "signatures": [
+          {
+            "sig": "MEYCIQC1TjJz+VjcAyIX2NVrEg5sa92tKV2KmorI8PSKE0xKrAIhAI+ANQrVN6nbWuLolIYVuXkGNOo+fpZVo+meEPkNykAG",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+            "sig": "MEQCIHUKH5gDCYjctTGPRNwXvEFI/H17GSKY+OuVz9e+ozDJAiB9uFBhX6YxGwFZxW+S4cjnBxTbVwvDpvUXAAO6zF+t1g=="
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@agent-teams%2fengineering-foundation@4.3.2",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 5771523
+      },
+      "dependencies": {
+        "ajv": "8.20.0",
+        "yaml": "2.9.0",
+        "oxc-parser": "0.142.0",
+        "typescript": "7.0.2",
+        "@types/node": "24.13.3",
+        "ajv-formats": "3.0.1",
+        "node-or-bun": "0.2.5",
+        "jsonc-parser": "3.3.1",
+        "proper-lockfile": "4.1.2",
+        "@microsoft/tsdoc": "0.16.0",
+        "@microsoft/api-extractor-model": "7.33.10",
+        "@agent-teams/document-authoring": "0.3.10",
+        "@agent-teams/repository-mutation": "0.5.2"
+      },
+      "gitHead": null,
+      "repository": {
+        "url": "git+https://github.com/agent-teams-ai/engineering-foundation.git",
+        "type": "git",
+        "directory": "packages/engineering-foundation"
+      },
+      "engines": {
+        "node": "^24.18.0 || ^26.0.0",
+        "pnpm": ">=11.17.0 <12"
+      }
+    }
+  ]
+}

@@ -60,7 +60,8 @@ of its current conformance.
 - `AGENTS.md` - agent navigation for immutable standards and local adoption.
 - `CONTRIBUTING.md` - baseline contribution workflow.
 - `SECURITY.md` - private vulnerability reporting policy.
-- `GOVERNANCE.md` - ownership and decision boundaries.
+- [Governance](GOVERNANCE.md) - ownership and decision boundaries, including
+  [maintainer identity and the owner delivery route](GOVERNANCE.md#maintainer-identity-resolution).
 - `docs/architecture/` - immutable organization architecture standards and their
   repository-local adoption contracts.
 - `governance/feature-module-standard.json` - append-only Feature Module Standard

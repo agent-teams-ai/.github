@@ -1,0 +1,432 @@
+{
+  "evidenceClass": "dated-onboarding-preparation-not-registration-or-admission",
+  "preparedAt": "2026-12-11T23:00:26Z",
+  "repositoryMetadata": {
+    "endpoint": "https://api.github.com/repos/agent-teams-ai/typescript-foundation-template",
+    "repository": "agent-teams-ai/typescript-foundation-template",
+    "id": 1493257728,
+    "ownerId": 280712041,
+    "created_at": "2026-12-11T22:36:30Z",
+    "archived": false,
+    "visibility": "public",
+    "default_branch": "main",
+    "is_fork": false,
+    "fork_parent": null,
+    "is_template": false
+  },
+  "sourceObservation": {
+    "revision": "e8ba7c467393bb93a85296a81460da35e98c686b",
+    "tree": "0bf84d566c84f673f678fa4d9bcf3b99f0df976c",
+    "treeEndpoint": "https://api.github.com/repos/agent-teams-ai/typescript-foundation-template/git/trees/0bf84d566c84f673f678fa4d9bcf3b99f0df976c?recursive=1",
+    "truncated": false,
+    "fileCount": 99,
+    "entries": [
+      {
+        "path": ".agents/skills/docs-authoring/SKILL.md",
+        "git_blob_sha": "080d29be75feb1df9adb1603947f2e040aaf96d0",
+        "bytes": 2121
+      },
+      {
+        "path": ".github/workflows/ci.yml",
+        "git_blob_sha": "d3e6165adbfd6837090713236c55597f4c0d9558",
+        "bytes": 1116
+      },
+      {
+        "path": "AGENTS.md",
+        "git_blob_sha": "c779fe65bef7b71da0960b5df748e17f1fc4fad8",
+        "bytes": 2320
+      },
+      {
+        "path": "BOOTSTRAP.md",
+        "git_blob_sha": "a8f55d5677b4d7827fb3c933a9c1e571d3a5fbde",
+        "bytes": 18261
+      },
+      {
+        "path": "IMPLEMENTATION_PLAN.md",
+        "git_blob_sha": "49b3b5fe5aa9c82bc596d08d88195fc95ee574a3",
+        "bytes": 8914
+      },
+      {
+        "path": "README.md",
+        "git_blob_sha": "20c0aa93e7e16757a1d53e4701e47bd540612c6c",
+        "bytes": 6230
+      },
+      {
+        "path": "architecture/feature-module-standard.json",
+        "git_blob_sha": "9de189ea45dbf0b201b69801ea18d86726ebb4bd",
+        "bytes": 4256
+      },
+      {
+        "path": "docs.config.yaml",
+        "git_blob_sha": "5539213e427afe8ff46deb05bda0cbb071502369",
+        "bytes": 515
+      },
+      {
+        "path": "docs/decisions/0001-portable-library-and-optional-composition.md",
+        "git_blob_sha": "79ae52565d73ff6cac508dd10cd204f5e5376f50",
+        "bytes": 4104
+      },
+      {
+        "path": "package.json",
+        "git_blob_sha": "568aaec98baf1b6d0132c58e8b8c47938befca64",
+        "bytes": 3038
+      }
+    ],
+    "onboardingPullRequest": null
+  },
+  "selectedRoute": "existing-managed-cohort-generation-3",
+  "applicabilityDecision": "Explicit Route A selection is within the owner's authorized complete foundation setup; template BOOTSTRAP/IMPLEMENTATION_PLAN record selection, not qualification.",
+  "nativeConsumerCi": {
+    "runId": 48894924992,
+    "head": "e8ba7c467393bb93a85296a81460da35e98c686b",
+    "url": "https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48894924992",
+    "runAttempt": 1,
+    "event": "push",
+    "workflowPath": ".github/workflows/ci.yml",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 150370820884,
+        "name": "Node 24.22.3",
+        "conclusion": "success",
+        "startedAt": "2026-12-11T23:06:12Z",
+        "completedAt": "2026-12-11T23:07:27Z"
+      },
+      {
+        "id": 150370821087,
+        "name": "Node 26.12.1",
+        "conclusion": "success",
+        "startedAt": "2026-12-11T23:06:13Z",
+        "completedAt": "2026-12-11T23:07:28Z"
+      }
+    ],
+    "actualLogMarkersVerified": [
+      "runtime 12/12 in both lanes",
+      "Foundation 5 capability passes in both lanes",
+      "contracts/plain/GM packed consumer PASS in both lanes",
+      "randomly renamed native lock, frozen install, full source checks and installed consumers PASS in both lanes"
+    ],
+    "scope": "Template native source and installed-consumer qualification; not managed Docs admission, required-check enforcement or adoption of an unreleased scaffold correction."
+  },
+  "inventoryObservation": {
+    "completeCensusAvailable": false,
+    "latestScheduledRunId": 48812171920,
+    "runUrl": "https://github.com/agent-teams-ai/.github/actions/runs/48812171920",
+    "createdAt": "2026-12-11T15:19:18Z",
+    "head": "196356a0f1f1d7fddcede5afcbb9d6fa4ee2c7c8",
+    "runAttempt": 1,
+    "job": {
+      "id": 150078171896,
+      "name": "bounded-inventory-drift-audit",
+      "conclusion": "failure"
+    },
+    "failedStep": "Require the dedicated inventory credential",
+    "message": "ORG_INVENTORY_READ_TOKEN is not configured",
+    "observerStep": "skipped",
+    "artifactCount": 0,
+    "dispatchHistory": {
+      "returnedRuns": 100,
+      "newestCreatedAt": "2026-12-11T22:52:07Z",
+      "oldestCreatedAt": "2026-12-05T19:00:18Z",
+      "matchingInventoryRuns": 0,
+      "apiReadTimeUpperBound": "2026-12-11T23:00:26Z"
+    },
+    "workflowArtifactUploadConfigured": false,
+    "usableCensus": null,
+    "currentAvailability": "no_complete_census_obtained; fresh attempt2 stopped before the observer because its dedicated credential was unavailable",
+    "historicalAttempt1": {
+      "runAttempt": 1,
+      "jobId": 150078171896,
+      "createdAt": "2026-12-11T15:19:18Z",
+      "message": "ORG_INVENTORY_READ_TOKEN is not configured",
+      "observerStep": "skipped",
+      "artifactCount": 0
+    },
+    "currentAttempt": {
+      "observedAt": "2026-12-11T23:02:16Z",
+      "runId": 48812171920,
+      "runAttempt": 2,
+      "head": "196356a0f1f1d7fddcede5afcbb9d6fa4ee2c7c8",
+      "runUrl": "https://github.com/agent-teams-ai/.github/actions/runs/48812171920/attempts/2",
+      "jobId": 150368603043,
+      "jobName": "bounded-inventory-drift-audit",
+      "startedAt": "2026-12-11T23:01:47Z",
+      "runUpdatedAt": "2026-12-11T23:02:05Z",
+      "conclusion": "failure",
+      "failedStep": "Require the dedicated inventory credential",
+      "logTimestamp": "2026-12-11T23:02:01.721919Z",
+      "message": "ORG_INVENTORY_READ_TOKEN is not configured",
+      "observerStep": "skipped",
+      "artifactCount": 0
+    },
+    "privateRepositoryObservationsObtained": false
+  },
+  "currentCentralBasis": {
+    "revision": "2db2d06f05cdca42078a8e174398ce7dab3a6bd2",
+    "inventorySnapshotRevision": "2026-09-16.1",
+    "historicalLedgerRevision": "2026-08-17.1",
+    "registrationRevision": "2026-12-11.1",
+    "workflowPin": "28c6ba8a15cb0703eb57549202c7bf18b974afb3",
+    "protectedRevisionObserved": "28c6ba8a15cb0703eb57549202c7bf18b974afb3",
+    "tupleAdmission": "Foundation4.3.2/FMS0.4.15/Stack0.6.0 tuple delivered by #594; actual protected workflow selected after #598. Neither observation qualifies or admits this new consumer.",
+    "workflowBlob": "e28bc70124a83f279275d827d3a11e7bc14d2388"
+  },
+  "registrationInputs": {
+    "inventory": {
+      "repository": "agent-teams-ai/typescript-foundation-template",
+      "id": 1493257728,
+      "created_at": "2026-12-11T22:36:30Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    "owner_reference": "https://github.com/777genius",
+    "source_change": null,
+    "feature_module_standard": {
+      "profile_path": "architecture/feature-module-standard.json",
+      "adoption_decision_path": "docs/decisions/0001-portable-library-and-optional-composition.md"
+    },
+    "remainingPrerequisites": [
+      "An actual onboarding PR and its immutable source/blob observations are required before using the pending-only supplement.",
+      "A new authenticated complete census is required before historical inventory/Docs policy handoff.",
+      "Re-read current inventory/ledger/policy bases; this snapshot must not reset their dates or qualification."
+    ]
+  },
+  "desiredBootstrapPolicyFields": {
+    "repository": "agent-teams-ai/typescript-foundation-template",
+    "repository_id": 1493257728,
+    "governance_ownership": "organization_owned",
+    "repository_lifecycle": "active",
+    "docs_role": "consumer",
+    "protocol_required": true,
+    "admission_status": "admission_candidate",
+    "cohort_binding_status": "bootstrap_pending",
+    "desired_cohort_id": "docs-2026-12-11-typescript-template-v3",
+    "observed_cohort_id": null,
+    "observed_cohort_record_digest": null,
+    "observed_cohort_event_digest": null,
+    "exact_package_version": null,
+    "exact_foundation_version": null,
+    "profile_path": "architecture/foundation/docs-protocol.yaml",
+    "caller_workflow_path": ".github/workflows/docs-protocol.yml",
+    "qualification_evidence_path": "architecture/foundation/docs-protocol-qualification.json",
+    "fixed_gate_command": "pnpm docs:protocol:check",
+    "required_check_context": "docs-protocol / docs-protocol-check",
+    "reusable_workflow_revision": null,
+    "observed_default_branch_evidence": null,
+    "qualification": {
+      "status": "not_qualified",
+      "observed_revision": null,
+      "evidence_paths": []
+    },
+    "classification_evidence": {
+      "decision": "bootstrap_candidate",
+      "observed_revision": null,
+      "evidence_paths": [
+        "package.json",
+        "architecture/foundation/docs-protocol.yaml",
+        ".github/workflows/docs-protocol.yml",
+        "architecture/foundation/docs-protocol-qualification.json"
+      ],
+      "rationale": "Await actual configured source revision and eligible qualified Cohort before this draft can be materialized into the owning policy."
+    },
+    "exemption": null
+  },
+  "blockers": [
+    "Fresh inventory run48812171920 attempt2 job150368603043 failed before observation at23:02:01UTC because ORG_INVENTORY_READ_TOKEN was not configured.",
+    "No real onboarding PR has been observed for pending-supplement source_change.",
+    "New Cohort runtime closure, native signature/live verification, A1 lifecycle evidence, managed Plan/Apply and consumer hosted qualification are pending.",
+    "Before accepting managed onboarding rename/full gates, implement and qualify the copy-owned portable Docs boundary in the existing rename/copy scripts; never rewrite inherited managed bindings/state/receipts/caller."
+  ],
+  "authorityChangesPerformed": false,
+  "portableToManagedPreparation": {
+    "status": "source_inference_not_executed_native_plan",
+    "skillPath": ".agents/skills/docs-authoring/SKILL.md",
+    "portableGitBlob": "080d29be75feb1df9adb1603947f2e040aaf96d0",
+    "portableSha256": "sha256:ab8b022784c340eba075f69253bcb5c4d9d3d4a40ceb947072db554cae705eb9",
+    "managedSha256": "sha256:a86d8c9b990124f11b50b1c6703e1aeb5e3b981d51f7e8f5c163c4f5b987d7c5",
+    "expectedDiagnostics": [
+      "DOCS_CONSUMER_UNKNOWN_MANAGED_ASSET",
+      "DOCS_CONSUMER_RESERVED_SCRIPT_CONFLICT"
+    ],
+    "reason": "Profile4 planFullAssetsV3 passes an empty knownPrior list; existing portable skill is neither absent nor exact-current. Existing reserved Docs scripts differ from canonical managed strings and no prior scripts digest exists.",
+    "nextOwnerStep": "Use an explicit first repo-owned source migration to retire/rebind exact portable generated skill, reserved Docs commands and the portable AGENTS route, preserving immutable preimages. Native Plan then creates managed assets from absent inputs. Unknown/custom bytes, managed state, journals, receipts and catalogs remain untouched. Any actual native refusal remains a blocker.",
+    "agentsPath": "AGENTS.md",
+    "agentsGitBlob": "c779fe65bef7b71da0960b5df748e17f1fc4fad8",
+    "portableRouteMarker": "agent-teams:portable-docs",
+    "independentSourceReview": "template_design confirmed the initial repo-owned prelude is consistent with existing absent-to-create/canonical native paths; this is not executed Plan or automatic producer migration evidence."
+  },
+  "updatedAt": "2026-12-11T23:52:58.045020+00:00",
+  "retainedPublicJobLogDigests": [
+    {
+      "file": "inventory-attempt2-job150368603043.log",
+      "bytes": 20143,
+      "sha256": "sha256:a0c237aca9f5f81f65a3d6e25627abda8ae01a1b52785997f5d77dc2fe4ab1c3",
+      "kind": "decoded-public-workflow-job-log"
+    },
+    {
+      "file": "template-node24-job150363291479.log",
+      "bytes": 33768,
+      "sha256": "sha256:05e178379f5c6d149b56d975b609a0ae7ca47d4254ad0f5f5c195149202c47c1",
+      "kind": "decoded-public-workflow-job-log"
+    },
+    {
+      "file": "template-node26-job150363292003.log",
+      "bytes": 34239,
+      "sha256": "sha256:5afa87892c6f9e83210180c14d7116d1cd16bc93c5834b9826e8141cd0889a3c",
+      "kind": "decoded-public-workflow-job-log"
+    },
+    {
+      "file": "template-postmerge-node24-job150370820884.log",
+      "bytes": 33039,
+      "sha256": "sha256:c49e3df621c54d23bad7a66b9c0646e8f1d3e1d993a4e309c334515eb9624a04",
+      "kind": "decoded-public-workflow-job-log"
+    },
+    {
+      "file": "template-postmerge-node26-job150370821087.log",
+      "bytes": 33332,
+      "sha256": "sha256:bcf020f72004d05fc284912b52791b8783a34ea37afd72b628ee93bb7356d6df",
+      "kind": "decoded-public-workflow-job-log"
+    }
+  ],
+  "historicalSourceObservation": {
+    "revision": "73b794493c82bb0b79e4a31ee827d700f0d4abe5",
+    "tree": "a9a4225d13de60a971abdc943ddb3645c9339a8a",
+    "treeEndpoint": "https://api.github.com/repos/agent-teams-ai/typescript-foundation-template/git/trees/a9a4225d13de60a971abdc943ddb3645c9339a8a?recursive=1",
+    "truncated": false,
+    "fileCount": 99,
+    "entries": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "git_blob_sha": "d3e6165adbfd6837090713236c55597f4c0d9558",
+        "bytes": 1116
+      },
+      {
+        "path": "AGENTS.md",
+        "git_blob_sha": "c779fe65bef7b71da0960b5df748e17f1fc4fad8",
+        "bytes": 2320
+      },
+      {
+        "path": "BOOTSTRAP.md",
+        "git_blob_sha": "a8f55d5677b4d7827fb3c933a9c1e571d3a5fbde",
+        "bytes": 18261
+      },
+      {
+        "path": "IMPLEMENTATION_PLAN.md",
+        "git_blob_sha": "7a7502d6bd29bbfa28e881ebff6fef909baa14f8",
+        "bytes": 7662
+      },
+      {
+        "path": "README.md",
+        "git_blob_sha": "20c0aa93e7e16757a1d53e4701e47bd540612c6c",
+        "bytes": 6230
+      },
+      {
+        "path": "architecture/feature-module-standard.json",
+        "git_blob_sha": "9de189ea45dbf0b201b69801ea18d86726ebb4bd",
+        "bytes": 4256
+      },
+      {
+        "path": "docs.config.yaml",
+        "git_blob_sha": "5539213e427afe8ff46deb05bda0cbb071502369",
+        "bytes": 515
+      },
+      {
+        "path": "docs/decisions/0001-portable-library-and-optional-composition.md",
+        "git_blob_sha": "79ae52565d73ff6cac508dd10cd204f5e5376f50",
+        "bytes": 4104
+      },
+      {
+        "path": "package.json",
+        "git_blob_sha": "568aaec98baf1b6d0132c58e8b8c47938befca64",
+        "bytes": 3038
+      }
+    ],
+    "onboardingPullRequest": null
+  },
+  "historicalNativeConsumerCi": {
+    "runId": 48892750837,
+    "head": "73b794493c82bb0b79e4a31ee827d700f0d4abe5",
+    "url": "https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48892750837",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "id": 150363291479,
+        "name": "Node 24.22.3",
+        "conclusion": "failure"
+      },
+      {
+        "id": 150363292003,
+        "name": "Node 26.12.1",
+        "conclusion": "failure"
+      }
+    ],
+    "completedBeforeFailure": [
+      "build",
+      "strict compilation",
+      "format",
+      "lint",
+      "source boundaries and coverage",
+      "Docs local check",
+      "runtime 12/12",
+      "Foundation gates",
+      "assert-dev-only",
+      "assert-registry",
+      "packed consumers",
+      "negative source controls"
+    ],
+    "failurePhase": "test:rename; scripts/renamed-consumer.ts:60",
+    "failureCode": "ERR_PNPM_NO_OFFLINE_META",
+    "failureCoordinates": [
+      "@agent-teams/engineering-foundation@4.3.2 on Node 24.22.3",
+      "@agent-teams/feature-module-standard@0.4.15 on Node 26.12.1"
+    ],
+    "nextOwnerAction": "Template owner corrects native cold initial resolution; exact new head requires both hosted jobs and full native route."
+  },
+  "renameManagedIsolationGate": {
+    "status": "planned_required_code_before_managed_source_rename_qualification",
+    "sourceRevision": "e8ba7c467393bb93a85296a81460da35e98c686b",
+    "renameScript": {
+      "path": "scripts/renamed-consumer.ts",
+      "gitBlob": "998f2ee4d6114e320d1fa574cf8c81784f0ef63e",
+      "observedBehavior": "Recursively rewrites every JSON/YAML/TS file under architecture; current comment does not exclude future managed identity-bound inputs/state/evidence."
+    },
+    "copyScript": {
+      "path": "scripts/copy-consumer.ts",
+      "gitBlob": "2b79917c24365b79607b8cf4ee9c530b10ced6d6",
+      "observedBehavior": "Excludes transient roots but not architecture managed bindings or the managed caller."
+    },
+    "implementationOwner": "Existing template rename/copy route; implement after the actual managed profile/artifacts are known, before updated rename/full gate acceptance.",
+    "sourceRewriteScope": "Bounded actual repository-owned source inputs only; generated state, receipts, qualification evidence and immutable bindings never enter textual replacement.",
+    "excludedOriginalArtifacts": [
+      "architecture/foundation/docs-consumer-integration.json",
+      "architecture/foundation/docs-protocol.yaml",
+      "architecture/foundation/docs-protocol-managed-state.json",
+      "architecture/foundation/docs-protocol-qualification.json",
+      ".github/workflows/docs-protocol.yml"
+    ],
+    "additionalExclusions": "Actual selected managed receipt/journal/evidence paths and bound authoring configuration/agent route/skill; discover from the native managed snapshot, do not guess or rename them.",
+    "portableBootstrapOwner": {
+      "package": "@agent-teams/docs-protocol",
+      "observedPublishedVersion": "0.7.3",
+      "sourceRevision": "839ac1be3839717a6068de5cdda58fdad91ca0a9",
+      "guide": "packages/docs-protocol/README.md",
+      "entrypoint": "packages/docs-protocol/src/features/docs-command/adapters/inbound/cli-init.ts",
+      "route": "Native init --project-id/--owner --dry-run, then --apply --expect using the actual preview digest; semantic check against the copy-owned portable configuration."
+    },
+    "temporaryIdentityClaim": "Random local portable project/package identity only; no invented GitHub repository ID, central admission, Cohort selection or inherited receipt.",
+    "acceptance": [
+      "Exercise a real managed template snapshot produced by native Plan/Apply.",
+      "Original managed/state/receipt bytes remain unchanged; original bound artifacts and caller are absent from the disposable copy.",
+      "Fresh portable init Plan/Apply and copy-owned Docs semantic check pass.",
+      "A refusing control proves unknown bound evidence cannot silently enter the rename set.",
+      "Actual renamed native lock/frozen install, complete source checks and installed consumers pass on both supported Node lanes.",
+      "Real repository four-job managed qualification remains separate; no fake receipt writer, registry or generic migration engine is added."
+    ],
+    "productionCodeChanged": false,
+    "managedSnapshotRenameQualificationExecuted": false,
+    "existingSuccessScope": "e8ba7c4 hosted rename PASS covered the portable source before managed onboarding, not this future managed-source case."
+  }
+}
