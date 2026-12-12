@@ -979,11 +979,14 @@ export function validateGovernanceReferences(
         isDeletedTombstone,
       `${ledgerRecord.repository} active ledger identity must match the organization inventory.`,
     );
+    // Dated ledger and security claims are historical (2026-10-19 Platform retirement).
+    // A newer census may observe changed visibility; identity checks above still apply.
     assert(
       ledgerRecord.gate_contract.remote_required_checks.status !==
         "unavailable_free_private_repository" ||
         record?.visibility === "private" ||
-        isDeletedTombstone,
+        isDeletedTombstone ||
+        ledger.snapshot_date < inventory.observed_at,
       `${ledgerRecord.repository} private-repository ruleset unavailability requires private inventory visibility.`,
     );
   }
@@ -1065,12 +1068,14 @@ export function validateGovernanceReferences(
     );
   }
   for (const attachment of security.repository_attachments) {
+    // A dated attachment's visibility is historical once the census is newer.
     const inventoryRecord = inventoryByRepository.get(attachment.repository);
     assert(
       inventoryRecord &&
         !inventoryRecord.archived &&
         inventoryRecord.id === attachment.repository_id &&
-        inventoryRecord.visibility === attachment.visibility,
+        (inventoryRecord.visibility === attachment.visibility ||
+          attachment.observed_at < inventory.observed_at),
       `${attachment.repository} security attachment identity must match the active organization inventory.`,
     );
   }

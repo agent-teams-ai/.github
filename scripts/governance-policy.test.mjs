@@ -1448,6 +1448,8 @@ test("rejects a security attachment with the wrong inventory visibility", () => 
   publicAttachment.evidence_records.find(
     ({ claim }) => claim === "configuration_attachment",
   ).configuration_id = 266049;
+  // A claim dated on the census day is current; older dated claims are historical.
+  publicAttachment.observed_at = inventory.observed_at;
   assert.throws(
     () =>
       validateGovernanceReferences(
@@ -1473,16 +1475,58 @@ test("rejects private-plan ruleset unavailability on a public repository", () =>
     privateRecord.gate_contract.remote_required_checks,
   );
   publicRecord.gate_contract.remote_required_checks.evidence_endpoint = `https://api.github.com/repos/${publicRecord.repository}/rulesets`;
+  // The ledger claim is current only for an inventory observed on its own snapshot day.
+  const sameDay = { ...clone(inventory), observed_at: changed.snapshot_date };
+  assert.throws(
+    () =>
+      validateGovernanceReferences(changed, clone(security), clone(actions), sameDay, {
+        ...clone(docsProtocol),
+        observed_at: changed.snapshot_date,
+      }),
+    /requires private inventory visibility/u,
+  );
+});
+
+test("a newer census may observe a dated private claim as public without losing identity checks", () => {
+  const census = clone(inventory);
+  const platform = census.repositories.find(
+    ({ repository }) => repository === "agent-teams-ai/agent-teams-platform",
+  );
+  platform.visibility = "public";
+  assert.ok(ledger.snapshot_date < census.observed_at);
+  assert.ok(security.repository_attachments[0].observed_at < census.observed_at);
+  assert.doesNotThrow(() =>
+    validateGovernanceReferences(
+      clone(ledger),
+      clone(security),
+      clone(actions),
+      census,
+      clone(docsProtocol),
+    ),
+  );
+  const moved = clone(census);
+  moved.repositories.find(({ id }) => id === platform.id).id += 1;
   assert.throws(
     () =>
       validateGovernanceReferences(
-        changed,
+        clone(ledger),
         clone(security),
         clone(actions),
-        clone(inventory),
+        moved,
         clone(docsProtocol),
       ),
-    /requires private inventory visibility/u,
+    /active ledger identity/u,
+  );
+  const archived = clone(census);
+  archived.repositories.find(({ id }) => id === platform.id).archived = true;
+  assert.throws(() =>
+    validateGovernanceReferences(
+      clone(ledger),
+      clone(security),
+      clone(actions),
+      archived,
+      clone(docsProtocol),
+    ),
   );
 });
 

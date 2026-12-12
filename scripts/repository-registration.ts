@@ -37,6 +37,8 @@ export interface DocsRepository extends Data {
     decision: string;
     observed_revision: string;
     evidence_paths: string[];
+    rationale: string;
+    v2_qualification_coordinates: unknown;
   } | null;
 }
 export interface DocsSnapshot extends Data {
@@ -474,21 +476,53 @@ export function validateRepositoryRegistrationTransition(
     ...base.inventory.repositories.map((record) => [record.id, record.repository] as const),
     ...moved.map((record) => [record.inventory.id, record.inventory.repository] as const),
   ]);
+  // Tombstones and still-pending registrations keep their own lifecycle owners.
+  const reservedIds = new Set([
+    ...base.docsProtocol.repositories.map((record) => record.repository_id),
+    ...before.repositories.map((record) => record.inventory.id),
+  ]);
+  const proposedDocsById = new Map(
+    proposed.docsProtocol.repositories.map((record) => [record.repository_id, record]),
+  );
+  const discovered = proposed.inventory.repositories.filter(
+    (record) => !knownIdentities.has(record.id),
+  );
   assert.ok(
     proposed.inventory.repositories.every(
-      (record) => knownIdentities.get(record.id) === record.repository,
+      (record) =>
+        knownIdentities.get(record.id) === record.repository ||
+        (!knownIdentities.has(record.id) && !reservedIds.has(record.id)),
     ),
-    "A registration handoff cannot introduce an unregistered or renamed census identity.",
+    "A registration handoff cannot rename or resurrect a known census identity.",
   );
+  const censusIds = new Set(proposed.inventory.repositories.map((record) => record.id));
   const expectedDocs = new Map([
-    ...base.docsProtocol.repositories.map((record) => [record.repository_id, record] as const),
+    // An active row absent from the complete census can only become a deleted tombstone.
+    ...base.docsProtocol.repositories.map(
+      (record) =>
+        [
+          record.repository_id,
+          record.repository_lifecycle === "active" && !censusIds.has(record.repository_id)
+            ? { ...record, repository_lifecycle: "deleted" }
+            : record,
+        ] as const,
+    ),
     ...moved.map((record) => [record.inventory.id, record.docs_protocol] as const),
+    ...discovered.map((record) => {
+      const evidence = proposedDocsById.get(record.id)?.classification_evidence;
+      assert.ok(
+        evidence,
+        "A new census identity requires its dated pending classification evidence.",
+      );
+      return [record.id, pendingClassification(record, evidence)] as const;
+    }),
   ]);
   assert.equal(
     proposed.docsProtocol.repositories.length,
     expectedDocs.size,
-    "Handoff must preserve every existing Docs row and move every pending classification.",
+    "Handoff must preserve every existing Docs row and classify every census identity.",
   );
+  const counts = proposed.docsProtocol.admission;
   assert.deepEqual(
     proposed.docsProtocol,
     {
@@ -496,19 +530,66 @@ export function validateRepositoryRegistrationTransition(
       snapshot_revision: proposed.docsProtocol.snapshot_revision,
       observed_at: proposed.inventory.observed_at,
       inventory_snapshot_revision: proposed.inventory.snapshot_revision,
+      // The native Docs validator binds these counts to the proposed rows.
       admission: {
         ...base.docsProtocol.admission,
-        expected_repository_count:
-          base.docsProtocol.admission.expected_repository_count + moved.length,
-        owned_repository_count: base.docsProtocol.admission.owned_repository_count + moved.length,
+        expected_repository_count: counts.expected_repository_count,
+        owned_repository_count: counts.owned_repository_count,
+        external_repository_count: counts["external_repository_count"],
+        fork_source_count: counts["fork_source_count"],
       },
       repositories: proposed.docsProtocol.repositories.map((record) =>
         expectedDocs.get(record.repository_id),
       ),
     },
-    "Handoff must preserve Docs authority and move the exact pending classifications without admission.",
+    "Handoff must preserve Docs authority, move exact pending rows and classify new census identities only as pending.",
   );
   return { mode: "registration-handoff", moved: moved.length };
+}
+
+// The canonical unbound row for a census identity first seen by the handoff.
+// Only its dated source observation comes from the proposal; no axis is positive.
+function pendingClassification(
+  record: InventoryRepository,
+  evidence: NonNullable<DocsRepository["classification_evidence"]>,
+): DocsRepository {
+  return {
+    repository: record.repository,
+    repository_id: record.id,
+    source_provenance: {
+      kind: record.is_fork ? "fork" : "original",
+      parent_repository: record.fork_parent,
+    },
+    governance_ownership: "organization_owned",
+    repository_lifecycle: record.archived ? "archived" : "active",
+    docs_role: "pending_classification",
+    protocol_required: false,
+    admission_status: "pending_classification",
+    exact_package_version: null,
+    exact_foundation_version: null,
+    cohort_binding_status: "not_applicable",
+    desired_cohort_id: null,
+    observed_cohort_id: null,
+    observed_cohort_record_digest: null,
+    observed_cohort_event_digest: null,
+    profile_path: null,
+    caller_workflow_path: null,
+    reusable_workflow_revision: null,
+    qualification_evidence_path: null,
+    fixed_gate_command: null,
+    required_check_context: null,
+    observed_default_branch_evidence: null,
+    qualification: { status: "not_applicable", observed_revision: null, evidence_paths: [] },
+    classification_evidence: {
+      decision: "pending_onboarding",
+      observed_revision: evidence.observed_revision,
+      evidence_paths: evidence.evidence_paths,
+      rationale: evidence.rationale,
+      v2_qualification_coordinates: null,
+    },
+    exemption: null,
+    required_check_exception_id: null,
+  };
 }
 
 export interface RegistrationChangeInput {
