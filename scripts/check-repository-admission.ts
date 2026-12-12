@@ -786,11 +786,14 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
         devDependencies["stack-toolchain"] === "0.6.0") ||
       (devDependencies["@agent-teams/engineering-foundation"] === "4.3.2" &&
         devDependencies["@agent-teams/feature-module-standard"] === "0.4.15" &&
+        devDependencies["stack-toolchain"] === "0.6.0") ||
+      (devDependencies["@agent-teams/engineering-foundation"] === "4.3.3" &&
+        devDependencies["@agent-teams/feature-module-standard"] === "0.4.16" &&
         devDependencies["stack-toolchain"] === "0.6.0"));
   if (modernCoverage && !approvedModernGraph) {
     issue(
       coveragePath ?? "foundation.config.yaml",
-      "Coverage v5 requires a reviewed Foundation/FMS/Stack graph (4.0.2/0.4.3/0.3.1, 4.0.3/0.4.4/0.4.0, 4.2.2/0.4.3/0.3.1, 4.2.2/0.4.3/0.5.0, 4.3.1/0.4.14/0.6.0, or 4.3.2/0.4.15/0.6.0) and root schema 3.",
+      "Coverage v5 requires a reviewed Foundation/FMS/Stack graph (4.0.2/0.4.3/0.3.1, 4.0.3/0.4.4/0.4.0, 4.2.2/0.4.3/0.3.1, 4.2.2/0.4.3/0.5.0, 4.3.1/0.4.14/0.6.0, 4.3.2/0.4.15/0.6.0, or 4.3.3/0.4.16/0.6.0) and root schema 3.",
     );
   }
   if (
