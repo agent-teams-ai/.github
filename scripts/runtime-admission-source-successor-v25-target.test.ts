@@ -502,6 +502,11 @@ const registrationProductPaths = [
   "scripts/docs-admission-workflow.test.mjs",
   "scripts/repository-registration.test.ts",
   "scripts/repository-registration.ts",
+  "docs/repository-admission.md",
+  "scripts/governance-policy.mjs",
+  "scripts/governance-policy.test.mjs",
+  "scripts/observe-org-repository-inventory.mjs",
+  "scripts/observe-org-repository-inventory.test.mjs",
 ];
 function registrationClosureFixture() {
   const base = actualTree("c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f");
@@ -516,7 +521,12 @@ function registrationClosureFixture() {
     ]),
     "e".repeat(40),
   );
-  return { base, source, head: { ...source, revision: "b".repeat(40) } };
+  return {
+    base,
+    installed: actualTree("74e90272262a35db1504333e5b1f24092a4d0157"),
+    source,
+    head: { ...source, revision: "b".repeat(40) },
+  };
 }
 function replaceClosureEntry(value: CompleteTree, entry: GitEntry): CompleteTree {
   return verified(
@@ -529,23 +539,36 @@ function replaceClosureEntry(value: CompleteTree, entry: GitEntry): CompleteTree
     value.revision!,
   );
 }
-void test("registration closure retains old installers and binds the installed executable state", () => {
-  const { source, base, head } = registrationClosureFixture();
-  assertRegistrationWorkflowClosure(source, base, head, "push");
-  for (const mode of ["push", "reusable", "canary"] as const) {
-    assertRegistrationWorkflowClosure(source, base, base, mode);
-    assertRegistrationWorkflowClosure(source, head, head, mode);
+void test("registration closure permits only one forward phase on a defining push", () => {
+  const { source, base, installed, head } = registrationClosureFixture();
+  for (const [before, after] of [
+    [base, installed],
+    [installed, head],
+  ]) {
+    assertRegistrationWorkflowClosure(source, before!, after!, "push");
+    for (const mode of ["reusable", "canary", "migration"] as const) {
+      assert.throws(
+        () => assertRegistrationWorkflowClosure(source, before!, after!, mode),
+        /defining source push/u,
+      );
+    }
   }
-  for (const mode of ["reusable", "canary", "migration"] as const) {
+  for (const state of [base, installed, head]) {
+    for (const mode of ["push", "reusable", "canary"] as const) {
+      assertRegistrationWorkflowClosure(source, state, state, mode);
+    }
+  }
+  for (const [before, after] of [
+    [base, head],
+    [installed, base],
+    [head, installed],
+    [head, base],
+  ]) {
     assert.throws(
-      () => assertRegistrationWorkflowClosure(source, base, head, mode),
-      /defining source push/u,
+      () => assertRegistrationWorkflowClosure(source, before!, after!, "push"),
+      /cannot roll back or skip/u,
     );
   }
-  assert.throws(
-    () => assertRegistrationWorkflowClosure(source, head, base, "push"),
-    /cannot roll back/u,
-  );
 });
 void test("registration closure rejects a partial source tuple and partial base or head execution", () => {
   const { source, base, head } = registrationClosureFixture();
@@ -565,6 +588,8 @@ void test("registration closure rejects a partial source tuple and partial base 
     ".github/workflows/docs-admission-evidence.yml",
     "governance/repository-registration-supplements.schema.json",
     "scripts/repository-registration.ts",
+    "scripts/governance-policy.mjs",
+    "scripts/observe-org-repository-inventory.mjs",
   ]) {
     assert.throws(
       () =>

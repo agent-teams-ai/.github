@@ -917,6 +917,32 @@ export function validateActionsPolicy(policy, schema) {
   assert(new Set(pending).size === pending.length, "Pending Actions repositories must be unique.");
 }
 
+// Reviewed historical visibility divergences. Dated claims for this exact
+// identity that predate its first public observation (the 2026-10-19 Platform
+// retirement evidence) may differ from a later census. Every other claim
+// compares exactly.
+const HISTORICAL_VISIBILITY_DIVERGENCES = Object.freeze([
+  Object.freeze({
+    repository: "agent-teams-ai/agent-teams-platform",
+    repository_id: 1319378484,
+    historical_visibility: "private",
+    observed_visibility: "public",
+    observed_on: "2026-10-19",
+  }),
+]);
+
+function isHistoricalVisibilityDivergence(record, claimedVisibility, claimDate, censusDate) {
+  return HISTORICAL_VISIBILITY_DIVERGENCES.some(
+    (entry) =>
+      record?.repository === entry.repository &&
+      record.id === entry.repository_id &&
+      record.visibility === entry.observed_visibility &&
+      claimedVisibility === entry.historical_visibility &&
+      claimDate < entry.observed_on &&
+      entry.observed_on <= censusDate,
+  );
+}
+
 export function validateGovernanceReferences(
   ledger,
   security,
@@ -983,7 +1009,13 @@ export function validateGovernanceReferences(
       ledgerRecord.gate_contract.remote_required_checks.status !==
         "unavailable_free_private_repository" ||
         record?.visibility === "private" ||
-        isDeletedTombstone,
+        isDeletedTombstone ||
+        isHistoricalVisibilityDivergence(
+          record,
+          "private",
+          ledger.snapshot_date,
+          inventory.observed_at,
+        ),
       `${ledgerRecord.repository} private-repository ruleset unavailability requires private inventory visibility.`,
     );
   }
@@ -1070,7 +1102,13 @@ export function validateGovernanceReferences(
       inventoryRecord &&
         !inventoryRecord.archived &&
         inventoryRecord.id === attachment.repository_id &&
-        inventoryRecord.visibility === attachment.visibility,
+        (inventoryRecord.visibility === attachment.visibility ||
+          isHistoricalVisibilityDivergence(
+            inventoryRecord,
+            attachment.visibility,
+            attachment.observed_at,
+            inventory.observed_at,
+          )),
       `${attachment.repository} security attachment identity must match the active organization inventory.`,
     );
   }

@@ -134,8 +134,18 @@ export function repositoryInventoryDrift(liveRepositories, inventory, policy, re
       }
     }
   }
+  // A live archived repository is represented by its archived Docs tombstone.
+  const archivedPolicy = new Map(
+    policyRecords
+      .filter(({ repository_lifecycle }) => repository_lifecycle === "archived")
+      .map((record) => [record.repository_id, record]),
+  );
   const missingClassification = [...live.values()]
-    .filter(({ repository, id }) => activePolicy.get(repository)?.repository_id !== id)
+    .filter(({ repository, id, archived }) =>
+      archived
+        ? archivedPolicy.get(id)?.repository !== repository
+        : activePolicy.get(repository)?.repository_id !== id,
+    )
     .map(({ repository, id }) => ({
       repository,
       repository_id: id,

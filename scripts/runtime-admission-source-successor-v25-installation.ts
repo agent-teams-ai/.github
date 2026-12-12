@@ -172,8 +172,10 @@ export function assertRegistrationWorkflowClosure(
   }
   if (before !== after) {
     assert.equal(mode, "push", "Only a defining source push may install registration owners");
-    assert.equal(before, "before", "Registration execution cannot roll back through this route");
-    assert.equal(after, "after");
+    assert.ok(
+      (before === "before" && after === "after") || (before === "after" && after === "handoff"),
+      "Registration execution cannot roll back or skip a reviewed phase",
+    );
   }
 }
 export function assertFiniteOwnerImage(tree: CompleteTree): "after" {

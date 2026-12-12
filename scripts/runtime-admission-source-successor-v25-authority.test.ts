@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   protections,
@@ -205,18 +206,32 @@ const installer = {
   headRef: "fix/ci-delivery",
 };
 const installedPath = "docs/repository-admission.md";
+const installedRevision = "74e90272262a35db1504333e5b1f24092a4d0157";
+const handoffPaths = [
+  "docs/repository-admission.md",
+  "docs/repository-registration.md",
+  "scripts/governance-policy.mjs",
+  "scripts/governance-policy.test.mjs",
+  "scripts/observe-org-repository-inventory.mjs",
+  "scripts/observe-org-repository-inventory.test.mjs",
+  "scripts/repository-registration.test.ts",
+  "scripts/repository-registration.ts",
+];
 
 function fixture() {
-  const base = { ...actualTree(TARGET.baseSHA), revision: installer.baseSHA };
+  const base = { ...actualTree(installedRevision), revision: installer.baseSHA };
   const caller = callerWorkflowBytes(sourceSHA);
-  const installedBytes = Buffer.concat([
-    git("show", TARGET.baseSHA + ":" + installedPath),
-    Buffer.from("\nQualified source installation fixture.\n"),
-  ]);
+  // This remains a synthetic provider witness, with independently checked real
+  // product images. It is not a defining push or a source qualification receipt.
+  const installedImages = handoffPaths.map((path) =>
+    leaf(path, readFileSync(new URL("../" + path, import.meta.url))),
+  );
   const source = verified(
     rawTree([
-      ...[...actualTree("HEAD").entries.values()].filter((entry) => entry.path !== installedPath),
-      leaf(installedPath, installedBytes),
+      ...[...actualTree("HEAD").entries.values()].filter(
+        (entry) => !handoffPaths.includes(entry.path),
+      ),
+      ...installedImages,
     ]),
     sourceSHA,
   );
@@ -228,7 +243,7 @@ function fixture() {
       merged: false,
       draft: false,
       commits: 1,
-      changed_files: 2,
+      changed_files: handoffPaths.length + 1,
       updated_at: "2026-12-10T00:00:00Z",
       user: actor,
       base: { sha: installer.baseSHA, ref: "main", repo: repository },
@@ -241,17 +256,21 @@ function fixture() {
     head: verified(
       rawTree([
         ...[...base.entries.values()].filter(
-          (entry) => entry.path !== CALLER_PATH && entry.path !== installedPath,
+          (entry) => entry.path !== CALLER_PATH && !handoffPaths.includes(entry.path),
         ),
         leaf(CALLER_PATH, caller),
-        leaf(installedPath, installedBytes),
+        ...installedImages,
       ]),
       headSHA,
     ),
     callerBytes: caller,
     files: [
       { filename: CALLER_PATH, status: "modified", sha: blobSHA(caller) },
-      { filename: installedPath, status: "modified", sha: blobSHA(installedBytes) },
+      ...installedImages.map((entry) => ({
+        filename: entry.path,
+        status: "modified",
+        sha: entry.sha,
+      })),
     ],
   };
 }
@@ -281,7 +300,7 @@ function providerTrees(movedBase = false) {
   const byRevision = new Map([base, current, head, value.source].map((row) => [row.revision, row]));
   const byTree = new Map([...byRevision.values()].map((row) => [row.sha, row]));
   const blobs = new Map<string, Buffer>();
-  for (const revision of [TARGET.baseSHA, "HEAD"]) {
+  for (const revision of [installedRevision, "HEAD"]) {
     for (const path of [
       "package.json",
       "pnpm-lock.yaml",

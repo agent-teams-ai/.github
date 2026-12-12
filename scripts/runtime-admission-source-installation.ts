@@ -73,6 +73,55 @@ const REGISTRATION_EXECUTABLE_PATHS: readonly string[] = [
   "governance/repository-registration-supplements.schema.json",
   "scripts/repository-registration.ts",
 ];
+// The reviewed census handoff is a separate complete release from installed r11.
+// These exact images do not widen the ordinary or original source installer.
+const REVIEWED_REGISTRATION_HANDOFF_IMAGES = [
+  {
+    path: "docs/repository-admission.md",
+    before: { sha: "cbf759ea8f75292029627a82ffc0fb8e500fa829", size: 63323 },
+    after: { sha: "b5933ae3f6acaf678f70e93210944812caed2a8d", size: 64114 },
+  },
+  {
+    path: "docs/repository-registration.md",
+    before: { sha: "fcd31055e9cb6a544890436329b0f5f0ac6250c1", size: 16762 },
+    after: { sha: "d949c3b9a419d83ab4ce8dbcfdd6601c98cd7cb4", size: 18023 },
+  },
+  {
+    path: "scripts/governance-policy.mjs",
+    before: { sha: "6a9c2eb52e1c60a5b70ec9a1c34af10e0f854442", size: 48920 },
+    after: { sha: "1caf9e3454f5a2bf3a560e4d315c06a5a1a6b6e5", size: 50253 },
+  },
+  {
+    path: "scripts/governance-policy.test.mjs",
+    before: { sha: "187e3f9ea1849c90f5af34ea4de14c2aa047a902", size: 60507 },
+    after: { sha: "de7a05f90641d01ea4dd201e26f83ae6b8ecb9c7", size: 64069 },
+  },
+  {
+    path: "scripts/observe-org-repository-inventory.mjs",
+    before: { sha: "e690144f94f4fa2ea6b4410960bfecb0fba2136f", size: 8674 },
+    after: { sha: "c6cc8b572bc455c1695c82c2e0bae335d9a73e6f", size: 9048 },
+  },
+  {
+    path: "scripts/observe-org-repository-inventory.test.mjs",
+    before: { sha: "0fb9dc24ea950c1ccece9501a8ed2ddc8398686a", size: 2100 },
+    after: { sha: "6ca2137fb4e19380fd75fd9f897fd39802189b5c", size: 3250 },
+  },
+  {
+    path: "scripts/repository-registration.test.ts",
+    before: { sha: "6148280f6615a9b7d41e3c0f9920a48d856f7d4d", size: 38023 },
+    after: { sha: "ded823c3617fe8ab21e00805f454e231f2943296", size: 43142 },
+  },
+  {
+    path: "scripts/repository-registration.ts",
+    before: { sha: "e580aca04627738fee09050f1310a2dd5c285440", size: 33767 },
+    after: { sha: "eb16dc30d59e6b25fa66611f9c3b769303f6ded7", size: 36975 },
+  },
+] as const;
+const HANDOFF_EXECUTABLE_PATHS: readonly string[] = [
+  "scripts/governance-policy.mjs",
+  "scripts/observe-org-repository-inventory.mjs",
+  "scripts/repository-registration.ts",
+];
 export interface QualifiedSourceInstallation {
   readonly source: CompleteTree;
   readonly base: CompleteTree;
@@ -102,10 +151,15 @@ const same = (left: GitEntry | undefined, right: GitEntry | undefined) =>
   left?.type === right?.type &&
   left?.size === right?.size;
 
-/** The immutable r11 source must qualify every reviewed product image. */
+/** The immutable successor qualifies the complete handoff and retained r11 inputs. */
 export function assertRegistrationSourceImages(source: CompleteTree): void {
   complete(source);
-  for (const { path, after } of REVIEWED_REGISTRATION_IMAGES) {
+  const images = new Map(
+    [...REVIEWED_REGISTRATION_IMAGES, ...REVIEWED_REGISTRATION_HANDOFF_IMAGES].map(
+      ({ path, after }) => [path, after],
+    ),
+  );
+  for (const [path, after] of images) {
     assert.deepEqual(
       source.entries.get(path),
       { path, mode: "100644", type: "blob", ...after },
@@ -115,15 +169,41 @@ export function assertRegistrationSourceImages(source: CompleteTree): void {
 }
 
 /** Installed execution remains coherent without freezing ordinary documentation. */
-export function assertRegistrationExecutableImages(tree: CompleteTree): "before" | "after" {
+export function assertRegistrationExecutableImages(
+  tree: CompleteTree,
+): "before" | "after" | "handoff" {
   complete(tree);
   const workflow = REVIEWED_REGISTRATION_IMAGES[0];
-  const phase = tree.entries.get(workflow.path)?.sha === workflow.before.sha ? "before" : "after";
+  const registration = REVIEWED_REGISTRATION_HANDOFF_IMAGES[7];
+  const phase =
+    tree.entries.get(workflow.path)?.sha === workflow.before.sha
+      ? "before"
+      : tree.entries.get(registration.path)?.sha === registration.after.sha
+        ? "handoff"
+        : "after";
   for (const image of REVIEWED_REGISTRATION_IMAGES) {
     if (REGISTRATION_EXECUTABLE_PATHS.includes(image.path)) {
+      const expected =
+        phase === "handoff" && image.path === registration.path
+          ? registration.after
+          : image[phase === "before" ? "before" : "after"];
       assert.deepEqual(
         tree.entries.get(image.path),
-        { path: image.path, mode: "100644", type: "blob", ...image[phase] },
+        { path: image.path, mode: "100644", type: "blob", ...expected },
+        "Registration executable images must be one complete reviewed state: " + image.path,
+      );
+    }
+  }
+  for (const image of REVIEWED_REGISTRATION_HANDOFF_IMAGES) {
+    if (HANDOFF_EXECUTABLE_PATHS.includes(image.path) && image.path !== registration.path) {
+      assert.deepEqual(
+        tree.entries.get(image.path),
+        {
+          path: image.path,
+          mode: "100644",
+          type: "blob",
+          ...image[phase === "handoff" ? "after" : "before"],
+        },
         "Registration executable images must be one complete reviewed state: " + image.path,
       );
     }
@@ -144,17 +224,21 @@ export function assertQualifiedSourceReleaseInstallation(
   input: QualifiedSourceInstallation,
   sourceSHA: string,
 ): void {
-  const registrationChanged = REVIEWED_REGISTRATION_IMAGES.some(
-    ({ path }) => !same(input.base.entries.get(path), input.head.entries.get(path)),
+  const handoffChanged = REVIEWED_REGISTRATION_HANDOFF_IMAGES.some(
+    ({ path, after }) =>
+      !same(input.base.entries.get(path), input.head.entries.get(path)) &&
+      (path !== "docs/repository-admission.md" || input.head.entries.get(path)?.sha === after.sha),
   );
-  if (registrationChanged) {
+  if (handoffChanged) {
     assertInstallation(
       input,
       sourceSHA,
-      REVIEWED_REGISTRATION_IMAGES.map(({ path }) => path),
+      REVIEWED_REGISTRATION_HANDOFF_IMAGES.map(({ path }) => path),
     );
     assertRegistrationSourceImages(input.source);
-    for (const { path, before, after } of REVIEWED_REGISTRATION_IMAGES) {
+    assert.equal(assertRegistrationExecutableImages(input.base), "after");
+    assert.equal(assertRegistrationExecutableImages(input.head), "handoff");
+    for (const { path, before, after } of REVIEWED_REGISTRATION_HANDOFF_IMAGES) {
       for (const [tree, expected] of [
         [input.base, before],
         [input.head, after],
@@ -162,12 +246,18 @@ export function assertQualifiedSourceReleaseInstallation(
         assert.deepEqual(
           tree.entries.get(path),
           { path, mode: "100644", type: "blob", ...expected },
-          "Registration installation differs from its fixed reviewed image: " + path,
+          "Registration handoff differs from its fixed reviewed image: " + path,
         );
       }
     }
     return;
   }
+  assert.ok(
+    REVIEWED_REGISTRATION_IMAGES.every(({ path }) =>
+      same(input.base.entries.get(path), input.head.entries.get(path)),
+    ),
+    "The original r11 registration release is retired in this defining source",
+  );
   const docsChanged = REVIEWED_DOCS_PRODUCER_IMAGES.some(
     ({ path }) => !same(input.base.entries.get(path), input.head.entries.get(path)),
   );

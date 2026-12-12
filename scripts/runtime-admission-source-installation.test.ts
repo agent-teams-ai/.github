@@ -459,26 +459,99 @@ function registrationFixture(): QualifiedSourceInstallation {
   };
   return listed(input, input.head);
 }
-void test("registration source release installs the whole frozen seven-image tuple and canonical caller", () => {
-  const input = registrationFixture();
+const reviewedHandoffImages = [
+  {
+    path: "docs/repository-admission.md",
+    before: { sha: "cbf759ea8f75292029627a82ffc0fb8e500fa829", size: 63323 },
+    after: { sha: "b5933ae3f6acaf678f70e93210944812caed2a8d", size: 64114 },
+  },
+  {
+    path: "docs/repository-registration.md",
+    before: { sha: "fcd31055e9cb6a544890436329b0f5f0ac6250c1", size: 16762 },
+    after: { sha: "d949c3b9a419d83ab4ce8dbcfdd6601c98cd7cb4", size: 18023 },
+  },
+  {
+    path: "scripts/governance-policy.mjs",
+    before: { sha: "6a9c2eb52e1c60a5b70ec9a1c34af10e0f854442", size: 48920 },
+    after: { sha: "1caf9e3454f5a2bf3a560e4d315c06a5a1a6b6e5", size: 50253 },
+  },
+  {
+    path: "scripts/governance-policy.test.mjs",
+    before: { sha: "187e3f9ea1849c90f5af34ea4de14c2aa047a902", size: 60507 },
+    after: { sha: "de7a05f90641d01ea4dd201e26f83ae6b8ecb9c7", size: 64069 },
+  },
+  {
+    path: "scripts/observe-org-repository-inventory.mjs",
+    before: { sha: "e690144f94f4fa2ea6b4410960bfecb0fba2136f", size: 8674 },
+    after: { sha: "c6cc8b572bc455c1695c82c2e0bae335d9a73e6f", size: 9048 },
+  },
+  {
+    path: "scripts/observe-org-repository-inventory.test.mjs",
+    before: { sha: "0fb9dc24ea950c1ccece9501a8ed2ddc8398686a", size: 2100 },
+    after: { sha: "6ca2137fb4e19380fd75fd9f897fd39802189b5c", size: 3250 },
+  },
+  {
+    path: "scripts/repository-registration.test.ts",
+    before: { sha: "6148280f6615a9b7d41e3c0f9920a48d856f7d4d", size: 38023 },
+    after: { sha: "ded823c3617fe8ab21e00805f454e231f2943296", size: 43142 },
+  },
+  {
+    path: "scripts/repository-registration.ts",
+    before: { sha: "e580aca04627738fee09050f1310a2dd5c285440", size: 33767 },
+    after: { sha: "eb16dc30d59e6b25fa66611f9c3b769303f6ded7", size: 36975 },
+  },
+] as const;
+function handoffFixture(): QualifiedSourceInstallation {
+  const original = registrationFixture();
+  const withHandoff = (value: CompleteTree, side: "before" | "after") =>
+    tree(
+      [
+        ...[...value.entries.values()].filter(
+          (entry) =>
+            entry.type !== "tree" && !reviewedHandoffImages.some((row) => row.path === entry.path),
+        ),
+        ...reviewedHandoffImages.map((row): GitEntry => ({
+          path: row.path,
+          mode: "100644",
+          type: "blob",
+          ...row[side],
+        })),
+      ],
+      value.revision!,
+    );
+  const base = replace(withHandoff(original.head, "before"), leaf(CALLER_PATH, oldCaller));
+  const head = withHandoff(original.head, "after");
+  return listed(
+    {
+      source: withHandoff(original.source, "after"),
+      base,
+      head,
+      files: [],
+      callerBytes,
+    },
+    head,
+  );
+}
+void test("handoff source release installs the whole frozen eight-image tuple and canonical caller", () => {
+  const input = handoffFixture();
   assertQualifiedSourceReleaseInstallation(input, sourceSHA);
   assertRegistrationSourceImages(input.source);
-  assert.equal(assertRegistrationExecutableImages(input.base), "before");
-  assert.equal(assertRegistrationExecutableImages(input.head), "after");
-  assert.equal(input.files.length, 8);
+  assert.equal(assertRegistrationExecutableImages(input.base), "after");
+  assert.equal(assertRegistrationExecutableImages(input.head), "handoff");
+  assert.equal(input.files.length, 9);
   assert.throws(() => assertQualifiedSourceInstallation(input, sourceSHA), /unadmitted path/u);
-  for (const row of reviewedRegistrationImages) {
+  for (const row of reviewedHandoffImages) {
     const actual = leaf(row.path, readFileSync(new URL("../" + row.path, import.meta.url)));
     assert.deepEqual(actual, { path: row.path, mode: "100644", type: "blob", ...row.after });
     assert.deepEqual(
-      leaf(row.path, git("show", "c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f:" + row.path)),
+      leaf(row.path, git("show", "74e90272262a35db1504333e5b1f24092a4d0157:" + row.path)),
       { path: row.path, mode: "100644", type: "blob", ...row.before },
     );
   }
 });
 void test("registration release rejects every omitted, substituted or stale reviewed image", () => {
-  for (const { path } of reviewedRegistrationImages) {
-    const input = registrationFixture();
+  for (const { path } of reviewedHandoffImages) {
+    const input = handoffFixture();
     assert.throws(() =>
       assertQualifiedSourceReleaseInstallation(
         listed(input, replace(input.head, input.base.entries.get(path)!)),
@@ -517,7 +590,7 @@ void test("registration release rejects every omitted, substituted or stale revi
   }
 });
 void test("registration release rejects mixed installers and every extra authority or live-data leaf", () => {
-  const input = registrationFixture();
+  const input = handoffFixture();
   for (const path of [
     ...SOURCE_INSTALLATION_PATHS,
     ...reviewedDocsImages.map((row) => row.path),
@@ -532,7 +605,7 @@ void test("registration release rejects mixed installers and every extra authori
     "package.json",
     "pnpm-lock.yaml",
     ".unlisted-authority",
-  ]) {
+  ].filter((candidate) => !reviewedHandoffImages.some((row) => row.path === candidate))) {
     const extra = image(path, "unreviewed extra image");
     assert.throws(
       () =>
@@ -579,11 +652,11 @@ void test("registration release rejects mixed installers and every extra authori
   );
 });
 void test("registration executable states reject partial owners but retain documentation freedom", () => {
-  const input = registrationFixture();
+  const input = handoffFixture();
   for (const path of [
-    ".github/workflows/docs-admission-evidence.yml",
+    "scripts/governance-policy.mjs",
+    "scripts/observe-org-repository-inventory.mjs",
     "scripts/repository-registration.ts",
-    "governance/repository-registration-supplements.schema.json",
   ]) {
     assert.throws(() =>
       assertRegistrationExecutableImages(replace(input.head, input.base.entries.get(path)!)),
@@ -596,10 +669,32 @@ void test("registration executable states reject partial owners but retain docum
     input.head,
     image("docs/repository-registration.md", "ordinary documentation update"),
   );
-  assert.equal(assertRegistrationExecutableImages(documented), "after");
+  assert.equal(assertRegistrationExecutableImages(documented), "handoff");
   assert.throws(() => assertRegistrationSourceImages(documented));
   // The new defining release remains separate from both retained installer lanes.
   assertQualifiedSourceReleaseInstallation(fixture(), sourceSHA);
   assertQualifiedSourceReleaseInstallation(fixture(false), sourceSHA);
   assertQualifiedSourceReleaseInstallation(docsProducerFixture(), sourceSHA);
+});
+
+void test("handoff refuses a retired r11 release and a guide-only partial installation", () => {
+  assert.throws(() => assertQualifiedSourceReleaseInstallation(registrationFixture(), sourceSHA));
+  const input = handoffFixture();
+  for (const path of ["docs/repository-admission.md", "docs/repository-registration.md"]) {
+    const head = replace(
+      replace(input.base, leaf(CALLER_PATH, callerBytes)),
+      input.head.entries.get(path)!,
+    );
+    assert.throws(() => assertQualifiedSourceReleaseInstallation(listed(input, head), sourceSHA));
+  }
+  for (const path of [
+    ".github/workflows/docs-admission-evidence.yml",
+    "governance/repository-registration-supplements.schema.json",
+  ]) {
+    assert.throws(() =>
+      assertRegistrationExecutableImages(
+        replace(input.head, image(path, "changed retained owner")),
+      ),
+    );
+  }
 });
