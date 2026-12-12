@@ -33,7 +33,7 @@ import {
 } from "./runtime-admission-source-successor-v25.ts";
 import {
   assertCallerWorkflow,
-  assertNativeWorkflowImage,
+  assertRegistrationWorkflowClosure,
   assertFiniteOwnerImage,
   type InstallationSnapshot,
 } from "./runtime-admission-source-successor-v25-installation.ts";
@@ -172,11 +172,11 @@ export async function collectSource(
     pages(api, root + "/pulls/" + execution.pullRequest + "/files"),
   ]);
   assert.equal(files.length, mapping(first.pull).changed_files);
-  assertNativeWorkflowImage(base);
-  assertNativeWorkflowImage(sourceTree);
+  assertRegistrationWorkflowClosure(sourceTree, base, head, execution.mode);
   assertFiniteOwnerImage(base);
   assertFiniteOwnerImage(sourceTree);
-  // The native publisher and finite transition owner are unchanged Source22 images.
+  // The native workflow belongs to its complete reviewed registration state;
+  // the finite transition owner remains the unchanged Source22 image.
   await Promise.all([
     readVerifiedDocument(api, sourceTree, execution.sourceSHA, EVIDENCE_WORKFLOW),
     readVerifiedDocument(api, base, execution.targetBaseSHA, EVIDENCE_WORKFLOW),

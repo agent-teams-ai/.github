@@ -4,7 +4,7 @@ name: Qualified Runtime and Admission Source Successor V26
 on:
   push:
     branches:
-      - governance/runtime-admission-source-successor-v26-r10
+      - governance/runtime-admission-source-successor-v26-r11
   workflow_call:
 
 permissions:
@@ -54,24 +54,24 @@ jobs:
           SOURCE_WORKFLOW_PATH: ${{ job.workflow_file_path }}
         run: node scripts/runtime-admission-source-successor-v25-provider.ts bootstrap
       - run: pnpm install --frozen-lockfile
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r10' }}
+      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r11' }}
         name: Install the isolated Node 24 Renovate tool without lifecycle scripts
         run: pnpm --dir tools/renovate-validation install --frozen-lockfile --ignore-scripts
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r10' }}
+      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r11' }}
         name: Build the allowed native validator dependency with managed Node 24
         run: pnpm --dir tools/renovate-validation run build:native
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r10' }}
+      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r11' }}
         name: Check the dedicated strict TypeScript project
         run: |
           node scripts/compiler-floor.ts
           pnpm exec stack-toolchain compile --project tsconfig.runtime-admission-source-successor-v25.json
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r10' }}
+      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r11' }}
         name: Lint all new source and test files
         run: pnpm quality:lint
       - name: Exercise accepting and rejecting source successor cases
         # Retained V4 and V14 run exactly once in the full suite through the real metadata manager.
         run: node --test scripts/runtime-admission-source-successor-v25-target.test.ts scripts/runtime-admission-source-successor-v25-authority.test.ts scripts/runtime-admission-renovate-dependencies.test.ts scripts/runtime-admission-renovate-evidence.test.ts scripts/runtime-admission-source-installation.test.ts scripts/runtime-admission-source-qualification.test.ts
-      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r10' }}
+      - if: ${{ github.event_name == 'push' && github.ref_name == 'governance/runtime-admission-source-successor-v26-r11' }}
         name: Run the full pinned central quality suite
         run: node scripts/runtime-admission-source-successor-v25-tests.ts
       - name: Bind the real defining source, target, run and protections

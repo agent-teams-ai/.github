@@ -33,6 +33,10 @@ import {
   assertFiniteOwnerImage as assertFrozenFiniteOwner,
 } from "./runtime-admission-source-successor-v23-installation.ts";
 import type { Execution } from "./runtime-admission-source-successor-v25-execution.ts";
+import {
+  assertRegistrationSourceImages,
+  assertRegistrationExecutableImages,
+} from "./runtime-admission-source-installation.ts";
 const sorted = (values: readonly string[]) => [...values].toSorted();
 export function requireInstallationBinding(
   input: InstallationBinding | null = INSTALLATION_BINDING,
@@ -148,6 +152,29 @@ export function assertInstallerPrefix(
 export function assertNativeWorkflowImage(tree: CompleteTree): "after" {
   assert.equal(assertFrozenNativeWorkflow(tree), "after");
   return "after";
+}
+/** Full source qualification and coherent runtime images precede every decision.
+ * A changing state still requires the closed defining-push installer afterward. */
+export function assertRegistrationWorkflowClosure(
+  source: CompleteTree,
+  base: CompleteTree,
+  head: CompleteTree,
+  mode: Execution["mode"],
+): void {
+  assertRegistrationSourceImages(source);
+  const before = assertRegistrationExecutableImages(base);
+  const after = assertRegistrationExecutableImages(head);
+  if (before === "before") {
+    assertNativeWorkflowImage(base);
+  }
+  if (after === "before") {
+    assertNativeWorkflowImage(head);
+  }
+  if (before !== after) {
+    assert.equal(mode, "push", "Only a defining source push may install registration owners");
+    assert.equal(before, "before", "Registration execution cannot roll back through this route");
+    assert.equal(after, "after");
+  }
 }
 export function assertFiniteOwnerImage(tree: CompleteTree): "after" {
   assert.equal(assertFrozenFiniteOwner(tree), "after");

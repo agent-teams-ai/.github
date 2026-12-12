@@ -29,6 +29,50 @@ const REVIEWED_DOCS_PRODUCER_IMAGES = [
     after: { sha: "cabc65dc915288d1be8fe119144160270ed8d56e", size: 29061 },
   },
 ] as const;
+// One complete reviewed registration-owner release. These images are not an
+// ordinary source allowance and cannot be combined with another installer.
+const REVIEWED_REGISTRATION_IMAGES = [
+  {
+    path: ".github/workflows/docs-admission-evidence.yml",
+    before: { sha: "c1bc083343cbd5985187e0f6df3d094cd10d4534", size: 23532 },
+    after: { sha: "73b3dfbc08e7c24187eadad7d2cf795444ff9929", size: 28555 },
+  },
+  {
+    path: "docs/repository-registration.md",
+    before: { sha: "67bb3620625b84693314f699b5cb656303187867", size: 10220 },
+    after: { sha: "fcd31055e9cb6a544890436329b0f5f0ac6250c1", size: 16762 },
+  },
+  {
+    path: "governance/repository-registration-supplements.schema.json",
+    before: { sha: "d29d3df1f1cc63fc715ba58ae4859b7a16faf6a7", size: 7779 },
+    after: { sha: "17b4478ba00a92e35ba606c146c9262690e0d762", size: 7779 },
+  },
+  {
+    path: "scripts/docs-admission-change.test.mjs",
+    before: { sha: "9e1bebaa97293c7a14b34ee936a645e8da7b2eb3", size: 109826 },
+    after: { sha: "21aed3b9578e2c8f7d64bd0f151bfc93a720b9cc", size: 120960 },
+  },
+  {
+    path: "scripts/docs-admission-workflow.test.mjs",
+    before: { sha: "0a725d2d7baff6f19673c186203c89f857da9637", size: 29057 },
+    after: { sha: "12bcf372a163f67cf4d2c3f258d4e3921868802b", size: 36772 },
+  },
+  {
+    path: "scripts/repository-registration.test.ts",
+    before: { sha: "b3cd8f7b79d0f8ef0a1a3d80c057211d61dedf03", size: 20736 },
+    after: { sha: "6148280f6615a9b7d41e3c0f9920a48d856f7d4d", size: 38023 },
+  },
+  {
+    path: "scripts/repository-registration.ts",
+    before: { sha: "2775cebb687f51654c0b02c26bee35a6904bf8d2", size: 13616 },
+    after: { sha: "e580aca04627738fee09050f1310a2dd5c285440", size: 33767 },
+  },
+] as const;
+const REGISTRATION_EXECUTABLE_PATHS: readonly string[] = [
+  ".github/workflows/docs-admission-evidence.yml",
+  "governance/repository-registration-supplements.schema.json",
+  "scripts/repository-registration.ts",
+];
 export interface QualifiedSourceInstallation {
   readonly source: CompleteTree;
   readonly base: CompleteTree;
@@ -58,6 +102,35 @@ const same = (left: GitEntry | undefined, right: GitEntry | undefined) =>
   left?.type === right?.type &&
   left?.size === right?.size;
 
+/** The immutable r11 source must qualify every reviewed product image. */
+export function assertRegistrationSourceImages(source: CompleteTree): void {
+  complete(source);
+  for (const { path, after } of REVIEWED_REGISTRATION_IMAGES) {
+    assert.deepEqual(
+      source.entries.get(path),
+      { path, mode: "100644", type: "blob", ...after },
+      "Registration source differs from its complete reviewed image tuple: " + path,
+    );
+  }
+}
+
+/** Installed execution remains coherent without freezing ordinary documentation. */
+export function assertRegistrationExecutableImages(tree: CompleteTree): "before" | "after" {
+  complete(tree);
+  const workflow = REVIEWED_REGISTRATION_IMAGES[0];
+  const phase = tree.entries.get(workflow.path)?.sha === workflow.before.sha ? "before" : "after";
+  for (const image of REVIEWED_REGISTRATION_IMAGES) {
+    if (REGISTRATION_EXECUTABLE_PATHS.includes(image.path)) {
+      assert.deepEqual(
+        tree.entries.get(image.path),
+        { path: image.path, mode: "100644", type: "blob", ...image[phase] },
+        "Registration executable images must be one complete reviewed state: " + image.path,
+      );
+    }
+  }
+  return phase;
+}
+
 /** Install one already-qualified immutable source; live authority and qualification are provider-owned. */
 export function assertQualifiedSourceInstallation(
   input: QualifiedSourceInstallation,
@@ -71,6 +144,30 @@ export function assertQualifiedSourceReleaseInstallation(
   input: QualifiedSourceInstallation,
   sourceSHA: string,
 ): void {
+  const registrationChanged = REVIEWED_REGISTRATION_IMAGES.some(
+    ({ path }) => !same(input.base.entries.get(path), input.head.entries.get(path)),
+  );
+  if (registrationChanged) {
+    assertInstallation(
+      input,
+      sourceSHA,
+      REVIEWED_REGISTRATION_IMAGES.map(({ path }) => path),
+    );
+    assertRegistrationSourceImages(input.source);
+    for (const { path, before, after } of REVIEWED_REGISTRATION_IMAGES) {
+      for (const [tree, expected] of [
+        [input.base, before],
+        [input.head, after],
+      ] as const) {
+        assert.deepEqual(
+          tree.entries.get(path),
+          { path, mode: "100644", type: "blob", ...expected },
+          "Registration installation differs from its fixed reviewed image: " + path,
+        );
+      }
+    }
+    return;
+  }
   const docsChanged = REVIEWED_DOCS_PRODUCER_IMAGES.some(
     ({ path }) => !same(input.base.entries.get(path), input.head.entries.get(path)),
   );

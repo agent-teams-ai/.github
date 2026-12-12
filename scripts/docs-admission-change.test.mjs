@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -16,7 +17,21 @@ import {
   requirePlatformPending,
 } from "./verify-docs-cohort-evidence.mjs";
 import { PLATFORM_RECOVERY } from "./docs-platform-admission-recovery.mjs";
-import { validateDocsProtocolPolicy } from "./governance-policy.mjs";
+import {
+  validateDocsProtocolPolicy,
+  validateExecutableSpecLedger,
+  validateGovernanceReferences,
+  validateOrganizationRepositoryInventory,
+  validateRepositoryRegistrationSupplements,
+} from "./governance-policy.mjs";
+import {
+  createRepositoryRegistrationExecutionPorts,
+  projectCurrentRepositoryInventory,
+  validateRepositoryRegistrationTransition,
+  verifyMaterializedRepositoryRegistrationChange,
+  verifyRepositoryRegistrationExecution,
+} from "./repository-registration.ts";
+import { assertRepositoryInventoryCurrent } from "./observe-org-repository-inventory.mjs";
 import { validateDocsGovernanceReferences } from "./docs-cohort-policy.mjs";
 import {
   assertDocsCohortAppendOnly,
@@ -39,6 +54,285 @@ import {
 const base = "72e1a4c2c0845655153a0b757aa7c87c34ec8f7e";
 const head = "c".repeat(40); // Synthetic central PR, never published.
 const encode = (value) => Buffer.from(JSON.stringify(value));
+test("registration adapter keeps native census, historical ledger and full-governance omission guards", async (t) => {
+  // Synthetic integration inputs exercise the existing legacy callbacks.
+  // They are not captured observer output, provider receipts or admission proof.
+  const revision = "c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f";
+  const inventoryPath = "governance/organization-repository-inventory.json";
+  const registrationPath = "governance/repository-registration-supplements.json";
+  const ledgerPath = "governance/executable-spec-qualification.json";
+  const [inventoryBytes, policyBytes, ledgerBytes, registrationBytes] = await Promise.all(
+    [inventoryPath, POLICY_PATH, ledgerPath, registrationPath].map((path) =>
+      readAdmissionBaseFile(path, revision),
+    ),
+  );
+  const inventory = JSON.parse(inventoryBytes);
+  const policy = JSON.parse(policyBytes);
+  const ledger = JSON.parse(ledgerBytes);
+  const before = JSON.parse(registrationBytes);
+  const asOf = "2026-12-12T23:59:59Z";
+  const directory = await mkdtemp(join(tmpdir(), "registration-adapter-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const schemas = await Promise.all(
+    [
+      "repository-registration-supplements",
+      "organization-repository-inventory",
+      "docs-protocol-policy-v2",
+    ].map(async (name) => JSON.parse(await readFile("governance/" + name + ".schema.json"))),
+  );
+  const current = projectCurrentRepositoryInventory(inventory.repositories, policy.repositories);
+  const live = [...current, ...before.repositories.map((record) => record.inventory)].map(
+    ({ repository, is_fork, ...record }) => ({
+      ...record,
+      full_name: repository,
+      fork: is_fork,
+    }),
+  );
+  const census = {
+    organization: "agent-teams-ai",
+    repository_count: live.length,
+    registration_scope: before.observation_scope,
+    registration_revision: before.registration_revision,
+    drift_status: "not_evaluated",
+    bootstrap_status: "not_evaluated",
+    bootstrap: [],
+    repositories: live,
+  };
+  const validators = {
+    inventory: validateOrganizationRepositoryInventory,
+    ledger: validateExecutableSpecLedger,
+    docs: validateDocsProtocolPolicy,
+    references: validateGovernanceReferences,
+    currentInventory: assertRepositoryInventoryCurrent,
+  };
+  for (const variant of ["complete", "partial", "unobserved-tombstone"]) {
+    const moved = before.repositories.filter(
+      (record) => variant !== "partial" || record.inventory.id !== 1493257728,
+    );
+    const rows = [
+      ...(variant === "unobserved-tombstone" ? inventory.repositories : current),
+      ...moved.map((record) => record.inventory),
+    ];
+    const canonical = rows
+      .toSorted((left, right) =>
+        left.repository < right.repository ? -1 : left.repository > right.repository ? 1 : 0,
+      )
+      .map(
+        (row) =>
+          `${row.repository}\0${row.id}\0${row.created_at}\0${row.archived}\0${row.visibility}\0${row.default_branch}\0${row.is_fork}\0${JSON.stringify(row.fork_parent)}\n`,
+      )
+      .join("");
+    const proposedInventory = {
+      ...inventory,
+      snapshot_revision: "2026-12-12.2",
+      observed_at: "2026-12-12",
+      checksum_sha256: createHash("sha256").update(canonical).digest("hex"),
+      repositories: rows,
+    };
+    const proposedDocs = {
+      ...policy,
+      snapshot_revision: "2026-12-12.2",
+      observed_at: "2026-12-12",
+      inventory_snapshot_revision: proposedInventory.snapshot_revision,
+      admission: {
+        ...policy.admission,
+        expected_repository_count: policy.admission.expected_repository_count + moved.length,
+        owned_repository_count: policy.admission.owned_repository_count + moved.length,
+      },
+      repositories: [...policy.repositories, ...moved.map((record) => record.docs_protocol)],
+    };
+    const after = {
+      ...before,
+      complete_inventory_snapshot_revision: proposedInventory.snapshot_revision,
+      docs_policy_snapshot_revision: proposedDocs.snapshot_revision,
+      repositories: before.repositories.filter((record) => !moved.includes(record)),
+    };
+    const registrationsPath = join(directory, variant + ".json");
+    const censusPath = join(directory, variant + "-census.json");
+    await writeFile(registrationsPath, JSON.stringify(after));
+    await writeFile(censusPath, JSON.stringify(census));
+    const input = {
+      mode: "registration-handoff",
+      baseRevision: revision,
+      changedFiles: [inventoryPath, POLICY_PATH, registrationPath],
+      proposedInventory,
+      proposedDocs,
+      registrationsPath,
+      censusPath,
+      asOf,
+      readBaseFile: readAdmissionBaseFile,
+    };
+    assert.equal(
+      validateRepositoryRegistrationTransition(before, after, {
+        base: { inventory, ledger, docsProtocol: policy, asOf },
+        proposed: { inventory: proposedInventory, ledger, docsProtocol: proposedDocs, asOf },
+        changedFiles: input.changedFiles,
+      }).mode,
+      "registration-handoff",
+    );
+    if (variant !== "complete") {
+      await assert.rejects(
+        verifyMaterializedRepositoryRegistrationChange(input, validators),
+        /Fresh native census does not match/u,
+      );
+      continue;
+    }
+    assert.deepEqual(await verifyMaterializedRepositoryRegistrationChange(input, validators), {
+      mode: "registration-handoff",
+      moved: 4,
+    });
+    const execution = {
+      controller: { repository: "agent-teams-ai/.github", repository_id: 1316243981 },
+      pull_number: 999,
+      pull_id: 1999,
+      head_ref: "synthetic-registration-handoff",
+      run_id: 3117,
+      run_attempt: 1,
+      base: revision,
+      head,
+      execution_base: revision,
+      changed_files: input.changedFiles,
+    };
+    const controller = {
+      id: 1316243981,
+      full_name: "agent-teams-ai/.github",
+      default_branch: "main",
+      archived: false,
+      disabled: false,
+    };
+    const pull = {
+      id: 1999,
+      number: 999,
+      state: "open",
+      merged: false,
+      changed_files: input.changedFiles.length,
+      base: { sha: revision, ref: "main", repo: controller },
+      head: { sha: head, ref: execution.head_ref, repo: controller },
+    };
+    let controllerCalls = 0;
+    let drift = null;
+    const ports = createRepositoryRegistrationExecutionPorts(
+      {
+        readAdmissionBaseFile,
+        verifyAdmissionController: async (value) => {
+          controllerCalls++;
+          return verifyAdmissionController(value, async (endpoint) =>
+            endpoint.endsWith("/pulls/999")
+              ? pull
+              : endpoint.endsWith("/branches/main")
+                ? {
+                    commit: {
+                      sha:
+                        drift === "before" || (drift === "after" && controllerCalls === 2)
+                          ? "d".repeat(40)
+                          : revision,
+                    },
+                  }
+                : controller,
+          );
+        },
+      },
+      {
+        validateOrganizationRepositoryInventory,
+        validateExecutableSpecLedger,
+        validateDocsProtocolPolicy,
+        validateGovernanceReferences,
+      },
+      { assertRepositoryInventoryCurrent },
+    );
+    const paths = {
+      mode: "registration-handoff",
+      policy: join(directory, "coordinated-policy.json"),
+      inventory: join(directory, "coordinated-inventory.json"),
+      execution: join(directory, "coordinated-execution.json"),
+      registrations: registrationsPath,
+      census: censusPath,
+    };
+    await Promise.all([
+      writeFile(paths.policy, JSON.stringify(proposedDocs)),
+      writeFile(paths.inventory, JSON.stringify(proposedInventory)),
+      writeFile(paths.execution, JSON.stringify(execution)),
+    ]);
+    assert.deepEqual(await verifyRepositoryRegistrationExecution(paths, ports, asOf), {
+      registration_change: { mode: "registration-handoff", moved: 4 },
+      execution,
+    });
+    assert.equal(controllerCalls, 2);
+    for (const when of ["before", "after"]) {
+      drift = when;
+      controllerCalls = 0;
+      await assert.rejects(
+        verifyRepositoryRegistrationExecution(paths, ports, asOf),
+        /default head changed/u,
+      );
+      assert.equal(controllerCalls, when === "before" ? 1 : 2);
+    }
+    drift = null;
+    await writeFile(paths.execution, JSON.stringify({ ...execution, run_attempt: 0 }));
+    await assert.rejects(
+      verifyRepositoryRegistrationExecution(paths, ports, asOf),
+      /must bind the central/u,
+    );
+    await writeFile(paths.execution, JSON.stringify(execution));
+    // The unchanged full-governance reader rejects a legacy two-file change
+    // that omits the supplement. The materializer does not claim this guard.
+    assert.throws(
+      () =>
+        validateRepositoryRegistrationSupplements(before, schemas[0], {
+          inventory: proposedInventory,
+          ledger,
+          docsProtocol: proposedDocs,
+          asOf,
+          inventorySchema: schemas[1],
+          docsProtocolSchema: schemas[2],
+        }),
+      /exact historical|collides/u,
+    );
+    await assert.rejects(
+      verifyMaterializedRepositoryRegistrationChange(
+        { ...input, censusPath: undefined },
+        validators,
+      ),
+      /requires a successful fresh native census/u,
+    );
+    for (const mutate of [
+      (value) => {
+        value.repositories[0].default_branch = "unobserved-branch";
+      },
+      (value) => {
+        value.repositories[value.repositories.length - 1] = value.repositories[0];
+      },
+      (value) => {
+        value.drift_status = "drift_detected";
+      },
+      (value) => {
+        value.repositories.push({
+          ...value.repositories[0],
+          full_name: "agent-teams-ai/private-diagnostic-sentinel",
+        });
+        value.repository_count++;
+      },
+    ]) {
+      const changed = structuredClone(census);
+      mutate(changed);
+      await writeFile(censusPath, JSON.stringify(changed));
+      await assert.rejects(
+        verifyMaterializedRepositoryRegistrationChange(input, validators),
+        (error) => {
+          assert.match(error.message, /Fresh native census does not match/u);
+          assert.doesNotMatch(error.message, /private-diagnostic-sentinel|unobserved-branch/u);
+          return true;
+        },
+      );
+    }
+    await writeFile(censusPath, "{incomplete");
+    await assert.rejects(
+      verifyMaterializedRepositoryRegistrationChange(input, validators),
+      /Fresh native census does not match/u,
+    );
+  }
+  assert.deepEqual(await readAdmissionBaseFile(ledgerPath, revision), ledgerBytes);
+});
 test("legacy reconciliation retains complete mixed legacy and Platform pending report", () => {
   const legacy = {
     repository_id: 1314012020,

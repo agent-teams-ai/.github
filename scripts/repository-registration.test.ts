@@ -1,13 +1,24 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { validateSchema } from "./governance-schema.ts";
 import {
+  getQualityCommandOutput,
+  QualityCommandExitError,
+  runQualityCommand,
+} from "./quality-process.ts";
+import {
   createRepositoryRegistrationReader,
+  createRepositoryRegistrationExecutionPorts,
   parseRepositoryRegistrationJson,
   projectCurrentRepositoryInventory,
   projectRepositoryRegistrations,
+  validateRepositoryRegistrationTransition,
+  verifyRepositoryRegistrationExecution,
 } from "./repository-registration.ts";
 import type {
   DocsSnapshot,
@@ -17,10 +28,28 @@ import type {
   RegistrationContext,
   RegistrationScope,
   RepositoryRegistration,
+  RegistrationTransitionContext,
+  RegistrationExecutionPaths,
+  RegistrationExecutionPorts,
 } from "./repository-registration.ts";
 
 const loadJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
+// Immutable inputs keep pending/retirement fixtures valid after the live
+// supplement becomes empty. They are historical test data, never census proof.
+const FIXTURE_REVISION = "c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f";
+const FIXTURE_AS_OF = "2026-12-12T23:59:59Z";
+const loadFixtureJson = async (path: string): Promise<unknown> =>
+  JSON.parse(
+    (
+      await runQualityCommand({
+        command: "git",
+        args: ["show", `${FIXTURE_REVISION}:${path}`],
+        cwd: process.cwd(),
+        timeoutMs: 30_000,
+      })
+    ).stdout,
+  ) as unknown;
 const inventorySchema = await loadJson("governance/organization-repository-inventory.schema.json");
 const ledgerSchema = await loadJson("governance/executable-spec-qualification.schema.json");
 const docsProtocolSchema = await loadJson("governance/docs-protocol-policy-v2.schema.json");
@@ -28,22 +57,22 @@ const registrationSchema = await loadJson(
   "governance/repository-registration-supplements.schema.json",
 );
 const inventory = validateSchema<InventorySnapshot>(
-  await loadJson("governance/organization-repository-inventory.json"),
+  await loadFixtureJson("governance/organization-repository-inventory.json"),
   inventorySchema,
   "Inventory",
 );
 const ledger = validateSchema<LedgerSnapshot>(
-  await loadJson("governance/executable-spec-qualification.json"),
+  await loadFixtureJson("governance/executable-spec-qualification.json"),
   ledgerSchema,
   "Ledger",
 );
 const docsProtocol = validateSchema<DocsSnapshot>(
-  await loadJson("governance/docs-protocol-policy-v2.json"),
+  await loadFixtureJson("governance/docs-protocol-policy-v2.json"),
   docsProtocolSchema,
   "Docs",
 );
 const registrations = validateSchema<RegistrationScope>(
-  await loadJson("governance/repository-registration-supplements.json"),
+  await loadFixtureJson("governance/repository-registration-supplements.json"),
   registrationSchema,
   "Registrations",
   [inventorySchema, docsProtocolSchema],
@@ -54,6 +83,7 @@ const registrationContext: RegistrationContext = {
   docsProtocol,
   inventorySchema,
   docsProtocolSchema,
+  asOf: FIXTURE_AS_OF,
 };
 const validators: HistoricalPolicyValidators = {
   inventory: (value, schema) => {
@@ -66,7 +96,7 @@ const validators: HistoricalPolicyValidators = {
     validateSchema(value, schema, "Docs");
   },
 };
-const { validateRepositoryRegistrationSupplements, loadRepositoryRegistrationScope } =
+const { validateRepositoryRegistrationSupplements } =
   createRepositoryRegistrationReader(validators);
 const first = (scope: RegistrationScope): RepositoryRegistration => {
   const value = scope.repositories[0];
@@ -74,8 +104,12 @@ const first = (scope: RegistrationScope): RepositoryRegistration => {
   return value;
 };
 
-void test("pending Payments registration reconciles ownership without rewriting a historical census or qualification", async () => {
-  const scope = await loadRepositoryRegistrationScope({ inventory, ledger, docsProtocol });
+void test("retained pending fixture preserves historical ownership while current governance still validates", () => {
+  const scope = validateRepositoryRegistrationSupplements(
+    registrations,
+    registrationSchema,
+    registrationContext,
+  );
   const payment = scope.repositories.find(
     (record) => record.inventory.repository === "agent-teams-ai/payments-sdk",
   );
@@ -202,8 +236,25 @@ void test("registration JSON rejects duplicate keys before schema or status inte
 });
 
 void test("typed registration delegates each historical semantic validator and preserves the independent snapshots", async () => {
+  const current = {
+    inventory: validateSchema<InventorySnapshot>(
+      await loadJson("governance/organization-repository-inventory.json"),
+      inventorySchema,
+      "Current inventory",
+    ),
+    ledger: validateSchema<LedgerSnapshot>(
+      await loadJson("governance/executable-spec-qualification.json"),
+      ledgerSchema,
+      "Current ledger",
+    ),
+    docsProtocol: validateSchema<DocsSnapshot>(
+      await loadJson("governance/docs-protocol-policy-v2.json"),
+      docsProtocolSchema,
+      "Current Docs",
+    ),
+  };
   const calls: string[] = [],
-    before = structuredClone(registrationContext);
+    before = structuredClone(current);
   const reader = createRepositoryRegistrationReader({
     inventory: (value, schema) => {
       calls.push("inventory");
@@ -218,12 +269,18 @@ void test("typed registration delegates each historical semantic validator and p
       validators.docs(value, schema);
     },
   });
-  const scope = await reader.loadRepositoryRegistrationScope({ inventory, ledger, docsProtocol });
+  const scope = await reader.loadRepositoryRegistrationScope(current);
   assert.deepEqual(calls, ["inventory", "ledger", "docs", "docs"]);
-  const view = projectRepositoryRegistrations(inventory, docsProtocol, scope);
-  assert.equal(view.inventoryRecords.length, inventory.repositories.length + 1);
-  assert.equal(view.docsRecords.length, docsProtocol.repositories.length + 1);
-  assert.deepEqual(registrationContext, before);
+  const view = projectRepositoryRegistrations(current.inventory, current.docsProtocol, scope);
+  assert.equal(
+    view.inventoryRecords.length,
+    current.inventory.repositories.length + scope.repositories.length,
+  );
+  assert.equal(
+    view.docsRecords.length,
+    current.docsProtocol.repositories.length + scope.repositories.length,
+  );
+  assert.deepEqual(current, before);
 });
 
 void test("historical Docs records may omit classification evidence without the projection inventing it", () => {
@@ -255,8 +312,11 @@ void test("current retirement projection preserves historical inputs and pending
   const before = structuredClone({ historical, policy, supplement });
   const view = projectRepositoryRegistrations(historical, policy, supplement);
   const current = projectCurrentRepositoryInventory(view.inventoryRecords, view.docsRecords);
-  assert.equal(view.inventoryRecords.length, inventory.repositories.length + 1);
-  assert.equal(current.length, inventory.repositories.length);
+  assert.equal(
+    view.inventoryRecords.length,
+    inventory.repositories.length + supplement.repositories.length,
+  );
+  assert.equal(current.length, inventory.repositories.length + supplement.repositories.length - 1);
   assert.ok(
     view.inventoryRecords.some(
       (record) => record.repository === "agent-teams-ai/docs-protocol-canary-20260817",
@@ -271,6 +331,12 @@ void test("current retirement projection preserves historical inputs and pending
   assert.equal(
     first(supplement).feature_module_standard.requirement,
     "full_adoption_all_production_modules",
+  );
+  const keeper = current.find((record) => record.repository === "agent-teams-ai/custody-keeper");
+  assert.equal(keeper?.id, 1477001557);
+  assert.strictEqual(
+    keeper,
+    supplement.repositories.find((record) => record.inventory.id === 1477001557)?.inventory,
   );
   assert.deepEqual({ historical, policy, supplement }, before);
   assert.notStrictEqual(current, view.inventoryRecords);
@@ -362,16 +428,22 @@ void test("current retirement retains real historical guards, live drift rejecti
     import assert from "node:assert/strict";
     import { readFile } from "node:fs/promises";
     import {
-      loadJson, loadRepositoryRegistrationScope, validateDocsProtocolPolicy,
+      loadJson, validateRepositoryRegistrationSupplements, validateDocsProtocolPolicy,
       validateGovernanceReferences, validateOrganizationRepositoryInventory,
     } from "./scripts/governance-policy.mjs";
     import { assertRepositoryInventoryCurrent } from "./scripts/observe-org-repository-inventory.mjs";
     import { currentAdmissionScope } from "./scripts/verify-docs-cohort-evidence.mjs";
     import { POLICY_PATH } from "./scripts/docs-legacy-admission-recovery.mjs";
+    import { readAdmissionBaseFile } from "./scripts/verify-docs-admission-change.mjs";
     const paths = ["organization-repository-inventory", "executable-spec-qualification",
       "code-security-defaults", "actions-policy", "docs-protocol-policy-v2"]
       .map((name) => "governance/" + name + ".json");
-    const bytes = await Promise.all(paths.map((path) => readFile(path)));
+    const checkoutBytes = await Promise.all(paths.map((path) => readFile(path)));
+    const bytes = await Promise.all(paths.map(async (path) => {
+      const value = await readAdmissionBaseFile(path, "${FIXTURE_REVISION}");
+      assert.ok(value);
+      return value;
+    }));
     const [inventory, ledger, security, actions, recordedPolicy] = bytes.map((value) => JSON.parse(value.toString("utf8")));
     const basePolicy = structuredClone(recordedPolicy);
     const canaryName = "agent-teams-ai/docs-protocol-canary-20260817";
@@ -388,7 +460,14 @@ void test("current retirement retains real historical guards, live drift rejecti
     validateOrganizationRepositoryInventory(inventory,
       await loadJson("governance/organization-repository-inventory.schema.json"));
     validateDocsProtocolPolicy(basePolicy, policySchema);
-    const registrations = await loadRepositoryRegistrationScope({ inventory, ledger, docsProtocol: basePolicy });
+    const registrationBytes = await readAdmissionBaseFile(
+      "governance/repository-registration-supplements.json", "${FIXTURE_REVISION}");
+    const registrations = validateRepositoryRegistrationSupplements(
+      JSON.parse(registrationBytes.toString("utf8")),
+      await loadJson("governance/repository-registration-supplements.schema.json"),
+      { inventory, ledger, docsProtocol: basePolicy, asOf: "${FIXTURE_AS_OF}",
+        inventorySchema: await loadJson("governance/organization-repository-inventory.schema.json"),
+        docsProtocolSchema: policySchema });
     const originals = structuredClone({ inventory, ledger, security, actions, basePolicy, registrations });
     const policy = structuredClone(basePolicy);
     const canary = policy.repositories.find((record) => record.repository === canaryName);
@@ -431,7 +510,7 @@ void test("current retirement retains real historical guards, live drift rejecti
         /Organization repository inventory drift detected/u);
     }
     assert.deepEqual({ inventory, ledger, security, actions, basePolicy, registrations }, originals);
-    assert.deepEqual(await Promise.all(paths.map((path) => readFile(path))), bytes);
+    assert.deepEqual(await Promise.all(paths.map((path) => readFile(path))), checkoutBytes);
     process.stdout.write("current-retirement-boundaries:PASS\n");
   `;
   assert.match(
@@ -463,5 +542,428 @@ void test("the shared synchronous schema boundary rejects invalid data and async
   assert.throws(
     () => validateSchema({}, { $async: true, ...schema }, "Fixture"),
     /must validate synchronously/u,
+  );
+});
+
+function handoffFixture(): {
+  before: RegistrationScope;
+  after: RegistrationScope;
+  context: RegistrationTransitionContext;
+} {
+  const before = structuredClone(registrations);
+  const repositories = [
+    ...projectCurrentRepositoryInventory(inventory.repositories, docsProtocol.repositories),
+    ...before.repositories.map((record) => record.inventory),
+  ];
+  const canonical = repositories
+    .toSorted((left, right) => left.repository.localeCompare(right.repository, "en"))
+    .map(
+      (record) =>
+        `${record.repository}\0${record.id}\0${record.created_at}\0${record.archived}\0${record.visibility}\0${record.default_branch}\0${record.is_fork}\0${JSON.stringify(record.fork_parent)}\n`,
+    )
+    .join("");
+  const proposedInventory: InventorySnapshot = {
+    ...inventory,
+    snapshot_revision: "2026-12-12.2",
+    observed_at: "2026-12-12",
+    checksum_sha256: createHash("sha256").update(canonical).digest("hex"),
+    repositories,
+  };
+  const proposedDocs: DocsSnapshot = {
+    ...docsProtocol,
+    snapshot_revision: "2026-12-12.2",
+    observed_at: "2026-12-12",
+    inventory_snapshot_revision: proposedInventory.snapshot_revision,
+    admission: {
+      ...docsProtocol.admission,
+      expected_repository_count:
+        docsProtocol.admission.expected_repository_count + before.repositories.length,
+      owned_repository_count:
+        docsProtocol.admission.owned_repository_count + before.repositories.length,
+    },
+    repositories: [
+      ...docsProtocol.repositories,
+      ...before.repositories.map((record) => record.docs_protocol),
+    ],
+  };
+  return {
+    before,
+    after: {
+      ...before,
+      complete_inventory_snapshot_revision: proposedInventory.snapshot_revision,
+      docs_policy_snapshot_revision: proposedDocs.snapshot_revision,
+      repositories: [],
+    },
+    context: {
+      base: structuredClone(registrationContext),
+      proposed: {
+        inventory: structuredClone(proposedInventory),
+        ledger: structuredClone(ledger),
+        docsProtocol: structuredClone(proposedDocs),
+        asOf: FIXTURE_AS_OF,
+      },
+      changedFiles: [
+        "governance/organization-repository-inventory.json",
+        "governance/docs-protocol-policy-v2.json",
+        "governance/repository-registration-supplements.json",
+      ],
+    },
+  };
+}
+
+void test("complete handoff moves all four exact pending classifications and retains the dated ledger", () => {
+  const { before, after, context } = handoffFixture();
+  const originals = structuredClone({ before, after, context });
+  validateRepositoryRegistrationSupplements(before, registrationSchema, registrationContext);
+  validateRepositoryRegistrationSupplements(after, registrationSchema, {
+    ...context.proposed,
+    inventorySchema,
+    docsProtocolSchema,
+  });
+  assert.deepEqual(validateRepositoryRegistrationTransition(before, after, context), {
+    mode: "registration-handoff",
+    moved: 4,
+  });
+  assert.equal(after.registration_revision, "2026-12-12.1");
+  assert.equal(context.proposed.ledger.snapshot_date, "2026-08-17");
+  assert.deepEqual({ before, after, context }, originals);
+});
+
+void test("pending additions and genuine forward refreshes stay separate from census handoff", () => {
+  const after = structuredClone(registrations);
+  const before = {
+    ...structuredClone(registrations),
+    repositories: registrations.repositories.slice(0, -1),
+  };
+  before.registration_revision = "2026-12-11.1";
+  const context: RegistrationTransitionContext = {
+    base: registrationContext,
+    proposed: registrationContext,
+    changedFiles: [
+      "governance/repository-registration-supplements.json",
+      "docs/development/typescript-starter-managed-onboarding.md",
+    ],
+  };
+  validateRepositoryRegistrationSupplements(before, registrationSchema, registrationContext);
+  validateRepositoryRegistrationSupplements(after, registrationSchema, registrationContext);
+  assert.deepEqual(validateRepositoryRegistrationTransition(before, after, context), {
+    mode: "pending-registration",
+    moved: 0,
+  });
+  const refreshed = structuredClone(after);
+  first(refreshed).observed_at = FIXTURE_AS_OF;
+  validateRepositoryRegistrationSupplements(refreshed, registrationSchema, registrationContext);
+  assert.equal(
+    validateRepositoryRegistrationTransition(after, refreshed, context).mode,
+    "pending-registration",
+  );
+  first(refreshed).observed_at = "2026-10-18T00:00:00Z";
+  assert.throws(
+    () => validateRepositoryRegistrationTransition(after, refreshed, context),
+    /cannot backdate/u,
+  );
+  assert.throws(
+    () => validateRepositoryRegistrationTransition(after, before, context),
+    /atomic inventory/u,
+  );
+});
+
+void test("empty scope retains semantic validation and rejects invalid, future or rewritten revision dates", () => {
+  const empty = { ...structuredClone(registrations), repositories: [] };
+  let docsCalls = 0;
+  const reader = createRepositoryRegistrationReader({
+    ...validators,
+    docs: (value, schema) => {
+      docsCalls++;
+      validators.docs(value, schema);
+    },
+  });
+  reader.validateRepositoryRegistrationSupplements(empty, registrationSchema, registrationContext);
+  assert.equal(docsCalls, 1);
+  const view = projectRepositoryRegistrations(inventory, docsProtocol, empty);
+  assert.deepEqual(view.inventoryRecords, inventory.repositories);
+  assert.deepEqual(view.docsRecords, docsProtocol.repositories);
+  for (const revision of ["2026-02-30.1", "2099-01-01.1"]) {
+    assert.throws(
+      () =>
+        reader.validateRepositoryRegistrationSupplements(
+          { ...empty, registration_revision: revision },
+          registrationSchema,
+          registrationContext,
+        ),
+      /real, nonfuture/u,
+    );
+  }
+  const fixture = handoffFixture();
+  fixture.after.registration_revision = "2026-12-12.2";
+  assert.throws(
+    () => validateRepositoryRegistrationTransition(fixture.before, fixture.after, fixture.context),
+    /retain the exact previous/u,
+  );
+  const nonempty = structuredClone(registrations);
+  nonempty.repositories = nonempty.repositories.slice(0, -1);
+  assert.throws(
+    () =>
+      validateRepositoryRegistrationSupplements(nonempty, registrationSchema, registrationContext),
+    /latest individual observation/u,
+  );
+  nonempty.registration_revision = "2026-12-11.1";
+  validateRepositoryRegistrationSupplements(nonempty, registrationSchema, registrationContext);
+  const newerInventory = {
+    ...inventory,
+    snapshot_revision: "2026-12-12.2",
+    observed_at: "2026-12-12",
+  };
+  nonempty.complete_inventory_snapshot_revision = newerInventory.snapshot_revision;
+  assert.throws(
+    () =>
+      validateRepositoryRegistrationSupplements(nonempty, registrationSchema, {
+        ...registrationContext,
+        inventory: newerInventory,
+      }),
+    /dated after creation/u,
+  );
+});
+
+void test("handoff rejects missing absorption, changed authorities and incomplete changed-file scope", () => {
+  const mutations: ((value: ReturnType<typeof handoffFixture>) => void)[] = [
+    (value) => {
+      value.context.changedFiles = value.context.changedFiles.slice(1);
+    },
+    (value) => {
+      value.context.changedFiles = [
+        ...value.context.changedFiles,
+        "governance/executable-spec-qualification.json",
+      ];
+    },
+    (value) => {
+      value.context.proposed.ledger = { ...ledger, ledger_revision: "2026-08-17.2" };
+    },
+    (value) => {
+      value.context.proposed.inventory.repositories = inventory.repositories;
+    },
+    (value) => {
+      const moved = value.context.proposed.inventory.repositories.find(
+        (row) => row.id === first(value.before).inventory.id,
+      );
+      assert.ok(moved);
+      moved.repository = "agent-teams-ai/renamed";
+    },
+    (value) => {
+      const previous = value.context.proposed.docsProtocol.repositories[0];
+      assert.ok(previous);
+      previous.admission_status = "pending_classification";
+    },
+    (value) => {
+      value.context.proposed.docsProtocol.protocol = { package: "unreviewed" };
+    },
+    (value) => {
+      const moved = value.context.proposed.docsProtocol.repositories.at(-1);
+      assert.ok(moved);
+      moved.admission_status = "admitted";
+    },
+    (value) => {
+      value.after.repositories.push(structuredClone(first(value.before)));
+    },
+  ];
+  for (const mutate of mutations) {
+    const value = structuredClone(handoffFixture());
+    mutate(value);
+    assert.throws(() =>
+      validateRepositoryRegistrationTransition(value.before, value.after, value.context),
+    );
+  }
+});
+
+void test("registration execution binds the native controller before and after the transition", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "registration-execution-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const paths: RegistrationExecutionPaths = {
+    mode: "pending-registration",
+    policy: join(directory, "policy.json"),
+    inventory: join(directory, "inventory.json"),
+    registrations: join(directory, "registrations.json"),
+    execution: join(directory, "execution.json"),
+  };
+  // These are unit port inputs, not live API responses or census evidence.
+  const execution = {
+    base: FIXTURE_REVISION,
+    changed_files: ["governance/repository-registration-supplements.json"],
+  };
+  await Promise.all([
+    writeFile(paths.policy, JSON.stringify(docsProtocol)),
+    writeFile(paths.inventory, JSON.stringify(inventory)),
+    writeFile(paths.registrations, JSON.stringify(registrations)),
+    writeFile(paths.execution, JSON.stringify(execution)),
+  ]);
+  const baseFiles = new Map<string, unknown>([
+    ["governance/organization-repository-inventory.json", inventory],
+    ["governance/executable-spec-qualification.json", ledger],
+    ["governance/docs-protocol-policy-v2.json", docsProtocol],
+    ["governance/repository-registration-supplements.json", registrations],
+  ]);
+  const calls: string[] = [];
+  const ports: RegistrationExecutionPorts = {
+    readBaseFile: async (path, revision) => {
+      assert.equal(revision, FIXTURE_REVISION);
+      calls.push("base:" + path);
+      assert.ok(baseFiles.has(path));
+      return Buffer.from(JSON.stringify(baseFiles.get(path)));
+    },
+    verifyController: async (value) => {
+      calls.push("controller");
+      return value;
+    },
+    validators: {
+      ...validators,
+      references: () => {
+        calls.push("references");
+      },
+      currentInventory: () => assert.fail("Pending registration must not consume census output."),
+    },
+  };
+  assert.deepEqual(await verifyRepositoryRegistrationExecution(paths, ports, FIXTURE_AS_OF), {
+    registration_change: { mode: "pending-registration", moved: 0 },
+    execution,
+  });
+  assert.equal(calls[0], "controller");
+  assert.equal(calls.at(-1), "controller");
+  assert.equal(calls.filter((entry) => entry === "controller").length, 2);
+  assert.equal(calls.filter((entry) => entry.startsWith("base:")).length, 4);
+
+  calls.length = 0;
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution({ ...paths, mode: "admission" }, ports),
+    /fixed registration mode/u,
+  );
+  assert.deepEqual(calls, []);
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution({ ...paths, execution: directory }, ports),
+    /bounded regular/u,
+  );
+  assert.deepEqual(calls, []);
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution(
+      paths,
+      {
+        ...ports,
+        verifyController: () => Promise.reject(new Error("native controller changed before")),
+      },
+      FIXTURE_AS_OF,
+    ),
+    /controller changed before/u,
+  );
+  assert.deepEqual(calls, []);
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution(
+      paths,
+      {
+        ...ports,
+        verifyController: () => Promise.resolve({}),
+      },
+      FIXTURE_AS_OF,
+    ),
+    /exact checked execution/u,
+  );
+  let reads = 0;
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution(
+      paths,
+      {
+        ...ports,
+        verifyController: async (value) => {
+          if (++reads === 2) {
+            throw new Error("native controller changed after");
+          }
+          return value;
+        },
+      },
+      FIXTURE_AS_OF,
+    ),
+    /controller changed after/u,
+  );
+  assert.equal(reads, 2);
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution(
+      paths,
+      {
+        ...ports,
+        readBaseFile: () => Promise.resolve(null),
+      },
+      FIXTURE_AS_OF,
+    ),
+    /every exact base authority/u,
+  );
+});
+
+void test("native port boundary rejects missing exports and malformed legacy results", async () => {
+  const incomplete = createRepositoryRegistrationExecutionPorts({}, {}, {});
+  await assert.rejects(
+    incomplete.readBaseFile("file", FIXTURE_REVISION),
+    /Missing existing registration owner/u,
+  );
+  await assert.rejects(
+    createRepositoryRegistrationExecutionPorts(
+      { readAdmissionBaseFile: () => "text" },
+      {},
+      {},
+    ).readBaseFile("file", FIXTURE_REVISION),
+    /must return bytes/u,
+  );
+  assert.throws(() => incomplete.validators.docs({}, {}), /Missing existing registration owner/u);
+  assert.throws(
+    () =>
+      createRepositoryRegistrationExecutionPorts(
+        {},
+        {
+          validateDocsProtocolPolicy: () => Promise.resolve(),
+        },
+        {},
+      ).validators.docs({}, {}),
+    /complete synchronously/u,
+  );
+  assert.throws(
+    () =>
+      createRepositoryRegistrationExecutionPorts(
+        {},
+        {},
+        {
+          assertRepositoryInventoryCurrent: () => Promise.resolve({}),
+        },
+      ).validators.currentInventory([], inventory, docsProtocol),
+    /complete synchronously/u,
+  );
+  const bytes = Buffer.from("native-bytes");
+  const valid = createRepositoryRegistrationExecutionPorts(
+    { readAdmissionBaseFile: () => bytes },
+    {},
+    {},
+  );
+  assert.deepEqual(await valid.readBaseFile("file", FIXTURE_REVISION), bytes);
+});
+
+void test("actual registration CLI resolves the native owner cycle and rejects an unsupported mode", async () => {
+  await assert.rejects(
+    runQualityCommand({
+      command: process.execPath,
+      args: ["scripts/repository-registration.ts"],
+      cwd: process.cwd(),
+      environment: {
+        PATH: process.env["PATH"] ?? "",
+        DOCS_REGISTRATION_MODE: "unsupported-mode",
+        DOCS_ADMISSION_POLICY_PATH: "unused-policy.json",
+        DOCS_ADMISSION_INVENTORY_PATH: "unused-inventory.json",
+        DOCS_ADMISSION_REGISTRATIONS_PATH: "unused-registrations.json",
+        DOCS_ADMISSION_EXECUTION_PATH: "unused-execution.json",
+      },
+      timeoutMs: 30_000,
+    }),
+    (error: unknown) => {
+      assert.ok(error instanceof QualityCommandExitError);
+      assert.equal(error.exitCode, 1);
+      assert.match(getQualityCommandOutput(error)?.stderr ?? "", /fixed registration mode/u);
+      assert.equal(getQualityCommandOutput(error)?.stdout, "");
+      return true;
+    },
   );
 });

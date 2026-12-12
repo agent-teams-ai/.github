@@ -120,13 +120,121 @@ The owner completes each axis with evidence from the actual final source:
 5. **Remote enforcement:** observe the actual ruleset, required context and GitHub
    integration independently. Store its dated API evidence. Caller installation
    and a successful run do not prove that a required check blocks merging.
-6. **Historical handoff:** after a complete authenticated organization census is
-   available, publish its reviewed snapshot and reconcile the owning ledger and
-   Docs policy. Move a repository into those authorities and remove its pending
-   supplement row in one reviewed change. Identity overlap is rejected, so a
-   repository cannot be governed by competing records. Future positive
-   registration states require a separately reviewed proof contract; changing
-   a status string in this pending-only schema cannot grant qualification.
+6. **Current inventory handoff:** after a complete authenticated organization
+   census is available, publish its reviewed inventory and move the exact pending
+   Docs classifications from the supplement into the Docs policy. Modify the
+   inventory, Docs policy and supplement together. The historical executable
+   ledger stays byte-unchanged: its native reader covers identities created by
+   its dated snapshot, and permits newer identities with explicit Docs
+   classification evidence outside that ledger. A new historical qualification
+   or a previously unknown identity within the ledger's dated scope needs its
+   existing owner process separately. Identity overlap is rejected. This handoff
+   grants no positive qualification, consumer admission or remote enforcement.
+   Future positive registration states require a separately reviewed proof
+   contract; changing a pending status string cannot grant qualification.
+
+## Pending transitions and complete inventory handoff
+
+The trusted materializer checks every change touching the supplement, including
+both sides of a rename, before choosing a no-op. A supplement must remain a
+regular modified file at its canonical path. Ordinary pending additions and
+forward source/metadata observations keep the inventory, Docs policy and
+historical ledger unchanged. They may accompany added or modified Markdown
+navigation under `docs/`. A refresh retains the same repository ID and name,
+never backdates its observation, and still passes every pending-only schema and
+native reader constraint. This mode uses the ordinary central job token for
+controller reads; it receives no delegated inventory or Docs credential.
+
+Removing a pending row or rebinding its basis requires one atomic data change:
+
+- `governance/organization-repository-inventory.json`;
+- `governance/docs-protocol-policy-v2.json`;
+- `governance/repository-registration-supplements.json`.
+
+Only new inert evidence under the existing Docs admission evidence path may
+accompany those three modified files. Existing evidence, exceptions, ledger,
+source, schemas, dependencies, workflows and Cohort authority cannot change in
+that data operation. The materializer preserves complete immutable tree/blob
+verification, the live central identity and exact base/head binding, and executes
+only code and dependencies from the trusted base.
+
+The typed registration owner reads the actual immutable beforeimages, validates
+both proposed and base views through the existing inventory, ledger, Docs and
+registration validators, and checks the transition. Every removed pending
+identity must enter the new inventory with the same ID, name and creation date.
+Its exact pending Docs classification moves with it. Existing Docs rows and
+protocol/admission settings stay unchanged except the actual census coordinates
+and counts. Remaining pending observations cannot be rewritten during handoff.
+They retain the original reader's date and collision requirements.
+
+The complete census uses the unchanged native command:
+
+```sh
+node scripts/observe-org-repository-inventory.mjs
+```
+
+Its default observation mode retains stable two-pass pagination and the
+organization's exact private-repository count check. Only that workflow step
+receives `ORG_INVENTORY_READ_TOKEN`, explicitly mapped to the child's
+`GH_TOKEN`; the ordinary GitHub token or Docs credential cannot substitute.
+The base registration scope is validated before observation. This command is
+not run with `--audit` against the stale base snapshot.
+
+The workflow captures stdout and stderr privately and stops on any missing
+credential or unsuccessful observation. It publishes neither output as a log or
+artifact. The trusted base verifier consumes the actual complete output and uses
+the existing native inventory comparator on both the proposed raw inventory and
+the proposed registration union. Raw cardinality must match the complete
+observation: retaining a deleted historical row in a newly dated census or
+leaving a live identity only in the supplement cannot pass. All live overlapping
+pending identities therefore move together without acquiring positive status.
+The proposed census date must equal the verifier's actual UTC observation day;
+a run crossing midnight may reject and require a correctly dated new proposal.
+That date check is additional binding, not census evidence.
+
+The strict registration CLI uses the unchanged admission owner's exported exact
+base reader and controller check before and after the transition. Both pending
+and handoff registration checks receive only the ordinary `github.token`.
+Successful handoff then proceeds through the original Docs admission verifier
+in a separate required step with its original delegated credential,
+including its live source/provenance, fleet and recovery checks and final
+controller readback. A legacy inventory/Docs change that omits the supplement
+continues through its existing admission mode; the separately required full
+governance reader rejects its stale supplement basis or identity overlap.
+The new materializer does not independently claim that legacy two-file check.
+
+After the final pending identity moves, the supplement remains present with
+`repositories: []`. It retains the exact previous `registration_revision`.
+That revision must contain a real calendar date and cannot be in the future;
+it denotes the last individual observation, not the new census date. A nonempty
+supplement keeps the existing latest-individual-observation revision rule.
+Empty scopes still pass the same Docs semantic validator and projections.
+
+Focused qualification uses the existing commands:
+
+```sh
+node scripts/compiler-floor.ts
+node --test scripts/repository-registration.test.ts scripts/docs-admission-change.test.mjs scripts/docs-admission-workflow.test.mjs scripts/docs-cohort-policy.test.mjs
+```
+
+New transition semantics, CLI coordination and their unit cases stay in the
+existing strict TypeScript project. Its sole production adapter imports the
+existing native owners through a checked `unknown` boundary. The CLI starts
+after module evaluation, preserving the existing import cycle without a shim.
+The legacy admission verifier remains byte-unchanged; its existing large
+JavaScript suite receives one native boundary regression. Migrating that
+unrelated legacy suite and recovery implementation would exceed this
+correction; those portions remain outside strict TypeScript coverage.
+Historical test data is read from immutable Central `c4d1e9eb`
+through the existing qualified `quality-process.ts` runner, while current
+governance and the actual scope loader remain independently exercised. Synthetic
+census fixtures are not observer execution or admission receipts.
+
+An ordinary Draft or passing focused tests does not install this source.
+The existing protected-source transition, independent review and complete
+`pnpm check`/required hosted checks still govern installation and merge.
+The subsequent data handoff requires the real census and native admission
+execution; no new allowlist or candidate-owned authority replaces those gates.
 
 The supplement contains the remaining proof checklist. Its source and metadata
 coordinates are dated observations, not remote attestation or a continuous

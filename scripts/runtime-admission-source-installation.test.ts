@@ -17,6 +17,8 @@ import { checkOrdinarySource, treeData } from "./runtime-admission-source-succes
 import {
   assertQualifiedSourceInstallation,
   assertQualifiedSourceReleaseInstallation,
+  assertRegistrationSourceImages,
+  assertRegistrationExecutableImages,
   SOURCE_INSTALLATION_PATHS,
   type QualifiedSourceInstallation,
 } from "./runtime-admission-source-installation.ts";
@@ -394,4 +396,210 @@ void test("ordinary requests still reject the exact reviewed Docs producer chang
     ),
     /Ordinary PR changes imported authority: scripts\/docs-portable-consumer\.ts/u,
   );
+});
+
+// Independent product freeze dace630b; expectations do not read the installer table.
+const reviewedRegistrationImages = [
+  {
+    path: ".github/workflows/docs-admission-evidence.yml",
+    before: { sha: "c1bc083343cbd5985187e0f6df3d094cd10d4534", size: 23532 },
+    after: { sha: "73b3dfbc08e7c24187eadad7d2cf795444ff9929", size: 28555 },
+  },
+  {
+    path: "docs/repository-registration.md",
+    before: { sha: "67bb3620625b84693314f699b5cb656303187867", size: 10220 },
+    after: { sha: "fcd31055e9cb6a544890436329b0f5f0ac6250c1", size: 16762 },
+  },
+  {
+    path: "governance/repository-registration-supplements.schema.json",
+    before: { sha: "d29d3df1f1cc63fc715ba58ae4859b7a16faf6a7", size: 7779 },
+    after: { sha: "17b4478ba00a92e35ba606c146c9262690e0d762", size: 7779 },
+  },
+  {
+    path: "scripts/docs-admission-change.test.mjs",
+    before: { sha: "9e1bebaa97293c7a14b34ee936a645e8da7b2eb3", size: 109826 },
+    after: { sha: "21aed3b9578e2c8f7d64bd0f151bfc93a720b9cc", size: 120960 },
+  },
+  {
+    path: "scripts/docs-admission-workflow.test.mjs",
+    before: { sha: "0a725d2d7baff6f19673c186203c89f857da9637", size: 29057 },
+    after: { sha: "12bcf372a163f67cf4d2c3f258d4e3921868802b", size: 36772 },
+  },
+  {
+    path: "scripts/repository-registration.test.ts",
+    before: { sha: "b3cd8f7b79d0f8ef0a1a3d80c057211d61dedf03", size: 20736 },
+    after: { sha: "6148280f6615a9b7d41e3c0f9920a48d856f7d4d", size: 38023 },
+  },
+  {
+    path: "scripts/repository-registration.ts",
+    before: { sha: "2775cebb687f51654c0b02c26bee35a6904bf8d2", size: 13616 },
+    after: { sha: "e580aca04627738fee09050f1310a2dd5c285440", size: 33767 },
+  },
+] as const;
+function registrationFixture(): QualifiedSourceInstallation {
+  const original = fixture(false);
+  const withRegistration = (value: CompleteTree, side: "before" | "after") =>
+    tree(
+      [
+        ...[...value.entries.values()].filter((entry) => entry.type !== "tree"),
+        ...reviewedRegistrationImages.map((row): GitEntry => ({
+          path: row.path,
+          mode: "100644",
+          type: "blob",
+          ...row[side],
+        })),
+      ],
+      value.revision!,
+    );
+  const input = {
+    ...original,
+    base: withRegistration(original.base, "before"),
+    head: withRegistration(original.head, "after"),
+    source: withRegistration(original.source, "after"),
+  };
+  return listed(input, input.head);
+}
+void test("registration source release installs the whole frozen seven-image tuple and canonical caller", () => {
+  const input = registrationFixture();
+  assertQualifiedSourceReleaseInstallation(input, sourceSHA);
+  assertRegistrationSourceImages(input.source);
+  assert.equal(assertRegistrationExecutableImages(input.base), "before");
+  assert.equal(assertRegistrationExecutableImages(input.head), "after");
+  assert.equal(input.files.length, 8);
+  assert.throws(() => assertQualifiedSourceInstallation(input, sourceSHA), /unadmitted path/u);
+  for (const row of reviewedRegistrationImages) {
+    const actual = leaf(row.path, readFileSync(new URL("../" + row.path, import.meta.url)));
+    assert.deepEqual(actual, { path: row.path, mode: "100644", type: "blob", ...row.after });
+    assert.deepEqual(
+      leaf(row.path, git("show", "c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f:" + row.path)),
+      { path: row.path, mode: "100644", type: "blob", ...row.before },
+    );
+  }
+});
+void test("registration release rejects every omitted, substituted or stale reviewed image", () => {
+  for (const { path } of reviewedRegistrationImages) {
+    const input = registrationFixture();
+    assert.throws(() =>
+      assertQualifiedSourceReleaseInstallation(
+        listed(input, replace(input.head, input.base.entries.get(path)!)),
+        sourceSHA,
+      ),
+    );
+    assert.throws(() =>
+      assertQualifiedSourceReleaseInstallation(
+        { ...input, base: replace(input.base, image(path, "different before bytes")) },
+        sourceSHA,
+      ),
+    );
+    const changed = image(path, "unreviewed bytes even on the qualified source");
+    assert.throws(() =>
+      assertQualifiedSourceReleaseInstallation(
+        { ...listed(input, replace(input.head, changed)), source: replace(input.source, changed) },
+        sourceSHA,
+      ),
+    );
+    assert.throws(() => assertRegistrationSourceImages(replace(input.source, changed)));
+    for (const side of ["base", "head", "source"] as const) {
+      const entry = input[side].entries.get(path)!;
+      for (const replacement of [
+        { ...entry, mode: "100755" },
+        { ...entry, mode: "120000" },
+        { ...entry, size: entry.size! + 1 },
+      ]) {
+        assert.throws(() =>
+          assertQualifiedSourceReleaseInstallation(
+            { ...input, [side]: replace(input[side], replacement) },
+            sourceSHA,
+          ),
+        );
+      }
+    }
+  }
+});
+void test("registration release rejects mixed installers and every extra authority or live-data leaf", () => {
+  const input = registrationFixture();
+  for (const path of [
+    ...SOURCE_INSTALLATION_PATHS,
+    ...reviewedDocsImages.map((row) => row.path),
+    "scripts/verify-docs-admission-change.mjs",
+    "scripts/runtime-admission-source-installation.ts",
+    ".github/workflows/runtime-admission-source-successor-v26.yml",
+    "governance/organization-repository-inventory.json",
+    "governance/docs-protocol-policy-v2.json",
+    "governance/repository-registration-supplements.json",
+    "governance/executable-spec-qualification.json",
+    "governance/docs-qualified-cohorts.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    ".unlisted-authority",
+  ]) {
+    const extra = image(path, "unreviewed extra image");
+    assert.throws(
+      () =>
+        assertQualifiedSourceReleaseInstallation(
+          { ...listed(input, replace(input.head, extra)), source: replace(input.source, extra) },
+          sourceSHA,
+        ),
+      /unadmitted path/u,
+      path,
+    );
+  }
+  assert.throws(() =>
+    assertQualifiedSourceReleaseInstallation({ ...input, files: input.files.slice(1) }, sourceSHA),
+  );
+  assert.throws(() => assertQualifiedSourceReleaseInstallation(input, "f".repeat(40)));
+  assert.throws(() =>
+    assertQualifiedSourceReleaseInstallation(
+      { ...input, source: { ...input.source, revision: "f".repeat(40) } },
+      sourceSHA,
+    ),
+  );
+  for (const side of ["base", "head", "source"] as const) {
+    const entries = new Map(input[side].entries);
+    entries.delete("scripts/compiler-floor.ts");
+    assert.throws(
+      () =>
+        assertQualifiedSourceReleaseInstallation(
+          { ...input, [side]: { ...input[side], entries } },
+          sourceSHA,
+        ),
+      /Git tree/u,
+    );
+  }
+  const first = input.files[0];
+  assert.ok(first !== null && typeof first === "object");
+  assert.throws(() =>
+    assertQualifiedSourceReleaseInstallation(
+      {
+        ...input,
+        files: [{ ...first, status: "renamed", previous_filename: "old" }, ...input.files.slice(1)],
+      },
+      sourceSHA,
+    ),
+  );
+});
+void test("registration executable states reject partial owners but retain documentation freedom", () => {
+  const input = registrationFixture();
+  for (const path of [
+    ".github/workflows/docs-admission-evidence.yml",
+    "scripts/repository-registration.ts",
+    "governance/repository-registration-supplements.schema.json",
+  ]) {
+    assert.throws(() =>
+      assertRegistrationExecutableImages(replace(input.head, input.base.entries.get(path)!)),
+    );
+    assert.throws(() =>
+      assertRegistrationExecutableImages(replace(input.base, input.head.entries.get(path)!)),
+    );
+  }
+  const documented = replace(
+    input.head,
+    image("docs/repository-registration.md", "ordinary documentation update"),
+  );
+  assert.equal(assertRegistrationExecutableImages(documented), "after");
+  assert.throws(() => assertRegistrationSourceImages(documented));
+  // The new defining release remains separate from both retained installer lanes.
+  assertQualifiedSourceReleaseInstallation(fixture(), sourceSHA);
+  assertQualifiedSourceReleaseInstallation(fixture(false), sourceSHA);
+  assertQualifiedSourceReleaseInstallation(docsProducerFixture(), sourceSHA);
 });

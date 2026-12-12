@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parseCompleteTree } from "./runtime-admission-source-successor-v4.ts";
 import { BOOTSTRAP_INPUTS } from "./runtime-admission-source-successor-v14.ts";
-import { ordinaryFixture } from "./runtime-admission-source-successor-v24-test-fixtures.ts";
+import {
+  ordinaryFixture,
+  actualTree,
+  rawTree,
+  leaf,
+  verified,
+} from "./runtime-admission-source-successor-v24-test-fixtures.ts";
+import { RENOVATE_DEPENDENCY_PATHS } from "./runtime-admission-renovate-dependencies.ts";
+import type { CompleteTree, GitEntry } from "./runtime-admission-source-successor-v4.ts";
 import {
   assertBootstrapInputs,
   assertSourceAncestry,
@@ -15,6 +23,8 @@ import {
   assertPreservedSourceInputs,
   checkOrdinarySource,
   FROZEN_PREDECESSOR_IMAGES,
+  treeData,
+  inputData,
 } from "./runtime-admission-source-successor-v25.ts";
 import {
   assertInstallerSourceImages,
@@ -22,6 +32,7 @@ import {
   assertInstallerPrefix,
   assertCallerAddition,
   assertInstallerCommitChain,
+  assertRegistrationWorkflowClosure,
 } from "./runtime-admission-source-successor-v25-installation.ts";
 import {
   assertReviewedLockProduct,
@@ -479,4 +490,192 @@ void test("provider bootstrap imports only builtins before package-manager insta
     await import(${JSON.stringify(provider.href)});
   `;
   execFileSync(process.execPath, ["--input-type=module", "--eval", program], { timeout: 20_000 });
+});
+
+// Synthetic trees use the independent actual c4 before tree and final product
+// bytes. They exercise the native predicates and do not represent a source run.
+const registrationProductPaths = [
+  ".github/workflows/docs-admission-evidence.yml",
+  "docs/repository-registration.md",
+  "governance/repository-registration-supplements.schema.json",
+  "scripts/docs-admission-change.test.mjs",
+  "scripts/docs-admission-workflow.test.mjs",
+  "scripts/repository-registration.test.ts",
+  "scripts/repository-registration.ts",
+];
+function registrationClosureFixture() {
+  const base = actualTree("c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f");
+  const source = verified(
+    rawTree([
+      ...[...base.entries.values()].filter(
+        (entry) => entry.type !== "tree" && !registrationProductPaths.includes(entry.path),
+      ),
+      ...registrationProductPaths.map((path) =>
+        leaf(path, readFileSync(new URL("../" + path, import.meta.url))),
+      ),
+    ]),
+    "e".repeat(40),
+  );
+  return { base, source, head: { ...source, revision: "b".repeat(40) } };
+}
+function replaceClosureEntry(value: CompleteTree, entry: GitEntry): CompleteTree {
+  return verified(
+    rawTree([
+      ...[...value.entries.values()].filter(
+        (old) => old.type !== "tree" && old.path !== entry.path,
+      ),
+      entry,
+    ]),
+    value.revision!,
+  );
+}
+void test("registration closure retains old installers and binds the installed executable state", () => {
+  const { source, base, head } = registrationClosureFixture();
+  assertRegistrationWorkflowClosure(source, base, head, "push");
+  for (const mode of ["push", "reusable", "canary"] as const) {
+    assertRegistrationWorkflowClosure(source, base, base, mode);
+    assertRegistrationWorkflowClosure(source, head, head, mode);
+  }
+  for (const mode of ["reusable", "canary", "migration"] as const) {
+    assert.throws(
+      () => assertRegistrationWorkflowClosure(source, base, head, mode),
+      /defining source push/u,
+    );
+  }
+  assert.throws(
+    () => assertRegistrationWorkflowClosure(source, head, base, "push"),
+    /cannot roll back/u,
+  );
+});
+void test("registration closure rejects a partial source tuple and partial base or head execution", () => {
+  const { source, base, head } = registrationClosureFixture();
+  for (const path of registrationProductPaths) {
+    assert.throws(
+      () =>
+        assertRegistrationWorkflowClosure(
+          replaceClosureEntry(source, leaf(path, Buffer.from("unreviewed source"))),
+          base,
+          head,
+          "push",
+        ),
+      /complete reviewed image tuple/u,
+    );
+  }
+  for (const path of [
+    ".github/workflows/docs-admission-evidence.yml",
+    "governance/repository-registration-supplements.schema.json",
+    "scripts/repository-registration.ts",
+  ]) {
+    assert.throws(
+      () =>
+        assertRegistrationWorkflowClosure(
+          source,
+          replaceClosureEntry(base, head.entries.get(path)!),
+          head,
+          "push",
+        ),
+      /complete reviewed state/u,
+    );
+    assert.throws(
+      () =>
+        assertRegistrationWorkflowClosure(
+          source,
+          base,
+          replaceClosureEntry(head, base.entries.get(path)!),
+          "push",
+        ),
+      /complete reviewed state/u,
+    );
+    assert.throws(
+      () =>
+        assertRegistrationWorkflowClosure(
+          source,
+          head,
+          replaceClosureEntry(head, leaf(path, Buffer.from("changed installed owner"))),
+          "reusable",
+        ),
+      /complete reviewed state/u,
+    );
+  }
+});
+void test("installed registration documentation retains the original ordinary owner predicate", async () => {
+  const { source, head: base } = registrationClosureFixture();
+  const path = "docs/repository-registration.md";
+  const content = Buffer.from("A supported ordinary registration documentation update.\n");
+  const head = replaceClosureEntry(base, leaf(path, content));
+  assertRegistrationWorkflowClosure(source, base, head, "reusable");
+  const original = ordinaryFixture(
+    path,
+    content,
+    false,
+    "c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f",
+  );
+  const evidence = {
+    ...original.evidence,
+    baseTree: treeData(base),
+    headTree: treeData(head),
+    baseInputs: inputData(base),
+    headInputs: inputData(head),
+  };
+  const snapshot = structuredClone(evidence);
+  await checkOrdinarySource(evidence, original.baseManifest, original.baseLock, "e".repeat(40));
+  assert.deepEqual(evidence, snapshot);
+  // A qualified image still cannot enter through the ordinary input route.
+  const owner = ordinaryFixture(
+    "scripts/repository-registration.ts",
+    readFileSync(new URL("./repository-registration.ts", import.meta.url)),
+    false,
+    "c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f",
+  );
+  await assert.rejects(
+    checkOrdinarySource(owner.evidence, owner.baseManifest, owner.baseLock, "e".repeat(40)),
+  );
+});
+
+const registrationDependencyImages = (values: Record<string, Buffer>) =>
+  Object.fromEntries(
+    RENOVATE_DEPENDENCY_PATHS.map((path) => {
+      const bytes = values[path]!;
+      return [
+        path,
+        { sha: leaf(path, bytes).sha, encoding: "base64", content: bytes.toString("base64") },
+      ];
+    }),
+  );
+void test("installed registration owners retain the native bounded dependency route", async () => {
+  const { source, head: base } = registrationClosureFixture();
+  const before = Object.fromEntries(
+    RENOVATE_DEPENDENCY_PATHS.map((path) => [
+      path,
+      git("show", "c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f:" + path),
+    ]),
+  );
+  // A harmless real-lock byte change exercises the unchanged dependency owner.
+  // It is a unit fixture, not a native Renovate build or hosted admission receipt.
+  const lock = Buffer.concat([before[LOCK_PATH]!, Buffer.from("\n")]);
+  const head = replaceClosureEntry(base, leaf(LOCK_PATH, lock));
+  assertRegistrationWorkflowClosure(source, base, head, "reusable");
+  const original = ordinaryFixture(
+    LOCK_PATH,
+    lock,
+    false,
+    "c4d1e9ebd998cfebf8a783828d392ddd84e1ef1f",
+  );
+  const evidence = {
+    ...original.evidence,
+    baseTree: treeData(base),
+    headTree: treeData(head),
+    baseInputs: inputData(base),
+    headInputs: inputData(head),
+    renovateData: {
+      base: registrationDependencyImages(before),
+      head: registrationDependencyImages({ ...before, [LOCK_PATH]: lock }),
+    },
+  };
+  const snapshot = structuredClone(evidence);
+  assert.equal(
+    await checkOrdinarySource(evidence, original.baseManifest, original.baseLock, "e".repeat(40)),
+    "renovate-dependencies",
+  );
+  assert.deepEqual(evidence, snapshot);
 });
