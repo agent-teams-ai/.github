@@ -1,20 +1,43 @@
 {
   "$schema": "./organization-repository-inventory.schema.json",
   "schema_version": 2,
-  "snapshot_revision": "2026-09-16.1",
-  "observed_at": "2026-09-16",
+  "snapshot_revision": "2026-12-12.1",
+  "observed_at": "2026-12-12",
   "continuous_audit": false,
   "organization": "agent-teams-ai",
   "verification": "human_reviewed_dated_api_snapshot",
   "endpoint": "https://api.github.com/orgs/agent-teams-ai/repos?type=all&per_page=100",
-  "fork_evidence_endpoints": [],
+  "fork_evidence_endpoints": [
+    "https://api.github.com/repos/agent-teams-ai/flexprice-compat",
+    "https://api.github.com/repos/agent-teams-ai/sub2api"
+  ],
   "checksum_algorithm": "sha256-internal-consistency(sorted(repository + NUL + id + NUL + created_at + NUL + archived + NUL + visibility + NUL + default_branch + NUL + is_fork + NUL + json(fork_parent) + LF))",
-  "checksum_sha256": "35e368b919f4afddf17173a1f88d9c24f00f6286d08df24eecab5d4cb9a93a80",
+  "checksum_sha256": "4fd39fdc8845d768160d19a4907d320aa9f55a833fe3f206d8fd5d687079684c",
   "repositories": [
     {
       "repository": "agent-teams-ai/.github",
       "id": 1316243981,
       "created_at": "2026-07-29T14:44:56Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/account-gateway",
+      "id": 1402347800,
+      "created_at": "2026-10-02T20:55:54Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/agent-architecture-standard",
+      "id": 1347745359,
+      "created_at": "2026-08-26T19:58:03Z",
       "archived": false,
       "visibility": "public",
       "default_branch": "main",
@@ -32,19 +55,19 @@
       "fork_parent": null
     },
     {
-      "repository": "agent-teams-ai/agent-architecture-standard",
-      "id": 1347745359,
-      "created_at": "2026-08-26T19:58:03Z",
+      "repository": "agent-teams-ai/agent-teams-frontend",
+      "id": 1481021666,
+      "created_at": "2026-12-02T16:47:45Z",
       "archived": false,
-      "visibility": "private",
+      "visibility": "public",
       "default_branch": "main",
       "is_fork": false,
       "fork_parent": null
     },
     {
-      "repository": "agent-teams-ai/agent-teams-token",
-      "id": 1348461381,
-      "created_at": "2026-08-27T12:25:49Z",
+      "repository": "agent-teams-ai/agent-teams-management",
+      "id": 1480871207,
+      "created_at": "2026-12-02T14:46:54Z",
       "archived": false,
       "visibility": "public",
       "default_branch": "main",
@@ -66,15 +89,35 @@
       "id": 1319378484,
       "created_at": "2026-08-01T14:54:37Z",
       "archived": false,
-      "visibility": "private",
+      "visibility": "public",
       "default_branch": "main",
       "is_fork": false,
       "fork_parent": null
     },
     {
-      "repository": "agent-teams-ai/docs-protocol-canary-20260817",
-      "id": 1336577313,
-      "created_at": "2026-08-17T02:35:33Z",
+      "repository": "agent-teams-ai/agent-teams-token",
+      "id": 1348461381,
+      "created_at": "2026-08-27T12:25:49Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/application-primitives",
+      "id": 1474898769,
+      "created_at": "2026-11-27T20:54:56Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/custody-keeper",
+      "id": 1477001557,
+      "created_at": "2026-11-29T19:48:50Z",
       "archived": false,
       "visibility": "public",
       "default_branch": "main",
@@ -92,6 +135,16 @@
       "fork_parent": null
     },
     {
+      "repository": "agent-teams-ai/engineering-research",
+      "id": 1444943271,
+      "created_at": "2026-11-03T23:29:20Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
       "repository": "agent-teams-ai/extension-foundation",
       "id": 1333298097,
       "created_at": "2026-08-13T16:04:33Z",
@@ -100,6 +153,16 @@
       "default_branch": "main",
       "is_fork": false,
       "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/flexprice-compat",
+      "id": 1484873955,
+      "created_at": "2026-12-05T16:24:07Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": true,
+      "fork_parent": "flexprice/flexprice"
     },
     {
       "repository": "agent-teams-ai/get-modular",
@@ -112,9 +175,119 @@
       "fork_parent": null
     },
     {
-      "repository": "agent-teams-ai/uap-external-submission-fixture",
-      "id": 1341702691,
-      "created_at": "2026-08-21T10:51:04Z",
+      "repository": "agent-teams-ai/identity",
+      "id": 1472455039,
+      "created_at": "2026-11-25T23:40:52Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/live-module-updates",
+      "id": 1469193941,
+      "created_at": "2026-11-23T19:07:18Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/node-or-bun",
+      "id": 1418899049,
+      "created_at": "2026-10-14T12:45:58Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/old-provider-implementations",
+      "id": 1431959988,
+      "created_at": "2026-10-24T08:08:26Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "bootstrap",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/open-code-review",
+      "id": 1459271415,
+      "created_at": "2026-11-15T21:46:01Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/payments-sdk",
+      "id": 1426051653,
+      "created_at": "2026-10-19T19:00:14Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/sub2api",
+      "id": 1402588123,
+      "created_at": "2026-10-03T03:04:16Z",
+      "archived": true,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": true,
+      "fork_parent": "Wei-Shaw/sub2api"
+    },
+    {
+      "repository": "agent-teams-ai/sub2api-standalone",
+      "id": 1466016336,
+      "created_at": "2026-11-20T23:56:53Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/sync-foundation",
+      "id": 1474906682,
+      "created_at": "2026-11-27T21:05:53Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/task-verification",
+      "id": 1456685452,
+      "created_at": "2026-11-13T14:16:28Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/typescript-foundation-template",
+      "id": 1493257728,
+      "created_at": "2026-12-11T22:36:30Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/ui-foundation",
+      "id": 1481022213,
+      "created_at": "2026-12-02T16:48:14Z",
       "archived": false,
       "visibility": "public",
       "default_branch": "main",

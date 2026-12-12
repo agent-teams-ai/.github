@@ -1,0 +1,444 @@
+{
+  "kind": "pending_registration_handoff_proposal",
+  "status": "draft_blocked_not_authority_or_qualified_census",
+  "prepared_at": "2026-12-12T20:32:12Z",
+  "central_base": "5c885d4d4c17a6d2155844a5cbdf22a75fa7a2a3",
+  "base_data_blobs": {
+    "governance/organization-repository-inventory.json": "5e7eba0371cae96742956324114f7af8bc190b9b",
+    "governance/docs-protocol-policy-v2.json": "37e6460810089293214a24f60be8a05324955638",
+    "governance/repository-registration-supplements.json": "fc7d1bea41c07db0acddb80554c7c769479b9010"
+  },
+  "source_installation": {
+    "pull_number": 605,
+    "commit": "5c885d4d4c17a6d2155844a5cbdf22a75fa7a2a3",
+    "repository": "agent-teams-ai/.github"
+  },
+  "proposal_only": true,
+  "missing_producer_proof": true,
+  "fresh_complete_census_receipt": null,
+  "native_admission_or_qualification_receipt": null,
+  "inventory_schema_label_scope": "The required human_reviewed_dated_api_snapshot literal belongs to proposed native-shaped data. No completeness, current-inventory comparison, adoption or successful handoff is claimed for this Draft.",
+  "inventory_reconstruction": {
+    "candidate_rows": 28,
+    "complete_dated_audit_rows_retained": 25,
+    "separate_individual_api_rows": 3,
+    "observation_kind": "review-only reconstruction, not a complete native census",
+    "audit": {
+      "url": "https://github.com/agent-teams-ai/.github/actions/runs/48812171920/attempts/4",
+      "job_id": 150632323507,
+      "source_revision": "196356a0f1f1d7fddcede5afcbb9d6fa4ee2c7c8",
+      "conclusion": "failure",
+      "reported_repository_count": 28,
+      "retained_json_complete": false,
+      "artifacts": [],
+      "mode": "audit",
+      "registration_revision": "2026-12-11.1",
+      "drift_status": "drift_detected",
+      "bootstrap_status": "incomplete"
+    },
+    "individual_metadata": [
+      {
+        "id": 1481022213,
+        "name": "ui-foundation",
+        "full_name": "agent-teams-ai/ui-foundation",
+        "created_at": "2026-12-02T16:48:14Z",
+        "archived": false,
+        "fork": false,
+        "owner": "agent-teams-ai",
+        "visibility": "public",
+        "default_branch": "main",
+        "fork_parent": null
+      },
+      {
+        "id": 1484873955,
+        "name": "flexprice-compat",
+        "full_name": "agent-teams-ai/flexprice-compat",
+        "created_at": "2026-12-05T16:24:07Z",
+        "archived": false,
+        "fork": true,
+        "owner": "agent-teams-ai",
+        "visibility": "public",
+        "default_branch": "main",
+        "fork_parent": "flexprice/flexprice"
+      },
+      {
+        "id": 1493257728,
+        "name": "typescript-foundation-template",
+        "full_name": "agent-teams-ai/typescript-foundation-template",
+        "created_at": "2026-12-11T22:36:30Z",
+        "archived": false,
+        "fork": false,
+        "owner": "agent-teams-ai",
+        "visibility": "public",
+        "default_branch": "main",
+        "fork_parent": null
+      }
+    ],
+    "checksum_scope": "Internal consistency of the proposed rows only; it does not establish observation completeness."
+  },
+  "native_producer": {
+    "workflow": ".github/workflows/docs-admission-evidence.yml",
+    "workflow_blob": "73b3dfbc08e7c24187eadad7d2cf795444ff9929",
+    "job": "trusted-admission-evidence",
+    "event": "pull_request_target",
+    "mode": "registration-handoff",
+    "command": "node scripts/observe-org-repository-inventory.mjs",
+    "required_secret_name": "ORG_INVENTORY_READ_TOKEN",
+    "expected_registration_revision": "2026-12-12.1",
+    "execution_status": "not_run_for_this_proposal",
+    "output_handling": "The installed workflow privately consumes and deletes the actual output. Neither this evidence file nor the reconstructed inventory substitutes for it."
+  },
+  "unresolved_lifecycle": {
+    "repository": "agent-teams-ai/uap-external-submission-fixture",
+    "repository_id": 1341702691,
+    "provider_deletion_record": null,
+    "owner_request_status": "pending",
+    "proposed_lifecycle": "active",
+    "observation_limit": "The dated audit did not contain this ID. Absence or HTTP 404 does not prove deletion or distinguish transfer."
+  },
+  "anticipated_native_refusal": {
+    "basis": "Static inspection only; not an executed check result.",
+    "active_inventory_count": 27,
+    "active_docs_count": 28,
+    "message": "Documentation protocol repository set must exactly match the active organization inventory.",
+    "order": "The real native producer runs first. Existing reference validation is then expected to refuse the unresolved active fixture before fresh-census comparison and Docs admission."
+  },
+  "moved_pending_rows": [
+    {
+      "repository": "agent-teams-ai/payments-sdk",
+      "repository_id": 1426051653,
+      "classification_preserved_exactly": true,
+      "historical_observed_revision": "133c10cb97df733d0c85eb039fa2145ee9bfb909"
+    },
+    {
+      "repository": "agent-teams-ai/custody-keeper",
+      "repository_id": 1477001557,
+      "classification_preserved_exactly": true,
+      "historical_observed_revision": "8d8a36a672eedbd7362ac2d1ba18c09fdb24f963"
+    },
+    {
+      "repository": "agent-teams-ai/live-module-updates",
+      "repository_id": 1469193941,
+      "classification_preserved_exactly": true,
+      "historical_observed_revision": "b9d337290240904c2933a914ead0a0e63437ed9a"
+    },
+    {
+      "repository": "agent-teams-ai/typescript-foundation-template",
+      "repository_id": 1493257728,
+      "classification_preserved_exactly": true,
+      "historical_observed_revision": "d6c85a8e7e5ecad194a9774e3fb1ab2bea0ac3e6"
+    }
+  ],
+  "new_pending_classifications": [
+    {
+      "repository": "agent-teams-ai/account-gateway",
+      "repository_id": 1402347800,
+      "observed_revision": "9e69cc135106f272b1b78be5ba430d28ad07d920",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "individual branch+immutable README API read",
+      "observed_on": "2026-12-12",
+      "readme_blob": "c3e0ea2e520952b4760c30aaa9feccb6b9bce3c3",
+      "audit_status": null,
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "c3e0ea2e520952b4760c30aaa9feccb6b9bce3c3",
+        "bytes": 1548,
+        "sha256": "97e717c70c3041f4b798f7b3fed1b31a0ff4d27db348d3fdba3b5b358812429d",
+        "immutable_url": "https://github.com/agent-teams-ai/account-gateway/blob/9e69cc135106f272b1b78be5ba430d28ad07d920/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/agent-teams-frontend",
+      "repository_id": 1481021666,
+      "observed_revision": "f23dab7b0a7c08d19ba19afb3fe67c885c522e80",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "0377d0bf4d2e3a1738f4350d07493f2246227dbe",
+      "audit_status": "incomplete",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "0377d0bf4d2e3a1738f4350d07493f2246227dbe",
+        "bytes": 2980,
+        "sha256": "9a409acebb9db535ad4190e68ea3fbdf12e86ebc292fe689c42ae0a6fac8b248",
+        "immutable_url": "https://github.com/agent-teams-ai/agent-teams-frontend/blob/f23dab7b0a7c08d19ba19afb3fe67c885c522e80/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/agent-teams-management",
+      "repository_id": 1480871207,
+      "observed_revision": "7781a3f75d1443be6612153c1204c529a7af6c41",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "3c557cb6eec14215a2b8b8dea52e3b74b119b8df",
+      "audit_status": "incomplete",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "3c557cb6eec14215a2b8b8dea52e3b74b119b8df",
+        "bytes": 4415,
+        "sha256": "eda4722f4280f9bdf070267ff0c3ba3963907e76dcef401fb8822ae2f1136326",
+        "immutable_url": "https://github.com/agent-teams-ai/agent-teams-management/blob/7781a3f75d1443be6612153c1204c529a7af6c41/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/application-primitives",
+      "repository_id": 1474898769,
+      "observed_revision": "e57f975c4666ef2cfad6de2b2b91b336f255e6c5",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "5eb8f1eafcd8109f3b721300a58a87948e528de4",
+      "audit_status": "configured_not_qualified",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "5eb8f1eafcd8109f3b721300a58a87948e528de4",
+        "bytes": 1404,
+        "sha256": "294df7adbe9d46ba1847bd42de8c5ae11b9b070d5e9cebb07497aa8c533a4bc6",
+        "immutable_url": "https://github.com/agent-teams-ai/application-primitives/blob/e57f975c4666ef2cfad6de2b2b91b336f255e6c5/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/engineering-research",
+      "repository_id": 1444943271,
+      "observed_revision": "7817b6bb1383bf7b6ae0809d13a2777ef069b0b7",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "38eb5d36064c43548705291574d488739f1ef879",
+      "audit_status": "incomplete",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "38eb5d36064c43548705291574d488739f1ef879",
+        "bytes": 6278,
+        "sha256": "8a9f32c4225e115d449a1af1f9f68c4e54e43930a3b04bbf68c79a2e0b23cf9e",
+        "immutable_url": "https://github.com/agent-teams-ai/engineering-research/blob/7817b6bb1383bf7b6ae0809d13a2777ef069b0b7/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/flexprice-compat",
+      "repository_id": 1484873955,
+      "observed_revision": "01f6124a24987c08b0fbff154a07a229f6258be4",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "individual branch+immutable README API read",
+      "observed_on": "2026-12-12",
+      "readme_blob": "a18ef909a90385940fdd4f113241fb45a5c23fef",
+      "audit_status": null,
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "a18ef909a90385940fdd4f113241fb45a5c23fef",
+        "bytes": 14940,
+        "sha256": "83720dfabeca3d893818555987a3618833b5ef0aacb22be8d299a3e71455976c",
+        "immutable_url": "https://github.com/agent-teams-ai/flexprice-compat/blob/01f6124a24987c08b0fbff154a07a229f6258be4/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/identity",
+      "repository_id": 1472455039,
+      "observed_revision": "e135410a1e5e7c11d602a289b59abb7abeedba5e",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "724e6f63de83f4c9f7a4fbaceb47490793fe4379",
+      "audit_status": "configured_not_qualified",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "724e6f63de83f4c9f7a4fbaceb47490793fe4379",
+        "bytes": 3997,
+        "sha256": "62ea4500d685b14fb55763c53064a575bac9c82e84939f2805763db8e8990759",
+        "immutable_url": "https://github.com/agent-teams-ai/identity/blob/e135410a1e5e7c11d602a289b59abb7abeedba5e/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/node-or-bun",
+      "repository_id": 1418899049,
+      "observed_revision": "c259fa15617cc2fc3bbb2aa9ae4fad0eea30b759",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "individual branch+immutable README API read",
+      "observed_on": "2026-12-12",
+      "readme_blob": "693ccd8007b45914badd2d9679c3329bb2739598",
+      "audit_status": null,
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "693ccd8007b45914badd2d9679c3329bb2739598",
+        "bytes": 7192,
+        "sha256": "dc2eb9b978c1ea2ad43a8c2ea09d0a06381175431158a68fc3f8cde3841c2b4a",
+        "immutable_url": "https://github.com/agent-teams-ai/node-or-bun/blob/c259fa15617cc2fc3bbb2aa9ae4fad0eea30b759/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/old-provider-implementations",
+      "repository_id": 1431959988,
+      "observed_revision": "91527c14a215184e2512f57ec371fb3eed0847de",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "54898364fd60b4ef3e138e858961c2762da4c3d6",
+      "audit_status": "unsupported_stack_pending",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "54898364fd60b4ef3e138e858961c2762da4c3d6",
+        "bytes": 1853,
+        "sha256": "7f45f22f6811aacbc7de75d3bd85f766a7d2fd7a001bb810aa1606a416ab9c71",
+        "immutable_url": "https://github.com/agent-teams-ai/old-provider-implementations/blob/91527c14a215184e2512f57ec371fb3eed0847de/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/open-code-review",
+      "repository_id": 1459271415,
+      "observed_revision": "c78d898bbf2f3e6cda340189d9f7724f7035cfc4",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "27119e740d6978164548f7953911fa32655e18df",
+      "audit_status": "unsupported_stack_pending",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "27119e740d6978164548f7953911fa32655e18df",
+        "bytes": 17006,
+        "sha256": "29262ef2d034cbe1149d3ed20f31c0ec6043399bfe07e9593051c0297910b739",
+        "immutable_url": "https://github.com/agent-teams-ai/open-code-review/blob/c78d898bbf2f3e6cda340189d9f7724f7035cfc4/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/sub2api",
+      "repository_id": 1402588123,
+      "observed_revision": "7dac8621110c6d5c00266a47a6a396a68437a50b",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "individual branch+immutable README API read",
+      "observed_on": "2026-12-12",
+      "readme_blob": "d36a2772b789e04af84545ba3c5ae31008008c5d",
+      "audit_status": null,
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "d36a2772b789e04af84545ba3c5ae31008008c5d",
+        "bytes": 56641,
+        "sha256": "4b54cb778b116a07d32744186e7c97a3d4876af8671416843920b6898ecc5100",
+        "immutable_url": "https://github.com/agent-teams-ai/sub2api/blob/7dac8621110c6d5c00266a47a6a396a68437a50b/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/sub2api-standalone",
+      "repository_id": 1466016336,
+      "observed_revision": "7a5bcf32d2f6e8a535ecb82fd4df70bb7a7aeb91",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "71ece36d1a4ea6ea39d939e99a9ee3f69f012b78",
+      "audit_status": "unsupported_stack_pending",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "71ece36d1a4ea6ea39d939e99a9ee3f69f012b78",
+        "bytes": 57829,
+        "sha256": "2df6aa17518076cbecd4b8e81d91b03b31f5570200ce51f876d23ae3b39e9283",
+        "immutable_url": "https://github.com/agent-teams-ai/sub2api-standalone/blob/7a5bcf32d2f6e8a535ecb82fd4df70bb7a7aeb91/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/sync-foundation",
+      "repository_id": 1474906682,
+      "observed_revision": "bcf920df7e3f248789f267f1bc631800f28215b5",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "833bea5cd5291415cb8a109a51abc5d0088689b3",
+      "audit_status": "configured_not_qualified",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "833bea5cd5291415cb8a109a51abc5d0088689b3",
+        "bytes": 5169,
+        "sha256": "09a827325dc890e0361c3a7d02be419f9647c31eec478e373f9fd148f0b71811",
+        "immutable_url": "https://github.com/agent-teams-ai/sync-foundation/blob/bcf920df7e3f248789f267f1bc631800f28215b5/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/task-verification",
+      "repository_id": 1456685452,
+      "observed_revision": "f6fed714a1105afe9dc967494740cfc74904f1c9",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "192a73df38ef7942f606c2c7fe82ee91b84c92fe",
+      "audit_status": "unsupported_stack_pending",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "192a73df38ef7942f606c2c7fe82ee91b84c92fe",
+        "bytes": 3703,
+        "sha256": "969ba5a93bf694195e7eed9e4cb44acd9e65c7d06355b31581fc27de7e96c3b6",
+        "immutable_url": "https://github.com/agent-teams-ai/task-verification/blob/f6fed714a1105afe9dc967494740cfc74904f1c9/README.md"
+      }
+    },
+    {
+      "repository": "agent-teams-ai/ui-foundation",
+      "repository_id": 1481022213,
+      "observed_revision": "b33fc9ce6f3fb1b6702119235e8dbd22a300683f",
+      "evidence_paths": [
+        "README.md"
+      ],
+      "source": "dated native audit bootstrap source observation",
+      "observed_on": "2026-12-12",
+      "readme_blob": "da5bd0082ad5615262dfb781ed9abad1ac2836cc",
+      "audit_status": "incomplete",
+      "immutable_readme_observation": {
+        "observed_at": "2026-12-12T20:32:12Z",
+        "path": "README.md",
+        "git_blob": "da5bd0082ad5615262dfb781ed9abad1ac2836cc",
+        "bytes": 2965,
+        "sha256": "d40c00e71c33bf69b821405921797ea84b0f7a5c7e028f2a6dd119987744272c",
+        "immutable_url": "https://github.com/agent-teams-ai/ui-foundation/blob/b33fc9ce6f3fb1b6702119235e8dbd22a300683f/README.md"
+      }
+    }
+  ],
+  "new_pending_only": true,
+  "positive_status_claims": [],
+  "template_candidate_scope": {
+    "historical_pending_classification_preserved": true,
+    "historical_observed_revision": "d6c85a8e7e5ecad194a9774e3fb1ab2bea0ac3e6",
+    "separate_observed_candidate": "d3c7bb8b41db89b43b25860c6aeafb9a2e1b6312",
+    "candidate_ci_run": 49020498181,
+    "candidate_ci_is_not_default_branch_docs_admission": true
+  },
+  "merge_readiness": "blocked: real provider lifecycle evidence, correctly dated native comparison, original Docs admission checks and independent owner review remain required"
+}

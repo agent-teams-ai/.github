@@ -3,25 +3,15 @@
   "schema_version": 1,
   "registration_revision": "2026-12-12.1",
   "observation_scope": "individual_repository_metadata_not_complete_inventory",
-  "complete_inventory_snapshot_revision": "2026-09-16.1",
+  "complete_inventory_snapshot_revision": "2026-12-12.1",
   "historical_executable_ledger_revision": "2026-08-17.1",
-  "docs_policy_snapshot_revision": "2026-09-16.1",
-  "repositories": [
+  "docs_policy_snapshot_revision": "2026-12-12.1",
+  "repositories": [],
+  "retained_requirements": [
     {
-      "inventory": {
-        "repository": "agent-teams-ai/payments-sdk",
-        "id": 1426051653,
-        "created_at": "2026-10-19T19:00:14Z",
-        "archived": false,
-        "visibility": "public",
-        "default_branch": "main",
-        "is_fork": false,
-        "fork_parent": null
-      },
+      "repository": "agent-teams-ai/payments-sdk",
+      "repository_id": 1426051653,
       "owner_reference": "https://github.com/777genius",
-      "observed_at": "2026-10-23T00:08:57Z",
-      "metadata_endpoint": "https://api.github.com/repos/agent-teams-ai/payments-sdk",
-      "default_branch_revision": "dcfadb0c199e69654b0aa25280f1b2a828b6d04f",
       "source_change": {
         "repository": "agent-teams-ai/payments-sdk",
         "pull_request_number": 10,
@@ -55,63 +45,6 @@
           }
         ]
       },
-      "executable_specification": {
-        "applicability": "applicable",
-        "specification_maturity": "not_assessed",
-        "implementation_qualification": "not_qualified",
-        "deployment_qualification": "not_qualified",
-        "accepted_revision": null,
-        "accepted_evidence": [],
-        "declared_full_gate_command": "pnpm check",
-        "remote_required_checks": "not_observed",
-        "statement": "The full SDK reconstruction and fresh exact-source gates are in progress. This registers ownership and applicability only. No old or partial local run is accepted as current implementation/deployment qualification, and no remote required-check enforcement is asserted."
-      },
-      "docs_protocol": {
-        "repository": "agent-teams-ai/payments-sdk",
-        "repository_id": 1426051653,
-        "source_provenance": {
-          "kind": "original",
-          "parent_repository": null
-        },
-        "governance_ownership": "organization_owned",
-        "repository_lifecycle": "active",
-        "docs_role": "pending_classification",
-        "protocol_required": false,
-        "admission_status": "pending_classification",
-        "exact_package_version": null,
-        "exact_foundation_version": null,
-        "cohort_binding_status": "not_applicable",
-        "desired_cohort_id": null,
-        "observed_cohort_id": null,
-        "observed_cohort_record_digest": null,
-        "observed_cohort_event_digest": null,
-        "profile_path": null,
-        "caller_workflow_path": null,
-        "reusable_workflow_revision": null,
-        "qualification_evidence_path": null,
-        "fixed_gate_command": null,
-        "required_check_context": null,
-        "observed_default_branch_evidence": null,
-        "qualification": {
-          "status": "not_applicable",
-          "observed_revision": null,
-          "evidence_paths": []
-        },
-        "classification_evidence": {
-          "decision": "pending_onboarding",
-          "observed_revision": "133c10cb97df733d0c85eb039fa2145ee9bfb909",
-          "evidence_paths": [
-            "README.md",
-            "package.json",
-            "architecture/feature-module-standard.json",
-            "docs/feature-module-adoption.md"
-          ],
-          "rationale": "Owner 777genius has requested full FMS adoption and registration for this owned SDK. The observed draft source has no admitted managed Docs Protocol profile, Cohort binding or semantic gate. Docs applicability and managed admission remain pending explicit onboarding; SDK status is not an exemption and FMS adoption does not imply Docs qualification.",
-          "v2_qualification_coordinates": null
-        },
-        "exemption": null,
-        "required_check_exception_id": null
-      },
       "feature_module_standard": {
         "requirement": "full_adoption_all_production_modules",
         "standard_version": "v1.1",
@@ -120,31 +53,12 @@
         "qualification_status": "pending",
         "qualified_revision": null,
         "qualified_evidence_paths": []
-      },
-      "remaining_proof": [
-        "Final reviewed immutable Payments source revision and exact artifact blob coordinates.",
-        "Complete native check and positive/negative full-FMS, source-coverage and suppression gates on that same revision.",
-        "Fresh packed NodeNext/Bundler, real PostgreSQL, provider and queue qualification evidence attributable to the final revision.",
-        "Observed hosted checks and independently observed required-check enforcement; configuration does not establish either.",
-        "Explicit Docs applicability decision; if adopted, a qualified exact Cohort, managed profile/integration/qualification contract, inputless caller, semantic gate and actual hosted admission proof.",
-        "A future complete organization census before replacing the dated complete snapshot or reconciling a later historical ledger snapshot."
-      ]
+      }
     },
     {
-      "inventory": {
-        "repository": "agent-teams-ai/custody-keeper",
-        "id": 1477001557,
-        "created_at": "2026-11-29T19:48:50Z",
-        "archived": false,
-        "visibility": "public",
-        "default_branch": "main",
-        "is_fork": false,
-        "fork_parent": null
-      },
+      "repository": "agent-teams-ai/custody-keeper",
+      "repository_id": 1477001557,
       "owner_reference": "https://github.com/777genius",
-      "observed_at": "2026-12-10T14:34:12Z",
-      "metadata_endpoint": "https://api.github.com/repos/agent-teams-ai/custody-keeper",
-      "default_branch_revision": "2fedc63a13c89b7d0d6d59c994278fd674e2c401",
       "source_change": {
         "repository": "agent-teams-ai/custody-keeper",
         "pull_request_number": 1,
@@ -182,64 +96,6 @@
           }
         ]
       },
-      "executable_specification": {
-        "applicability": "applicable",
-        "specification_maturity": "not_assessed",
-        "implementation_qualification": "not_qualified",
-        "deployment_qualification": "not_qualified",
-        "accepted_revision": null,
-        "accepted_evidence": [],
-        "declared_full_gate_command": "pnpm check",
-        "remote_required_checks": "not_observed",
-        "statement": "This registers the actual mixed Rust/TypeScript custody owner's reviewed Draft bootstrap source and applicability only. The complete local route stopped at the missing Rust toolchain, and the published Foundation resolver reports two local-archive declaration refusals. Earlier native and Runtime TEST evidence belongs to its own source tuple; it does not qualify this changed SDK, repository bootstrap, deployment or remote required-check enforcement."
-      },
-      "docs_protocol": {
-        "repository": "agent-teams-ai/custody-keeper",
-        "repository_id": 1477001557,
-        "source_provenance": {
-          "kind": "original",
-          "parent_repository": null
-        },
-        "governance_ownership": "organization_owned",
-        "repository_lifecycle": "active",
-        "docs_role": "pending_classification",
-        "protocol_required": false,
-        "admission_status": "pending_classification",
-        "exact_package_version": null,
-        "exact_foundation_version": null,
-        "cohort_binding_status": "not_applicable",
-        "desired_cohort_id": null,
-        "observed_cohort_id": null,
-        "observed_cohort_record_digest": null,
-        "observed_cohort_event_digest": null,
-        "profile_path": null,
-        "caller_workflow_path": null,
-        "reusable_workflow_revision": null,
-        "qualification_evidence_path": null,
-        "fixed_gate_command": null,
-        "required_check_context": null,
-        "observed_default_branch_evidence": null,
-        "qualification": {
-          "status": "not_applicable",
-          "observed_revision": null,
-          "evidence_paths": []
-        },
-        "classification_evidence": {
-          "decision": "pending_onboarding",
-          "observed_revision": "8d8a36a672eedbd7362ac2d1ba18c09fdb24f963",
-          "evidence_paths": [
-            "README.md",
-            "package.json",
-            "architecture/feature-module-profile.json",
-            "docs/decisions/0001-mixed-stack-bootstrap.md",
-            "docs/architecture/mixed-stack-source-ownership.md"
-          ],
-          "rationale": "The owner has requested Keeper's complete mixed-stack bootstrap and ordinary registration. The observed Draft declares real root Foundation/FMS quality and native gates, but no admitted managed Docs Protocol profile, Cohort binding or semantic gate. Docs applicability and managed admission remain pending their explicit owner route; native/SDK qualification and FMS configuration grant no Docs exemption or admission.",
-          "v2_qualification_coordinates": null
-        },
-        "exemption": null,
-        "required_check_exception_id": null
-      },
       "feature_module_standard": {
         "requirement": "full_adoption_all_production_modules",
         "standard_version": "v1.1",
@@ -248,31 +104,12 @@
         "qualification_status": "pending",
         "qualified_revision": null,
         "qualified_evidence_paths": []
-      },
-      "remaining_proof": [
-        "Final reviewed immutable Keeper source and its actual artifact/configuration coordinates after the Foundation archive-declaration and Runtime TEST input successors.",
-        "Complete same-source native, source-facts, full FMS, source-coverage, suppression, strict compiler and original-client qualification; preserve all 33 historical oracle entries and original failed attempts.",
-        "Original creation export, fresh-worker relocation and all three real PostgreSQL/native fault cases bound to the new SDK archive and exact Runtime source, followed by resulting-main qualification.",
-        "Observed hosted checks and independently observed required-check enforcement; caller installation and configured_not_qualified do not establish either.",
-        "Explicit Docs applicability decision; if adopted, an eligible qualified exact Cohort and the existing managed profile, semantic gate and actual hosted admission proof.",
-        "A future complete organization census before replacing the dated complete snapshot or reconciling a later historical ledger snapshot. Production native admission, capacity, H1/H2 and product receiver work remain separate owner scopes."
-      ]
+      }
     },
     {
-      "inventory": {
-        "repository": "agent-teams-ai/live-module-updates",
-        "id": 1469193941,
-        "created_at": "2026-11-23T19:07:18Z",
-        "archived": false,
-        "visibility": "public",
-        "default_branch": "main",
-        "is_fork": false,
-        "fork_parent": null
-      },
+      "repository": "agent-teams-ai/live-module-updates",
+      "repository_id": 1469193941,
       "owner_reference": "https://github.com/777genius",
-      "observed_at": "2026-12-11T14:34:11Z",
-      "metadata_endpoint": "https://api.github.com/repos/agent-teams-ai/live-module-updates",
-      "default_branch_revision": "e525b13352b2f17c3e04750797ec4fe899eacd5b",
       "source_change": {
         "repository": "agent-teams-ai/live-module-updates",
         "pull_request_number": 60,
@@ -346,68 +183,6 @@
           }
         ]
       },
-      "executable_specification": {
-        "applicability": "applicable",
-        "specification_maturity": "not_assessed",
-        "implementation_qualification": "not_qualified",
-        "deployment_qualification": "not_qualified",
-        "accepted_revision": null,
-        "accepted_evidence": [],
-        "declared_full_gate_command": "pnpm check",
-        "remote_required_checks": "not_observed",
-        "statement": "This registers the substantive standalone portable update library whose root npm package remains private. The observed Draft retains its adopted production source and source-specific native evidence, corrects the current LMU delivery scope and adds local portable Docs checks to the real native route. Prior private archive and fixture results retain their original source coordinates; this pending registration grants no implementation, deployment, public release or remote required-check qualification."
-      },
-      "docs_protocol": {
-        "repository": "agent-teams-ai/live-module-updates",
-        "repository_id": 1469193941,
-        "source_provenance": {
-          "kind": "original",
-          "parent_repository": null
-        },
-        "governance_ownership": "organization_owned",
-        "repository_lifecycle": "active",
-        "docs_role": "pending_classification",
-        "protocol_required": false,
-        "admission_status": "pending_classification",
-        "exact_package_version": null,
-        "exact_foundation_version": null,
-        "cohort_binding_status": "not_applicable",
-        "desired_cohort_id": null,
-        "observed_cohort_id": null,
-        "observed_cohort_record_digest": null,
-        "observed_cohort_event_digest": null,
-        "profile_path": null,
-        "caller_workflow_path": null,
-        "reusable_workflow_revision": null,
-        "qualification_evidence_path": null,
-        "fixed_gate_command": null,
-        "required_check_context": null,
-        "observed_default_branch_evidence": null,
-        "qualification": {
-          "status": "not_applicable",
-          "observed_revision": null,
-          "evidence_paths": []
-        },
-        "classification_evidence": {
-          "decision": "pending_onboarding",
-          "observed_revision": "b9d337290240904c2933a914ead0a0e63437ed9a",
-          "evidence_paths": [
-            "README.md",
-            "BOOTSTRAP.md",
-            "package.json",
-            "pnpm-lock.yaml",
-            "architecture/feature-module-profile.json",
-            "docs/decisions/0002-production-source-adoption.md",
-            "docs.config.yaml",
-            ".docs-protocol/document-authoring.yaml",
-            ".docs-protocol/metadata.yaml"
-          ],
-          "rationale": "The owner has requested completion of the standalone LMU library and ordinary portable Docs onboarding. This active organization-owned library has substantive source and explicit full FMS adoption. The observed Draft configures an exact portable Docs development dependency, a strict repository-owned profile and maintained-document catalog, and real native semantic checks. The current central ordinary caller requires historical admitted consumer metadata, while this supported individual registration is pending-only; local/native Docs adoption grants no exemption, managed Cohort history, central hosted admission or required-check enforcement.",
-          "v2_qualification_coordinates": null
-        },
-        "exemption": null,
-        "required_check_exception_id": null
-      },
       "feature_module_standard": {
         "requirement": "full_adoption_all_production_modules",
         "standard_version": "v1.1",
@@ -416,30 +191,12 @@
         "qualification_status": "pending",
         "qualified_revision": null,
         "qualified_evidence_paths": []
-      },
-      "remaining_proof": [
-        "Final reviewed immutable LMU source and exact configuration/artifact coordinates after the ordinary portable Docs change, with actual resulting-main evidence; retain earlier private archives and receipts unchanged.",
-        "Complete same-source native Node 24 and selected Node 26 checks, full FMS, source coverage, suppression and strict compiler gates, and the applicable packed-library and independent Host qualification.",
-        "Complete same-source portable Docs catalog and positive/negative semantic checks with actual hosted native execution. Central ordinary admission requires a separately reviewed supported new-consumer registration contract and its genuine hosted receipt; no managed Cohort is implied.",
-        "Actual hosted identity and repository-admission checks plus independently observed required-check enforcement. The configuration inspector remains configured_not_qualified; successful CI is not enforcement proof.",
-        "A future complete authenticated organization census before replacing the dated historical snapshot or handing this identity into its owning ledgers. Public npm publication and product adoption retain their separate owner decisions."
-      ]
+      }
     },
     {
-      "inventory": {
-        "repository": "agent-teams-ai/typescript-foundation-template",
-        "id": 1493257728,
-        "created_at": "2026-12-11T22:36:30Z",
-        "archived": false,
-        "visibility": "public",
-        "default_branch": "main",
-        "is_fork": false,
-        "fork_parent": null
-      },
+      "repository": "agent-teams-ai/typescript-foundation-template",
+      "repository_id": 1493257728,
       "owner_reference": "https://github.com/777genius",
-      "observed_at": "2026-12-12T05:02:16Z",
-      "metadata_endpoint": "https://api.github.com/repos/agent-teams-ai/typescript-foundation-template",
-      "default_branch_revision": "e1493dd9aa41fd678daf0be7ca15e6a537cc3db5",
       "source_change": {
         "repository": "agent-teams-ai/typescript-foundation-template",
         "pull_request_number": 6,
@@ -529,71 +286,6 @@
           }
         ]
       },
-      "executable_specification": {
-        "applicability": "applicable",
-        "specification_maturity": "not_assessed",
-        "implementation_qualification": "not_qualified",
-        "deployment_qualification": "not_qualified",
-        "accepted_revision": null,
-        "accepted_evidence": [],
-        "declared_full_gate_command": "pnpm check",
-        "remote_required_checks": "not_observed",
-        "statement": "This individually observed public TypeScript template has a headless feature, replaceable storage, optional Get Modular composition and full local FMS adoption. Its actual open Draft PR #6 was observed at 2026-12-12T05:02:16Z and adds digest-bound native portable Docs initialization for renamed copies. Earlier source and hosted results retain their exact revisions; this pending-only registration accepts no implementation, deployment, managed Docs admission or remote enforcement qualification."
-      },
-      "docs_protocol": {
-        "repository": "agent-teams-ai/typescript-foundation-template",
-        "repository_id": 1493257728,
-        "source_provenance": {
-          "kind": "original",
-          "parent_repository": null
-        },
-        "governance_ownership": "organization_owned",
-        "repository_lifecycle": "active",
-        "docs_role": "pending_classification",
-        "protocol_required": false,
-        "admission_status": "pending_classification",
-        "exact_package_version": null,
-        "exact_foundation_version": null,
-        "cohort_binding_status": "not_applicable",
-        "desired_cohort_id": null,
-        "observed_cohort_id": null,
-        "observed_cohort_record_digest": null,
-        "observed_cohort_event_digest": null,
-        "profile_path": null,
-        "caller_workflow_path": null,
-        "reusable_workflow_revision": null,
-        "qualification_evidence_path": null,
-        "fixed_gate_command": null,
-        "required_check_context": null,
-        "observed_default_branch_evidence": null,
-        "qualification": {
-          "status": "not_applicable",
-          "observed_revision": null,
-          "evidence_paths": []
-        },
-        "classification_evidence": {
-          "decision": "pending_onboarding",
-          "observed_revision": "d6c85a8e7e5ecad194a9774e3fb1ab2bea0ac3e6",
-          "evidence_paths": [
-            "AGENTS.md",
-            "README.md",
-            "BOOTSTRAP.md",
-            "IMPLEMENTATION_PLAN.md",
-            "package.json",
-            "pnpm-lock.yaml",
-            "architecture/feature-module-standard.json",
-            "docs/decisions/0001-portable-library-and-optional-composition.md",
-            "docs.config.yaml",
-            ".docs-protocol/document-authoring.yaml",
-            "scripts/renamed-consumer.ts",
-            "tests/qualification/rename-guard.test.ts"
-          ],
-          "rationale": "The owner selected first managed Docs onboarding through the existing generation-3 Cohort and native consumer owners. The observed Draft remains a portable consumer: it preserves the managed-source refusal, creates a copy-owned portable profile through the published Docs SDK and retains historical source evidence. The pending classification shape does not decide Docs inapplicability, select an unqualified Cohort, authorize a hosted managed gate or assert required-check enforcement. Complete census, genuine Cohort lifecycle, native managed Plan/Apply, real managed-source copy proof and observed hosted admission remain separate prerequisites.",
-          "v2_qualification_coordinates": null
-        },
-        "exemption": null,
-        "required_check_exception_id": null
-      },
       "feature_module_standard": {
         "requirement": "full_adoption_all_production_modules",
         "standard_version": "v1.1",
@@ -602,15 +294,7 @@
         "qualification_status": "pending",
         "qualified_revision": null,
         "qualified_evidence_paths": []
-      },
-      "remaining_proof": [
-        "Final reviewed immutable template revision and exact source, FMS, package and Docs artifact coordinates with its complete native Node 24/26 and resulting-main checks; preserve the dated Draft observation and earlier receipts.",
-        "Select a genuinely eligible QUALIFIED generation-3 Cohort for the real published package graph, then produce the template's actual managed input, reviewed Plan, digest-bound Apply and semantic checks through the existing owners.",
-        "Qualify the managed-to-portable copy from that actual native managed source, preserving source authority, journals and receipts; the current rejecting guard and positive portable-copy journey do not satisfy this managed-positive case.",
-        "Observe all four real hosted managed jobs and the exact default-branch docs-protocol / docs-protocol-check result through the existing admission observer before claiming admitted/bound status.",
-        "Complete the existing additive identity/source-check administration and exact provider readback without expanding bypass actors. Successful identity/source jobs and is_template=true do not prove enforcement.",
-        "Obtain a complete authenticated organization census using the dedicated inventory credential before coordinated handoff into the owning inventory/ledger/Docs policy and removal of only this pending row. Preserve frozen stable3 and all unrelated registrations."
-      ]
+      }
     }
   ]
 }
