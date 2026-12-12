@@ -78,3 +78,37 @@ test("reports structural and lifecycle drift as an actionable diff", () => {
     "agent-teams-ai/current",
   ]);
 });
+
+test("a live archived repository requires its exact archived Docs tombstone", () => {
+  const archivedLive = { ...live[0], full_name: "agent-teams-ai/old", id: 3, archived: true };
+  const archivedInventory = {
+    repositories: [
+      ...inventory.repositories,
+      { ...inventory.repositories[0], repository: "agent-teams-ai/old", id: 3, archived: true },
+    ],
+  };
+  const tombstone = {
+    ...policy.repositories[0],
+    repository: "agent-teams-ai/old",
+    repository_id: 3,
+    repository_lifecycle: "archived",
+  };
+  assert.deepEqual(
+    repositoryInventoryDrift([...live, archivedLive], archivedInventory, {
+      repositories: [...policy.repositories, tombstone],
+    }).missingClassification,
+    [],
+  );
+  for (const rows of [
+    [],
+    [{ ...tombstone, repository_lifecycle: "active" }],
+    [{ ...tombstone, repository: "agent-teams-ai/renamed" }],
+  ]) {
+    assert.deepEqual(
+      repositoryInventoryDrift([...live, archivedLive], archivedInventory, {
+        repositories: [...policy.repositories, ...rows],
+      }).missingClassification.map(({ repository }) => repository),
+      ["agent-teams-ai/old"],
+    );
+  }
+});

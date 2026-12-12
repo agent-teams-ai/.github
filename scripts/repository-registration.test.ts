@@ -497,6 +497,8 @@ void test("current retirement retains real historical guards, live drift rejecti
     const changedSecurity = structuredClone(security);
     assert.equal(changedSecurity.repository_attachments[0].visibility, "private");
     changedSecurity.repository_attachments[0].visibility = "public";
+    // A same-day attachment is a current claim; older dated claims are historical.
+    changedSecurity.repository_attachments[0].observed_at = inventory.observed_at;
     assert.throws(() => verify(policy, inventory, ledger, changedSecurity), /security attachment identity/u);
     const declared = [...inventory.repositories, ...registrations.repositories.map((record) => record.inventory)];
     const liveRow = ({ repository, is_fork, ...record }) => ({ ...record, full_name: repository, fork: is_fork });
@@ -771,6 +773,156 @@ void test("handoff rejects missing absorption, changed authorities and incomplet
     mutate(value);
     assert.throws(() =>
       validateRepositoryRegistrationTransition(value.before, value.after, value.context),
+    );
+  }
+});
+
+// Census-only identities use real 2026-12-12 coordinates; this is not census proof.
+const RETIRED_FIXTURE_ID = 1341702691;
+function censusHandoffFixture(): ReturnType<typeof handoffFixture> {
+  const value = handoffFixture();
+  const { inventory: census, docsProtocol: docs } = value.context.proposed;
+  const template = docs.repositories.find((row) => row.repository === "agent-teams-ai/get-modular");
+  const evidence = template?.classification_evidence;
+  assert.ok(template && evidence);
+  const discovered = [
+    {
+      repository: "agent-teams-ai/account-gateway",
+      id: 1402347800,
+      created_at: "2026-10-02T20:55:54Z",
+      archived: false,
+      visibility: "public",
+      default_branch: "main",
+      is_fork: false,
+      fork_parent: null,
+    },
+    {
+      repository: "agent-teams-ai/sub2api",
+      id: 1402588123,
+      created_at: "2026-10-03T03:04:16Z",
+      archived: true,
+      visibility: "public",
+      default_branch: "main",
+      is_fork: true,
+      fork_parent: "Wei-Shaw/sub2api",
+    },
+  ];
+  census.repositories = [
+    ...census.repositories.filter((row) => row.id !== RETIRED_FIXTURE_ID),
+    ...discovered,
+  ];
+  docs.repositories = [
+    ...docs.repositories.map((row) =>
+      row.repository_id === RETIRED_FIXTURE_ID ? { ...row, repository_lifecycle: "deleted" } : row,
+    ),
+    ...discovered.map((record) => ({
+      ...structuredClone(template),
+      repository: record.repository,
+      repository_id: record.id,
+      repository_lifecycle: record.archived ? "archived" : "active",
+      source_provenance: {
+        kind: record.is_fork ? "fork" : "original",
+        parent_repository: record.fork_parent,
+      },
+      classification_evidence: {
+        ...structuredClone(evidence),
+        observed_revision: "1".repeat(40),
+        evidence_paths: ["README.md"],
+        rationale: "Observed by the complete census; Docs applicability remains pending.",
+      },
+    })),
+  ];
+  return value;
+}
+
+function censusRow(fixture: ReturnType<typeof handoffFixture>, id: number) {
+  const found = fixture.context.proposed.docsProtocol.repositories.find(
+    (record) => record.repository_id === id,
+  );
+  assert.ok(found);
+  return found;
+}
+
+void test("handoff accepts census-only identities only as canonical pending rows and retires absent rows", () => {
+  const value = censusHandoffFixture();
+  const originals = structuredClone(value);
+  assert.deepEqual(
+    validateRepositoryRegistrationTransition(value.before, value.after, value.context),
+    { mode: "registration-handoff", moved: 4 },
+  );
+  assert.deepEqual(value, originals);
+  const mutations: [string, (fixture: ReturnType<typeof handoffFixture>) => void][] = [
+    [
+      "missing pending row",
+      (fixture) => {
+        fixture.context.proposed.docsProtocol.repositories =
+          fixture.context.proposed.docsProtocol.repositories.filter(
+            (record) => record.repository_id !== 1402347800,
+          );
+      },
+    ],
+    ["positive role", (fixture) => void (censusRow(fixture, 1402347800).docs_role = "consumer")],
+    [
+      "positive admission",
+      (fixture) => void (censusRow(fixture, 1402347800).admission_status = "admitted"),
+    ],
+    [
+      "exemption",
+      (fixture) => {
+        const record = censusRow(fixture, 1402588123);
+        record.governance_ownership = "external";
+        record.docs_role = "not_applicable";
+        record.admission_status = "exception";
+      },
+    ],
+    [
+      "classification decision",
+      (fixture) => {
+        const evidence = censusRow(fixture, 1402347800).classification_evidence;
+        assert.ok(evidence);
+        evidence.decision = "not_applicable_test_fixture";
+      },
+    ],
+    [
+      "archived lifecycle",
+      (fixture) => void (censusRow(fixture, 1402588123).repository_lifecycle = "active"),
+    ],
+    [
+      "fork provenance",
+      (fixture) => void (censusRow(fixture, 1402588123).source_provenance.parent_repository = null),
+    ],
+    [
+      "retired row edited",
+      (fixture) => void (censusRow(fixture, RETIRED_FIXTURE_ID).admission_status = "exception"),
+    ],
+    [
+      "census row retired",
+      (fixture) => void (censusRow(fixture, 1316243988).repository_lifecycle = "deleted"),
+    ],
+    [
+      "resurrected tombstone",
+      (fixture) => {
+        fixture.context.proposed.inventory.repositories.push({
+          repository: "agent-teams-ai/craig-meeting-gateway",
+          id: 1319652670,
+          created_at: "2026-08-01T00:00:00Z",
+          archived: false,
+          visibility: "public",
+          default_branch: "main",
+          is_fork: false,
+          fork_parent: null,
+        });
+      },
+    ],
+  ];
+  for (const [name, mutate] of mutations) {
+    const fixture = censusHandoffFixture();
+    mutate(fixture);
+    assert.throws(
+      () =>
+        validateRepositoryRegistrationTransition(fixture.before, fixture.after, fixture.context),
+      Error,
+      name,
     );
   }
 });

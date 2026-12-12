@@ -130,6 +130,10 @@ The owner completes each axis with evidence from the actual final source:
    or a previously unknown identity within the ledger's dated scope needs its
    existing owner process separately. Identity overlap is rejected. This handoff
    grants no positive qualification, consumer admission or remote enforcement.
+   Live repositories that never had a pending registration enter with the
+   canonical unbound `pending_classification` row; archived ones use the same
+   row as an archived tombstone. An active row absent from the census becomes a
+   deleted tombstone with its provider deletion evidence.
    Future positive registration states require a separately reviewed proof
    contract; changing a pending status string cannot grant qualification.
 
@@ -163,9 +167,24 @@ both proposed and base views through the existing inventory, ledger, Docs and
 registration validators, and checks the transition. Every removed pending
 identity must enter the new inventory with the same ID, name and creation date.
 Its exact pending Docs classification moves with it. Existing Docs rows and
-protocol/admission settings stay unchanged except the actual census coordinates
-and counts. Remaining pending observations cannot be rewritten during handoff.
+protocol/admission settings stay unchanged except the actual census coordinates,
+counts and the deletion retirement below. Remaining pending observations cannot
+be rewritten during handoff.
 They retain the original reader's date and collision requirements.
+
+A census identity unknown to the base inventory, Docs policy and supplement
+enters with exactly one canonical row: organization-owned, unbound,
+`pending_classification`, `pending_onboarding` evidence from its observed
+default-branch revision, and provenance/lifecycle copied from the census (an
+archived repository becomes an archived tombstone). Only that revision, its
+evidence paths and rationale come from the proposal. A known ID cannot be
+renamed, and a tombstone or still-pending ID cannot re-enter this way. An
+active row whose ID is absent from the complete census can change only its
+lifecycle to `deleted`. The validator sees only that absence, so owner review
+must confirm provider deletion evidence (not a transfer) under
+[inventory and drift](repository-admission.md#inventory-and-drift), added as
+inert Docs admission evidence in the same PR. The native Docs validator binds
+the four admission counts to the resulting rows.
 
 The complete census uses the unchanged native command:
 
