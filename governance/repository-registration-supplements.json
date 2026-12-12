@@ -1,7 +1,7 @@
 {
   "$schema": "./repository-registration-supplements.schema.json",
   "schema_version": 1,
-  "registration_revision": "2026-12-11.1",
+  "registration_revision": "2026-12-12.1",
   "observation_scope": "individual_repository_metadata_not_complete_inventory",
   "complete_inventory_snapshot_revision": "2026-09-16.1",
   "historical_executable_ledger_revision": "2026-08-17.1",
@@ -423,6 +423,193 @@
         "Complete same-source portable Docs catalog and positive/negative semantic checks with actual hosted native execution. Central ordinary admission requires a separately reviewed supported new-consumer registration contract and its genuine hosted receipt; no managed Cohort is implied.",
         "Actual hosted identity and repository-admission checks plus independently observed required-check enforcement. The configuration inspector remains configured_not_qualified; successful CI is not enforcement proof.",
         "A future complete authenticated organization census before replacing the dated historical snapshot or handing this identity into its owning ledgers. Public npm publication and product adoption retain their separate owner decisions."
+      ]
+    },
+    {
+      "inventory": {
+        "repository": "agent-teams-ai/typescript-foundation-template",
+        "id": 1493257728,
+        "created_at": "2026-12-11T22:36:30Z",
+        "archived": false,
+        "visibility": "public",
+        "default_branch": "main",
+        "is_fork": false,
+        "fork_parent": null
+      },
+      "owner_reference": "https://github.com/777genius",
+      "observed_at": "2026-12-12T05:02:16Z",
+      "metadata_endpoint": "https://api.github.com/repos/agent-teams-ai/typescript-foundation-template",
+      "default_branch_revision": "e1493dd9aa41fd678daf0be7ca15e6a537cc3db5",
+      "source_change": {
+        "repository": "agent-teams-ai/typescript-foundation-template",
+        "pull_request_number": 6,
+        "pull_request_url": "https://github.com/agent-teams-ai/typescript-foundation-template/pull/6",
+        "observed_head": "d6c85a8e7e5ecad194a9774e3fb1ab2bea0ac3e6",
+        "status": "draft_unmerged_observation",
+        "entries": [
+          {
+            "path": "AGENTS.md",
+            "git_blob_sha": "c779fe65bef7b71da0960b5df748e17f1fc4fad8"
+          },
+          {
+            "path": "README.md",
+            "git_blob_sha": "184d0f13b43b5bdd6787f93c42978b8a45036cfd"
+          },
+          {
+            "path": "BOOTSTRAP.md",
+            "git_blob_sha": "dcf3c501d3791a99d8d34f663a8af06768ee0e54"
+          },
+          {
+            "path": "IMPLEMENTATION_PLAN.md",
+            "git_blob_sha": "7c3a9434af8bce18b33c21d803f803b203fdb159"
+          },
+          {
+            "path": "package.json",
+            "git_blob_sha": "bd206f2e6942ab98470e2cb86482a4a40427dd90"
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "git_blob_sha": "4cf213640d08780939e631d0df492c7f8b1c648e"
+          },
+          {
+            "path": "pnpm-workspace.yaml",
+            "git_blob_sha": "eaf246f1e2abd70fd66a9ed3ad4006310d531aa8"
+          },
+          {
+            "path": ".node-version",
+            "git_blob_sha": "63f87c20ef9fd0ace28f8d0a3b74b5ef2e24feff"
+          },
+          {
+            "path": "foundation.config.yaml",
+            "git_blob_sha": "a6670e583b0db0d184141062bc3ddf7d50080d4b"
+          },
+          {
+            "path": "architecture/feature-module-standard.json",
+            "git_blob_sha": "ec9b9d456da2603efcdc7cfc40d832d3d928c11a"
+          },
+          {
+            "path": "docs/decisions/0001-portable-library-and-optional-composition.md",
+            "git_blob_sha": "79ae52565d73ff6cac508dd10cd204f5e5376f50"
+          },
+          {
+            "path": "docs.config.yaml",
+            "git_blob_sha": "5539213e427afe8ff46deb05bda0cbb071502369"
+          },
+          {
+            "path": ".docs-protocol/document-authoring.yaml",
+            "git_blob_sha": "ea4c47d366b022c4c5117688268f0466c82bdfb6"
+          },
+          {
+            "path": ".github/workflows/repository-admission.yml",
+            "git_blob_sha": "2428ef6da260f34b3600ce7814290022e55685ae"
+          },
+          {
+            "path": ".github/workflows/commit-author-identity.yml",
+            "git_blob_sha": "5c1ae8528a4569e6f9a40ce932c4ef658c31e7bc"
+          },
+          {
+            "path": ".github/workflows/ci.yml",
+            "git_blob_sha": "d3e6165adbfd6837090713236c55597f4c0d9558"
+          },
+          {
+            "path": "architecture/foundation/source-dependencies.yaml",
+            "git_blob_sha": "5adcea08a227407eace7e55b8c1922e9a4305325"
+          },
+          {
+            "path": "scripts/copy-consumer.ts",
+            "git_blob_sha": "39d644e672e86f68f1a7c41b541721aaf17299b6"
+          },
+          {
+            "path": "scripts/renamed-consumer.ts",
+            "git_blob_sha": "e1e35e0868070a28d427adc4bc3d6d0e9b7ca0da"
+          },
+          {
+            "path": "tests/qualification/rename-guard.test.ts",
+            "git_blob_sha": "7a51d0e363ff57ab9ccd92dfc2c921b740334c75"
+          }
+        ]
+      },
+      "executable_specification": {
+        "applicability": "applicable",
+        "specification_maturity": "not_assessed",
+        "implementation_qualification": "not_qualified",
+        "deployment_qualification": "not_qualified",
+        "accepted_revision": null,
+        "accepted_evidence": [],
+        "declared_full_gate_command": "pnpm check",
+        "remote_required_checks": "not_observed",
+        "statement": "This individually observed public TypeScript template has a headless feature, replaceable storage, optional Get Modular composition and full local FMS adoption. Its actual open Draft PR #6 was observed at 2026-12-12T05:02:16Z and adds digest-bound native portable Docs initialization for renamed copies. Earlier source and hosted results retain their exact revisions; this pending-only registration accepts no implementation, deployment, managed Docs admission or remote enforcement qualification."
+      },
+      "docs_protocol": {
+        "repository": "agent-teams-ai/typescript-foundation-template",
+        "repository_id": 1493257728,
+        "source_provenance": {
+          "kind": "original",
+          "parent_repository": null
+        },
+        "governance_ownership": "organization_owned",
+        "repository_lifecycle": "active",
+        "docs_role": "pending_classification",
+        "protocol_required": false,
+        "admission_status": "pending_classification",
+        "exact_package_version": null,
+        "exact_foundation_version": null,
+        "cohort_binding_status": "not_applicable",
+        "desired_cohort_id": null,
+        "observed_cohort_id": null,
+        "observed_cohort_record_digest": null,
+        "observed_cohort_event_digest": null,
+        "profile_path": null,
+        "caller_workflow_path": null,
+        "reusable_workflow_revision": null,
+        "qualification_evidence_path": null,
+        "fixed_gate_command": null,
+        "required_check_context": null,
+        "observed_default_branch_evidence": null,
+        "qualification": {
+          "status": "not_applicable",
+          "observed_revision": null,
+          "evidence_paths": []
+        },
+        "classification_evidence": {
+          "decision": "pending_onboarding",
+          "observed_revision": "d6c85a8e7e5ecad194a9774e3fb1ab2bea0ac3e6",
+          "evidence_paths": [
+            "AGENTS.md",
+            "README.md",
+            "BOOTSTRAP.md",
+            "IMPLEMENTATION_PLAN.md",
+            "package.json",
+            "pnpm-lock.yaml",
+            "architecture/feature-module-standard.json",
+            "docs/decisions/0001-portable-library-and-optional-composition.md",
+            "docs.config.yaml",
+            ".docs-protocol/document-authoring.yaml",
+            "scripts/renamed-consumer.ts",
+            "tests/qualification/rename-guard.test.ts"
+          ],
+          "rationale": "The owner selected first managed Docs onboarding through the existing generation-3 Cohort and native consumer owners. The observed Draft remains a portable consumer: it preserves the managed-source refusal, creates a copy-owned portable profile through the published Docs SDK and retains historical source evidence. The pending classification shape does not decide Docs inapplicability, select an unqualified Cohort, authorize a hosted managed gate or assert required-check enforcement. Complete census, genuine Cohort lifecycle, native managed Plan/Apply, real managed-source copy proof and observed hosted admission remain separate prerequisites.",
+          "v2_qualification_coordinates": null
+        },
+        "exemption": null,
+        "required_check_exception_id": null
+      },
+      "feature_module_standard": {
+        "requirement": "full_adoption_all_production_modules",
+        "standard_version": "v1.1",
+        "profile_path": "architecture/feature-module-standard.json",
+        "adoption_decision_path": "docs/decisions/0001-portable-library-and-optional-composition.md",
+        "qualification_status": "pending",
+        "qualified_revision": null,
+        "qualified_evidence_paths": []
+      },
+      "remaining_proof": [
+        "Final reviewed immutable template revision and exact source, FMS, package and Docs artifact coordinates with its complete native Node 24/26 and resulting-main checks; preserve the dated Draft observation and earlier receipts.",
+        "Select a genuinely eligible QUALIFIED generation-3 Cohort for the real published package graph, then produce the template's actual managed input, reviewed Plan, digest-bound Apply and semantic checks through the existing owners.",
+        "Qualify the managed-to-portable copy from that actual native managed source, preserving source authority, journals and receipts; the current rejecting guard and positive portable-copy journey do not satisfy this managed-positive case.",
+        "Observe all four real hosted managed jobs and the exact default-branch docs-protocol / docs-protocol-check result through the existing admission observer before claiming admitted/bound status.",
+        "Complete the existing additive identity/source-check administration and exact provider readback without expanding bypass actors. Successful identity/source jobs and is_template=true do not prove enforcement.",
+        "Obtain a complete authenticated organization census using the dedicated inventory credential before coordinated handoff into the owning inventory/ledger/Docs policy and removal of only this pending row. Preserve frozen stable3 and all unrelated registrations."
       ]
     }
   ]

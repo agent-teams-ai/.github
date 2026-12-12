@@ -7,7 +7,7 @@ maintained consumer of shared engineering tools and a reusable Library-profile
 example. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
 continues to serve repositories with other languages or a different foundation.
 
-**Observed snapshot, 2026-12-12 (Europe/Kyiv):** the public repository
+**Historical snapshot, 2026-12-12 (Europe/Kyiv):** the public repository
 exists with GitHub ID `1493257728`, and the provider reported `is_template: true`
 at 01:19:41 UTC. GitHub's template action is enabled. The installed engineering
 and commit-identity callers are recorded in
@@ -15,13 +15,44 @@ and commit-identity callers are recorded in
 The complete [post-merge Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190113)
 passed at `bc9feab857e1f03baff316695ae4f3010920080e`, and the separate
 [engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190494)
-reported `configured_not_qualified` with no issues. Managed Docs admission,
+reported `configured_not_qualified` with no issues. At that checkpoint, managed Docs admission,
 identity administration, required-check enforcement and publication/adoption of
-the Foundation scaffold correction remain pending. Read the starter's current owner
-records and exact source/run evidence before selecting it; this dated observation
-is not a live status feed. Complete the existing
+the Foundation scaffold correction remained pending. This dated observation is
+retained as historical evidence; it is not a live status feed.
+
+**Successor checkpoint, 12 December 2026:**
+[Foundation #545](https://github.com/agent-teams-ai/engineering-foundation/pull/545)
+released the public Foundation 4.3.3 / FMS 0.4.16 correction.
+[Template #5](https://github.com/agent-teams-ai/typescript-foundation-template/pull/5)
+adopted that published pair at `e1493dd9aa41fd678daf0be7ca15e6a537cc3db5`;
+its [post-merge Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48931331227)
+passed the complete source, packed-consumer, rejecting-control and renamed-copy
+route. [Template #4](https://github.com/agent-teams-ai/typescript-foundation-template/pull/4)
+already bounded architecture rewriting and guarded managed input.
+[Template #6](https://github.com/agent-teams-ai/typescript-foundation-template/pull/6)
+then added public native Docs Plan/Apply for the portable copy, preserving the
+source ADR index and that guard. Its [exact-head Node 24/26 run](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933792745)
+passed, and it merged at `91a75ad997008478355255958a745a7ff3f30049`.
+The separate [resulting-main Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48934127457)
+then passed the complete route, including 14/14 tests with zero skips, and
+[engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48934127744)
+passed on that same merge SHA.
+Identity also [executed successfully](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933819491/job/150502232595).
+The earlier publication/adoption and identity-startup blockers are closed.
+
+The [registration supplement](../../governance/repository-registration-supplements.json)
+records the actual pre-merge Draft #6 snapshot as `pending_classification`.
+Central [#601](https://github.com/agent-teams-ai/.github/pull/601) and
+[#602](https://github.com/agent-teams-ai/.github/pull/602) published and qualified
+`docs-2026-12-12-typescript-starter-v3`; the protected registry at
+`20ad08e28eefd7f737a5946d943accd8130f5890` makes it selectable for the declared
+template identity. Complete census/handoff, native managed adoption and
+managed-source copy qualification, hosted Docs admission and actual
+required-check enforcement retain their independent gates. Read the starter's
+current owner records and exact resulting-main evidence before selecting it.
+Continue the existing
 [first managed onboarding plan](typescript-starter-managed-onboarding.md) for
-the remaining registration, native configuration and independent admission work.
+those remaining actions and the concrete additive administration intent.
 
 ## Start with the owning records
 
@@ -111,8 +142,10 @@ An immutable reviewed source candidate may be built and packed for isolated
 qualification under the existing
 [artifact discovery route](../repository-admission.md#discover-artifacts-and-record-readiness).
 Record its source, archive and dependency identities as a candidate. The
-fully qualified starter baseline must adopt the actual released correction and repeat
-the public frozen-install and affected consumer checks. Preserve earlier failed
+starter's actual baseline must adopt a released artifact and repeat the public
+frozen-install and affected consumer checks. Template #5 completed that route
+for the published scaffold correction above; future producer changes require
+their own adoption evidence. Preserve earlier failed
 transactions, source receipts and failure evidence with their original inputs;
 use the owning recovery route before changing an interrupted transaction's
 version or authority.
@@ -147,6 +180,14 @@ its native lock, then run its full checks and packed consumers. Verify that it
 resolves its own packages and configuration without original checkout paths,
 workspace fallback, inherited credentials or stale example identifiers in active
 configuration.
+
+The current portable-copy route uses the published Docs SDK to review and apply
+its own authority. It preserves the consumer-owned ADR index and refuses unknown
+portable authority or a managed source before copying. The planned managed
+transition must preserve this boundary until an actual native managed snapshot
+and its positive/negative copy cases qualify the replacement. Follow the
+[onboarding owner](typescript-starter-managed-onboarding.md#required-code-gate-before-renamed-copy-qualification-after-managed-adoption)
+for that remaining work; the portable-copy success does not qualify it.
 
 Saved scaffold Plans, transaction journals, authorizations and receipts describe
 their original repository and inputs. Preserve historical provenance where
