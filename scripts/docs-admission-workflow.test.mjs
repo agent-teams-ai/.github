@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
+import YAML from "yaml";
 import {
   recoveryBlob,
   prepareAdmissionRecovery,
@@ -17,6 +18,7 @@ import {
 } from "./verify-docs-admission-change.mjs";
 
 const INVENTORY_PATH = "governance/organization-repository-inventory.json";
+const REGISTRATION_PATH = "governance/repository-registration-supplements.json";
 const B304_AUTHORITY_PATH = "governance/docs-b304-registry-recovery.json";
 const B304_PROOF_PATH = "governance/evidence/docs-b304-registry-recovery/runtime-20261126.json";
 const MANAGED_RUNTIME_PATH = "scripts/docs-managed-runtime-policy.ts";
@@ -122,6 +124,7 @@ async function fixture(mutate = () => {}) {
       [POLICY_PATH]: `synthetic:${POLICY_PATH}`,
       [EXCEPTIONS_PATH]: `synthetic:${EXCEPTIONS_PATH}`,
       [INVENTORY_PATH]: `synthetic:${INVENTORY_PATH}`,
+      [REGISTRATION_PATH]: `synthetic:${REGISTRATION_PATH}`,
       [B304_AUTHORITY_PATH]: '{"schema_version":1,"authorization":null}',
       [B304_POLICY_AUTHORITY_PATH]:
         '{"schema_version":1,"runtime":null,"token":null,"ef":null,"orch":null,"platform":null}',
@@ -162,6 +165,7 @@ async function fixture(mutate = () => {}) {
               POLICY_PATH,
               EXCEPTIONS_PATH,
               INVENTORY_PATH,
+              REGISTRATION_PATH,
               B304_AUTHORITY_PATH,
               B304_PROOF_PATH,
               B304_POLICY_AUTHORITY_PATH,
@@ -248,6 +252,187 @@ test("materializes only exact data and binds live central/base/head execution", 
   assert.equal(execution.head_ref, "synthetic-selection");
   assert.equal(execution.run_id, 3117);
   assert.equal(execution.run_attempt, 1);
+});
+
+for (const withDocumentation of [false, true]) {
+  test(`pending registration${withDocumentation ? " plus documentation" : ""} cannot disappear through no-op`, async () => {
+    const result = await fixture((state) => {
+      state.headFiles[POLICY_PATH] = "prior-policy";
+      state.headFiles[REGISTRATION_PATH] = "updated pending observation";
+      state.files = [
+        {
+          filename: REGISTRATION_PATH,
+          status: "modified",
+          sha: recoveryBlob(Buffer.from(state.headFiles[REGISTRATION_PATH])),
+        },
+      ];
+      if (withDocumentation) {
+        state.headFiles["docs/registration-notes.md"] = "dated pending navigation";
+        state.files.push({
+          filename: "docs/registration-notes.md",
+          status: "added",
+          sha: recoveryBlob(Buffer.from(state.headFiles["docs/registration-notes.md"])),
+        });
+      }
+      state.context.payload.pull_request.changed_files = state.files.length;
+      state.live.changed_files = state.files.length;
+    });
+    assert.deepEqual(result.failures, []);
+    assert.equal(result.outputs.get("mode"), "pending-registration");
+    assert.equal(result.contentCalls, 4);
+    assert.equal(result.writes.size, 5);
+    assert.equal(
+      result.writes.get(result.outputs.get("registrations-path")).toString(),
+      "updated pending observation",
+    );
+  });
+}
+
+test("atomic handoff materializes four exact documents while only three authority files change", async () => {
+  const proof = "governance/evidence/docs-admission/registration-handoff.md";
+  const result = await fixture((state) => {
+    state.headFiles[INVENTORY_PATH] = "new complete inventory";
+    state.headFiles[REGISTRATION_PATH] = "remaining pending rows";
+    state.headFiles[proof] = "inert synthetic review notes";
+    state.files = [POLICY_PATH, INVENTORY_PATH, REGISTRATION_PATH, proof].map((filename) => ({
+      filename,
+      status: filename === proof ? "added" : "modified",
+      sha: recoveryBlob(Buffer.from(state.headFiles[filename])),
+    }));
+    state.context.payload.pull_request.changed_files = state.files.length;
+    state.live.changed_files = state.files.length;
+  });
+  assert.deepEqual(result.failures, []);
+  assert.equal(result.outputs.get("mode"), "registration-handoff");
+  assert.equal(result.contentCalls, 4);
+  assert.equal(result.writes.size, 5);
+  assert.equal(result.writes.has(proof), false);
+  assert.deepEqual(
+    JSON.parse(result.writes.get(result.outputs.get("execution-path"))).changed_files,
+    [POLICY_PATH, INVENTORY_PATH, REGISTRATION_PATH, proof].sort(),
+  );
+});
+
+for (const [label, files] of [
+  ["deletion", [{ filename: REGISTRATION_PATH, status: "removed" }]],
+  [
+    "rename away",
+    [{ filename: "docs/moved.json", previous_filename: REGISTRATION_PATH, status: "renamed" }],
+  ],
+  [
+    "rename into",
+    [{ filename: REGISTRATION_PATH, previous_filename: "docs/moved.json", status: "renamed" }],
+  ],
+  ["addition", [{ filename: REGISTRATION_PATH, status: "added" }]],
+  [
+    "missing inventory",
+    [REGISTRATION_PATH, POLICY_PATH].map((filename) => ({ filename, status: "modified" })),
+  ],
+  [
+    "missing policy",
+    [REGISTRATION_PATH, INVENTORY_PATH].map((filename) => ({ filename, status: "modified" })),
+  ],
+  [
+    "exceptions mix",
+    [REGISTRATION_PATH, EXCEPTIONS_PATH].map((filename) => ({ filename, status: "modified" })),
+  ],
+  [
+    "ledger mix",
+    [REGISTRATION_PATH, "governance/executable-spec-qualification.json"].map((filename) => ({
+      filename,
+      status: "modified",
+    })),
+  ],
+  [
+    "source mix",
+    [REGISTRATION_PATH, "scripts/repository-registration.ts"].map((filename) => ({
+      filename,
+      status: "modified",
+    })),
+  ],
+  [
+    "deleted accompanying docs",
+    [
+      { filename: REGISTRATION_PATH, status: "modified" },
+      { filename: "docs/notes.md", status: "removed" },
+    ],
+  ],
+  [
+    "modified evidence",
+    [
+      ...[REGISTRATION_PATH, INVENTORY_PATH, POLICY_PATH].map((filename) => ({
+        filename,
+        status: "modified",
+      })),
+      { filename: "governance/evidence/docs-admission/previous.md", status: "modified" },
+    ],
+  ],
+]) {
+  test(`registration materializer rejects ${label} before any no-op or credentialed mode`, async () => {
+    const result = await fixture((state) => {
+      state.files = files;
+      state.context.payload.pull_request.changed_files = files.length;
+    });
+    assert.ok(result.failures.length, label);
+    assert.equal(result.outputs.has("mode"), false);
+    assert.equal(result.contentCalls, 0);
+    assert.equal(result.writes.size, 0);
+  });
+}
+
+test("registration checks precede unchanged Docs admission and keep separate credentials and private output custody", () => {
+  const steps = YAML.parse(workflow).jobs["trusted-admission-evidence"].steps;
+  const registration = steps.find(
+    (step) => step.name === "Verify registration transition with trusted base code",
+  );
+  const admission = steps.find(
+    (step) => step.name === "Verify materialized admission data with trusted base code",
+  );
+  const observer = steps.find((step) => step.id === "census");
+  const cleanup = steps.find((step) => step.name === "Remove private census output");
+  assert.equal(registration.env.GH_TOKEN, "${{ github.token }}");
+  assert.equal(registration.env.DOCS_GOVERNANCE_READ_TOKEN, undefined);
+  assert.equal(registration.env.DOCS_REGISTRATION_CENSUS_PATH, "${{ steps.census.outputs.path }}");
+  assert.equal(registration.run, "node scripts/repository-registration.ts");
+  assert.equal(
+    registration.if,
+    "steps.materialize.outputs.mode == 'pending-registration' || steps.materialize.outputs.mode == 'registration-handoff'",
+  );
+  assert.equal(
+    admission.if,
+    "steps.materialize.outputs.mode == 'admission' || steps.materialize.outputs.mode == 'registration-handoff'",
+  );
+  assert.equal(admission.run, "node scripts/verify-docs-admission-change.mjs");
+  assert.equal(admission.env.GH_TOKEN, "${{ secrets.DOCS_GOVERNANCE_READ_TOKEN || github.token }}");
+  assert.equal(
+    admission.env.DOCS_GOVERNANCE_READ_TOKEN,
+    "${{ secrets.DOCS_GOVERNANCE_READ_TOKEN }}",
+  );
+  assert.equal(admission.env.DOCS_REGISTRATION_MODE, undefined);
+  assert.equal(admission.env.DOCS_ADMISSION_REGISTRATIONS_PATH, undefined);
+  assert.equal(admission.env.DOCS_REGISTRATION_CENSUS_PATH, undefined);
+  assert.ok(steps.indexOf(observer) < steps.indexOf(registration));
+  assert.ok(steps.indexOf(registration) < steps.indexOf(admission));
+  assert.equal(
+    YAML.parse(workflow).jobs["trusted-admission-evidence"]["continue-on-error"],
+    undefined,
+  );
+  for (const step of [observer, registration, admission]) {
+    assert.equal(step["continue-on-error"], undefined);
+    assert.doesNotMatch(step.if, /always\(|failure\(|cancelled\(/u);
+  }
+  assert.deepEqual(observer.env, { GH_TOKEN: "${{ secrets.ORG_INVENTORY_READ_TOKEN }}" });
+  assert.equal(observer.if, "steps.materialize.outputs.mode == 'registration-handoff'");
+  assert.match(
+    observer.run,
+    /node scripts\/observe-org-repository-inventory\.mjs >"\$census" 2>"\$diagnostics"/u,
+  );
+  assert.doesNotMatch(observer.run, /--audit|--observe|set -x|cat /u);
+  assert.match(observer.run, /umask 077/u);
+  assert.match(observer.run, /exit 1/u);
+  assert.equal(cleanup.if, "always() && steps.materialize.outputs.mode == 'registration-handoff'");
+  assert.match(cleanup.run, /docs-registration-census\.json/u);
+  assert.ok(!steps.some((step) => step.uses?.startsWith("actions/upload-artifact")));
 });
 test("real materialized execution reaches the closed legacy consumer through the admission projection", async () => {
   const result = await fixture();
