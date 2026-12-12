@@ -146,6 +146,16 @@ test("registration adapter keeps native census, historical ledger and full-gover
       complete_inventory_snapshot_revision: proposedInventory.snapshot_revision,
       docs_policy_snapshot_revision: proposedDocs.snapshot_revision,
       repositories: before.repositories.filter((record) => !moved.includes(record)),
+      retained_requirements: [
+        ...(before.retained_requirements ?? []),
+        ...moved.map((record) => ({
+          repository: record.inventory.repository,
+          repository_id: record.inventory.id,
+          owner_reference: record.owner_reference,
+          source_change: record.source_change,
+          feature_module_standard: record.feature_module_standard,
+        })),
+      ],
     };
     const registrationsPath = join(directory, variant + ".json");
     const censusPath = join(directory, variant + "-census.json");

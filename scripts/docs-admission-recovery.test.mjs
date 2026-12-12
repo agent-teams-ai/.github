@@ -8,6 +8,7 @@ import { verifyRecoveryIncident } from "./docs-legacy-admission-recovery.mjs";
 import {
   portableCallerRevision,
   portableDocsCaller,
+  selectPortableAdmissionExecution,
   verifyPortableAdmissionExecution,
   PORTABLE_DOCS_WORKFLOW,
 } from "./docs-portable-consumer.ts";
@@ -42,6 +43,7 @@ const makeVerifier = compileFunction(
     "qualifiedCohortProjection",
     "verifyRecoveryIncident",
     "portableCallerRevision",
+    "selectPortableAdmissionExecution",
     "verifyPortableAdmissionExecution",
     "PORTABLE_DOCS_WORKFLOW",
   ],
@@ -228,6 +230,7 @@ function fixture() {
     (_registry, id) => targetProjection(id),
     verifyRecoveryIncident,
     portableCallerRevision,
+    selectPortableAdmissionExecution,
     verifyPortableAdmissionExecution,
     PORTABLE_DOCS_WORKFLOW,
   );
@@ -364,6 +367,127 @@ test("current ordinary admission preserves historical managed evidence and the l
   ]);
   assert.deepEqual(report.recovery_pending, []);
   assert.deepEqual(f.entry, before);
+});
+
+function addOrdinaryExecution(f, runId, checkId, changes) {
+  const getChecks = f.adapters.getCheckRuns;
+  const getRun = f.adapters.getWorkflowRun;
+  f.adapters.getCheckRuns = async (repository, revision) => {
+    const checks = await getChecks(repository, revision);
+    return revision === f.current
+      ? [
+          {
+            ...checks.find((check) => check.id === 12),
+            id: checkId,
+            html_url: `https://github.com/${repository}/actions/runs/${runId}/job/${checkId}`,
+          },
+          ...checks,
+        ]
+      : checks;
+  };
+  f.adapters.getWorkflowRun = async (repository, id) =>
+    id === runId
+      ? {
+          ...(await getRun(repository, 22)),
+          id,
+          html_url: `https://github.com/${repository}/actions/runs/${id}`,
+          ...changes,
+        }
+      : getRun(repository, id);
+}
+
+for (const [name, changes] of [
+  [
+    "scheduled Nightly",
+    { workflow_id: 99, path: ".github/workflows/ci-nightly.yml", event: "schedule" },
+  ],
+  ["foreign push", { workflow_id: 99, path: ".github/workflows/ci.yml" }],
+]) {
+  test(`ordinary admission selects the canonical push before a newer ${name} context collision`, async () => {
+    const f = ordinaryFixture();
+    addOrdinaryExecution(f, 23, 13, changes);
+    const getJobs = f.adapters.getWorkflowJobs;
+    const jobReads = [];
+    f.adapters.getWorkflowJobs = async (repository, id, attempt) => {
+      jobReads.push(id);
+      assert.equal(id, 22, "Only the canonical execution supplies ordinary capability jobs.");
+      return getJobs(repository, id, attempt);
+    };
+    const before = structuredClone(f.entry);
+    const report = await f.execute();
+    assert.deepEqual(report.current_verified, [
+      { repository_id: 123, revision: f.current, validation: "portable" },
+    ]);
+    assert.deepEqual(jobReads, [22]);
+    assert.deepEqual(f.entry, before);
+  });
+}
+
+test("ordinary admission refuses a failed newest canonical run despite older and foreign successes", async () => {
+  const f = ordinaryFixture();
+  addOrdinaryExecution(f, 23, 13, { conclusion: "failure" });
+  addOrdinaryExecution(f, 24, 14, {
+    workflow_id: 99,
+    path: ".github/workflows/ci-nightly.yml",
+    event: "schedule",
+  });
+  // The semantic check can succeed while another capability job fails. Selection
+  // must retain that latest canonical run, not search backward for a green one.
+  await assert.rejects(
+    f.execute,
+    /Ordinary execution is not one successful exact default-branch push/u,
+  );
+});
+
+test("ordinary admission still refuses a failed canonical semantic check beneath newer foreign success", async () => {
+  const f = ordinaryFixture();
+  addOrdinaryExecution(f, 23, 13, { workflow_id: 99, path: ".github/workflows/ci.yml" });
+  const getChecks = f.adapters.getCheckRuns;
+  f.adapters.getCheckRuns = async (...args) =>
+    (await getChecks(...args)).map((check) =>
+      check.id === 12 ? { ...check, conclusion: "failure" } : check,
+    );
+  await assert.rejects(f.execute, /every decisive admitted check to succeed/u);
+});
+
+test("ordinary admission cannot substitute a foreign same-context success when the canonical push is absent", async () => {
+  const f = ordinaryFixture();
+  addOrdinaryExecution(f, 23, 13, {
+    workflow_id: 99,
+    path: ".github/workflows/ci-nightly.yml",
+    event: "schedule",
+  });
+  const getChecks = f.adapters.getCheckRuns;
+  f.adapters.getCheckRuns = async (...args) =>
+    (await getChecks(...args)).filter((check) => check.id !== 12);
+  await assert.rejects(f.execute, /Current ordinary canonical push execution is absent/u);
+});
+
+test("ordinary canonical selection retains complete check-set and exact execution readback guards", async () => {
+  for (const changed of ["check-set", "canonical-run"]) {
+    const f = ordinaryFixture();
+    addOrdinaryExecution(f, 23, 13, { workflow_id: 99, path: ".github/workflows/ci.yml" });
+    if (changed === "check-set") {
+      const getChecks = f.adapters.getCheckRuns;
+      let reads = 0;
+      f.adapters.getCheckRuns = async (...args) => {
+        const checks = await getChecks(...args);
+        if (args[1] !== f.current) return checks;
+        reads += 1;
+        return reads > 2 ? checks.filter((check) => check.id !== 13) : checks;
+      };
+    } else {
+      const getRun = f.adapters.getWorkflowRun;
+      let reads = 0;
+      f.adapters.getWorkflowRun = async (...args) => {
+        const run = await getRun(...args);
+        if (args[1] !== 22) return run;
+        reads += 1;
+        return reads > 1 ? { ...run, run_attempt: 2 } : run;
+      };
+    }
+    await assert.rejects(f.execute, /changed during the fleet admission audit/u);
+  }
 });
 
 test("ordinary observer rejects a missing real qualification step without managed fallback", async () => {

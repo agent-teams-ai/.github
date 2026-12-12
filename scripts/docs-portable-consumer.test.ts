@@ -14,6 +14,7 @@ import {
   assertPortableCheckResult,
   PORTABLE_DOCS_PACKAGE,
   portableCallerRevision,
+  selectPortableAdmissionExecution,
   verifyPortableAdmissionExecution,
   type PortableArtifactAdapters,
   type PortablePublication,
@@ -790,6 +791,54 @@ function observedOrdinaryFixture() {
     },
   };
 }
+
+await test("ordinary execution selection uses the latest canonical identity without filtering failure", () => {
+  const f = observedOrdinaryFixture();
+  const older = { check: f.check, run: f.run };
+  const latest = {
+    check: { ...f.check, id: f.check.id + 1 },
+    run: { ...f.run, id: f.run.id + 1, conclusion: "failure" },
+  };
+  const foreign = {
+    check: { ...f.check, id: f.check.id + 2 },
+    run: { ...f.run, id: f.run.id + 2, workflow_id: f.workflowId + 1 },
+  };
+  assert.equal(selectPortableAdmissionExecution(f, [foreign, latest, older]), latest);
+});
+
+await test("ordinary execution selection cannot replace any exact canonical push binding", () => {
+  const changes: Array<(f: ReturnType<typeof observedOrdinaryFixture>) => void> = [
+    (f) => {
+      f.run.workflow_id += 1;
+    },
+    (f) => {
+      f.run.path = ".github/workflows/ci.yml";
+    },
+    (f) => {
+      f.run.event = "schedule";
+    },
+    (f) => {
+      f.run.head_sha = "e".repeat(40);
+    },
+    (f) => {
+      f.run.head_branch = "candidate";
+    },
+    (f) => {
+      f.run.repository.id += 1;
+    },
+    (f) => {
+      f.run.repository.full_name = "example/other";
+    },
+  ];
+  for (const change of changes) {
+    const f = observedOrdinaryFixture();
+    change(f);
+    assert.throws(
+      () => selectPortableAdmissionExecution(f, [{ check: f.check, run: f.run }]),
+      /canonical push execution is absent/u,
+    );
+  }
+});
 
 await test("current observation requires exact ordinary source and all real capability jobs", () => {
   verifyPortableAdmissionExecution(observedOrdinaryFixture());
