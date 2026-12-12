@@ -2656,31 +2656,26 @@ test("authorizes the v2 qualification wrapper without weakening exact Cohort pro
   assert.doesNotThrow(() => authorizeConsumerGate(qualificationV2Fixture()));
 });
 
-for (const [version, createFixture] of [
-  [2, qualificationV2Fixture],
-  [3, cohortV2Fixture],
-]) {
-  test(`rejects generation3 adopted coordinates on managed profile ${version}`, () => {
-    const input = createFixture();
-    assert.doesNotThrow(() => authorizeConsumerGate(input));
-    const row = input.policy.repositories[0];
-    row.classification_evidence = {
-      decision: "adopted",
-      observed_revision: input.callerSha,
-      evidence_paths: [
-        row.profile_path,
-        row.caller_workflow_path,
-        "architecture/foundation/docs-protocol-qualification.json",
-      ],
-      rationale: "A generation3 declaration cannot replace a legacy managed profile.",
-      v2_qualification_coordinates: { ...GENERATION3_COORDINATES },
-    };
-    assert.throws(
-      () => authorizeConsumerGate(input),
-      /Generation3 adopted consumer policy requires managed integration profile4/u,
-    );
-  });
-}
+test("retains the original profile2 structural guard with generation3 classification", () => {
+  const input = qualificationV2Fixture();
+  assert.doesNotThrow(() => authorizeConsumerGate(input));
+  const row = input.policy.repositories[0];
+  row.classification_evidence = {
+    decision: "adopted",
+    observed_revision: input.callerSha,
+    evidence_paths: [
+      row.profile_path,
+      row.caller_workflow_path,
+      "architecture/foundation/docs-protocol-qualification.json",
+    ],
+    rationale: "A new classification format cannot bypass the original profile2 contract.",
+    v2_qualification_coordinates: { ...GENERATION3_COORDINATES },
+  };
+  assert.throws(
+    () => authorizeConsumerGate(input),
+    /Adopted v2 consumer policy lacks exact structural qualification coordinates/u,
+  );
+});
 
 test("isolated install bypasses release age only for the exact authorized package pair", () => {
   const source = trustedInstallWorkspaceConfig([
@@ -3759,6 +3754,92 @@ async function strictCallerFixture() {
   input.registrySchema = registrySchema;
   return input;
 }
+
+async function strictRollbackPair() {
+  const source = await strictCallerFixture();
+  const target = cohortV2Fixture();
+  const origin = source.registry.cohorts.at(-2);
+  const qualification = source.registry.events.find(
+    (event) => event.cohort_id === origin.cohort_id && event.state === "QUALIFIED",
+  );
+  target.registry = structuredClone(source.registry);
+  target.registrySchema = source.registrySchema;
+  target.policySchema = source.policySchema;
+  const profilePath = "architecture/foundation/docs-consumer-integration.json";
+  const profile = JSON.parse(target.files[profilePath]);
+  Object.assign(profile.cohort, {
+    cohortId: origin.cohort_id,
+    recordDigest: origin.record_digest,
+    qualificationEventDigest: qualification.event_digest,
+    upgradeFrom: origin.upgrade_from,
+    rollbackTo: origin.rollback_to,
+  });
+  target.files[profilePath] = `${JSON.stringify(profile)}\n`;
+  target.files["architecture/foundation/docs-protocol-managed-state.json"] =
+    `${JSON.stringify(canonicalManagedProjection(profile, profile.cohort, profile.repository))}\n`;
+  const row = {
+    ...source.policy.repositories[0],
+    cohort_binding_status: "rollout_pending",
+    desired_cohort_id: origin.cohort_id,
+    desired_cohort_generation: 2,
+    v3_qualification_coordinates: target.policy.repositories[0].v3_qualification_coordinates,
+  };
+  row.classification_evidence = {
+    decision: "adopted",
+    observed_revision: "6".repeat(40),
+    evidence_paths: [row.profile_path, row.caller_workflow_path, row.qualification_evidence_path],
+    rationale: "Synthetic dated generation3 adoption retained during its declared rollback.",
+    v2_qualification_coordinates: { ...GENERATION3_COORDINATES },
+  };
+  source.policy.repositories[0] = structuredClone(row);
+  target.policy = { ...structuredClone(source.policy), repositories: [structuredClone(row)] };
+  return { source, target, origin, qualification };
+}
+
+test("retains generation3 adoption history through reverse pending and completed rollback", async (t) => {
+  const { source, target, origin, qualification } = await strictRollbackPair();
+  assert.equal(authorizeConsumerGate(source).qualificationProfile, "cohort-v3");
+  assert.equal(authorizeConsumerGate(target).qualificationProfile, "cohort-v2");
+  const completed = structuredClone(target);
+  Object.assign(completed.policy.repositories[0], {
+    cohort_binding_status: "bound",
+    observed_cohort_id: origin.cohort_id,
+    observed_cohort_generation: 2,
+    observed_cohort_record_digest: origin.record_digest,
+    observed_cohort_event_digest: qualification.event_digest,
+  });
+  assert.equal(authorizeConsumerGate(completed).qualificationProfile, "cohort-v2");
+  assert.deepEqual(
+    completed.policy.repositories[0].classification_evidence,
+    source.policy.repositories[0].classification_evidence,
+  );
+  for (const [name, path, replacement, pattern] of [
+    ["profile", "schemaVersion", 3, /profile generation does not explicitly match/u],
+    [
+      "runtime",
+      "cohort.runtime.qualificationRuntime.nodeVersion",
+      "24.21.0",
+      /profile differs from the exact central immutable Cohort projection/u,
+    ],
+    [
+      "record",
+      "cohort.recordDigest",
+      `sha256:${"f".repeat(64)}`,
+      /profile differs from the exact central immutable Cohort projection/u,
+    ],
+  ]) {
+    await t.test(`historical classification cannot replace the selected ${name}`, () => {
+      const changed = structuredClone(source);
+      const profilePath = "architecture/foundation/docs-consumer-integration.json";
+      const profile = JSON.parse(changed.files[profilePath]);
+      setPath(profile, path, replacement);
+      changed.files[profilePath] = `${JSON.stringify(profile)}\n`;
+      changed.files["architecture/foundation/docs-protocol-managed-state.json"] =
+        `${JSON.stringify(canonicalManagedProjection(profile, profile.cohort, profile.repository))}\n`;
+      assert.throws(() => authorizeConsumerGate(changed), pattern);
+    });
+  }
+});
 
 test("authorizes truthful generation3 adopted classification with the owned schema", async () => {
   const input = await strictCallerFixture();

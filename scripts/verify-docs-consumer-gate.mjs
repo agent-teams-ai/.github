@@ -1107,15 +1107,6 @@ export function authorizeConsumerGate(input) {
     INTEGRATION_PROFILE_PATH,
     JSON_LIMITS[INTEGRATION_PROFILE_PATH],
   );
-  if (
-    policyEntry.classification_evidence?.decision === "adopted" &&
-    policyEntry.classification_evidence.v2_qualification_coordinates?.cohort_schema_version === 3
-  ) {
-    assert(
-      profile.schemaVersion === 4,
-      "Generation3 adopted consumer policy requires managed integration profile4.",
-    );
-  }
   if ([2, 4].includes(profile.schemaVersion)) {
     assert(
       typeof input.files[QUALIFICATION_CONTRACT_PATH] === "string",
@@ -1127,11 +1118,12 @@ export function authorizeConsumerGate(input) {
       JSON_LIMITS[QUALIFICATION_CONTRACT_PATH],
     );
     validateQualificationContractV2Structure(profile, qualificationContract);
-    // The historical field name remains stable; its strict schema admits either
-    // dated format. Check legacy cross-fields only for a legacy declaration.
+    // Classification is dated history; the selected Cohort below owns the
+    // current generation. Preserve profile2's original structural requirement.
     if (
       policyEntry.classification_evidence?.decision === "adopted" &&
-      policyEntry.classification_evidence.v2_qualification_coordinates?.schema_version === 2
+      (profile.schemaVersion === 2 ||
+        policyEntry.classification_evidence.v2_qualification_coordinates?.schema_version === 2)
     ) {
       const coordinates = policyEntry.classification_evidence.v2_qualification_coordinates;
       assert(
