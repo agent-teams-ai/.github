@@ -1022,6 +1022,42 @@ interface PortableAdmissionInput {
   }>;
 }
 
+interface PortableExecution {
+  readonly check: unknown;
+  readonly run: unknown;
+}
+
+/** Check names are shared by nested workflows; select identity before verifying success. */
+export function selectPortableAdmissionExecution(
+  input: Pick<PortableAdmissionInput, "repository" | "revision" | "workflowId">,
+  executions: readonly PortableExecution[],
+): PortableExecution {
+  let selected: PortableExecution | undefined;
+  let latestCheckId = 0;
+  for (const execution of executions) {
+    const check = mapping(execution.check, "Ordinary candidate check is absent.");
+    const run = mapping(execution.run, "Ordinary candidate execution is absent.");
+    const repository = mapping(run.repository, "Ordinary candidate repository is absent.");
+    if (
+      run.workflow_id === input.workflowId &&
+      run.path === PORTABLE_DOCS_CALLER &&
+      run.event === "push" &&
+      run.head_sha === input.revision &&
+      run.head_branch === input.repository.defaultBranch &&
+      repository.id === input.repository.id &&
+      repository.full_name === input.repository.fullName
+    ) {
+      assert.ok(Number.isSafeInteger(check.id) && Number(check.id) > 0);
+      if (Number(check.id) > latestCheckId) {
+        selected = execution;
+        latestCheckId = Number(check.id);
+      }
+    }
+  }
+  assert.ok(selected !== undefined, "Current ordinary canonical push execution is absent.");
+  return selected;
+}
+
 /** Current ordinary success is observed independently of historical managed receipts. */
 export function verifyPortableAdmissionExecution(input: PortableAdmissionInput): void {
   const workflowSha = portableCallerRevision(input.caller);

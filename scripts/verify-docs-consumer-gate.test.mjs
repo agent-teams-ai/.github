@@ -3730,6 +3730,37 @@ async function strictCallerFixture() {
   return input;
 }
 
+test("authorizes truthful generation3 adopted classification with the owned schema", async () => {
+  const input = await strictCallerFixture();
+  const row = input.policy.repositories[0];
+  row.classification_evidence = {
+    decision: "adopted",
+    observed_revision: input.callerSha,
+    evidence_paths: [row.profile_path, row.caller_workflow_path, row.qualification_evidence_path],
+    rationale: "Synthetic first adoption using the actual generation3 contract.",
+    v2_qualification_coordinates: { ...GENERATION3_COORDINATES },
+  };
+  const authorization = authorizeConsumerGate(input);
+  assert.equal(authorization.qualificationProfile, "cohort-v3");
+  assert.equal(authorization.qualificationAuthority.qualificationReceipt.schemaVersion, 1);
+});
+
+test("retains historical legacy adopted coordinates while authorizing a generation3 profile", async () => {
+  const input = await strictCallerFixture();
+  const policySource = JSON.parse(
+    await readFile(new URL("../governance/docs-protocol-policy-v2.json", import.meta.url), "utf8"),
+  );
+  const historical = policySource.repositories.find(
+    ({ repository }) => repository === "agent-teams-ai/agent-teams-token",
+  ).classification_evidence;
+  input.policy.repositories[0].classification_evidence = clone(historical);
+  assert.notEqual(historical.observed_revision, input.callerSha);
+  assert.equal(historical.v2_qualification_coordinates.receipt_schema_version, 2);
+  const authorization = authorizeConsumerGate(input);
+  assert.equal(authorization.qualificationProfile, "cohort-v3");
+  assert.equal(authorization.qualificationAuthority.qualificationReceipt.schemaVersion, 1);
+});
+
 function withUnrelatedFutureRollout(input) {
   input.policy.repositories.push({
     repository_id: 900000000001,

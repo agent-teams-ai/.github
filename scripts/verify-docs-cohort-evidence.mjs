@@ -25,6 +25,7 @@ import { isB304PolicyTransitionSource } from "./docs-b304-policy-transition.ts";
 import { docsQualificationPnpmVersion } from "./docs-managed-runtime-policy.ts";
 import {
   portableCallerRevision,
+  selectPortableAdmissionExecution,
   verifyPortableAdmissionExecution,
   PORTABLE_DOCS_WORKFLOW,
 } from "./docs-portable-consumer.ts";
@@ -1177,7 +1178,7 @@ export async function verifyAdmissionRevision(
   };
 }
 
-async function verifyPortableCurrentAdmission(entry, evidence, revision, check, caller, adapters) {
+async function verifyPortableCurrentAdmission(entry, evidence, revision, checks, caller, adapters) {
   const workflowSha = portableCallerRevision(caller.toString("utf8"));
   assert(workflowSha !== undefined, "Ordinary observation requires an explicit canonical caller.");
   const controllerName = "agent-teams-ai/.github";
@@ -1188,19 +1189,32 @@ async function verifyPortableCurrentAdmission(entry, evidence, revision, check, 
     /^(?!0{40}$)[a-f0-9]{40}$/u.test(snapshot ?? ""),
     "Ordinary controller snapshot is absent.",
   );
-  const [calledSource, currentSource, workflowIsAncestor, run] = await Promise.all([
+  const [calledSource, currentSource, workflowIsAncestor, executions] = await Promise.all([
     adapters.readRepositoryFile(controllerName, PORTABLE_DOCS_WORKFLOW, workflowSha),
     adapters.readRepositoryFile(controllerName, PORTABLE_DOCS_WORKFLOW, snapshot),
     adapters.isCommitAncestor(controllerName, workflowSha, snapshot),
-    adapters.getWorkflowRun(entry.repository, workflowRunIdFromCheck(entry.repository, check)),
+    Promise.all(
+      checks.map(async (check) => ({
+        check,
+        run: await adapters.getWorkflowRun(
+          entry.repository,
+          workflowRunIdFromCheck(entry.repository, check),
+        ),
+      })),
+    ),
   ]);
+  const repository = {
+    id: entry.repository_id,
+    fullName: entry.repository,
+    defaultBranch: evidence.default_branch,
+  };
+  const { check, run } = selectPortableAdmissionExecution(
+    { repository, revision, workflowId: evidence.workflow_id },
+    executions,
+  );
   const jobs = await adapters.getWorkflowJobs(entry.repository, run.id, run.run_attempt);
   verifyPortableAdmissionExecution({
-    repository: {
-      id: entry.repository_id,
-      fullName: entry.repository,
-      defaultBranch: evidence.default_branch,
-    },
+    repository,
     revision,
     integrationId: evidence.integration_id,
     workflowId: evidence.workflow_id,
@@ -1642,7 +1656,7 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
                 entry,
                 evidence,
                 head,
-                check,
+                matches,
                 currentCaller,
                 adapters,
               ),

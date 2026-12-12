@@ -1118,7 +1118,12 @@ export function authorizeConsumerGate(input) {
       JSON_LIMITS[QUALIFICATION_CONTRACT_PATH],
     );
     validateQualificationContractV2Structure(profile, qualificationContract);
-    if (policyEntry.classification_evidence?.decision === "adopted") {
+    // The historical field name remains stable; its strict schema admits either
+    // dated format. Check legacy cross-fields only for a legacy declaration.
+    if (
+      policyEntry.classification_evidence?.decision === "adopted" &&
+      policyEntry.classification_evidence.v2_qualification_coordinates?.schema_version === 2
+    ) {
       const coordinates = policyEntry.classification_evidence.v2_qualification_coordinates;
       assert(
         coordinates?.schema_version === 2 &&

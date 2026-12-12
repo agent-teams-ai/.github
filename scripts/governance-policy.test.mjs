@@ -202,7 +202,7 @@ test("allows v2 consumer migration and v2-only evolution without changing stable
   );
 });
 
-test("requires v2 receipt and contract coordinates before a classification is adopted", () => {
+test("requires qualification coordinates before a classification is adopted", () => {
   const changed = clone(docsProtocol);
   const token = changed.repositories.find(
     ({ repository }) => repository === "agent-teams-ai/agent-teams-token",
@@ -210,6 +210,58 @@ test("requires v2 receipt and contract coordinates before a classification is ad
   token.classification_evidence.decision = "adopted";
   delete token.classification_evidence.v2_qualification_coordinates;
   assert.throws(() => validateDocsProtocolPolicy(changed, docsProtocolSchema), /JSON Schema/u);
+});
+
+test("accepts generation3 adopted classification alongside historical legacy classifications", () => {
+  const changed = clone(docsProtocol);
+  const orchestrator = changed.repositories.find(
+    ({ repository }) => repository === "agent-teams-ai/agent-teams-orchestrator",
+  );
+  assert.equal(orchestrator.observed_cohort_generation, 3);
+  orchestrator.classification_evidence = {
+    decision: "adopted",
+    observed_revision: orchestrator.qualification.observed_revision,
+    evidence_paths: orchestrator.qualification.evidence_paths,
+    rationale: "Test fixture for truthful first generation3 adoption.",
+    v2_qualification_coordinates: clone(orchestrator.v3_qualification_coordinates),
+  };
+  assert.doesNotThrow(() => validateDocsProtocolPolicy(changed, docsProtocolSchema));
+});
+
+test("rejects null, hybrid and incorrect generation3 adopted coordinates", () => {
+  const coordinates = docsProtocol.repositories.find(
+    ({ repository }) => repository === "agent-teams-ai/agent-teams-orchestrator",
+  ).v3_qualification_coordinates;
+  for (const invalid of [
+    null,
+    { ...coordinates, schema_version: 2 },
+    { ...coordinates, profile_schema_version: 3 },
+    { ...coordinates, receipt_schema_version: 2 },
+    { ...coordinates, evidence_class: "local-development" },
+  ]) {
+    const changed = clone(docsProtocol);
+    changed.repositories.find(
+      ({ repository }) => repository === "agent-teams-ai/agent-teams-token",
+    ).classification_evidence.v2_qualification_coordinates = invalid;
+    assert.throws(() => validateDocsProtocolPolicy(changed, docsProtocolSchema), /JSON Schema/u);
+  }
+});
+
+test("keeps bootstrap classification coordinates null for both supported adopted formats", () => {
+  const changed = clone(docsProtocol);
+  const candidate = makeAdmissionCandidate(changed);
+  assert.doesNotThrow(() => validateDocsProtocolPolicy(changed, docsProtocolSchema));
+  for (const coordinates of [
+    docsProtocol.repositories.find(
+      ({ repository }) => repository === "agent-teams-ai/agent-teams-token",
+    ).classification_evidence.v2_qualification_coordinates,
+    docsProtocol.repositories.find(
+      ({ repository }) => repository === "agent-teams-ai/agent-teams-orchestrator",
+    ).v3_qualification_coordinates,
+  ]) {
+    candidate.classification_evidence.v2_qualification_coordinates = clone(coordinates);
+    assert.throws(() => validateDocsProtocolPolicy(changed, docsProtocolSchema), /JSON Schema/u);
+  }
 });
 
 test("rejects local-development qualification receipts from governance admission", () => {
@@ -1443,7 +1495,11 @@ test("rejects a security attachment with the wrong inventory ID", () => {
 
 test("rejects a security attachment with the wrong inventory visibility", () => {
   const changed = clone(security);
+  const changedInventory = clone(inventory);
   const publicAttachment = changed.repository_attachments[0];
+  // Keep the mismatch explicit when the real census later changes visibility.
+  changedInventory.repositories.find(({ id }) => id === publicAttachment.repository_id).visibility =
+    "private";
   publicAttachment.visibility = "public";
   publicAttachment.evidence_records.find(
     ({ claim }) => claim === "configuration_attachment",
@@ -1456,7 +1512,7 @@ test("rejects a security attachment with the wrong inventory visibility", () => 
         clone(ledger),
         changed,
         clone(actions),
-        clone(inventory),
+        changedInventory,
         clone(docsProtocol),
       ),
     /attachment identity must match/u,
