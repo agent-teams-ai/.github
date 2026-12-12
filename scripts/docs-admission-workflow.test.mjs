@@ -380,16 +380,47 @@ for (const [label, files] of [
   });
 }
 
-test("pending checks and fresh census keep separate credentials and private output custody", () => {
+test("registration checks precede unchanged Docs admission and keep separate credentials and private output custody", () => {
   const steps = YAML.parse(workflow).jobs["trusted-admission-evidence"].steps;
-  const pending = steps.find(
-    (step) => step.name === "Verify pending registration with trusted base code",
+  const registration = steps.find(
+    (step) => step.name === "Verify registration transition with trusted base code",
+  );
+  const admission = steps.find(
+    (step) => step.name === "Verify materialized admission data with trusted base code",
   );
   const observer = steps.find((step) => step.id === "census");
   const cleanup = steps.find((step) => step.name === "Remove private census output");
-  assert.equal(pending.env.GH_TOKEN, "${{ github.token }}");
-  assert.equal(pending.env.DOCS_GOVERNANCE_READ_TOKEN, undefined);
-  assert.equal(pending.env.DOCS_REGISTRATION_CENSUS_PATH, undefined);
+  assert.equal(registration.env.GH_TOKEN, "${{ github.token }}");
+  assert.equal(registration.env.DOCS_GOVERNANCE_READ_TOKEN, undefined);
+  assert.equal(registration.env.DOCS_REGISTRATION_CENSUS_PATH, "${{ steps.census.outputs.path }}");
+  assert.equal(registration.run, "node scripts/repository-registration.ts");
+  assert.equal(
+    registration.if,
+    "steps.materialize.outputs.mode == 'pending-registration' || steps.materialize.outputs.mode == 'registration-handoff'",
+  );
+  assert.equal(
+    admission.if,
+    "steps.materialize.outputs.mode == 'admission' || steps.materialize.outputs.mode == 'registration-handoff'",
+  );
+  assert.equal(admission.run, "node scripts/verify-docs-admission-change.mjs");
+  assert.equal(admission.env.GH_TOKEN, "${{ secrets.DOCS_GOVERNANCE_READ_TOKEN || github.token }}");
+  assert.equal(
+    admission.env.DOCS_GOVERNANCE_READ_TOKEN,
+    "${{ secrets.DOCS_GOVERNANCE_READ_TOKEN }}",
+  );
+  assert.equal(admission.env.DOCS_REGISTRATION_MODE, undefined);
+  assert.equal(admission.env.DOCS_ADMISSION_REGISTRATIONS_PATH, undefined);
+  assert.equal(admission.env.DOCS_REGISTRATION_CENSUS_PATH, undefined);
+  assert.ok(steps.indexOf(observer) < steps.indexOf(registration));
+  assert.ok(steps.indexOf(registration) < steps.indexOf(admission));
+  assert.equal(
+    YAML.parse(workflow).jobs["trusted-admission-evidence"]["continue-on-error"],
+    undefined,
+  );
+  for (const step of [observer, registration, admission]) {
+    assert.equal(step["continue-on-error"], undefined);
+    assert.doesNotMatch(step.if, /always\(|failure\(|cancelled\(/u);
+  }
   assert.deepEqual(observer.env, { GH_TOKEN: "${{ secrets.ORG_INVENTORY_READ_TOKEN }}" });
   assert.equal(observer.if, "steps.materialize.outputs.mode == 'registration-handoff'");
   assert.match(

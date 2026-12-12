@@ -1,16 +1,24 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { validateSchema } from "./governance-schema.ts";
-import { runQualityCommand } from "./quality-process.ts";
+import {
+  getQualityCommandOutput,
+  QualityCommandExitError,
+  runQualityCommand,
+} from "./quality-process.ts";
 import {
   createRepositoryRegistrationReader,
+  createRepositoryRegistrationExecutionPorts,
   parseRepositoryRegistrationJson,
   projectCurrentRepositoryInventory,
   projectRepositoryRegistrations,
   validateRepositoryRegistrationTransition,
+  verifyRepositoryRegistrationExecution,
 } from "./repository-registration.ts";
 import type {
   DocsSnapshot,
@@ -21,6 +29,8 @@ import type {
   RegistrationScope,
   RepositoryRegistration,
   RegistrationTransitionContext,
+  RegistrationExecutionPaths,
+  RegistrationExecutionPorts,
 } from "./repository-registration.ts";
 
 const loadJson = async (path: string): Promise<unknown> =>
@@ -763,4 +773,197 @@ void test("handoff rejects missing absorption, changed authorities and incomplet
       validateRepositoryRegistrationTransition(value.before, value.after, value.context),
     );
   }
+});
+
+void test("registration execution binds the native controller before and after the transition", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "registration-execution-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const paths: RegistrationExecutionPaths = {
+    mode: "pending-registration",
+    policy: join(directory, "policy.json"),
+    inventory: join(directory, "inventory.json"),
+    registrations: join(directory, "registrations.json"),
+    execution: join(directory, "execution.json"),
+  };
+  // These are unit port inputs, not live API responses or census evidence.
+  const execution = {
+    base: FIXTURE_REVISION,
+    changed_files: ["governance/repository-registration-supplements.json"],
+  };
+  await Promise.all([
+    writeFile(paths.policy, JSON.stringify(docsProtocol)),
+    writeFile(paths.inventory, JSON.stringify(inventory)),
+    writeFile(paths.registrations, JSON.stringify(registrations)),
+    writeFile(paths.execution, JSON.stringify(execution)),
+  ]);
+  const baseFiles = new Map<string, unknown>([
+    ["governance/organization-repository-inventory.json", inventory],
+    ["governance/executable-spec-qualification.json", ledger],
+    ["governance/docs-protocol-policy-v2.json", docsProtocol],
+    ["governance/repository-registration-supplements.json", registrations],
+  ]);
+  const calls: string[] = [];
+  const ports: RegistrationExecutionPorts = {
+    readBaseFile: async (path, revision) => {
+      assert.equal(revision, FIXTURE_REVISION);
+      calls.push("base:" + path);
+      assert.ok(baseFiles.has(path));
+      return Buffer.from(JSON.stringify(baseFiles.get(path)));
+    },
+    verifyController: async (value) => {
+      calls.push("controller");
+      return value;
+    },
+    validators: {
+      ...validators,
+      references: () => {
+        calls.push("references");
+      },
+      currentInventory: () => assert.fail("Pending registration must not consume census output."),
+    },
+  };
+  assert.deepEqual(await verifyRepositoryRegistrationExecution(paths, ports, FIXTURE_AS_OF), {
+    registration_change: { mode: "pending-registration", moved: 0 },
+    execution,
+  });
+  assert.equal(calls[0], "controller");
+  assert.equal(calls.at(-1), "controller");
+  assert.equal(calls.filter((entry) => entry === "controller").length, 2);
+  assert.equal(calls.filter((entry) => entry.startsWith("base:")).length, 4);
+
+  calls.length = 0;
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution({ ...paths, mode: "admission" }, ports),
+    /fixed registration mode/u,
+  );
+  assert.deepEqual(calls, []);
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution({ ...paths, execution: directory }, ports),
+    /bounded regular/u,
+  );
+  assert.deepEqual(calls, []);
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution(
+      paths,
+      {
+        ...ports,
+        verifyController: () => Promise.reject(new Error("native controller changed before")),
+      },
+      FIXTURE_AS_OF,
+    ),
+    /controller changed before/u,
+  );
+  assert.deepEqual(calls, []);
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution(
+      paths,
+      {
+        ...ports,
+        verifyController: () => Promise.resolve({}),
+      },
+      FIXTURE_AS_OF,
+    ),
+    /exact checked execution/u,
+  );
+  let reads = 0;
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution(
+      paths,
+      {
+        ...ports,
+        verifyController: async (value) => {
+          if (++reads === 2) {
+            throw new Error("native controller changed after");
+          }
+          return value;
+        },
+      },
+      FIXTURE_AS_OF,
+    ),
+    /controller changed after/u,
+  );
+  assert.equal(reads, 2);
+  await assert.rejects(
+    verifyRepositoryRegistrationExecution(
+      paths,
+      {
+        ...ports,
+        readBaseFile: () => Promise.resolve(null),
+      },
+      FIXTURE_AS_OF,
+    ),
+    /every exact base authority/u,
+  );
+});
+
+void test("native port boundary rejects missing exports and malformed legacy results", async () => {
+  const incomplete = createRepositoryRegistrationExecutionPorts({}, {}, {});
+  await assert.rejects(
+    incomplete.readBaseFile("file", FIXTURE_REVISION),
+    /Missing existing registration owner/u,
+  );
+  await assert.rejects(
+    createRepositoryRegistrationExecutionPorts(
+      { readAdmissionBaseFile: () => "text" },
+      {},
+      {},
+    ).readBaseFile("file", FIXTURE_REVISION),
+    /must return bytes/u,
+  );
+  assert.throws(() => incomplete.validators.docs({}, {}), /Missing existing registration owner/u);
+  assert.throws(
+    () =>
+      createRepositoryRegistrationExecutionPorts(
+        {},
+        {
+          validateDocsProtocolPolicy: () => Promise.resolve(),
+        },
+        {},
+      ).validators.docs({}, {}),
+    /complete synchronously/u,
+  );
+  assert.throws(
+    () =>
+      createRepositoryRegistrationExecutionPorts(
+        {},
+        {},
+        {
+          assertRepositoryInventoryCurrent: () => Promise.resolve({}),
+        },
+      ).validators.currentInventory([], inventory, docsProtocol),
+    /complete synchronously/u,
+  );
+  const bytes = Buffer.from("native-bytes");
+  const valid = createRepositoryRegistrationExecutionPorts(
+    { readAdmissionBaseFile: () => bytes },
+    {},
+    {},
+  );
+  assert.deepEqual(await valid.readBaseFile("file", FIXTURE_REVISION), bytes);
+});
+
+void test("actual registration CLI resolves the native owner cycle and rejects an unsupported mode", async () => {
+  await assert.rejects(
+    runQualityCommand({
+      command: process.execPath,
+      args: ["scripts/repository-registration.ts"],
+      cwd: process.cwd(),
+      environment: {
+        PATH: process.env["PATH"] ?? "",
+        DOCS_REGISTRATION_MODE: "unsupported-mode",
+        DOCS_ADMISSION_POLICY_PATH: "unused-policy.json",
+        DOCS_ADMISSION_INVENTORY_PATH: "unused-inventory.json",
+        DOCS_ADMISSION_REGISTRATIONS_PATH: "unused-registrations.json",
+        DOCS_ADMISSION_EXECUTION_PATH: "unused-execution.json",
+      },
+      timeoutMs: 30_000,
+    }),
+    (error: unknown) => {
+      assert.ok(error instanceof QualityCommandExitError);
+      assert.equal(error.exitCode, 1);
+      assert.match(getQualityCommandOutput(error)?.stderr ?? "", /fixed registration mode/u);
+      assert.equal(getQualityCommandOutput(error)?.stdout, "");
+      return true;
+    },
+  );
 });

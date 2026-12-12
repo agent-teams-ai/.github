@@ -192,7 +192,11 @@ The proposed census date must equal the verifier's actual UTC observation day;
 a run crossing midnight may reject and require a correctly dated new proposal.
 That date check is additional binding, not census evidence.
 
-Successful handoff still proceeds through the original Docs admission verifier,
+The strict registration CLI uses the unchanged admission owner's exported exact
+base reader and controller check before and after the transition. Both pending
+and handoff registration checks receive only the ordinary `github.token`.
+Successful handoff then proceeds through the original Docs admission verifier
+in a separate required step with its original delegated credential,
 including its live source/provenance, fleet and recovery checks and final
 controller readback. A legacy inventory/Docs change that omits the supplement
 continues through its existing admission mode; the separately required full
@@ -210,15 +214,18 @@ Focused qualification uses the existing commands:
 
 ```sh
 node scripts/compiler-floor.ts
-node --test scripts/repository-registration.test.ts scripts/docs-admission-change.test.mjs scripts/docs-admission-workflow.test.mjs
+node --test scripts/repository-registration.test.ts scripts/docs-admission-change.test.mjs scripts/docs-admission-workflow.test.mjs scripts/docs-cohort-policy.test.mjs
 ```
 
-New transition semantics and their unit cases stay in the existing strict
-TypeScript project. The legacy admission verifier receives localized input/call
-plumbing, and its existing large JavaScript suite receives one native adapter
-regression. Migrating that unrelated legacy suite and recovery implementation
-would exceed this correction; those portions remain outside strict TypeScript
-coverage. Historical test data is read from immutable Central `c4d1e9eb`
+New transition semantics, CLI coordination and their unit cases stay in the
+existing strict TypeScript project. Its sole production adapter imports the
+existing native owners through a checked `unknown` boundary. The CLI starts
+after module evaluation, preserving the existing import cycle without a shim.
+The legacy admission verifier remains byte-unchanged; its existing large
+JavaScript suite receives one native boundary regression. Migrating that
+unrelated legacy suite and recovery implementation would exceed this
+correction; those portions remain outside strict TypeScript coverage.
+Historical test data is read from immutable Central `c4d1e9eb`
 through the existing qualified `quality-process.ts` runner, while current
 governance and the actual scope loader remain independently exercised. Synthetic
 census fixtures are not observer execution or admission receipts.

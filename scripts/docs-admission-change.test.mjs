@@ -25,9 +25,11 @@ import {
   validateRepositoryRegistrationSupplements,
 } from "./governance-policy.mjs";
 import {
+  createRepositoryRegistrationExecutionPorts,
   projectCurrentRepositoryInventory,
   validateRepositoryRegistrationTransition,
   verifyMaterializedRepositoryRegistrationChange,
+  verifyRepositoryRegistrationExecution,
 } from "./repository-registration.ts";
 import { assertRepositoryInventoryCurrent } from "./observe-org-repository-inventory.mjs";
 import { validateDocsGovernanceReferences } from "./docs-cohort-policy.mjs";
@@ -179,6 +181,99 @@ test("registration adapter keeps native census, historical ledger and full-gover
       mode: "registration-handoff",
       moved: 4,
     });
+    const execution = {
+      controller: { repository: "agent-teams-ai/.github", repository_id: 1316243981 },
+      pull_number: 999,
+      pull_id: 1999,
+      head_ref: "synthetic-registration-handoff",
+      run_id: 3117,
+      run_attempt: 1,
+      base: revision,
+      head,
+      execution_base: revision,
+      changed_files: input.changedFiles,
+    };
+    const controller = {
+      id: 1316243981,
+      full_name: "agent-teams-ai/.github",
+      default_branch: "main",
+      archived: false,
+      disabled: false,
+    };
+    const pull = {
+      id: 1999,
+      number: 999,
+      state: "open",
+      merged: false,
+      changed_files: input.changedFiles.length,
+      base: { sha: revision, ref: "main", repo: controller },
+      head: { sha: head, ref: execution.head_ref, repo: controller },
+    };
+    let controllerCalls = 0;
+    let drift = null;
+    const ports = createRepositoryRegistrationExecutionPorts(
+      {
+        readAdmissionBaseFile,
+        verifyAdmissionController: async (value) => {
+          controllerCalls++;
+          return verifyAdmissionController(value, async (endpoint) =>
+            endpoint.endsWith("/pulls/999")
+              ? pull
+              : endpoint.endsWith("/branches/main")
+                ? {
+                    commit: {
+                      sha:
+                        drift === "before" || (drift === "after" && controllerCalls === 2)
+                          ? "d".repeat(40)
+                          : revision,
+                    },
+                  }
+                : controller,
+          );
+        },
+      },
+      {
+        validateOrganizationRepositoryInventory,
+        validateExecutableSpecLedger,
+        validateDocsProtocolPolicy,
+        validateGovernanceReferences,
+      },
+      { assertRepositoryInventoryCurrent },
+    );
+    const paths = {
+      mode: "registration-handoff",
+      policy: join(directory, "coordinated-policy.json"),
+      inventory: join(directory, "coordinated-inventory.json"),
+      execution: join(directory, "coordinated-execution.json"),
+      registrations: registrationsPath,
+      census: censusPath,
+    };
+    await Promise.all([
+      writeFile(paths.policy, JSON.stringify(proposedDocs)),
+      writeFile(paths.inventory, JSON.stringify(proposedInventory)),
+      writeFile(paths.execution, JSON.stringify(execution)),
+    ]);
+    assert.deepEqual(await verifyRepositoryRegistrationExecution(paths, ports, asOf), {
+      registration_change: { mode: "registration-handoff", moved: 4 },
+      execution,
+    });
+    assert.equal(controllerCalls, 2);
+    for (const when of ["before", "after"]) {
+      drift = when;
+      controllerCalls = 0;
+      await assert.rejects(
+        verifyRepositoryRegistrationExecution(paths, ports, asOf),
+        /default head changed/u,
+      );
+      assert.equal(controllerCalls, when === "before" ? 1 : 2);
+    }
+    drift = null;
+    await writeFile(paths.execution, JSON.stringify({ ...execution, run_attempt: 0 }));
+    await assert.rejects(
+      verifyRepositoryRegistrationExecution(paths, ports, asOf),
+      /must bind the central/u,
+    );
+    await writeFile(paths.execution, JSON.stringify(execution));
     // The unchanged full-governance reader rejects a legacy two-file change
     // that omits the supplement. The materializer does not claim this guard.
     assert.throws(

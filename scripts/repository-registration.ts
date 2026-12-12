@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { lstat, readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { parseDocument } from "yaml";
 import { validateSchema } from "./governance-schema.ts";
 
@@ -672,4 +673,165 @@ export async function verifyMaterializedRepositoryRegistrationChange(
     );
   }
   return result;
+}
+
+export interface RegistrationExecutionPaths {
+  mode: string;
+  policy: string;
+  inventory: string;
+  registrations: string;
+  execution: string;
+  census?: string;
+}
+export interface RegistrationExecutionPorts {
+  readBaseFile: RegistrationChangeInput["readBaseFile"];
+  verifyController: (execution: unknown) => Promise<unknown>;
+  validators: RegistrationChangeValidators;
+}
+const isMapping = (value: unknown): value is Data =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+async function materializedJson(path: string): Promise<unknown> {
+  const info = await lstat(path);
+  assert.ok(
+    info.isFile() && info.size > 0 && info.size <= 1024 * 1024,
+    "Registration execution requires bounded regular materialized JSON.",
+  );
+  const bytes = await readFile(path);
+  return parseRepositoryRegistrationJson(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+}
+
+// This owns only registration coordination. The unchanged Docs verifier runs
+// separately after a successful handoff and retains all admission/recovery work.
+export async function verifyRepositoryRegistrationExecution(
+  paths: RegistrationExecutionPaths,
+  ports: RegistrationExecutionPorts,
+  asOf = new Date().toISOString(),
+): Promise<{ registration_change: RegistrationTransitionResult; execution: Data }> {
+  const mode = paths.mode;
+  assert.ok(
+    mode === "pending-registration" || mode === "registration-handoff",
+    "Registration execution requires one fixed registration mode.",
+  );
+  const execution = await materializedJson(paths.execution);
+  assert.deepEqual(
+    await ports.verifyController(execution),
+    execution,
+    "The native controller must return the exact checked execution envelope.",
+  );
+  assert.ok(isMapping(execution), "The checked execution must be an object.");
+  const baseRevision = execution["base"],
+    changedFiles = execution["changed_files"];
+  assert.ok(typeof baseRevision === "string", "The checked execution must contain its base.");
+  assert.ok(
+    Array.isArray(changedFiles) && changedFiles.every((path: unknown) => typeof path === "string"),
+    "The checked execution must contain its complete changed-file list.",
+  );
+  const [proposedInventory, proposedDocs] = await Promise.all([
+    materializedJson(paths.inventory),
+    materializedJson(paths.policy),
+  ]);
+  const registrationChange = await verifyMaterializedRepositoryRegistrationChange(
+    {
+      mode,
+      baseRevision,
+      changedFiles,
+      proposedInventory,
+      proposedDocs,
+      registrationsPath: paths.registrations,
+      ...(paths.census === undefined ? {} : { censusPath: paths.census }),
+      asOf,
+      readBaseFile: ports.readBaseFile,
+    },
+    ports.validators,
+  );
+  assert.deepEqual(
+    await ports.verifyController(execution),
+    execution,
+    "The native controller must preserve the checked execution after registration verification.",
+  );
+  return { registration_change: registrationChange, execution };
+}
+
+// The existing native exports remain the only controller, Git reader and policy
+// owners. Validate the legacy boundary without admitting untyped semantic code.
+export function createRepositoryRegistrationExecutionPorts(
+  controller: unknown,
+  governance: unknown,
+  observer: unknown,
+): RegistrationExecutionPorts {
+  const invoke = (owner: unknown, name: string, args: unknown[]): unknown => {
+    assert.ok(isMapping(owner), "Existing registration owner exports must be an object.");
+    const callable = owner[name];
+    assert.ok(typeof callable === "function", "Missing existing registration owner " + name);
+    const result: unknown = Reflect.apply(callable, undefined, args);
+    return result;
+  };
+  const validate = (name: string, args: unknown[]): void => {
+    assert.equal(
+      invoke(governance, name, args),
+      undefined,
+      "The existing governance validator must complete synchronously.",
+    );
+  };
+  return {
+    readBaseFile: async (path, revision) => {
+      const bytes: unknown = await invoke(controller, "readAdmissionBaseFile", [path, revision]);
+      assert.ok(
+        bytes === null || Buffer.isBuffer(bytes),
+        "Existing base reader must return bytes.",
+      );
+      return bytes;
+    },
+    verifyController: (execution) =>
+      Promise.resolve(invoke(controller, "verifyAdmissionController", [execution])),
+    validators: {
+      inventory: (value, schema) =>
+        validate("validateOrganizationRepositoryInventory", [value, schema]),
+      ledger: (value, schema) => validate("validateExecutableSpecLedger", [value, schema]),
+      docs: (value, schema) => validate("validateDocsProtocolPolicy", [value, schema]),
+      references: (...args) => validate("validateGovernanceReferences", args),
+      currentInventory: (...args) => {
+        const result = invoke(observer, "assertRepositoryInventoryCurrent", args);
+        assert.ok(
+          isMapping(result) && !(result instanceof Promise),
+          "Existing census comparison must complete synchronously.",
+        );
+        return result;
+      },
+    },
+  };
+}
+
+async function productionPorts(): Promise<RegistrationExecutionPorts> {
+  const [controller, governance, observer]: unknown[] = await Promise.all([
+    import(new URL("./verify-docs-admission-change.mjs", import.meta.url).href),
+    import(new URL("./governance-policy.mjs", import.meta.url).href),
+    import(new URL("./observe-org-repository-inventory.mjs", import.meta.url).href),
+  ]);
+  return createRepositoryRegistrationExecutionPorts(controller, governance, observer);
+}
+function requiredEnvironment(name: string): string {
+  const value = process.env[name];
+  assert.ok(typeof value === "string" && value.length > 0, "Missing registration input " + name);
+  return value;
+}
+async function main(): Promise<void> {
+  const census = process.env["DOCS_REGISTRATION_CENSUS_PATH"];
+  const paths: RegistrationExecutionPaths = {
+    mode: requiredEnvironment("DOCS_REGISTRATION_MODE"),
+    policy: requiredEnvironment("DOCS_ADMISSION_POLICY_PATH"),
+    inventory: requiredEnvironment("DOCS_ADMISSION_INVENTORY_PATH"),
+    registrations: requiredEnvironment("DOCS_ADMISSION_REGISTRATIONS_PATH"),
+    execution: requiredEnvironment("DOCS_ADMISSION_EXECUTION_PATH"),
+    ...(census ? { census } : {}),
+  };
+  console.log(
+    JSON.stringify(await verifyRepositoryRegistrationExecution(paths, await productionPorts())),
+  );
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // Let evaluation finish before importing the native owners, which import this
+  // module themselves. Awaiting those imports here would create an ESM cycle.
+  void main();
 }
