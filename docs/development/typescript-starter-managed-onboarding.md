@@ -1,7 +1,7 @@
 # TypeScript starter: first managed Docs onboarding
 
 Status: active preparation; no Cohort publication, registration, managed Apply,
-consumer qualification or enforcement is claimed by this document.
+managed consumer qualification or enforcement is claimed by this document.
 
 ## Current execution
 
@@ -22,9 +22,15 @@ Route A selection recorded in the template's `BOOTSTRAP.md` and
   `443e2455484504735b9ec5dc592e196a113c0de2` after #594 and
   `28c6ba8a15cb0703eb57549202c7bf18b974afb3` after #598. Both installed
   changes passed their required checks and the subsequent main CI.
-- Current observed published template source:
+- The retained preparation observation binds template source
   `e8ba7c467393bb93a85296a81460da35e98c686b`, tree
-  `0bf84d566c84f673f678fa4d9bcf3b99f0df976c`, 99 files.
+  `0bf84d566c84f673f678fa4d9bcf3b99f0df976c`, 99 files. The later installed
+  source after the canonical caller setup is
+  `bc9feab857e1f03baff316695ae4f3010920080e`, tree
+  `3d6f27f40d9a4c7d4e1b818a36256373168d7842`.
+- A fresh repository API observation at 2026-12-12T01:19:41Z returned
+  `is_template: true` for the same public repository ID and `main`.
+  The template action is enabled; registration and enforcement remain separate.
 - The prepared reusable-workflow pin is the actual protected main after #598,
   `28c6ba8a15cb0703eb57549202c7bf18b974afb3`, with workflow blob
   `e28bc70124a83f279275d827d3a11e7bc14d2388`. The published caller asset was
@@ -38,6 +44,14 @@ Route A selection recorded in the template's `BOOTSTRAP.md` and
   consumer proof. The earlier [run 48892750837](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48892750837)
   at 73b79449 failed with `ERR_PNPM_NO_OFFLINE_META` in rename initialization;
   its original source, failure and logs remain historical evidence.
+- The later [main CI run 48909190113](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190113)
+  passed the same complete Node 24/26 consumer route on `bc9feab`, including
+  four rejecting controls and separately renamed copies. The
+  [main engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190494)
+  used the installed Central `28c6ba8` caller and reported
+  `configured_not_qualified`, no issues and 28 inspected paths. Both canonical
+  engineering/identity callers are installed. Identity administration and a real
+  later PR execution remain separate; the inspector does not grant Docs admission.
 - Fresh inventory run `48812171920`, **attempt 2**, job `150368603043`,
   failed on 2026-12-11 at 23:02:01 UTC with
   `ORG_INVENTORY_READ_TOKEN is not configured`. The observer did not execute;
@@ -51,9 +65,13 @@ The bounded inputs are
 [Cohort preparation](../../governance/evidence/docs-cohorts/docs-2026-12-11-typescript-template-v3/preparation-input.json),
 [public registry observation](../../governance/evidence/docs-cohorts/docs-2026-12-11-typescript-template-v3/published-package-observation.json)
 and [actual archive observation](../../governance/evidence/docs-cohorts/docs-2026-12-11-typescript-template-v3/published-archive-observation.json).
-They are inert preparation evidence, outside the active authorities. Null
-fields are unresolved prerequisites, not values to insert into a registry.
-The existing producer/verifier remains the only qualification owner.
+They are inert preparation evidence, outside the active authorities. The
+repository preparation retains its dated 2026-12-11 observations, including the
+earlier false template flag and `e8ba7c4` source; those records are not rewritten
+as current provider facts. Refresh actual identity, source and settings through
+the existing onboarding owner before qualification. Null fields are unresolved
+prerequisites, not values to insert into a registry. The existing
+producer/verifier remains the only qualification owner.
 
 Remaining increments, in order: obtain a real current census; finalize the
 current published package graph and protected workflow pin; publish and qualify
@@ -325,7 +343,7 @@ older generations.
 
 ### Required code gate before renamed-copy qualification after managed adoption
 
-The current published
+The reviewed implementation retained by the preparation
 [`scripts/renamed-consumer.ts` at e8ba7c4](https://github.com/agent-teams-ai/typescript-foundation-template/blob/e8ba7c467393bb93a85296a81460da35e98c686b/scripts/renamed-consumer.ts)
 (Git blob `998f2ee4d6114e320d1fa574cf8c81784f0ef63e`) recursively rewrites every
 JSON/YAML/TypeScript file below `architecture`, as well as packages, scripts and

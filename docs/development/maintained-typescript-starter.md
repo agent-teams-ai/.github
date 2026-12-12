@@ -7,12 +7,16 @@ maintained consumer of shared engineering tools and a reusable Library-profile
 example. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
 continues to serve repositories with other languages or a different foundation.
 
-**Observed snapshot, 2026-12-12 (Europe/Kyiv):** the public candidate repository
-exists with GitHub ID `1493257728`. Its complete Node 24/26 checks passed after
-the initial cold-consumer correction, including the
-[post-merge run](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48894924992)
-at `e8ba7c467393bb93a85296a81460da35e98c686b`. The GitHub template setting,
-managed Docs admission, required-check enforcement, and publication/adoption of
+**Observed snapshot, 2026-12-12 (Europe/Kyiv):** the public repository
+exists with GitHub ID `1493257728`, and the provider reported `is_template: true`
+at 01:19:41 UTC. GitHub's template action is enabled. The installed engineering
+and commit-identity callers are recorded in
+[PR #3](https://github.com/agent-teams-ai/typescript-foundation-template/pull/3).
+The complete [post-merge Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190113)
+passed at `bc9feab857e1f03baff316695ae4f3010920080e`, and the separate
+[engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190494)
+reported `configured_not_qualified` with no issues. Managed Docs admission,
+identity administration, required-check enforcement and publication/adoption of
 the Foundation scaffold correction remain pending. Read the starter's current owner
 records and exact source/run evidence before selecting it; this dated observation
 is not a live status feed. Complete the existing
