@@ -992,7 +992,7 @@
       },
       "classification_evidence": {
         "decision": "bootstrap_candidate",
-        "observed_revision": "0703b0ad3b81f219643dc17c0f3558db7487f8e9",
+        "observed_revision": "242a84d9bb724a9641937c4e47a588c92c8f7abc",
         "evidence_paths": [
           "package.json",
           "architecture/foundation/docs-protocol.yaml",
