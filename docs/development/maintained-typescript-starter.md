@@ -40,19 +40,26 @@ passed on that same merge SHA.
 Identity also [executed successfully](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933819491/job/150502232595).
 The earlier publication/adoption and identity-startup blockers are closed.
 
-The [registration supplement](../../governance/repository-registration-supplements.json)
-records the actual pre-merge Draft #6 snapshot as `pending_classification`.
+At that checkpoint, the [registration supplement](../../governance/repository-registration-supplements.json)
+recorded the actual pre-merge Draft #6 snapshot as `pending_classification`.
 Central [#601](https://github.com/agent-teams-ai/.github/pull/601) and
 [#602](https://github.com/agent-teams-ai/.github/pull/602) published and qualified
 `docs-2026-12-12-typescript-starter-v3`; the protected registry at
 `20ad08e28eefd7f737a5946d943accd8130f5890` makes it selectable for the declared
-template identity. Complete census/handoff, native managed adoption and
-managed-source copy qualification, hosted Docs admission and actual
-required-check enforcement retain their independent gates. Read the starter's
-current owner records and exact resulting-main evidence before selecting it.
-Continue the existing
-[first managed onboarding plan](typescript-starter-managed-onboarding.md) for
-those remaining actions and the concrete additive administration intent.
+template identity. Complete census/handoff, native managed adoption,
+managed-source copy qualification and hosted admission were still pending then.
+
+**Delivered checkpoint, 13 December 2026:** [Template #7](https://github.com/agent-teams-ai/typescript-foundation-template/pull/7)
+merged as `8527179c373237981e805ab771e22079809329f6`. Its resulting-main
+[Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/49052702545/attempts/1)
+passed the source, installed-consumer and managed-source copy checks;
+all four roles of [managed Docs](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/49052702813/attempts/1)
+also passed. [Central #611](https://github.com/agent-teams-ai/.github/pull/611)
+then recorded that exact source as `admitted/bound` in the
+[accepted policy](https://github.com/agent-teams-ai/.github/blob/36b1c64d235cfe5a1e9b3474dc35aed63e9b1611/governance/docs-protocol-policy-v2.json).
+These results do not establish administrative completion: use the existing
+[additive administration route](typescript-starter-managed-onboarding.md#5-additive-required-check-administration)
+and actual settings readbacks for identity, Actions permissions and required checks.
 
 ## Start with the owning records
 
@@ -78,8 +85,9 @@ usable contract package, portable feature behavior, replaceable storage adapters
 and an optional Get Modular (GM) composition adapter. Application ports express
 semantic operations; infrastructure and module-framework types stay at their
 actual adapters. The Host selects the implementation and owns resource lifetime.
-The example's static trusted Node profile does not promise browser, Desktop,
-untrusted extension, production database or live replacement qualification.
+The static, cooperative live-update and private author profiles have distinct
+qualification contracts. They do not establish browser, Desktop, untrusted
+extension or production database qualification.
 
 ## Ownership and update obligations
 
@@ -181,13 +189,14 @@ resolves its own packages and configuration without original checkout paths,
 workspace fallback, inherited credentials or stale example identifiers in active
 configuration.
 
-The current portable-copy route uses the published Docs SDK to review and apply
-its own authority. It preserves the consumer-owned ADR index and refuses unknown
-portable authority or a managed source before copying. The planned managed
-transition must preserve this boundary until an actual native managed snapshot
-and its positive/negative copy cases qualify the replacement. Follow the
-[onboarding owner](typescript-starter-managed-onboarding.md#required-code-gate-before-renamed-copy-qualification-after-managed-adoption)
-for that remaining work; the portable-copy success does not qualify it.
+The qualified [copy route](https://github.com/agent-teams-ai/typescript-foundation-template/blob/8527179c373237981e805ab771e22079809329f6/BOOTSTRAP.md#starting-another-project)
+accepts its known managed source only after native inspection of the exact
+managed binding. It initializes the new project's portable Docs authority through
+the published SDK, preserves its ADR index and rejects unknown or damaged
+authority inputs. Positive managed-source copying and the damaged-asset refusal
+ran in the resulting-main CI above. Further managed adoption changes retain the
+[owning code gate](typescript-starter-managed-onboarding.md#required-code-gate-before-renamed-copy-qualification-after-managed-adoption);
+a copied project still needs its own registration and remote settings.
 
 Saved scaffold Plans, transaction journals, authorizations and receipts describe
 their original repository and inputs. Preserve historical provenance where
