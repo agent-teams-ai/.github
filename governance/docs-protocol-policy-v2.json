@@ -970,37 +970,66 @@
       "repository_lifecycle": "active",
       "docs_role": "consumer",
       "protocol_required": true,
-      "admission_status": "admission_candidate",
-      "exact_package_version": null,
-      "exact_foundation_version": null,
-      "cohort_binding_status": "bootstrap_pending",
+      "admission_status": "admitted",
+      "exact_package_version": "0.7.3",
+      "exact_foundation_version": "4.3.3",
+      "cohort_binding_status": "bound",
       "desired_cohort_id": "docs-2026-12-12-typescript-starter-v3-r2",
-      "observed_cohort_id": null,
-      "observed_cohort_record_digest": null,
-      "observed_cohort_event_digest": null,
+      "observed_cohort_id": "docs-2026-12-12-typescript-starter-v3-r2",
+      "observed_cohort_record_digest": "sha256:ff5c8e58bdf1d3d63f2cae4cc7b10367e44f90a3e0a9de0cab28f1a4abaccc3c",
+      "observed_cohort_event_digest": "sha256:54d9727bb4dccf68583373436be8e6ffdffbd0b9f6557df9c0e78df5fa89e1f5",
       "profile_path": "architecture/foundation/docs-protocol.yaml",
       "caller_workflow_path": ".github/workflows/docs-protocol.yml",
-      "reusable_workflow_revision": null,
+      "reusable_workflow_revision": "c5074ca752be93a598730841a9f51c5e4750796e",
       "qualification_evidence_path": "architecture/foundation/docs-protocol-qualification.json",
       "fixed_gate_command": "pnpm docs:protocol:check",
       "required_check_context": "docs-protocol / docs-protocol-check",
-      "observed_default_branch_evidence": null,
-      "qualification": {
-        "status": "not_qualified",
-        "observed_revision": null,
-        "evidence_paths": []
+      "observed_default_branch_evidence": {
+        "default_branch": "main",
+        "revision": "8527179c373237981e805ab771e22079809329f6",
+        "required_context": "docs-protocol / docs-protocol-check",
+        "integration_id": 15368,
+        "conclusion": "success",
+        "check_run_id": 150885638202,
+        "check_run_url": "https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/49052702813/job/150885638202",
+        "workflow_run_id": 49052702813,
+        "workflow_id": 450778154,
+        "caller_workflow_path": ".github/workflows/docs-protocol.yml",
+        "caller_workflow_digest": "sha256:8db31f7b287caeff2eae79f84ac293ef86858075e55eba1815d472f227893ecf",
+        "observed_at": "2026-12-13T01:48:50Z"
       },
-      "classification_evidence": {
-        "decision": "bootstrap_candidate",
-        "observed_revision": "242a84d9bb724a9641937c4e47a588c92c8f7abc",
+      "qualification": {
+        "status": "qualified",
+        "observed_revision": "8527179c373237981e805ab771e22079809329f6",
         "evidence_paths": [
           "package.json",
           "architecture/foundation/docs-protocol.yaml",
           ".github/workflows/docs-protocol.yml",
-          "architecture/foundation/docs-protocol-qualification.json"
+          "architecture/foundation/docs-protocol-qualification.json",
+          "architecture/foundation/docs-consumer-integration.json",
+          "architecture/foundation/docs-protocol-managed-state.json"
+        ]
+      },
+      "classification_evidence": {
+        "decision": "adopted",
+        "observed_revision": "8527179c373237981e805ab771e22079809329f6",
+        "evidence_paths": [
+          "package.json",
+          "architecture/foundation/docs-protocol.yaml",
+          ".github/workflows/docs-protocol.yml",
+          "architecture/foundation/docs-protocol-qualification.json",
+          "architecture/foundation/docs-consumer-integration.json",
+          "architecture/foundation/docs-protocol-managed-state.json"
         ],
-        "rationale": "The owner configured this exact published source through the native generation-3 Plan/Apply and current-state check for the qualified starter successor. This desired-only bootstrap candidate selects its eligible Cohort and committed paths. Hosted consumer qualification, default-branch observation, admitted/bound status and remote required-check enforcement remain separate subsequent owner transitions.",
-        "v2_qualification_coordinates": null
+        "rationale": "The exact merged default-branch source completed its canonical managed Docs push execution. All four trusted and semantic jobs, selected generation-3 qualification, receipt binding and controller stability succeeded. The proposed observed binding uses the existing qualified Cohort projection; retained FMS obligations and remote required-check enforcement remain separate.",
+        "v2_qualification_coordinates": {
+          "profile_schema_version": 4,
+          "cohort_schema_version": 3,
+          "managed_state_schema_version": 3,
+          "receipt_schema_version": 1,
+          "execution_envelope_schema_version": 1,
+          "evidence_class": "cohort-v3-supporting-canary"
+        }
       },
       "exemption": null,
       "required_check_exception_id": null,
@@ -1012,6 +1041,14 @@
         "receipt_schema_version": 1,
         "execution_envelope_schema_version": 1,
         "evidence_class": "cohort-v3-supporting-canary"
+      },
+      "observed_cohort_generation": 3,
+      "exact_cohort_v2_packages": {
+        "repository_mutation": "0.5.2",
+        "document_authoring": "0.3.10",
+        "docs_protocol": "0.7.3",
+        "docs_protocol_agent_teams": "0.11.2",
+        "engineering_foundation": "4.3.3"
       }
     },
     {
