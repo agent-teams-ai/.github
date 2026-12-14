@@ -784,6 +784,105 @@ fleet-wide before pilot evidence. Existing main documentation checkpoint
 [CI](https://github.com/agent-teams-ai/.github/actions/runs/49217796077)
 and [Node 24](https://github.com/agent-teams-ai/.github/actions/runs/49217796149).
 
+#### Execution checkpoint 3: hosted cadence and attempt audit (2026-12-14)
+
+The first pilot remains Get Modular #292 only. The hosted candidate
+`601a8e4370ae1310189c3dc13ddaba6a7e00a823` on base
+`f2810bdea9f98e6896313cfe105f8a5653654067` passed the complete
+[67-job roster, attempt 3](https://github.com/agent-teams-ai/get-modular/actions/runs/49310184132/attempts/3):
+66 successful jobs (including all 54 native lanes and nine aggregates)
+and one expected scoped documentation skip. The Windows packaging retry
+passed but does not establish the earlier failure's root cause.
+The [Draft run](https://github.com/agent-teams-ai/get-modular/actions/runs/49309938897)
+recorded 27 seconds of executed steps, 37 seconds of executed-job
+intervals and 54 seconds elapsed. The three full attempts together
+recorded 24,052 seconds of steps and 24,327 seconds of executed-job
+intervals after excluding retained duplicate timing records.
+This is a single pilot observation including retries, not matched savings.
+
+The actual Ready transition preserved the in-flight third attempt and
+its eventual success without starting another native matrix. A metadata
+edit and a later bot event produced only skipped jobs, not successful
+required contexts. The platform's automatic reviewer-team request was
+not an agent assignment. A real Draft base-retarget fixture used only
+an immutable earlier-main reference in the same repository. Its
+[alternate-base run](https://github.com/agent-teams-ai/get-modular/actions/runs/49360586929)
+selected the full profile; restoring the protected main base cancelled
+that obsolete run through native concurrency and created a
+[new final qualification](https://github.com/agent-teams-ai/get-modular/actions/runs/49360701799).
+The head and content tree remained identical, but the synthetic
+merge SHA changed to `d2f0c33fb242b61cafccad200d7f2917a317a765`.
+Do not promote the earlier green suite to the new candidate. The
+[hosted evidence log](https://github.com/agent-teams-ai/get-modular/pull/292#issuecomment-7709638660)
+retains the exact events and run identities. Final current-candidate
+qualification, independent review, protected merge and post-merge
+readback remain outstanding. No second pilot or fleet rollout.
+
+The retained 166-workflow census now has complete job-page and attempt
+readback: 170 attempts, 1,681 returned job records, including six
+zero-job attempts independently confirmed through their attempt-specific
+endpoints. Those six attempts ended in failure or action required;
+their absence of jobs does not establish a cause. Exclude 157 retained
+duplicate timing records across retries using job identity and unchanged
+start/completion timestamps. Exclude skipped jobs and jobs without
+recorded steps from the execution interval proxy. Sum actual step
+intervals separately; neither is billing, CPU occupancy or agent idle
+time. Earlier-head columns are subsets of the totals, not savings.
+
+| Repository | Runs | Attempts | Job records | Executed-job seconds | Step seconds | Earlier-head job seconds | Earlier-head step seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| .github | 10 | 10 | 10 | 2,540 | 2,472 | 490 | 452 |
+| get-modular | 11 | 13 | 871 | 192,083 | 189,625 | 95,733 | 94,301 |
+| extension-foundation | 56 | 56 | 294 | 38,790 | 38,032 | 23,770 | 23,255 |
+| live-module-updates | 34 | 34 | 112 | 11,063 | 10,717 | 6,217 | 6,009 |
+| engineering-foundation | 55 | 57 | 394 | 164,365 | 162,558 | 101,820 | 100,688 |
+| Total | 166 | 170 | 1,681 | 408,841 | 403,404 | 228,030 | 224,705 |
+
+The sample contains 113.57 executed-job interval hours and 112.06
+recorded-step hours. Earlier heads account for 62.42 step hours (55.70%).
+These include useful failure detection and necessary qualification.
+They are not removable work. Do not combine this inventory with the
+overlapping 78-workflow sample or the separate #291 sample.
+For #291, raw job timestamps included waiting/abandoned records;
+executed-job intervals were 33.50 hours and recorded steps 33.05 hours,
+with cancelled runs accounting for 36.64% of recorded step time.
+The earlier 50.3% illustrative estimate uses raw timestamps, not this
+corrected execution denominator.
+
+The log audit found actionable early failures that blanket deferral
+could hide: Get Modular
+[governance](https://github.com/agent-teams-ai/get-modular/actions/runs/48997735997/job/150706937581)
+at 43 seconds,
+[spelling](https://github.com/agent-teams-ai/get-modular/actions/runs/49026817216/job/150801271152)
+at 108 seconds and
+[registry admission](https://github.com/agent-teams-ai/get-modular/actions/runs/48907469971/job/150414297072)
+at 152 seconds; Extension Foundation
+[trusted binding](https://github.com/agent-teams-ai/extension-foundation/actions/runs/49154789603/job/151209680958)
+at 22 seconds and
+[TypeScript](https://github.com/agent-teams-ai/extension-foundation/actions/runs/49154789558/job/151209680234)
+at 26 seconds; Live Module Updates
+[fixture lint](https://github.com/agent-teams-ai/live-module-updates/actions/runs/49190723478/job/151325068012)
+at 281 seconds; Engineering Foundation
+[offline package metadata](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/48872086591/job/150292975322)
+at 440 seconds and a
+[native registry test failure](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/48638479516/job/149481414065)
+at 882 seconds. Some aggregate failures instead rejected abandoned
+dependencies. These representative log classifications are not an
+exhaustive root-cause diagnosis. The current cheap Draft contract route
+does not prove detection of these unrelated governance or native errors.
+Keep repository-owned focused checks and the full final gate.
+
+Historical Get Modular #285–288 synthetic trees match their actual
+squash trees. Ready-to-final-success elapsed time was 28m20s (#285),
+already green 2m19s before Ready (#286), 26m58s (#287) and 63m50s (#288).
+Central and Extension Foundation historical final runs were green before
+Ready. These are elapsed event measurements, not time spent waiting
+by an agent. The [readback notes](https://github.com/agent-teams-ai/.github/pull/613#issuecomment-7709488140)
+retain the detailed historical audit. Matched after-cohort savings,
+median blocked activity time and p90 regression are not established.
+Keep the current post-merge proof fail-closed: later skipped events
+or incomplete check-run inventory cannot authorize reuse.
+
 #### Success metrics and bounded investment
 
 For the first pilot, propose these **targets**, not measured results or new
