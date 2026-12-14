@@ -278,6 +278,200 @@ qualification runs.
   exceptions justified by actual technical differences. Do not silently
   replace required check identities, broaden permissions or bypass rules.
 
+### Proposed pilot plan: evidence before organization-wide adoption
+
+Status: **draft research/qualification proposal, 2026-12-14**. The objective is
+higher completed-task throughput and shorter time to trustworthy feedback,
+not fewer checks as an end in itself. Keep the current policy and executable
+gates installed until a separately authorized and qualified successor exists.
+No additional paid runner, external service, platform migration, scheduler
+or mandatory new CI package is assumed.
+
+#### Measured starting point
+
+The following is a read-only, purposive sample of actual Actions history and
+job timestamps, not a representative fleet survey or a before/after experiment.
+Job durations sum completed timestamp intervals for non-skipped jobs, including
+cancelled/failed jobs with recorded intervals; parallel durations are additive
+only for runner time, not elapsed time. They are not billed minutes.
+
+| Selected workflow cohort | Runs inspected | Summed job time | Observation |
+| --- | ---: | ---: | --- |
+| Get Modular PR #291, eight CI runs from Dec 13–14 | 8 | 42.65 runner-hours | Four cancelled runs consumed 21.44 h (50.3%); one failed and three succeeded |
+| Extension Foundation, three CI runs on the durable-partial-shared-rollout branch | 3 | 68.85 runner-minutes | Two failures, one success; excludes its separate workflows |
+| Live Module Updates, two Native library checks on published-postgres-host-upgrade | 2 | 23.65 runner-minutes | One failure and one success; excludes its other workflows |
+| Engineering Foundation PR #544, two Full CI runs | 2 | 12.15 runner-hours | One cancelled and one successful run |
+
+Reproduction: read each run and its complete job pages through the Actions API.
+Get Modular run IDs: [49187728440](https://github.com/agent-teams-ai/get-modular/actions/runs/49187728440),
+49186187776, 49165893913, 49138819150, 49136600036, 49135430293, 49135123315,
+49134540129. All eight returned 67 job records each. The last successful
+run alone used 6.34 runner-hours and took 28 min 38 s elapsed. Failed lanes
+included real check failures, not just cancelled jobs. Extension Foundation
+IDs: [49175714620](https://github.com/agent-teams-ai/extension-foundation/actions/runs/49175714620),
+49174047943, 49166254151. LMU IDs:
+[49193147794](https://github.com/agent-teams-ai/live-module-updates/actions/runs/49193147794),
+49190723478. Engineering Foundation IDs:
+[48900177535](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/48900177535),
+48892237282. The central documentation-only example below is an additional
+baseline. Historical draft transitions, actual agent idle intervals and
+alternative outcomes have not been reconstructed; do not label every
+cancelled/failed run waste or assume all could be avoided.
+
+#### Choose the smallest mechanisms
+
+| Option | Priority and proposed owner | Cost / complexity / confidence |
+| --- | --- | --- |
+| Defer expensive matrices on intermediate draft pushes, preserve focused feedback, qualify the exact final candidate | First; common lifecycle in central reusable workflows, local check declarations | High potential; medium / 5/10 / 8/10 |
+| Use current affected selectors and narrow runtime/platform/task inputs | First; existing repository and Engineering Foundation tooling | High potential; medium / 6/10 / 7/10 |
+| Cancel only obsolete speculative runs; stop redundant trigger paths | First; native Actions concurrency and trusted event routing | Medium-high potential; low / 4/10 / 8/10 |
+| Reuse successful complete-input proof and matching build artifacts | Second; existing `ci-input-proof` and authenticated owner adapters | High where inputs repeat; medium-high / 7/10 / 6/10 |
+| Native merge queue, optional batching of independent candidates | Conditional after measuring contention; use existing GitHub feature | Variable; medium / 6/10 / 6/10 |
+| New Nix/Dagger build layer, external merge bots or remote cache service | Defer; benchmark only a specific measured gap; paid services out of scope | Unproven benefit; high / 8/10 / 4/10 |
+
+These ratings are preliminary planning judgments, not qualification scores.
+The current Get Modular workflow already has lane selection/evidence and its
+`check:changed` route. Engineering Foundation already contains
+[`ci-input-proof`](https://github.com/agent-teams-ai/engineering-foundation/tree/main/packages/ci-input-proof)
+with a pure input-inventory comparison; it does not authenticate Actions
+results, select tasks or grant merge authority. Reuse its qualified version
+and existing adapters; do not blindly install the latest package. Use Nx
+affected and declared task inputs only where an applicable Nx graph is
+already in use or a measured experiment justifies it. Do not migrate every
+repository to Nx, import a cache result as a passed check, or require Nx Cloud.
+A third-party duplicate-skip action may be a research comparator, not a
+replacement for the organization's complete-input evidence contract.
+
+#### Staged execution, acceptance and stop conditions
+
+1. **Inventory and counterfactual replay (read-only).** Select at least 20
+   completed PR histories across representative profiles: Get Modular,
+   LMU/EF and the central repository; include Engineering Foundation when
+   its active lifecycle can be reconstructed. Capture all pages, attempts,
+   commits/events, selected jobs, cancellations, queue/run intervals, actual
+   candidate and base, workflow/ruleset versions and final merge outcomes.
+   Inspect failed steps and a bounded set of logs to classify failures that
+   a fast path could detect. Separate documentation, policy, ordinary code,
+   native/packaged, and cross-repository changes. Replay each proposed cadence
+   against the same histories; label unobservable and assumed outcomes.
+   Estimate saved job time net of added focused checks and late rework.
+   Do not extrapolate from the sample above to the entire organization.
+2. **Isolated fixture proof.** Reuse existing CI/evidence test tooling and a
+   disposable repository or representative fixture (not a production feature
+   integration). Exercise five successive draft pushes, title/body edits,
+   ready-for-review, manual focused/full requests, a post-ready push, base
+   drift, a failing final candidate, a changed merge tree and a direct-main
+   push. Preserve exact SHA/tree/base/policy binding and review requirements.
+   The fixture must catch missing/failed/cancelled/forged results, stale
+   receipts, renamed/deleted/shared inputs, selector changes, cache misses and
+   untrusted candidate code. Replay previously observed failures to prove
+   the cheap path is useful; use relevant real build/test commands, not
+   mocked successes. Do not install a successor in a real consumer before
+   this stage passes.
+3. **Shadow and narrow repository pilot.** After authorization, first produce
+   selection/cadence decisions without changing required results in Get
+   Modular (large matrix) and a distinct smaller LMU/EF profile. Compare
+   with actual selected job outcomes; correct every false omission. Then
+   qualify and adopt one bounded change at a time via each repository's
+   existing review/protection route. Do not maintain a permanent shadow
+   CI matrix after the question is answered. Keep rollback to the prior
+   pinned caller and exact existing checks available; no forced migration.
+4. **Evidence reuse and optional queue.** Only after the lifecycle/selector
+   is qualified, compare repeated exact-input tasks, trusted artifacts and
+   same-tree post-merge smoke. Require a successful authenticated source
+   run/attempt, complete relevant fingerprints, candidate/base/authority
+   validation and fresh post-merge identity checks. Direct main, changed
+   tree, release/publication and unknown evidence retain their full
+   applicable route. Evaluate merge queues only if measured contention
+   warrants them, and verify actual plan/visibility and installed rules.
+   GitHub queue checks run on `merge_group`; existing required PR checks
+   must permit entry first, so a queue alone does not eliminate PR CI.
+   Rust-style rollups or batching may increase failure attribution/retest
+   cost and are not an assumed first-pilot saving.
+5. **Centralize the proven parts.** Maintain versioned common reusable
+   workflows and evidence semantics at the existing owners. A local caller
+   supplies event wiring, exact commands, inputs, trusted required names,
+   supported matrix and applicable exceptions; use existing starter and
+   repository adoption routes for thin callers. Verify repository access,
+   ref pins and actual organization ruleset support; a template is not
+   live inheritance. Prefer one reviewed update path, not one universal
+   command list. Avoid a second scheduler or policy registry. Only expand
+   after pilot evidence and owner selection; stop once measurable gains
+   and the applicable guarantees are achieved.
+
+#### Candidate PR lifecycle and safety
+
+| Stage | Proposed default |
+| --- | --- |
+| Draft / iterative commits | Local `check:changed` or repository-equivalent; cheap trusted checks when useful; remote native/E2E on explicit demand or necessary high-risk inputs; no automatic full matrix on every ordinary draft push |
+| Ready / final candidate | Exact applicable qualification once for current head/base; execute required native and integration lanes; report real failure or evidence-based omission explicitly |
+| Merge / merge group | Existing protected merge path first; auto-merge only where already authorized and every review/check requirement is met; revalidate affected work when base/candidate changes |
+| Main / release | Exact-evidence smoke only under a qualified reuse policy; unverified/different/direct main and release/deploy use their applicable full checks |
+
+Treat deferred work as deferred, never green. A conditional skipped GitHub
+job can count as Success, while a workflow skipped by path filters can
+leave a required check pending. Preserve an actual non-mergeable condition
+until current applicable evidence exists, including after converting a
+draft to ready or pushing again; test this through GitHub, not only YAML
+inspection. Run a required aggregate when applicable, make the selection
+trusted, and distinguish passed, not-affected, deferred, missing and failed.
+Retain protected merge checks and current security/identity/admission
+authority; never make a bypass part of the optimized normal route. Use
+native event/concurrency semantics, not an agent's repeated polling.
+
+#### Success metrics and bounded investment
+
+For the first pilot, propose these **targets**, not measured results or new
+fleet-wide obligations:
+
+- At least 30% reduction in summed runner minutes per comparable completed PR.
+- At least 20% reduction in median actual CI-blocked agent/developer time,
+  measured where reliable activity evidence exists; otherwise report this
+  as unmeasured and separately compare ready-to-qualified/merge elapsed time.
+- No regression in p90 ready-to-qualified latency or useful early failure
+  feedback that materially offsets the savings; no observed false
+  qualification/unsafe merge in the positive and adversarial fixture set.
+- No new paid capacity/service; no reduced required evidence or support
+  matrix for the final applicable profile.
+
+Collect matched before/after cohorts (initial target 20 completed PRs per
+cohort across the two pilot profiles, or explicitly report an undersized
+sample); compare p50/p90, cancelled runner minutes, number of heavy runs
+per PR, time to first actionable failure, final rework, actual idle time
+where available, and completed qualified PRs per active development hour
+where that denominator is observable. Compare comparable risk and size.
+Do not sum overlapping elapsed times or infer agent idleness from CI alone.
+One-shot measurements and fixture performance are not fleet productivity.
+
+As an illustrative model, avoiding all four cancelled Get Modular runs
+above without changing any later outcome would remove 50.3% of that
+sample's job time before adding focused checks; actual recoverable time is
+unknown. A separate throughput model: if CI blocks one third of productive
+elapsed work and that blocked fraction falls by 60%, total elapsed work
+falls by 20% and fixed-scope throughput rises by 25% under otherwise
+unchanged conditions. Neither assumption has been established for Agent
+Teams. Measure rather than promise an organization-wide percentage.
+
+Initial implementation budget for the bounded pilot, pending inventory:
+existing-mechanism reuse first; roughly 300–850 changed production/tooling
+and integration LOC plus 400–850 fixture/qualification LOC across central
+owners and two callers, not a quota. Complexity 6/10, reliability target
+9/10, estimate confidence 6/10. If existing code already covers a
+requirement, the incremental implementation is zero. Stop/reassess if
+the new design requires a general scheduler, broad permission changes,
+unqualified omission, or effort outside this bounded comparison. Reuse
+the current CI simplicity plan for already-assigned central work; this
+proposal is not authorization to implement, adopt or change protections.
+
+References for the proposed decisions:
+[GitHub reusable workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations),
+[required-check semantics](https://docs.github.com/en/pull-requests/reference/status-checks),
+[merge queue requirements](https://docs.github.com/en/enterprise-cloud%40latest/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue),
+[concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency),
+[Rust CI and rollups](https://rustc-dev-guide.rust-lang.org/tests/ci.html),
+[Nx task-based affected](https://nx.dev/blog/nx-24-release),
+[duplicate-skip comparator](https://github.com/fkirc/skip-duplicate-actions).
+
 ### Research baseline and acceptance
 
 The 2026-12-14 central-repository documentation change at
