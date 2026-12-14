@@ -439,6 +439,179 @@ repository to Nx, import a cache result as a passed check, or require Nx Cloud.
 A third-party duplicate-skip action may be a research comparator, not a
 replacement for the organization's complete-input evidence contract.
 
+#### Extended cadence inventory and recommended integration
+
+Research checkpoint, 2026-12-14: the first read-only run-count census is
+complete for the selected 20 merged PRs. The existing Engineering Foundation
+on-demand workflow is the strongest local reference; prefer adapting its
+proven parts over introducing another CI framework. The detailed attempt/job
+replay, isolated qualification, owner selection and consumer adoption remain
+open. This is an advisory recommendation, not an executable policy change.
+
+**Observed cadence.** For each repository, select the first five merged-to-main
+PRs from the returned ten recent closed PRs. Read the latest 100 PR-triggered
+Actions run records (two pages for LMU #76 to cover its creation time).
+Match repository, head branch, PR creation-to-merge interval and PR number
+when the run exposes an association. Count only the primary
+`.github/workflows/ci.yml` path. Each record counts once with its latest
+conclusion, not once per attempt; final means the run's head SHA equals the
+PR's final head. This is a branch/time-based metadata census, not independent
+proof of every run's source or a full attempt/job audit.
+
+| Repository / sampled PRs | Runs | Final head | Earlier heads | Cancelled | Failed | Successful |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Get Modular](https://github.com/agent-teams-ai/get-modular/pulls?q=is%3Apr+is%3Amerged): 288, 287, 286, 285, 284 | 22 | 5 | 17 | 12 | 2 | 8 |
+| [Extension Foundation](https://github.com/agent-teams-ai/extension-foundation/pulls?q=is%3Apr+is%3Amerged): 107, 105, 104, 102, 101 | 17 | 5 | 12 | 4 | 7 | 6 |
+| [Live Module Updates](https://github.com/agent-teams-ai/live-module-updates/pulls?q=is%3Apr+is%3Amerged): 80, 79, 78, 77, 76 | 29 | 5 | 24 | 0 | 11 | 18 |
+| [Engineering Foundation](https://github.com/agent-teams-ai/engineering-foundation/pulls?q=is%3Apr+is%3Amerged): 545, 544, 543, 542, 541 | 10 | 4 | 6 | 1 | 6 | 3 |
+| Total | 78 | 19 | 59 | 17 | 26 | 35 |
+
+59/78 (75.6%) run records refer to earlier heads; among those, 17 were
+cancelled, 25 failed and 17 succeeded. The failures are counterevidence to
+blindly deferring every check: early feedback can prevent expensive late
+rework. A hypothetical final-head-only policy could remove at most those
+59 observed records before accounting for added focused checks, retries,
+rework, changed bases and necessary early native tests. This is not a
+75.6% time saving. Engineering Foundation release PR #545 has no matching
+primary CI run in this window; #542 has a failed matching final-head run.
+Do not infer a missing required gate or an unsafe merge from this census:
+their other release/authority routes and actual merge evidence were not
+reconstructed. The earlier runner-time sample and this census overlap;
+do not add them together.
+
+Reproduce using GitHub REST `pulls/{number}` and
+`actions/runs?event=pull_request&per_page=100&page=N` (paginate until older
+than the PR creation). Representative exact run IDs:
+GM #284: 48883126534, 48858366580, 48852917872, 48842767408, 48833160854,
+48826215764, 48823710529, 48817700682, 48813444973, 48811052112, 48803321055;
+EF #105: 49163863469, 49160936745, 49159743375, 49159505848;
+LMU #76: 49159938414, 49158126969, 49156842122, 49154818184, 49149967909,
+49149822680, 49137697841, 49137272952, 49136407969, 49136244142,
+49136014020, 49135243109, 49134945548, 49134808722, 49133895832,
+49128769648, 49116331262, 49116012093, 49115812561;
+Foundation #544: 48900177535, 48892237282, 48883169165, 48877811062,
+48872086591. Record full attempt/job pages and failure causes in the next
+bounded replay; this census does not establish actual idle time, runner
+minutes for all 20 PRs or counterfactual outcomes.
+
+**Reuse existing source before selecting new tools.** The following immutable
+snapshots are source observations, not proof that a common workflow has
+already been installed across the organization.
+
+- [Engineering Foundation full CI](https://github.com/agent-teams-ai/engineering-foundation/blob/c7253c803529f57aef94c259cdbcaefd75fe1b79/.github/workflows/ci.yml)
+  uses labeled PR requests, merge-group, manual and main events.
+  Its [PR Feedback](https://github.com/agent-teams-ai/engineering-foundation/blob/c7253c803529f57aef94c259cdbcaefd75fe1b79/.github/workflows/pr-feedback.yml)
+  handles ordinary PR events separately, and its
+  [CI feedback](https://github.com/agent-teams-ai/engineering-foundation/blob/c7253c803529f57aef94c259cdbcaefd75fe1b79/.github/workflows/ci-feedback.yml)
+  retains advisory structured run observations. The existing
+  [full-CI request helper](https://github.com/agent-teams-ai/engineering-foundation/blob/c7253c803529f57aef94c259cdbcaefd75fe1b79/scripts/request-full-pr-ci.mts)
+  supports `pnpm ci:full -- --pr N [--wait]`, reuses a matching run,
+  checks exact head/base and attempt, and reconciles uncertain requests.
+  Reuse these semantics where appropriate, not its repository-specific
+  labels, job inventory, or the separate machine-specific merge authority
+  verbatim. Review reservation lifecycle, cancellation and retries before
+  sharing; an uncertain request is not a reason to submit it repeatedly.
+- [Get Modular CI](https://github.com/agent-teams-ai/get-modular/blob/f2810bdea9f98e6896313cfe105f8a5653654067/.github/workflows/ci.yml)
+  already has trusted-base lane selection and same-PR cancellation. It
+  still receives ordinary PR pushes; extend cadence rather than replace
+  its selector. Its existing `check:changed` is a Foundation command.
+- [Extension Foundation CI](https://github.com/agent-teams-ai/extension-foundation/blob/c581208a70f3983e15621591784f5ad637648ab0/.github/workflows/ci.yml)
+  already handles merge groups and cancels obsolete PR runs. It starts
+  Rust/Wasm and locked consumer qualification on ordinary PR events.
+  Preserve the native/packed evidence and investigate deferral or selection.
+- [LMU native checks](https://github.com/agent-teams-ai/live-module-updates/blob/52f3f7f323575d3974137f156b23b34e5d63bfde/.github/workflows/ci.yml)
+  have trusted-base Node 26 selection, ordinary PR/main and manual triggers;
+  no workflow-level concurrency group was present in that file.
+  Preserve exact Node 24/26, PostgreSQL and Host evidence.
+- [Sync Foundation PowerSync qualification](https://github.com/agent-teams-ai/sync-foundation/blob/1c7c283303074fc86219ce2ffe0d372e85b250e6/.github/workflows/powersync-qualification.yml)
+  uses real PostgreSQL, PowerSync and browser/native Hosts, with ordinary
+  PR/main triggers and a manual publication input. Keep publication
+  separate from ordinary requested CI. The
+  [Orchestrator architecture workflow](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/f57a851a59c4a0459401e0abbd5537963a687b8b/.github/workflows/architecture.yml)
+  already cancels stale PR runs and has manual nested-growth selection.
+  Its common growth, PostgreSQL and cross-platform jobs need separate
+  affected-input and cadence decisions. Neither is an initial pilot writer.
+
+**Tool selection, in order.** Native
+[GitHub reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)
+and concurrency are the default transport/orchestration candidate; use
+existing Actions dependency caches for installation and verified artifacts
+for builds. [Nx affected](https://nx.dev/docs/features/ci-features/affected)
+and [task inputs](https://nx.dev/docs/kb/configure-inputs) are useful in
+existing Nx workspaces (Foundation and Orchestrator have Nx dependencies);
+GM, EF and LMU do not need Nx merely to share cadence. Nx 24's task-level
+selection is a candidate only if the actual consumer's reviewed version
+supports it. Local caching does not persist across ephemeral runners by
+itself. No Nx Cloud purchase. [Turborepo affected](https://turborepo.dev/docs/reference/run#--affected)
+and [task caching](https://turborepo.dev/docs/crafting-your-repository/caching)
+are alternatives, not an additional graph engine for the same workspace.
+[dorny/paths-filter](https://github.com/dorny/paths-filter) is a path-selection
+comparator, not a complete dependency or trust model;
+[skip-duplicate-actions](https://github.com/fkirc/skip-duplicate-actions)
+is a useful duplicate-run comparator, not an authenticated qualification
+authority. Prefer the existing
+[CI Input Proof contract](https://github.com/agent-teams-ai/engineering-foundation/blob/c7253c803529f57aef94c259cdbcaefd75fe1b79/packages/ci-input-proof/README.md):
+it compares complete inventories only; collectors, authenticated successful
+runs, eligibility and merge authority remain outside it.
+[Nix binary caches](https://nix.dev/manual/nix/stable/package-management/binary-cache-substituter)
+address reproducible build inputs, not PR lifecycle; defer Nix/Dagger and
+third-party merge bots unless measured residual cost justifies a separate
+bounded comparison. Rust's [CI/rollup precedent](https://rustc-dev-guide.rust-lang.org/tests/ci.html)
+supports staged qualification, not a requirement to adopt bors.
+
+**Recommended agent experience and ownership (proposal).** Keep the shared
+workflow lifecycle and protected policy at the existing central owner;
+Engineering Foundation owns portable development tooling and pure comparison.
+Each repository declares its existing commands, lane/input mapping, required
+result identities, supported platform/runtime profiles and explicitly reviewed
+exceptions. Prefer the current consumer configuration and small pinned
+`workflow_call` callers, not a second universal manifest or mandatory CLI.
+Use the same conceptual operations across repositories:
+
+1. Develop and push meaningful commits immediately in Draft. Run the existing
+   focused local command (for example `check:changed` where available) and
+   cheap remote feedback only when justified. Report the selected checks and
+   reasons. Permit an explicit targeted native run when local evidence cannot
+   catch a relevant failure. No automatic full matrix on ordinary draft pushes.
+2. Request final qualification once for the actual snapshot, through the
+   existing repository route. Prefer one explicit ready/request event, not
+   both; a ready-for-review event need not start expensive CI if the selected
+   policy uses an explicit final request. Support idempotent observation of
+   a current request, not a label/dispatch loop. A later push or base change
+   invalidates affected evidence and returns the candidate to unqualified;
+   do not auto-relaunch the full matrix on every post-ready push by default.
+3. Report a compact machine-readable observation using existing owner output
+   mechanisms: PR, head, base, candidate/tree, policy revision, run/attempt
+   link, selected lanes, reasons, outcome (deferred/running/passed/reused/
+   not-affected/failed/unknown) and next action. Keep deferred/unknown
+   non-mergeable; a skipped job's GitHub success is not actual evidence.
+   Do not create another status database. A run request, observation and
+   authorized merge are distinct operations.
+4. After the exact required result and review pass, use the existing
+   protected merge route. Native auto-merge/merge queue is optional and
+   must not add a second full matrix by default. Use the actual merge
+   candidate when required. Post-merge smoke/reuse only after verified
+   identical applicable inputs and source success; direct-main, release,
+   deployment and unknown evidence follow their applicable gates.
+
+The first pilot should compare three concrete choices: (1) local workflow
+convergence only, (2) central reusable cadence plus existing Foundation
+mechanisms and two thin callers (recommended), (3) the second choice plus
+native merge queue if contention warrants it. Preliminary incremental
+handwritten production/integration and test LOC, engineer-days, and
+confidence/reliability/complexity (U/N/C) are respectively:
+(1) P 150–400, T 250–600, 2–5 days, 7/8/5;
+(2) P 300–850, T 400–850, 3–7 days, 8/9/6;
+(3) add P 100–300, T 200–500, 2–4 days to option 2, 6/9/7.
+These are planning judgments for the same two bounded pilot profiles,
+not empirical reliability, quotes, or a fleet rollout estimate. Exclude
+generated files, documentation, external service and infrastructure work.
+Option 1 is simpler but duplicates maintenance; option 2 risks an
+overgeneralized central contract; option 3 may increase queue/retest cost.
+Use the existing fixture and pilot acceptance below to falsify them.
+Main-only deferral remains a separate risk decision, not a shortcut around
+required pre-merge guarantees.
+
 #### Staged execution, acceptance and stop conditions
 
 1. **Inventory and counterfactual replay (read-only).** Select at least 20
@@ -560,6 +733,56 @@ merge when the current required evidence is incomplete.
 References: [GitHub required status check troubleshooting](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 and [PR workflow event semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request).
 No executable workflow or branch protection changes in this checkpoint.
+
+#### Execution checkpoint 2: large-matrix pilot (2026-12-14)
+
+Continue the existing [Get Modular PR #292](https://github.com/agent-teams-ai/get-modular/pull/292),
+not a competing caller or new pilot branch. Its base is
+`f2810bdea9f98e6896313cfe105f8a5653654067`; the corrected candidate is
+`a57f64f52add5ae46695f0657017094d54cace4d`.
+The first hosted candidate `b83243a487f67bf1735f30bda77bd6297a1b4c1d`
+demonstrated draft deferral but failed the native matrix
+([run 49216641636](https://github.com/agent-teams-ai/get-modular/actions/runs/49216641636)).
+It exposed a real coupling between dynamic aggregate names and the existing
+67-job release roster, plus a separate Windows Node 26 rollback
+packaging/native provenance refusal. The latter remains unresolved; do not
+weaken its assertion, inflate a timeout, or assume a successful retry
+establishes the cause.
+
+The corrected commit preserves all existing job identities, native matrix
+lanes and execution step lists. It makes aggregate naming/eligibility
+depend on the same impact result and requested output, fails closed on
+missing or malformed output, and admits only the closed canonical naming
+contract in the existing release roster parser. It also groups ignored
+events per PR, distinguishes metadata-only edits from base retargets,
+and extends existing rejection tests. The independent static model
+covered 14 event and seven gate-state cases; it is not hosted E2E or a
+native compiler run.
+
+Hosted readback of the corrected exact candidate:
+[ordinary Draft run 49302806819](https://github.com/agent-teams-ai/get-modular/actions/runs/49302806819)
+completed successfully with exactly two executed jobs (CI impact selection
+and CI impact contract tests), and the other jobs skipped.
+[Ignored-event run 49302893703](https://github.com/agent-teams-ai/get-modular/actions/runs/49302893703)
+completed as skipped. The current head check-run list had none of the three
+canonical required OS aggregate contexts, and the PR remained Draft/blocked.
+The explicit request label `ci:full:a57f64f52add` was applied once to the
+same head/base after the fast run; verify the actual resulting run, every
+required lane, release-roster rejection tests and independent review.
+Do not re-request an already running or successful exact candidate.
+A Draft success is not a full qualification or merge authorization.
+
+The two inventories in this document use overlapping but different scopes
+(20 PRs/four repositories/78 primary workflow records versus 20 PRs/five
+repositories/166 all-workflow records). Neither is a measured percentage
+saved and they must not be summed. Continue attempt/job and early-failure
+classification on the retained sample, qualify actual GitHub Ready and base
+change behavior before adoption, and only then move to the second profile.
+Do not create a new shared runtime, skip live required checks, or roll out
+fleet-wide before pilot evidence. Existing main documentation checkpoint
+`98fd9f0557a99c46d079ed68dabcfb4ee08ac90c` completed both
+[CI](https://github.com/agent-teams-ai/.github/actions/runs/49217796077)
+and [Node 24](https://github.com/agent-teams-ai/.github/actions/runs/49217796149).
 
 #### Success metrics and bounded investment
 
