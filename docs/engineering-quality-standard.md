@@ -521,6 +521,64 @@ For the greenfield delivery order, intended consumers, and shared-library
 ownership map, read the [Foundation-first ecosystem vision](architecture/ecosystem-vision.md).
 That route does not change an adopted standard, release gate, or accepted ADR.
 
+### General isolated-first development and validation
+
+**Owner direction, 2026-12-14: general development rule.** Do not rush an
+immature, experimental or insufficiently verified implementation into an actual
+dependent product or project merely to find out whether it works. Apply this
+principle across the organization, not only to shared infrastructure or SDKs:
+new functionality, reusable libraries, modules, plugins, significant
+refactoring and other changes with uncertain behavior should first be
+developed and exercised in the smallest appropriate isolated environment.
+
+- Prefer existing isolated tests, realistic fixtures, disposable test
+  applications, experimental consumers or representative test Hosts. Test the
+  actual implementation through intended boundaries, including relevant
+  positive, negative, failure, recovery and compatibility scenarios. Use real
+  dependencies where their behavior is part of the claim; artificial business
+  scenarios do not justify mocking away the mechanism being qualified.
+- Keep unfinished experiments out of dependent real projects and production
+  environments. Do not migrate their code, dependencies, state or data just to
+  validate a raw solution. When a genuinely project-specific boundary is
+  necessary for meaningful evidence, prefer an isolated checkout, test
+  environment or representative copy. Actual integration remains a separately
+  scoped and authorized step with its own applicable checks.
+- Judge readiness against the complete agreed capability scope and its actual
+  interdependent foundation, not the first working partial implementation or
+  an individually green package. Finish and exercise the required combination
+  in isolation before introducing it into dependent projects. Do not rush a
+  temporary partial integration that will foreseeably require rewriting or
+  refactoring once the already agreed mechanisms arrive. A narrower early
+  adoption requires explicit owner agreement and a justified independent scope;
+  do not infer it from a successful partial test.
+- Iterate on defects and usability in isolation. Define the concrete readiness
+  evidence for the assigned scope; do not wait for hypothetical future
+  capabilities or add redundant fixtures just to delay delivery. A routine
+  change with an adequate existing test route need not create a new application.
+  Fixture-first means test early and independently, not postpone testing.
+- Once the relevant behavior, interfaces and failure cases are sufficiently
+  qualified, move to actual consumer integration when authorized. Keep isolated
+  qualification, consumer-specific integration and production readiness
+  distinct; none substitutes for another. Preserve existing security, release
+  and adoption gates.
+
+**Concrete owner example: module-system adoption.** When the agreed product
+scope includes Get Modular, Extension Foundation and Live Module Updates
+together, a working static composition alone is not readiness for that
+integration. Complete the applicable shared scope and prove the actual
+composition, plugin admission and invocation, compatible live replacement,
+in-flight continuity, refusal and resource/recovery behavior together on the
+existing independent test applications or Hosts. Do not prematurely convert
+real product features to a partial module architecture merely to test it,
+then rewrite them when the planned extension and update mechanisms arrive.
+This example does not forbid independently qualified static-only consumers
+with a separately accepted scope, nor unrelated authorized product work.
+
+Use the existing [practical fixture-first rule](#practical-fixture-first-qualification)
+for concrete shared-capability qualification. Record evidence and remaining
+limitations in the owning plan or PR; do not create a second general testing
+framework, roadmap or mandatory gate.
+
 ### Practical fixture-first qualification
 
 Owner clarification, 2026-12-07: when developing a reusable foundation, module
@@ -531,9 +589,13 @@ or existing test Host, not a new product implementation. Do not start dependent
 real plugin releases or production adoption before the assigned shared system
 scope is complete and its applicable owner gates are met. This is not a blanket
 freeze on unrelated authorized product work or existing qualified releases.
-If a suitable real consumer already exists and its narrow use is cheaper or
-required for the claimed evidence, reuse it without expanding its feature scope.
-Do not require a new experimental Host for every ordinary product change.
+Follow the general isolated-first rule above for raw or uncertain changes.
+When an existing real consumer's narrowly scoped integration is necessary for
+the claimed evidence, qualify the shared behavior in isolation first where
+possible and keep the actual integration separately authorized. For a qualified
+capability, reuse a suitable existing consumer when that is cheaper without
+expanding its feature scope. Do not require a new experimental Host for every
+ordinary product change.
 
 - Reuse the smallest existing scenario, fixture, test Host, package and public
   consumer seam that can demonstrate the behavior. Simulate incidental business

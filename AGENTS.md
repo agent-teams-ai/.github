@@ -56,7 +56,13 @@ Keep existing required checks until their replacement is qualified and adopted.
 For cross-repository planning, read the [Foundation-first ecosystem vision](docs/architecture/ecosystem-vision.md)
 first. Preserve its library-first direction, owner boundaries, and separate
 qualification and adoption gates.
-For shared capability implementation, apply the
+For new, experimental or insufficiently verified changes, apply the general
+[isolated-first development rule](docs/engineering-quality-standard.md#general-isolated-first-development-and-validation):
+qualify the actual behavior and complete agreed interdependent capability scope
+in isolated tests, fixtures or disposable applications before integrating raw
+solutions into real dependent projects. A passing partial implementation is
+not authorization for premature product adoption.
+For shared capability implementation, also apply the
 [practical fixture-first qualification rule](docs/engineering-quality-standard.md#practical-fixture-first-qualification):
 reuse a bounded experimental consumer and stop expanding fixtures once the
 assigned shared profile is proven; keep later product adoption separate.
