@@ -6,6 +6,31 @@ Live qualification, installation and merge results are recorded in
 Baseline captured 2026-12-10, Europe/Kyiv. This plan does not assert that the
 proposed replacement is already qualified or installed.
 
+## 2026-12-14 status checkpoint
+
+- **Central delivery:** [PR #589](https://github.com/agent-teams-ai/.github/pull/589)
+  is merged at `d81011ce888a6c09e64a73d7ed5b7b6982ba0ed1`. Its main
+  [CI](https://github.com/agent-teams-ai/.github/actions/runs/48437396875)
+  and [Node 24 compatibility](https://github.com/agent-teams-ai/.github/actions/runs/48437396870)
+  both completed successfully. Live workflow metadata confirms V24 caller
+  ID 443048681 is `disabled_manually`, V26 caller ID 447258461 is
+  `active`. This is a delivery/state readback, not a fresh execution
+  of all historical rejecting fixtures or a measured fleet saving.
+- **Organization-wide cadence:** the separate
+  [open question and pilot proposal](../ci-cd-practices.md#open-question-organization-wide-ci-cadence-and-shared-delivery-policy)
+  is documented on main. The [extended inventory](../ci-cd-practices.md#extended-cadence-inventory-and-recommended-integration)
+  records the 20-PR metadata census, exact source references, candidate
+  tools, existing on-demand implementation and recommended agent workflow.
+  The prior proposal at `8be43624d108119b4f09d650d59e974a3aa5c89a`
+  passed [CI](https://github.com/agent-teams-ai/.github/actions/runs/49214160506)
+  and [Node 24](https://github.com/agent-teams-ai/.github/actions/runs/49214160505).
+- **Remaining:** full attempt/job and failure-cause replay, owner selection,
+  isolated fixture proof, then authorized shadow/pilot and matched
+  before/after measurements. No executable cadence or required protection
+  changed by this research. Do not reopen #589 or duplicate its delivered
+  work to address the wider question. Keep the next work at the existing
+  owners and the pilot's bounded exit.
+
 ## Current execution
 
 ### Outcome and scope
