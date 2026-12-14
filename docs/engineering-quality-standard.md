@@ -202,6 +202,71 @@ organization-wide enforcement gate or mandatory cross-library protocol is
 selected by this direction. Keep unresolved design choices and actual
 qualification with their existing owners.
 
+### Safe change previews and sustained independent evolution
+
+Owner follow-through, 2026-12-14: close the following practical adoption gaps
+using the existing foundation mechanisms and the preceding agent-first and DX
+requirements. These are bounded acceptance priorities for the applicable
+profiles, not a new framework or an additional universal CI gate.
+
+- **Explain the impact before changing the system.** Give agents a read-only,
+  machine-readable preview of the selected composition or artifact change:
+  current and proposed identities, changed bindings, affected transitive
+  dependents and replacement domains, unaffected siblings, compatibility or
+  permission changes, and required drain, migration or restart where known.
+  Derive this from the actual GM plan, EF selection and LMU/Host facts; keep
+  these owner-specific facts distinct. Reuse existing planning operations
+  rather than introduce a second resolver or global dependency graph.
+  Preview must not evaluate candidate code, acquire execution resources,
+  publish or grant authority. Bind it to the relevant current revisions or
+  digests; stale or incomplete inputs must be explicit, and apply must
+  revalidate actual authority and compatibility. A preview is not permission
+  to execute or a guarantee of successful activation.
+- **Keep changes and failures local.** Test that a private implementation
+  change rebuilds/replaces only its necessary closure; a public contract
+  change identifies its actual consumers. Preserve old work's complete
+  generation affinity, independently useful sibling domains and owner state.
+  Exercise failed preparation, activation, disable and removal; reject unsafe
+  removal of a required provider and keep any permitted optional degradation
+  explicit in the Host's existing policy. Do not silently substitute another
+  implementation or continue a required operation with missing authority.
+  Reuse the current [EF multi-plugin qualification](https://github.com/agent-teams-ai/extension-foundation/blob/main/docs/architecture/plugin-delivery-plan.md)
+  and existing GM/LMU locality evidence; do not infer a fleet-wide transaction
+  or new automatic fallback mechanism.
+- **Prove sustained live evolution, not just one successful update.** Reuse
+  existing test Hosts to exercise repeated install, invoke, compatible
+  replacement, refusal, disable/remove and recovery with ongoing unrelated
+  work. Include a slow or failed predecessor cleanup and verify the actual
+  release of owned handles, timers, subscriptions, workers, connections and
+  other resources used by the profile; preserve borrowed resources. Record
+  baseline and post-settlement resource counts, retained generations/history,
+  heap/RSS trends where meaningful, cycle latency and the bounded behavior at
+  capacity. Define a finite workload and evidence-based supported envelope.
+  For in-process ESM, logical retirement does not establish code unloading:
+  qualify an owned recycling or controlled restart route if bounded residency
+  cannot be maintained in that profile. Never treat GC timing or an ignored
+  cleanup error as proof of release.
+- **Make conformance and fast feedback available to authors.** Reuse
+  [GM conformance](https://github.com/agent-teams-ai/get-modular/blob/main/packages/conformance/README.md),
+  LMU's test-only authority contract cases and the existing Engineering
+  Foundation and EF qualification routes. A cold external author should be
+  able to validate a module or plugin and exercise the applicable public
+  contract, dependency closure, compatibility and negative controls before
+  packaging or activation, without importing test-Host internals. Make
+  failures actionable for agents with scoped structured results and the
+  existing native commands. Measure private-change locality and cold/warm
+  feedback separately from CI queue time; retain full affected verification
+  until selective execution is qualified. Do not add a second test framework,
+  mandatory generator or speculative conformance suite.
+
+Validate the smallest missing cases on maintained independent artificial
+applications and installed artifacts; do not require a production application.
+Use the existing owner plans, fixtures and evidence, with actual source and
+runtime observations, not a checklist treated as implementation. Stop when the
+assigned profile's concrete gaps are resolved. Preserve current release,
+security, compatibility and product adoption gates; this guidance selects
+no new package, public protocol or runtime execution profile.
+
 ## Scope and authority
 
 New and changed behavior must follow Clean Architecture, SOLID, DDD and DRY
