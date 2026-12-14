@@ -318,6 +318,103 @@ baseline. Historical draft transitions, actual agent idle intervals and
 alternative outcomes have not been reconstructed; do not label every
 cancelled/failed run waste or assume all could be avoided.
 
+#### Execution checkpoint 1: bounded PR run inventory (2026-12-14)
+
+Owner authorized starting this plan. This checkpoint records the first actual
+read-only measurement increment; it is not approval to change required gates.
+From the five repositories below, the first four merged-to-main PRs in each
+recent closed-PR listing (sorted by update time) were selected. For each,
+the GitHub Actions REST query used `event=pull_request`, its head branch,
+`created=<PR creation UTC>..<PR merge UTC>`, and `per_page=100`.
+Every returned page count was below 100 and matched the API total for this
+bounded query. Run IDs are retained below; the PR's immutable final head and
+timestamps can be checked through its linked API/PR record. Counts represent
+workflow run records, not jobs or commits.
+
+| Selected PR | Runs | Final head | Other heads | Cancelled | Failed | Attempt count |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [.github #612](https://github.com/agent-teams-ai/.github/pull/612) | 2 | 2 | 0 | 0 | 0 | 2 |
+| [.github #611](https://github.com/agent-teams-ai/.github/pull/611) | 2 | 2 | 0 | 0 | 0 | 2 |
+| [.github #610](https://github.com/agent-teams-ai/.github/pull/610) | 4 | 2 | 2 | 0 | 0 | 4 |
+| [.github #609](https://github.com/agent-teams-ai/.github/pull/609) | 2 | 2 | 0 | 0 | 0 | 2 |
+| [get-modular #288](https://github.com/agent-teams-ai/get-modular/pull/288) | 2 | 1 | 1 | 0 | 0 | 3 |
+| [get-modular #287](https://github.com/agent-teams-ai/get-modular/pull/287) | 2 | 1 | 1 | 1 | 0 | 2 |
+| [get-modular #286](https://github.com/agent-teams-ai/get-modular/pull/286) | 4 | 1 | 3 | 1 | 1 | 5 |
+| [get-modular #285](https://github.com/agent-teams-ai/get-modular/pull/285) | 3 | 1 | 2 | 2 | 0 | 3 |
+| [extension-foundation #107](https://github.com/agent-teams-ai/extension-foundation/pull/107) | 12 | 4 | 8 | 0 | 5 | 12 |
+| [extension-foundation #105](https://github.com/agent-teams-ai/extension-foundation/pull/105) | 16 | 4 | 12 | 4 | 4 | 16 |
+| [extension-foundation #104](https://github.com/agent-teams-ai/extension-foundation/pull/104) | 12 | 4 | 8 | 0 | 5 | 12 |
+| [extension-foundation #102](https://github.com/agent-teams-ai/extension-foundation/pull/102) | 16 | 4 | 12 | 4 | 2 | 16 |
+| [live-module-updates #80](https://github.com/agent-teams-ai/live-module-updates/pull/80) | 8 | 4 | 4 | 0 | 1 | 8 |
+| [live-module-updates #79](https://github.com/agent-teams-ai/live-module-updates/pull/79) | 4 | 4 | 0 | 0 | 0 | 4 |
+| [live-module-updates #78](https://github.com/agent-teams-ai/live-module-updates/pull/78) | 4 | 4 | 0 | 0 | 0 | 4 |
+| [live-module-updates #77](https://github.com/agent-teams-ai/live-module-updates/pull/77) | 18 | 3 | 15 | 0 | 1 | 18 |
+| [engineering-foundation #545](https://github.com/agent-teams-ai/engineering-foundation/pull/545) | 4 | 2 | 2 | 0 | 2 | 4 |
+| [engineering-foundation #544](https://github.com/agent-teams-ai/engineering-foundation/pull/544) | 31 | 7 | 24 | 1 | 3 | 31 |
+| [engineering-foundation #542](https://github.com/agent-teams-ai/engineering-foundation/pull/542) | 14 | 6 | 8 | 0 | 4 | 16 |
+| [engineering-foundation #543](https://github.com/agent-teams-ai/engineering-foundation/pull/543) | 6 | 6 | 0 | 0 | 0 | 6 |
+| **Total** | **166** | **64** | **102** | **13** | **28** | **170** |
+
+All 166 returned records had an empty PR association list; they are
+branch-and-time matched candidates, not an authenticated PR-to-run join.
+In particular the two release PRs reused `changeset-release/main` in
+nonoverlapping windows. The inventory must be reconciled against PR commits,
+events, candidate/base identities and authenticated required results before
+it is used to select or omit checks. It covers PR-triggered run records created
+in these windows, not pre-PR pushes, all producer-push workflows, post-merge
+checks or all historical retries. A latest `run_attempt` count is not a
+retrieval of every earlier attempt's jobs. Final-head identity alone does
+not establish qualification of the merge tree.
+
+The run-record distribution (latest conclusions) is 122 successful, 28
+failed, 13 cancelled, two skipped and one action-required. Four extra
+attempts are indicated by the metadata. 102/166 (61.4%) records had a
+non-final head; **this is an opportunity count, not a saving estimate**.
+Those records include useful earlier failures and lightweight or distinct
+workflows. Do not simply defer them all. The earlier measured Get Modular
+#291 job-time example remains a separate purposive sample.
+
+Immediate decision from this inventory: compare cadence first, not a new
+build/cache layer. Run the existing fast/focused checks against observed
+failure classes and prove their early failure value before deferring any
+heavy lane. Evaluate the existing exact-input mechanism separately from
+cadence. The first implementation candidates remain a central reusable
+policy with a thin caller and conservative final-head validation.
+
+Next unresolved evidence: reconstruct draft/ready transitions and exact
+merge candidate and required status identities; retrieve all applicable
+workflow attempts, complete job pages and selected failing-step evidence;
+classify actual changed inputs and measure wall-clock critical path, queue
+and summed job duration without counting overlapping elapsed time as agent
+idle time. Then replay the candidates in the existing isolated qualification
+route, before proposing a real repository pilot. No executable workflow,
+branch rule, security/release gate or runtime dependency changed here.
+
+**Run index (reproducibility, not qualification evidence):** the IDs below
+can be read at the owning repository's Actions run endpoint. All conclusions
+must be rechecked against actual attempts for replay.
+
+- `.github#612`: `49128869253`, `49128869197`
+- `.github#611`: `49053384648`, `49053384632`
+- `.github#610`: `49048406615`, `49048406683`, `49043419014`, `49043419070`
+- `.github#609`: `49040753007`, `49040752998`
+- `get-modular#288`: `49050309369`, `49046370399`
+- `get-modular#287`: `49027342174`, `49026817216`
+- `get-modular#286`: `49004600085`, `48999785597`, `48997735997`, `48976067957`
+- `get-modular#285`: `48907784169`, `48907469971`, `48907060028`
+- `extension-foundation#107`: `49175714896`, `49175714621`, `49175714620`, `49175714652`, `49174047943`, `49174048261`, `49174047902`, `49174047888`, `49166254156`, `49166254213`, `49166254151`, `49166254389`
+- `extension-foundation#105`: `49163863469`, `49163863515`, `49163863797`, `49163863554`, `49160936789`, `49160936683`, `49160936745`, `49160936963`, `49159743375`, `49159743714`, `49159743404`, `49159743347`, `49159506346`, `49159505799`, `49159505875`, `49159505848`
+- `extension-foundation#104`: `49158061691`, `49158062028`, `49158061594`, `49158061892`, `49156611120`, `49156610898`, `49156610892`, `49156610961`, `49154790061`, `49154789558`, `49154789603`, `49154789585`
+- `extension-foundation#102`: `49154525535`, `49154526173`, `49154525544`, `49154525593`, `49139518836`, `49139518689`, `49139518986`, `49139518796`, `49137752063`, `49137751769`, `49137751755`, `49137751788`, `49137669303`, `49137668870`, `49137668825`, `49137668828`
+- `live-module-updates#80`: `49193147773`, `49193148113`, `49193147822`, `49193147794`, `49190724055`, `49190723588`, `49190723536`, `49190723478`
+- `live-module-updates#79`: `49187504344`, `49187504081`, `49187504021`, `49187504042`
+- `live-module-updates#78`: `49186194906`, `49186194455`, `49186194408`, `49186194477`
+- `live-module-updates#77`: `49179983997`, `49179983758`, `49179983872`, `49173788590`, `49173788478`, `49173788397`, `49171403173`, `49171402983`, `49171402935`, `49166837058`, `49166836682`, `49166836861`, `49165996853`, `49165996538`, `49165996560`, `49160960288`, `49160960066`, `49160960089`
+- `engineering-foundation#545`: `48919051965`, `48919051955`, `48918786282`, `48918786268`
+- `engineering-foundation#544`: `48900177393`, `48900177243`, `48900177573`, `48900177535`, `48899967158`, `48899967159`, `48899967226`, `48892237282`, `48892237219`, `48892237241`, `48892237196`, `48883169165`, `48883169302`, `48883169327`, `48883169396`, `48880482898`, `48880482959`, `48877811067`, `48877811119`, `48877811003`, `48877811062`, `48877622989`, `48877623015`, `48877622984`, `48872086591`, `48872086396`, `48872086606`, `48872086429`, `48872044972`, `48872044882`, `48872044840`
+- `engineering-foundation#542`: `48664754199`, `48664754202`, `48664754298`, `48664754412`, `48646958866`, `48646958301`, `48638479516`, `48638479481`, `48638479217`, `48638479406`, `48607289365`, `48607290075`, `48606589949`, `48606589944`
+- `engineering-foundation#543`: `48630224841`, `48630224779`, `48630224736`, `48630224586`, `48630197202`, `48630196509`
+
 #### Choose the smallest mechanisms
 
 | Option | Priority and proposed owner | Cost / complexity / confidence |
