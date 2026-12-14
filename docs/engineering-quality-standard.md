@@ -110,6 +110,98 @@ evidence rather than adding a new organization-wide gate or roadmap. This
 direction does not change immutable standards, package pins, public SPI
 admission, security guarantees or existing owner/release gates.
 
+### Agent-first inspection, configuration, trust and scale
+
+**Owner direction, 2026-12-14.** Extend the foundation DX priority to
+agent-operated applications and development workflows. Before broad module,
+plugin and live-update adoption, make the selected composition and its actual
+runtime behavior explainable and diagnosable by coding and operational agents.
+A graphical dashboard is not an acceptance prerequisite. Prefer authoritative,
+bounded, machine-readable inspection over screenshots, log scraping or
+reconstructing the complete architecture from source on every task.
+
+- **Agent-first architecture inspection.** Reuse Get Modular's compiled plan,
+  wiring/conformance and failure diagnostics; Extension Foundation's admitted
+  artifact and compatibility facts; LMU's operation, generation and cleanup
+  inspection; and the Host's actual execution and authority observations.
+  Distinguish static declarations, selected plans, installed artifacts, active
+  generations, observed execution and verified outcomes. An inspection path
+  should answer what is selected and why, which dependency or contract failed,
+  which generation is serving new work, which old work remains, which operations
+  are blocked or uncertain, and what action or owner can resolve the condition.
+  Do not infer execution from a declaration, completion from a cancellation
+  request or physical unloading from retirement.
+- **Agent-consumable interfaces.** Where needed, expose stable typed read-only
+  SDK results and a thin, documented CLI or existing MCP adapter that returns
+  structured JSON with owner-scoped identities, revisions/digests, explicit
+  status and reason codes, safe typed details, observation freshness, and
+  applicable next-step references. Keep human prose a presentation of those
+  facts, not a protocol agents must parse. Provide discoverable, deterministic
+  scoped queries by module/capability, dependency, generation and operation;
+  support bounded summaries, filters and drill-down rather than unbounded
+  graphs, raw logs or repeated whole-repository context. Mark incomplete,
+  unavailable, stale and unsupported observations explicitly. Correlate useful
+  diagnostics at actual cross-owner seams without imposing tracing on every
+  helper. Redact secrets and private payloads; inspection must not grant
+  permission to execute, mutate, install or recover. Use existing owner
+  authorization and existing transports. Do not create a mandatory MCP server,
+  global diagnostic registry, shared state authority, telemetry platform or
+  second runtime solely for inspection.
+- **Typed configuration and safe changes.** At actual configurable module or
+  plugin boundaries, keep an owner-defined schema, defaults, safe validation
+  diagnostics, source/scope, revision and upgrade/remediation semantics.
+  Distinguish desired, observed and verified-applied configuration; distinguish
+  absent, explicit, inherited and reset values where relevant. Expose schemas
+  and a bounded read/validation/preview route usable by agents and editors.
+  Configuration validation and preview must not evaluate extension code or
+  mutate state. Apply changes through the existing authorized owner with stale
+  revision refusal and explicit effective timing. Where qualified, preserve
+  coherent per-operation configuration during live changes; otherwise report
+  the required restart or unsupported transition. Reuse the
+  [first-contract configuration and outcome rules](architecture/evolution-readiness.md#first-contracts-that-become-expensive-to-change);
+  do not create a universal configuration service or require a schema engine
+  for ordinary internal constants.
+- **Third-party plugin trust and containment.** Preserve artifact integrity,
+  signature verification and compatibility as distinct from execution grants
+  and containment. Before enabling a profile that accepts untrusted executable
+  plugins, qualify its actual isolation and receiver-side permissions, scoped
+  filesystem/network/effect access, relevant CPU/memory limits, revocation,
+  cancellation, termination and cleanup. Use real negative controls, including
+  denied access and noncooperative work. Trusted in-process modules may retain
+  the ordinary lightweight profile; a signed package, Worker or process alone
+  does not prove containment. Route missing mechanisms to Extension Foundation,
+  the existing execution/security owner and the Host, not another sandbox or
+  permission store. This does not require all future isolation profiles before
+  qualifying a bounded trusted profile.
+- **Scale by measured boundaries.** Separate catalogue size, selected dependency
+  graph, independent domains, running generations and actual in-flight work.
+  Exercise large and nested compositions, scoped inspection, planning and
+  replacement locality, unchanged sibling behavior, retained resources,
+  cleanup and diagnostic output bounds. Reuse the existing GM/EF/LMU scale
+  programmes and fixture suites. Record graph shape, workload, supported
+  limits, elapsed time, peak memory and bounded refusal where relevant;
+  distinguish synthetic metadata planning from real executing plugins.
+  Prefer independently owned bounded graphs and measured bottleneck fixes
+  over arbitrary increases to parser, planner or lifecycle limits.
+
+Demonstrate these properties on the existing independent artificial/test
+applications and actual packed APIs before the corresponding broad adoption.
+Add the smallest missing positive and rejecting scenario to the owning plan:
+an agent with no prior repository context discovers a relevant module,
+explains its binding or failure, observes a held predecessor while its
+successor serves, and obtains the correct next step from structured facts.
+For configuration, prove invalid/stale input refusal and observed effective
+revision; for security and scale, exercise the relevant qualified profiles.
+Verify machine-readable outputs themselves, including redaction, bounded
+pagination or truncation, and unknown outcomes. Measure useful agent task
+completion, tool calls, returned context size and observed failures where
+practical; do not equate a successful API call or CI duration with a successful
+agent diagnosis. Do not require a real product or build a visual dashboard
+to prove these paths. Reuse owner contracts and test entrypoints; no new
+organization-wide enforcement gate or mandatory cross-library protocol is
+selected by this direction. Keep unresolved design choices and actual
+qualification with their existing owners.
+
 ## Scope and authority
 
 New and changed behavior must follow Clean Architecture, SOLID, DDD and DRY
