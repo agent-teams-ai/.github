@@ -501,7 +501,7 @@ replacement for the organization's complete-input evidence contract.
 | Stage | Proposed default |
 | --- | --- |
 | Draft / iterative commits | Local `check:changed` or repository-equivalent; cheap trusted checks when useful; remote native/E2E on explicit demand or necessary high-risk inputs; no automatic full matrix on every ordinary draft push |
-| Ready / final candidate | Exact applicable qualification once for current head/base; execute required native and integration lanes; report real failure or evidence-based omission explicitly |
+| Ready / final candidate | Preserve current successful or in-flight exact-candidate qualification started in Draft; run only missing or invalidated applicable lanes through the qualified event route; do not restart because the draft flag changed |
 | Merge / merge group | Existing protected merge path first; auto-merge only where already authorized and every review/check requirement is met; revalidate affected work when base/candidate changes |
 | Main / release | Exact-evidence smoke only under a qualified reuse policy; unverified/different/direct main and release/deploy use their applicable full checks |
 
@@ -515,6 +515,51 @@ trusted, and distinguish passed, not-affected, deferred, missing and failed.
 Retain protected merge checks and current security/identity/admission
 authority; never make a bypass part of the optimized normal route. Use
 native event/concurrency semantics, not an agent's repeated polling.
+
+#### Ready is not a new qualification input
+
+Owner clarification, 2026-12-14: a Draft-to-Ready transition must not by itself
+repeat successful qualification. Keep an explicit final-candidate qualification
+request available while a PR is still Draft, so independent review and checks
+can overlap. Do not require a new commit or repeated Ready/Draft transitions to
+request it. The actual trigger must be qualified against GitHub's required-check
+semantics; a manual `workflow_dispatch` run alone is not assumed to satisfy
+required PR checks. Prefer an existing supported PR event or owner-approved
+authenticated result route over a new status publisher.
+
+Observed timeline cross-check (same bounded inventory as checkpoint 1): 17 of
+20 sampled PRs had an explicit `ready_for_review` event in the returned
+timeline; three Engineering Foundation PRs did not. In 12 of those 17, all
+matched final-head run records had already completed successfully before Ready:
+central #612/#611/#610/#609, Get Modular #286, Extension Foundation
+#107/#105/#104/#102, LMU #80/#79/#78. The four EF PRs moved from Ready to merge
+in 4, 5, 5 and 12 seconds respectively. Get Modular #288 also had a subsequent
+head after its Ready transition. These are observed branch/time matches and
+timeline events, not yet authenticated candidate/base or required-check proofs.
+They show why moving every expensive run to Ready would be a poor default.
+
+Required discriminator for the isolated event fixture and subsequent hosted
+pilot:
+
+| Observation at Ready | Expected behavior |
+| --- | --- |
+| Every required applicable check already passed on the current accepted candidate, base and relevant trusted inputs, with valid origin/freshness | Preserve that evidence; zero new expensive runs for this transition |
+| Matching qualification still running | Keep it running and preserve its eventual result; do not cancel or duplicate |
+| Some applicable lanes have no valid evidence | Select only the missing or invalidated lanes where omission/reuse is already qualified; otherwise follow full conservative route |
+| Earlier check failed, cancelled, skipped unexpectedly, or evidence is ambiguous | Keep the failure or unmet requirement visible; no automatic success from Ready |
+| Head, relevant base, merge candidate, trusted workflow, policy or other qualifying inputs changed | Invalidate affected evidence; requalify as required under the current rules |
+| Metadata-only edit or repeated Draft/Ready without changed relevant inputs | Preserve current evidence and in-flight work; no new expensive run |
+
+Read the actual latest eligible check suite/attempt and trusted publisher;
+do not choose an old success over a newer failure. Respect GitHub's required
+head/test-merge SHA, strict base freshness, status name and source rules.
+Keep review, admission and release checks that have their own changed inputs.
+A green check is not a blanket exemption, and this rule does not authorize a
+merge when the current required evidence is incomplete.
+
+References: [GitHub required status check troubleshooting](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
+and [PR workflow event semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request).
+No executable workflow or branch protection changes in this checkpoint.
 
 #### Success metrics and bounded investment
 
