@@ -35,6 +35,81 @@ old summary. Preserve ordinary simple code and existing ownership. This is a
 required design/review rule, not proof that an agent client loaded the files or
 that a product execution profile is qualified.
 
+## Developer experience before broad module and plugin adoption
+
+**Owner direction, 2026-12-14: critical foundation priority.** Before broad
+adoption of modules, plugins and live replacement, make the applicable shared
+infrastructure genuinely easy to integrate, author, configure, operate, extend,
+upgrade and diagnose. Developer Experience (DX) is a property of the executable
+consumer journey, not only documentation quality. Optimize it for external
+developers and coding agents without relaxing explicit ownership, compatibility,
+trust, resource lifetime or the live-update-first rule.
+
+Use the existing [foundation-first ecosystem vision](architecture/ecosystem-vision.md#shared-module-and-extension-architecture)
+and [Universal SDK consumer journey](universal-sdk-standard.md#one-understandable-developer-journey).
+Keep the following priorities in the owning plans when working on the applicable
+foundation profile:
+
+- **Easy independent adoption.** A clean application can install one selected
+  library and use its public API without Agent Teams accounts, private workspace
+  links, mandatory unrelated packages or knowledge of the whole organization.
+  Support incremental integration into an existing application as well as a
+  fresh example. Keep headless cores and optional platform, UI, persistence,
+  composition and update adapters independently selectable.
+- **Small first success, then explicit control.** Provide a short, working
+  default authoring and integration path using the existing mechanisms.
+  In Get Modular, exercise the existing grouped preparation path rather than
+  requiring beginners to hand-author a complete composition profile when it is
+  unnecessary. Minimize repeated wiring and boilerplate while retaining explicit
+  selection for ambiguous bindings and a fully inspectable advanced path.
+  Ordinary business logic must not inherit framework or lifecycle machinery.
+- **A coherent plugin and update journey.** Show module/contract authoring,
+  packaging, Host integration, extension admission, installation, invocation,
+  configuration, enabling/disabling, removal and compatible A-to-B replacement
+  using the actual GM/Extension Foundation/LMU owner APIs where applicable.
+  Include relevant in-flight continuity, incompatible-update refusal, cleanup,
+  restart/recovery and rollback or remediation. Expose supported profiles and
+  precise limits; never disguise a restart, unknown outcome or cooperative
+  execution as stronger guarantees.
+- **Low-friction tooling and diagnostics.** Reuse the existing Engineering
+  Foundation, SDK, scaffolding and documentation tooling when it removes
+  repetitive work; keep those development tools optional for ordinary external
+  runtime consumers. Keep errors actionable (failed operation, relevant identity,
+  cause, correction or recovery route), public entrypoints and examples
+  discoverable, and TypeScript inference and editor feedback useful. A thin
+  optional integration preset may be considered at its existing owner only
+  when concrete examples show a need; do not create a second framework, loader,
+  registry, lifecycle engine, mandatory CLI or duplicate governance system.
+- **Predictable independent evolution.** Make supported package/adapter/runtime
+  combinations, public contracts and upgrade instructions easy to discover and
+  verify. Exercise compatibility and migration of the relevant artifacts under
+  the existing MVP and release policies below; do not promise stable APIs or
+  additional support profiles prematurely.
+
+Qualify DX on small, independent artificial applications, maintained executable
+examples and realistic test Hosts, **without requiring a real product
+application or production adoption first**. Reuse the portable-document,
+standalone Sync Foundation Notes and other existing relevant fixtures rather
+than inventing an unrelated demo product. Follow the
+[practical fixture-first rule](#practical-fixture-first-qualification). Test the
+documented clean-install/first-use and progressive integration journeys against
+actual built artifacts and public exports, with the real mechanisms needed for
+the claimed behavior. For Engineering Foundation and Sync Foundation, exercise
+their standalone entrypoints and optional integrations, not a mandatory
+all-foundation installation.
+
+Record observable friction in the owning workstream: commands, manual
+configuration and wiring, changed consumer code, dependencies, meaningful
+failures and recovery, and measured automation time to first useful result.
+Compare the minimal path with the advanced path; use independent developer
+trials when available and label human versus agent/automation observations
+separately. Do not invent timing targets or successful human trials. Fix
+observed in-scope DX issues before broad adoption of the applicable capability;
+keep later product qualification separate. Reuse existing tests, plans and
+evidence rather than adding a new organization-wide gate or roadmap. This
+direction does not change immutable standards, package pins, public SPI
+admission, security guarantees or existing owner/release gates.
+
 ## Scope and authority
 
 New and changed behavior must follow Clean Architecture, SOLID, DDD and DRY
