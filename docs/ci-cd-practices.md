@@ -212,6 +212,111 @@ Before a repository adopts a fast post-merge path, verify with deterministic pos
 
 A practical first adopter is [the Orchestrator's PR-based proof path](https://github.com/777genius/agent_teams_orchestrator/pull/216). It is repository-owned; this guide does not automatically install it elsewhere.
 
+## Open question: organization-wide CI cadence and shared delivery policy
+
+**Owner direction, 2026-12-14; OPEN, research and comparison only.**
+Substantially reduce developer and agent waiting time and repeated CI work
+across Agent Teams. Frequent incremental pushes are normal; they must not
+automatically imply that every expensive integration test or full runtime
+matrix needs to execute again. Prefer solving the policy and implementation
+once at the existing organization/Engineering Foundation owners instead of
+maintaining different copies in every repository. Do not buy additional runner
+capacity, introduce a paid CI/cache service, or move to a new infrastructure
+platform to address this question.
+
+This question extends the existing CI simplicity and affected-input work,
+rather than assigning a second rollout or superseding accepted required checks.
+No alternative below is approved for implementation or protection changes yet.
+
+### Compare the execution policies
+
+| Candidate | Potential benefit | Required discriminator |
+| --- | --- | --- |
+| A. Fast affected checks on each development push; defer heavy checks | Early actionable feedback, fewer expensive intermediate runs | Complete trusted input map and meaningful final-head validation |
+| B. Draft PR with local/on-demand focused checks and no automatic heavy suites; run full applicable qualification when explicitly ready to merge | Avoid repeated native, browser, database and cross-repository runs while agents iterate | No merge with deferred, stale or missing required evidence; a changed head/base invalidates affected evidence |
+| C. Final merge-candidate qualification through a native merge queue, optionally grouping independent PRs | Validate against the actual candidate main tree once and reduce duplicate integration builds | Failed group isolation, queue latency, exact tested tree, correct event and required-check semantics |
+| D. Risk-scoped main-only or scheduled/on-demand expensive suites | Avoid unnecessary blocking where pre-merge evidence is sufficient or a separately accepted risk policy permits deferral | Explicit risk classification, protected release/deploy gate, detection/recovery bound, ownership and rollback; never silently substitute post-merge tests for required pre-merge guarantees |
+| E. Exact-input result and build-artifact reuse | Avoid repeating successful checks when their complete relevant inputs have not changed | Trusted provenance, actual dependency closure, negative controls for cache poisoning, stale or incomplete evidence |
+
+Compare combinations rather than treating these as exclusive alternatives.
+A promising research candidate is B plus A for selected cheap checks, followed
+by C or the existing final-head route and E where qualified. D remains a
+separate risk decision, not the default. Explicitly compare whether ordinary
+draft pushes need any remote work beyond indispensable integrity/security
+checks; keep an easy manual focused/full run for agents. Evaluate reopening,
+ready-for-review, subsequent pushes, changed base, merge-group events, direct
+main changes, releases and security-sensitive inputs. Cancel only obsolete
+runs whose evidence is no longer needed. Preserve independent work while a
+qualification runs.
+
+### Centralization and existing tools
+
+- Inventory actual active workflows and rulesets across representative
+  repositories, including their draft, cancellation, merge and post-merge
+  routes. A workflow file or template alone does not prove that its behavior
+  is installed, and copied templates do not receive updates automatically.
+- Compare centrally maintained, versioned GitHub reusable workflows
+  (`workflow_call`) with thin local event/capability declarations. Evaluate
+  organization ruleset-required workflows only where the actual GitHub plan,
+  repository visibility and live settings support them. Native merge queue
+  configuration remains repository-specific; do not claim a single switch can
+  install it across the fleet. Check existing protected-source/admission and
+  exact-result contracts before proposing migration.
+- Keep the common timing, affected selection, cancellation and evidence
+  policy in its existing owner. Repositories declare their actual commands,
+  inputs, applicable runtime/platform matrix, critical boundaries and release
+  profile. Reuse Engineering Foundation and existing workflows; avoid another
+  CI scheduler, custom registry, task service or universal workflow language.
+- Evaluate the existing Nx dependency graph and `nx affected` where useful
+  (without requiring Nx Cloud). Compare ordinary GitHub Actions caches and
+  trusted exact-input receipts with existing mechanisms. Consider reproducible
+  Nix-style build/cache approaches only if measured repeated build work
+  warrants a bounded experiment; no new mandatory tool or paid service is
+  selected. Affected selection and cached execution are different claims.
+- Keep one common policy for new repositories and one reviewed adoption path
+  for existing repositories. Prefer small pinned callers and explicit local
+  exceptions justified by actual technical differences. Do not silently
+  replace required check identities, broaden permissions or bypass rules.
+
+### Research baseline and acceptance
+
+The 2026-12-14 central-repository documentation change at
+`73df1f5457bd5d4a207c51e316bd8533ed22128b` completed
+[CI in 264 s](https://github.com/agent-teams-ai/.github/actions/runs/49210572589)
+and [Node 24 compatibility in 223 s](https://github.com/agent-teams-ai/.github/actions/runs/49210572459)
+in parallel. In those specific jobs the runner start delay was only seconds;
+the full `pnpm check` accounted for most elapsed time. These observations do
+not establish a fleet average. The initial source inventory also found
+different event/cancellation definitions in Get Modular, Extension Foundation,
+Live Module Updates and Engineering Foundation.
+
+Use existing GitHub Actions data to measure representative draft-to-merge
+histories, including aborted runs, repeated unchanged work, required-path
+latency, queue time, runner minutes, time to first useful failure and the
+number of intermediate pushes. Compare a small pilot in the existing owner
+before fleet adoption. Distinguish time saved by avoiding runs from time saved
+by parallelism or reusing evidence; report measured savings, not invented
+percentages. Validate the actual event, exact candidate/base inputs, trusted
+result issuer, stale or missing evidence, failed/skipped selected jobs,
+changed merge tree and direct-main/release routes. Keep the current accepted
+required checks and release/security guarantees until an owner-reviewed
+successor is qualified and explicitly adopted.
+
+Relevant precedents to evaluate, not wholesale migrations:
+
+- [Rust compiler CI: small PR checks, bors final qualification and rollups](https://rustc-dev-guide.rust-lang.org/tests/ci.html)
+- [GitLab: skip draft merge-request pipelines](https://gitlab.com/gitlab-org/gitlab/blob/master/doc/ci/yaml/workflow.md)
+- [GitHub: reusable workflows and centralized configuration](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
+- [GitHub: organization ruleset workflow limitations](https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/troubleshooting-rules#troubleshooting-ruleset-workflows)
+- [GitHub: merge queues and merge-group checks](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)
+- [Nx: affected tasks](https://nx.dev/docs/features/ci-features/affected)
+
+Route the findings into the existing
+[CI delivery simplicity workstream](plans/ci-delivery-simplicity-20261210.md)
+and the relevant repository adoption records after the owner selects a policy.
+This open question changes no executable workflow, branch protection,
+required status, admission contract or release policy.
+
 ## References
 
 - [GitHub Actions path filters and diff limits](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore)
