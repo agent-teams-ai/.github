@@ -883,6 +883,57 @@ median blocked activity time and p90 regression are not established.
 Keep the current post-merge proof fail-closed: later skipped events
 or incomplete check-run inventory cannot authorize reuse.
 
+#### Execution checkpoint 4: first pilot delivered (2026-12-15)
+
+Get Modular [#292](https://github.com/agent-teams-ai/get-modular/pull/292)
+is merged. Exact head `601a8e4370ae1310189c3dc13ddaba6a7e00a823`, base
+`f2810bdea9f98e6896313cfe105f8a5653654067` and synthetic candidate
+`d2f0c33fb242b61cafccad200d7f2917a317a765` passed the complete
+[PR qualification, attempt 3](https://github.com/agent-teams-ai/get-modular/actions/runs/49360701799/attempts/3):
+54 native jobs, nine successful aggregates, three other successful checks
+and the one expected Scoped docs protocol skip (67 jobs, 66 success).
+There was no newer unsuccessful qualification at merge. Exact-head technical
+review, including a separate read-only agent review, found no blocking findings;
+the two earlier inline threads remained resolved. The verified existing owner
+route waived the self-approval restriction, not checks or technical review.
+
+The actual squash `ac8b216952f2a86977d1d0d590c7ec773d33dbed` is on main.
+Its tree `1cc48657c031a2da1e3911dacc8aa0ea7e58da67` equals the qualified
+candidate tree; its sole parent is the qualified base. The author is
+`iliya <iliyazelenkog@gmail.com>` / `777genius`, with GitHub/web-flow as
+the permitted final committer. Fresh
+[main CI, attempt 2](https://github.com/agent-teams-ai/get-modular/actions/runs/49433751235/attempts/2)
+passed all 67 jobs, including documentation. The existing
+[release version](https://github.com/agent-teams-ai/get-modular/actions/runs/49433751224)
+reported `no-release` with empty releases/consumptions; ordinary
+[npm release](https://github.com/agent-teams-ai/get-modular/actions/runs/49444800482)
+independently accepted all 67 main CI jobs and confirmed that current public
+versions were already on `latest`. Preparation succeeded with publication,
+verification and promotion skipped. No package publication was requested.
+
+Runner availability remains a demonstrated limit: three main macOS jobs were
+cancelled with zero steps and explicit hosted-runner acquisition/capacity errors.
+Only those jobs and their dependent aggregates were recovered. Earlier Git fetch
+HTTP 403 and Windows subprocess timeout evidence remains retained; successful
+recovery is not a causal repair. The final PR candidate's three attempts recorded
+25,624 step seconds and 25,627 executed-job interval seconds after excluding
+115 retained duplicate records; run creation to final update was 6h25m.
+These are neither billed minutes nor developer idle time or measured savings.
+
+This closes the first cadence delivery, not the organization-wide programme.
+Draft feedback still does not prove early detection of all governance, lane,
+typecheck, documentation or admission failures. The post-merge observer actually
+returned `full / unavailable / trusted-policy`; this pilot changes trusted inputs,
+so reuse is forbidden independently of its documented latest-run limitation.
+Correct authoritative-run selection and positive/negative reuse qualification
+remain at the existing observer/Foundation owners; reuse stays disabled.
+Continue only bounded adoption: a distinct smaller LMU/EF profile and the proven
+common workflow parts remain subsequent increments, with full native evidence
+and existing protections. Prioritize existing early checks and concrete repeated
+build/input work, not another scheduler or paid capacity. The matched after cohort
+is undersized; the 30% runner-minute and 20% blocked-time targets, useful early
+feedback coverage and p90 non-regression remain unproven. No fleet rollout.
+
 #### Success metrics and bounded investment
 
 For the first pilot, propose these **targets**, not measured results or new
