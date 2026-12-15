@@ -318,6 +318,103 @@ baseline. Historical draft transitions, actual agent idle intervals and
 alternative outcomes have not been reconstructed; do not label every
 cancelled/failed run waste or assume all could be avoided.
 
+#### Execution checkpoint 1: bounded PR run inventory (2026-12-14)
+
+Owner authorized starting this plan. This checkpoint records the first actual
+read-only measurement increment; it is not approval to change required gates.
+From the five repositories below, the first four merged-to-main PRs in each
+recent closed-PR listing (sorted by update time) were selected. For each,
+the GitHub Actions REST query used `event=pull_request`, its head branch,
+`created=<PR creation UTC>..<PR merge UTC>`, and `per_page=100`.
+Every returned page count was below 100 and matched the API total for this
+bounded query. Run IDs are retained below; the PR's immutable final head and
+timestamps can be checked through its linked API/PR record. Counts represent
+workflow run records, not jobs or commits.
+
+| Selected PR | Runs | Final head | Other heads | Cancelled | Failed | Attempt count |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [.github #612](https://github.com/agent-teams-ai/.github/pull/612) | 2 | 2 | 0 | 0 | 0 | 2 |
+| [.github #611](https://github.com/agent-teams-ai/.github/pull/611) | 2 | 2 | 0 | 0 | 0 | 2 |
+| [.github #610](https://github.com/agent-teams-ai/.github/pull/610) | 4 | 2 | 2 | 0 | 0 | 4 |
+| [.github #609](https://github.com/agent-teams-ai/.github/pull/609) | 2 | 2 | 0 | 0 | 0 | 2 |
+| [get-modular #288](https://github.com/agent-teams-ai/get-modular/pull/288) | 2 | 1 | 1 | 0 | 0 | 3 |
+| [get-modular #287](https://github.com/agent-teams-ai/get-modular/pull/287) | 2 | 1 | 1 | 1 | 0 | 2 |
+| [get-modular #286](https://github.com/agent-teams-ai/get-modular/pull/286) | 4 | 1 | 3 | 1 | 1 | 5 |
+| [get-modular #285](https://github.com/agent-teams-ai/get-modular/pull/285) | 3 | 1 | 2 | 2 | 0 | 3 |
+| [extension-foundation #107](https://github.com/agent-teams-ai/extension-foundation/pull/107) | 12 | 4 | 8 | 0 | 5 | 12 |
+| [extension-foundation #105](https://github.com/agent-teams-ai/extension-foundation/pull/105) | 16 | 4 | 12 | 4 | 4 | 16 |
+| [extension-foundation #104](https://github.com/agent-teams-ai/extension-foundation/pull/104) | 12 | 4 | 8 | 0 | 5 | 12 |
+| [extension-foundation #102](https://github.com/agent-teams-ai/extension-foundation/pull/102) | 16 | 4 | 12 | 4 | 2 | 16 |
+| [live-module-updates #80](https://github.com/agent-teams-ai/live-module-updates/pull/80) | 8 | 4 | 4 | 0 | 1 | 8 |
+| [live-module-updates #79](https://github.com/agent-teams-ai/live-module-updates/pull/79) | 4 | 4 | 0 | 0 | 0 | 4 |
+| [live-module-updates #78](https://github.com/agent-teams-ai/live-module-updates/pull/78) | 4 | 4 | 0 | 0 | 0 | 4 |
+| [live-module-updates #77](https://github.com/agent-teams-ai/live-module-updates/pull/77) | 18 | 3 | 15 | 0 | 1 | 18 |
+| [engineering-foundation #545](https://github.com/agent-teams-ai/engineering-foundation/pull/545) | 4 | 2 | 2 | 0 | 2 | 4 |
+| [engineering-foundation #544](https://github.com/agent-teams-ai/engineering-foundation/pull/544) | 31 | 7 | 24 | 1 | 3 | 31 |
+| [engineering-foundation #542](https://github.com/agent-teams-ai/engineering-foundation/pull/542) | 14 | 6 | 8 | 0 | 4 | 16 |
+| [engineering-foundation #543](https://github.com/agent-teams-ai/engineering-foundation/pull/543) | 6 | 6 | 0 | 0 | 0 | 6 |
+| **Total** | **166** | **64** | **102** | **13** | **28** | **170** |
+
+All 166 returned records had an empty PR association list; they are
+branch-and-time matched candidates, not an authenticated PR-to-run join.
+In particular the two release PRs reused `changeset-release/main` in
+nonoverlapping windows. The inventory must be reconciled against PR commits,
+events, candidate/base identities and authenticated required results before
+it is used to select or omit checks. It covers PR-triggered run records created
+in these windows, not pre-PR pushes, all producer-push workflows, post-merge
+checks or all historical retries. A latest `run_attempt` count is not a
+retrieval of every earlier attempt's jobs. Final-head identity alone does
+not establish qualification of the merge tree.
+
+The run-record distribution (latest conclusions) is 122 successful, 28
+failed, 13 cancelled, two skipped and one action-required. Four extra
+attempts are indicated by the metadata. 102/166 (61.4%) records had a
+non-final head; **this is an opportunity count, not a saving estimate**.
+Those records include useful earlier failures and lightweight or distinct
+workflows. Do not simply defer them all. The earlier measured Get Modular
+#291 job-time example remains a separate purposive sample.
+
+Immediate decision from this inventory: compare cadence first, not a new
+build/cache layer. Run the existing fast/focused checks against observed
+failure classes and prove their early failure value before deferring any
+heavy lane. Evaluate the existing exact-input mechanism separately from
+cadence. The first implementation candidates remain a central reusable
+policy with a thin caller and conservative final-head validation.
+
+Next unresolved evidence: reconstruct draft/ready transitions and exact
+merge candidate and required status identities; retrieve all applicable
+workflow attempts, complete job pages and selected failing-step evidence;
+classify actual changed inputs and measure wall-clock critical path, queue
+and summed job duration without counting overlapping elapsed time as agent
+idle time. Then replay the candidates in the existing isolated qualification
+route, before proposing a real repository pilot. No executable workflow,
+branch rule, security/release gate or runtime dependency changed here.
+
+**Run index (reproducibility, not qualification evidence):** the IDs below
+can be read at the owning repository's Actions run endpoint. All conclusions
+must be rechecked against actual attempts for replay.
+
+- `.github#612`: `49128869253`, `49128869197`
+- `.github#611`: `49053384648`, `49053384632`
+- `.github#610`: `49048406615`, `49048406683`, `49043419014`, `49043419070`
+- `.github#609`: `49040753007`, `49040752998`
+- `get-modular#288`: `49050309369`, `49046370399`
+- `get-modular#287`: `49027342174`, `49026817216`
+- `get-modular#286`: `49004600085`, `48999785597`, `48997735997`, `48976067957`
+- `get-modular#285`: `48907784169`, `48907469971`, `48907060028`
+- `extension-foundation#107`: `49175714896`, `49175714621`, `49175714620`, `49175714652`, `49174047943`, `49174048261`, `49174047902`, `49174047888`, `49166254156`, `49166254213`, `49166254151`, `49166254389`
+- `extension-foundation#105`: `49163863469`, `49163863515`, `49163863797`, `49163863554`, `49160936789`, `49160936683`, `49160936745`, `49160936963`, `49159743375`, `49159743714`, `49159743404`, `49159743347`, `49159506346`, `49159505799`, `49159505875`, `49159505848`
+- `extension-foundation#104`: `49158061691`, `49158062028`, `49158061594`, `49158061892`, `49156611120`, `49156610898`, `49156610892`, `49156610961`, `49154790061`, `49154789558`, `49154789603`, `49154789585`
+- `extension-foundation#102`: `49154525535`, `49154526173`, `49154525544`, `49154525593`, `49139518836`, `49139518689`, `49139518986`, `49139518796`, `49137752063`, `49137751769`, `49137751755`, `49137751788`, `49137669303`, `49137668870`, `49137668825`, `49137668828`
+- `live-module-updates#80`: `49193147773`, `49193148113`, `49193147822`, `49193147794`, `49190724055`, `49190723588`, `49190723536`, `49190723478`
+- `live-module-updates#79`: `49187504344`, `49187504081`, `49187504021`, `49187504042`
+- `live-module-updates#78`: `49186194906`, `49186194455`, `49186194408`, `49186194477`
+- `live-module-updates#77`: `49179983997`, `49179983758`, `49179983872`, `49173788590`, `49173788478`, `49173788397`, `49171403173`, `49171402983`, `49171402935`, `49166837058`, `49166836682`, `49166836861`, `49165996853`, `49165996538`, `49165996560`, `49160960288`, `49160960066`, `49160960089`
+- `engineering-foundation#545`: `48919051965`, `48919051955`, `48918786282`, `48918786268`
+- `engineering-foundation#544`: `48900177393`, `48900177243`, `48900177573`, `48900177535`, `48899967158`, `48899967159`, `48899967226`, `48892237282`, `48892237219`, `48892237241`, `48892237196`, `48883169165`, `48883169302`, `48883169327`, `48883169396`, `48880482898`, `48880482959`, `48877811067`, `48877811119`, `48877811003`, `48877811062`, `48877622989`, `48877623015`, `48877622984`, `48872086591`, `48872086396`, `48872086606`, `48872086429`, `48872044972`, `48872044882`, `48872044840`
+- `engineering-foundation#542`: `48664754199`, `48664754202`, `48664754298`, `48664754412`, `48646958866`, `48646958301`, `48638479516`, `48638479481`, `48638479217`, `48638479406`, `48607289365`, `48607290075`, `48606589949`, `48606589944`
+- `engineering-foundation#543`: `48630224841`, `48630224779`, `48630224736`, `48630224586`, `48630197202`, `48630196509`
+
 #### Choose the smallest mechanisms
 
 | Option | Priority and proposed owner | Cost / complexity / confidence |
@@ -577,7 +674,7 @@ required pre-merge guarantees.
 | Stage | Proposed default |
 | --- | --- |
 | Draft / iterative commits | Local `check:changed` or repository-equivalent; cheap trusted checks when useful; remote native/E2E on explicit demand or necessary high-risk inputs; no automatic full matrix on every ordinary draft push |
-| Ready / final candidate | Exact applicable qualification once for current head/base; execute required native and integration lanes; report real failure or evidence-based omission explicitly |
+| Ready / final candidate | Preserve current successful or in-flight exact-candidate qualification started in Draft; run only missing or invalidated applicable lanes through the qualified event route; do not restart because the draft flag changed |
 | Merge / merge group | Existing protected merge path first; auto-merge only where already authorized and every review/check requirement is met; revalidate affected work when base/candidate changes |
 | Main / release | Exact-evidence smoke only under a qualified reuse policy; unverified/different/direct main and release/deploy use their applicable full checks |
 
@@ -591,6 +688,251 @@ trusted, and distinguish passed, not-affected, deferred, missing and failed.
 Retain protected merge checks and current security/identity/admission
 authority; never make a bypass part of the optimized normal route. Use
 native event/concurrency semantics, not an agent's repeated polling.
+
+#### Ready is not a new qualification input
+
+Owner clarification, 2026-12-14: a Draft-to-Ready transition must not by itself
+repeat successful qualification. Keep an explicit final-candidate qualification
+request available while a PR is still Draft, so independent review and checks
+can overlap. Do not require a new commit or repeated Ready/Draft transitions to
+request it. The actual trigger must be qualified against GitHub's required-check
+semantics; a manual `workflow_dispatch` run alone is not assumed to satisfy
+required PR checks. Prefer an existing supported PR event or owner-approved
+authenticated result route over a new status publisher.
+
+Observed timeline cross-check (same bounded inventory as checkpoint 1): 17 of
+20 sampled PRs had an explicit `ready_for_review` event in the returned
+timeline; three Engineering Foundation PRs did not. In 12 of those 17, all
+matched final-head run records had already completed successfully before Ready:
+central #612/#611/#610/#609, Get Modular #286, Extension Foundation
+#107/#105/#104/#102, LMU #80/#79/#78. The four EF PRs moved from Ready to merge
+in 4, 5, 5 and 12 seconds respectively. Get Modular #288 also had a subsequent
+head after its Ready transition. These are observed branch/time matches and
+timeline events, not yet authenticated candidate/base or required-check proofs.
+They show why moving every expensive run to Ready would be a poor default.
+
+Required discriminator for the isolated event fixture and subsequent hosted
+pilot:
+
+| Observation at Ready | Expected behavior |
+| --- | --- |
+| Every required applicable check already passed on the current accepted candidate, base and relevant trusted inputs, with valid origin/freshness | Preserve that evidence; zero new expensive runs for this transition |
+| Matching qualification still running | Keep it running and preserve its eventual result; do not cancel or duplicate |
+| Some applicable lanes have no valid evidence | Select only the missing or invalidated lanes where omission/reuse is already qualified; otherwise follow full conservative route |
+| Earlier check failed, cancelled, skipped unexpectedly, or evidence is ambiguous | Keep the failure or unmet requirement visible; no automatic success from Ready |
+| Head, relevant base, merge candidate, trusted workflow, policy or other qualifying inputs changed | Invalidate affected evidence; requalify as required under the current rules |
+| Metadata-only edit or repeated Draft/Ready without changed relevant inputs | Preserve current evidence and in-flight work; no new expensive run |
+
+Read the actual latest eligible check suite/attempt and trusted publisher;
+do not choose an old success over a newer failure. Respect GitHub's required
+head/test-merge SHA, strict base freshness, status name and source rules.
+Keep review, admission and release checks that have their own changed inputs.
+A green check is not a blanket exemption, and this rule does not authorize a
+merge when the current required evidence is incomplete.
+
+References: [GitHub required status check troubleshooting](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
+and [PR workflow event semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request).
+No executable workflow or branch protection changes in this checkpoint.
+
+#### Execution checkpoint 2: large-matrix pilot (2026-12-14)
+
+Continue the existing [Get Modular PR #292](https://github.com/agent-teams-ai/get-modular/pull/292),
+not a competing caller or new pilot branch. Its base is
+`f2810bdea9f98e6896313cfe105f8a5653654067`; the corrected candidate is
+`a57f64f52add5ae46695f0657017094d54cace4d`.
+The first hosted candidate `b83243a487f67bf1735f30bda77bd6297a1b4c1d`
+demonstrated draft deferral but failed the native matrix
+([run 49216641636](https://github.com/agent-teams-ai/get-modular/actions/runs/49216641636)).
+It exposed a real coupling between dynamic aggregate names and the existing
+67-job release roster, plus a separate Windows Node 26 rollback
+packaging/native provenance refusal. The latter remains unresolved; do not
+weaken its assertion, inflate a timeout, or assume a successful retry
+establishes the cause.
+
+The corrected commit preserves all existing job identities, native matrix
+lanes and execution step lists. It makes aggregate naming/eligibility
+depend on the same impact result and requested output, fails closed on
+missing or malformed output, and admits only the closed canonical naming
+contract in the existing release roster parser. It also groups ignored
+events per PR, distinguishes metadata-only edits from base retargets,
+and extends existing rejection tests. The independent static model
+covered 14 event and seven gate-state cases; it is not hosted E2E or a
+native compiler run.
+
+Hosted readback of the corrected exact candidate:
+[ordinary Draft run 49302806819](https://github.com/agent-teams-ai/get-modular/actions/runs/49302806819)
+completed successfully with exactly two executed jobs (CI impact selection
+and CI impact contract tests), and the other jobs skipped.
+[Ignored-event run 49302893703](https://github.com/agent-teams-ai/get-modular/actions/runs/49302893703)
+completed as skipped. The current head check-run list had none of the three
+canonical required OS aggregate contexts, and the PR remained Draft/blocked.
+The explicit request label `ci:full:a57f64f52add` was applied once to the
+same head/base after the fast run; verify the actual resulting run, every
+required lane, release-roster rejection tests and independent review.
+Do not re-request an already running or successful exact candidate.
+A Draft success is not a full qualification or merge authorization.
+
+The two inventories in this document use overlapping but different scopes
+(20 PRs/four repositories/78 primary workflow records versus 20 PRs/five
+repositories/166 all-workflow records). Neither is a measured percentage
+saved and they must not be summed. Continue attempt/job and early-failure
+classification on the retained sample, qualify actual GitHub Ready and base
+change behavior before adoption, and only then move to the second profile.
+Do not create a new shared runtime, skip live required checks, or roll out
+fleet-wide before pilot evidence. Existing main documentation checkpoint
+`98fd9f0557a99c46d079ed68dabcfb4ee08ac90c` completed both
+[CI](https://github.com/agent-teams-ai/.github/actions/runs/49217796077)
+and [Node 24](https://github.com/agent-teams-ai/.github/actions/runs/49217796149).
+
+#### Execution checkpoint 3: hosted cadence and attempt audit (2026-12-14)
+
+The first pilot remains Get Modular #292 only. The hosted candidate
+`601a8e4370ae1310189c3dc13ddaba6a7e00a823` on base
+`f2810bdea9f98e6896313cfe105f8a5653654067` passed the complete
+[67-job roster, attempt 3](https://github.com/agent-teams-ai/get-modular/actions/runs/49310184132/attempts/3):
+66 successful jobs (including all 54 native lanes and nine aggregates)
+and one expected scoped documentation skip. The Windows packaging retry
+passed but does not establish the earlier failure's root cause.
+The [Draft run](https://github.com/agent-teams-ai/get-modular/actions/runs/49309938897)
+recorded 27 seconds of executed steps, 37 seconds of executed-job
+intervals and 54 seconds elapsed. The three full attempts together
+recorded 24,052 seconds of steps and 24,327 seconds of executed-job
+intervals after excluding retained duplicate timing records.
+This is a single pilot observation including retries, not matched savings.
+
+The actual Ready transition preserved the in-flight third attempt and
+its eventual success without starting another native matrix. A metadata
+edit and a later bot event produced only skipped jobs, not successful
+required contexts. The platform's automatic reviewer-team request was
+not an agent assignment. A real Draft base-retarget fixture used only
+an immutable earlier-main reference in the same repository. Its
+[alternate-base run](https://github.com/agent-teams-ai/get-modular/actions/runs/49360586929)
+selected the full profile; restoring the protected main base cancelled
+that obsolete run through native concurrency and created a
+[new final qualification](https://github.com/agent-teams-ai/get-modular/actions/runs/49360701799).
+The head and content tree remained identical, but the synthetic
+merge SHA changed to `d2f0c33fb242b61cafccad200d7f2917a317a765`.
+Do not promote the earlier green suite to the new candidate. The
+[hosted evidence log](https://github.com/agent-teams-ai/get-modular/pull/292#issuecomment-7709638660)
+retains the exact events and run identities. Final current-candidate
+qualification, independent review, protected merge and post-merge
+readback remain outstanding. No second pilot or fleet rollout.
+
+The retained 166-workflow census now has complete job-page and attempt
+readback: 170 attempts, 1,681 returned job records, including six
+zero-job attempts independently confirmed through their attempt-specific
+endpoints. Those six attempts ended in failure or action required;
+their absence of jobs does not establish a cause. Exclude 157 retained
+duplicate timing records across retries using job identity and unchanged
+start/completion timestamps. Exclude skipped jobs and jobs without
+recorded steps from the execution interval proxy. Sum actual step
+intervals separately; neither is billing, CPU occupancy or agent idle
+time. Earlier-head columns are subsets of the totals, not savings.
+
+| Repository | Runs | Attempts | Job records | Executed-job seconds | Step seconds | Earlier-head job seconds | Earlier-head step seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| .github | 10 | 10 | 10 | 2,540 | 2,472 | 490 | 452 |
+| get-modular | 11 | 13 | 871 | 192,083 | 189,625 | 95,733 | 94,301 |
+| extension-foundation | 56 | 56 | 294 | 38,790 | 38,032 | 23,770 | 23,255 |
+| live-module-updates | 34 | 34 | 112 | 11,063 | 10,717 | 6,217 | 6,009 |
+| engineering-foundation | 55 | 57 | 394 | 164,365 | 162,558 | 101,820 | 100,688 |
+| Total | 166 | 170 | 1,681 | 408,841 | 403,404 | 228,030 | 224,705 |
+
+The sample contains 113.57 executed-job interval hours and 112.06
+recorded-step hours. Earlier heads account for 62.42 step hours (55.70%).
+These include useful failure detection and necessary qualification.
+They are not removable work. Do not combine this inventory with the
+overlapping 78-workflow sample or the separate #291 sample.
+For #291, raw job timestamps included waiting/abandoned records;
+executed-job intervals were 33.50 hours and recorded steps 33.05 hours,
+with cancelled runs accounting for 36.64% of recorded step time.
+The earlier 50.3% illustrative estimate uses raw timestamps, not this
+corrected execution denominator.
+
+The log audit found actionable early failures that blanket deferral
+could hide: Get Modular
+[governance](https://github.com/agent-teams-ai/get-modular/actions/runs/48997735997/job/150706937581)
+at 43 seconds,
+[spelling](https://github.com/agent-teams-ai/get-modular/actions/runs/49026817216/job/150801271152)
+at 108 seconds and
+[registry admission](https://github.com/agent-teams-ai/get-modular/actions/runs/48907469971/job/150414297072)
+at 152 seconds; Extension Foundation
+[trusted binding](https://github.com/agent-teams-ai/extension-foundation/actions/runs/49154789603/job/151209680958)
+at 22 seconds and
+[TypeScript](https://github.com/agent-teams-ai/extension-foundation/actions/runs/49154789558/job/151209680234)
+at 26 seconds; Live Module Updates
+[fixture lint](https://github.com/agent-teams-ai/live-module-updates/actions/runs/49190723478/job/151325068012)
+at 281 seconds; Engineering Foundation
+[offline package metadata](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/48872086591/job/150292975322)
+at 440 seconds and a
+[native registry test failure](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/48638479516/job/149481414065)
+at 882 seconds. Some aggregate failures instead rejected abandoned
+dependencies. These representative log classifications are not an
+exhaustive root-cause diagnosis. The current cheap Draft contract route
+does not prove detection of these unrelated governance or native errors.
+Keep repository-owned focused checks and the full final gate.
+
+Historical Get Modular #285–288 synthetic trees match their actual
+squash trees. Ready-to-final-success elapsed time was 28m20s (#285),
+already green 2m19s before Ready (#286), 26m58s (#287) and 63m50s (#288).
+Central and Extension Foundation historical final runs were green before
+Ready. These are elapsed event measurements, not time spent waiting
+by an agent. The [readback notes](https://github.com/agent-teams-ai/.github/pull/613#issuecomment-7709488140)
+retain the detailed historical audit. Matched after-cohort savings,
+median blocked activity time and p90 regression are not established.
+Keep the current post-merge proof fail-closed: later skipped events
+or incomplete check-run inventory cannot authorize reuse.
+
+#### Execution checkpoint 4: first pilot delivered (2026-12-15)
+
+Get Modular [#292](https://github.com/agent-teams-ai/get-modular/pull/292)
+is merged. Exact head `601a8e4370ae1310189c3dc13ddaba6a7e00a823`, base
+`f2810bdea9f98e6896313cfe105f8a5653654067` and synthetic candidate
+`d2f0c33fb242b61cafccad200d7f2917a317a765` passed the complete
+[PR qualification, attempt 3](https://github.com/agent-teams-ai/get-modular/actions/runs/49360701799/attempts/3):
+54 native jobs, nine successful aggregates, three other successful checks
+and the one expected Scoped docs protocol skip (67 jobs, 66 success).
+There was no newer unsuccessful qualification at merge. Exact-head technical
+review, including a separate read-only agent review, found no blocking findings;
+the two earlier inline threads remained resolved. The verified existing owner
+route waived the self-approval restriction, not checks or technical review.
+
+The actual squash `ac8b216952f2a86977d1d0d590c7ec773d33dbed` is on main.
+Its tree `1cc48657c031a2da1e3911dacc8aa0ea7e58da67` equals the qualified
+candidate tree; its sole parent is the qualified base. The author is
+`iliya <iliyazelenkog@gmail.com>` / `777genius`, with GitHub/web-flow as
+the permitted final committer. Fresh
+[main CI, attempt 2](https://github.com/agent-teams-ai/get-modular/actions/runs/49433751235/attempts/2)
+passed all 67 jobs, including documentation. The existing
+[release version](https://github.com/agent-teams-ai/get-modular/actions/runs/49433751224)
+reported `no-release` with empty releases/consumptions; ordinary
+[npm release](https://github.com/agent-teams-ai/get-modular/actions/runs/49444800482)
+independently accepted all 67 main CI jobs and confirmed that current public
+versions were already on `latest`. Preparation succeeded with publication,
+verification and promotion skipped. No package publication was requested.
+
+Runner availability remains a demonstrated limit: three main macOS jobs were
+cancelled with zero steps and explicit hosted-runner acquisition/capacity errors.
+Only those jobs and their dependent aggregates were recovered. Earlier Git fetch
+HTTP 403 and Windows subprocess timeout evidence remains retained; successful
+recovery is not a causal repair. The final PR candidate's three attempts recorded
+25,624 step seconds and 25,627 executed-job interval seconds after excluding
+115 retained duplicate records; run creation to final update was 6h25m.
+These are neither billed minutes nor developer idle time or measured savings.
+
+This closes the first cadence delivery, not the organization-wide programme.
+Draft feedback still does not prove early detection of all governance, lane,
+typecheck, documentation or admission failures. The post-merge observer actually
+returned `full / unavailable / trusted-policy`; this pilot changes trusted inputs,
+so reuse is forbidden independently of its documented latest-run limitation.
+Correct authoritative-run selection and positive/negative reuse qualification
+remain at the existing observer/Foundation owners; reuse stays disabled.
+Continue only bounded adoption: a distinct smaller LMU/EF profile and the proven
+common workflow parts remain subsequent increments, with full native evidence
+and existing protections. Prioritize existing early checks and concrete repeated
+build/input work, not another scheduler or paid capacity. The matched after cohort
+is undersized; the 30% runner-minute and 20% blocked-time targets, useful early
+feedback coverage and p90 non-regression remain unproven. No fleet rollout.
 
 #### Success metrics and bounded investment
 
