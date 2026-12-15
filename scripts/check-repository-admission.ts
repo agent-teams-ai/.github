@@ -766,34 +766,46 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
   const lint = nonempty(lintPath) ? await document(lintPath) : {};
   const devDependencies = data(manifest.devDependencies);
   const modernCoverage = coverage.schemaVersion === 5;
+  const sharedCiGraph =
+    foundation.schemaVersion === 4 &&
+    devDependencies["@agent-teams/engineering-foundation"] === "4.4.0" &&
+    devDependencies["@agent-teams/feature-module-standard"] === "0.4.4" &&
+    devDependencies["stack-toolchain"] === "0.4.0";
   const approvedModernGraph =
     modernCoverage &&
-    foundation.schemaVersion === 3 &&
-    ((devDependencies["@agent-teams/engineering-foundation"] === "4.0.2" &&
-      devDependencies["@agent-teams/feature-module-standard"] === "0.4.3" &&
-      devDependencies["stack-toolchain"] === "0.3.1") ||
-      (devDependencies["@agent-teams/engineering-foundation"] === "4.0.3" &&
-        devDependencies["@agent-teams/feature-module-standard"] === "0.4.4" &&
-        devDependencies["stack-toolchain"] === "0.4.0") ||
-      (devDependencies["@agent-teams/engineering-foundation"] === "4.2.2" &&
+    ((foundation.schemaVersion === 3 &&
+      ((devDependencies["@agent-teams/engineering-foundation"] === "4.0.2" &&
         devDependencies["@agent-teams/feature-module-standard"] === "0.4.3" &&
         devDependencies["stack-toolchain"] === "0.3.1") ||
-      (devDependencies["@agent-teams/engineering-foundation"] === "4.2.2" &&
-        devDependencies["@agent-teams/feature-module-standard"] === "0.4.3" &&
-        devDependencies["stack-toolchain"] === "0.5.0") ||
-      (devDependencies["@agent-teams/engineering-foundation"] === "4.3.1" &&
-        devDependencies["@agent-teams/feature-module-standard"] === "0.4.14" &&
-        devDependencies["stack-toolchain"] === "0.6.0") ||
-      (devDependencies["@agent-teams/engineering-foundation"] === "4.3.2" &&
-        devDependencies["@agent-teams/feature-module-standard"] === "0.4.15" &&
-        devDependencies["stack-toolchain"] === "0.6.0") ||
-      (devDependencies["@agent-teams/engineering-foundation"] === "4.3.3" &&
-        devDependencies["@agent-teams/feature-module-standard"] === "0.4.16" &&
-        devDependencies["stack-toolchain"] === "0.6.0"));
+        (devDependencies["@agent-teams/engineering-foundation"] === "4.0.3" &&
+          devDependencies["@agent-teams/feature-module-standard"] === "0.4.4" &&
+          devDependencies["stack-toolchain"] === "0.4.0") ||
+        (devDependencies["@agent-teams/engineering-foundation"] === "4.2.2" &&
+          devDependencies["@agent-teams/feature-module-standard"] === "0.4.3" &&
+          devDependencies["stack-toolchain"] === "0.3.1") ||
+        (devDependencies["@agent-teams/engineering-foundation"] === "4.2.2" &&
+          devDependencies["@agent-teams/feature-module-standard"] === "0.4.3" &&
+          devDependencies["stack-toolchain"] === "0.5.0") ||
+        (devDependencies["@agent-teams/engineering-foundation"] === "4.3.1" &&
+          devDependencies["@agent-teams/feature-module-standard"] === "0.4.14" &&
+          devDependencies["stack-toolchain"] === "0.6.0") ||
+        (devDependencies["@agent-teams/engineering-foundation"] === "4.3.2" &&
+          devDependencies["@agent-teams/feature-module-standard"] === "0.4.15" &&
+          devDependencies["stack-toolchain"] === "0.6.0") ||
+        (devDependencies["@agent-teams/engineering-foundation"] === "4.3.3" &&
+          devDependencies["@agent-teams/feature-module-standard"] === "0.4.16" &&
+          devDependencies["stack-toolchain"] === "0.6.0"))) ||
+      sharedCiGraph);
+  if (modernCoverage && sharedCiGraph) {
+    const ciPath = configPath("repository.ci-workflow");
+    if (ciPath && (await document(ciPath)).schemaVersion !== 1) {
+      issue(ciPath, "Declare the reviewed repository CI workflow schema 1.");
+    }
+  }
   if (modernCoverage && !approvedModernGraph) {
     issue(
       coveragePath ?? "foundation.config.yaml",
-      "Coverage v5 requires a reviewed Foundation/FMS/Stack graph (4.0.2/0.4.3/0.3.1, 4.0.3/0.4.4/0.4.0, 4.2.2/0.4.3/0.3.1, 4.2.2/0.4.3/0.5.0, 4.3.1/0.4.14/0.6.0, 4.3.2/0.4.15/0.6.0, or 4.3.3/0.4.16/0.6.0) and root schema 3.",
+      "Coverage v5 requires a reviewed Foundation/FMS/Stack graph (4.0.2/0.4.3/0.3.1, 4.0.3/0.4.4/0.4.0, 4.2.2/0.4.3/0.3.1, 4.2.2/0.4.3/0.5.0, 4.3.1/0.4.14/0.6.0, 4.3.2/0.4.15/0.6.0, or 4.3.3/0.4.16/0.6.0 with root schema 3; shared CI 4.4.0/0.4.4/0.4.0 with root schema 4 and explicit CI declaration).",
     );
   }
   if (

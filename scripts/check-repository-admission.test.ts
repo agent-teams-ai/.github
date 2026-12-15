@@ -698,6 +698,67 @@ void test("coverage v5 recognizes the exact Foundation 4.3.2/FMS 0.4.15 graph on
   }
 });
 
+// Structural candidate coverage; registry publication and installed consumer gates remain separate.
+void test("shared CI admits only its exact Foundation graph and declared root schema 4", async () => {
+  const { files, source } = await modernFixture();
+  const manifest = manifestFrom(files);
+  const original = fixtureDocument(files, "foundation.config.yaml");
+  const ciPath = "architecture/foundation/ci-workflows.yaml";
+  const foundation = {
+    ...original,
+    schemaVersion: 4,
+    capabilities: {
+      ...data(original.capabilities),
+      "repository.ci-workflow": { configPath: ciPath },
+    },
+  };
+  const graph = {
+    "@agent-teams/engineering-foundation": "4.4.0",
+    "@agent-teams/feature-module-standard": "0.4.4",
+    "stack-toolchain": "0.4.0",
+  };
+  const select = (dependencies: Record<string, string>) => {
+    files.set("package.json", json({ ...manifest, devDependencies: dependencies }));
+  };
+  files.set("foundation.config.yaml", json(foundation));
+  files.set(
+    ciPath,
+    json({
+      schemaVersion: 1,
+      workflows: [
+        {
+          id: "native",
+          path: ".github/workflows/checks.yaml",
+          mode: "unconditional",
+          jobs: [{ id: "check", role: "native", needs: [] }],
+        },
+      ],
+    }),
+  );
+  select(graph);
+  const accepted = await checkRepositoryAdmission(source);
+  assert.deepEqual(accepted.issues, []);
+  assert.equal(accepted.status, "configured_not_qualified");
+  for (const [name, version] of Object.entries(graph)) {
+    for (const rejected of ["^" + version, version + "-unknown"]) {
+      select({ ...graph, [name]: rejected });
+      assert.equal((await checkRepositoryAdmission(source)).status, "incomplete");
+    }
+  }
+  select(graph);
+  for (const schemaVersion of [3, 5]) {
+    files.set("foundation.config.yaml", json({ ...foundation, schemaVersion }));
+    assert.equal((await checkRepositoryAdmission(source)).status, "incomplete");
+  }
+  files.set("foundation.config.yaml", json({ ...foundation, capabilities: original.capabilities }));
+  assert.equal((await checkRepositoryAdmission(source)).status, "incomplete");
+  files.set("foundation.config.yaml", json(foundation));
+  files.delete(ciPath);
+  assert.equal((await checkRepositoryAdmission(source)).status, "incomplete");
+  files.set(ciPath, json({ schemaVersion: 2, workflows: [] }));
+  assert.equal((await checkRepositoryAdmission(source)).status, "incomplete");
+});
+
 // Structural candidate coverage only; actual publication and installed graph qualification are separate gates.
 void test("coverage v5 recognizes the exact Foundation 4.3.3/FMS 0.4.16 graph on unchanged Stack 0.6.0", async () => {
   const { files, source } = await modernFixture();
