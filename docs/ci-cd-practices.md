@@ -934,6 +934,68 @@ build/input work, not another scheduler or paid capacity. The matched after coho
 is undersized; the 30% runner-minute and 20% blocked-time targets, useful early
 feedback coverage and p90 non-regression remain unproven. No fleet rollout.
 
+#### Execution checkpoint 5: shared Foundation policy (2026-12-15)
+
+Engineering Foundation [#546](https://github.com/agent-teams-ai/engineering-foundation/pull/546)
+and release [#547](https://github.com/agent-teams-ai/engineering-foundation/pull/547)
+delivered the opt-in shared workflow policy in public Foundation `4.4.0`.
+The published source is `c8e9e9f168e9861042c868798ea419fb58951ab1`;
+[publication](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/49500677914)
+and [main qualification](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/49500678139)
+passed. Registry bytes, integrity and provenance were verified against that
+source. Central [#615](https://github.com/agent-teams-ai/.github/pull/615)
+admits the versioned configuration shape; structural admission remains
+`configured_not_qualified`, not a substitute for consumer CI.
+
+Repositories declare managed workflow fields in their own CI YAML policy.
+Installed Foundation owns event eligibility, concurrency, qualification names,
+dependencies and first qualification guards. Its public
+`agent-teams-foundation ci render <workflow-id> --consumer .` command writes
+reviewable YAML to stdout; the ordinary Foundation gate rejects managed-field
+drift. Consumers retain their commands, impact selectors, native matrices,
+caches, artifacts and release owners. No new scheduler or executor was added.
+
+Live Module Updates [#88](https://github.com/agent-teams-ai/live-module-updates/pull/88)
+qualified exact head `45279d00cf225e12b7a719f8c45cdd39ff0925de` with
+[both Node profiles](https://github.com/agent-teams-ai/live-module-updates/actions/runs/49514332550)
+and [five native client profiles with one archive identity](https://github.com/agent-teams-ai/live-module-updates/actions/runs/49514332661/attempts/2).
+Actual squash `5cab66e0859c92dc69ca7bb67685ae5e1f1ef555` has the qualified
+candidate tree. Fresh [main native checks](https://github.com/agent-teams-ai/live-module-updates/actions/runs/49519769789),
+[main client qualification](https://github.com/agent-teams-ai/live-module-updates/actions/runs/49519769889/attempts/2),
+packed fixture, admission and CodeQL passed. No runtime publication was needed.
+
+Get Modular [#295](https://github.com/agent-teams-ai/get-modular/pull/295)
+qualified exact head `813aefd87c6b12daa63d0d5f48caab34067b98d6` with the
+[complete PR roster](https://github.com/agent-teams-ai/get-modular/actions/runs/49523643164/attempts/2):
+54 native jobs, nine successful aggregates, impact selection/contracts and
+Node 24 compatibility, plus the expected Scoped docs protocol skip
+(67 jobs, 66 success). Draft feedback passed without the native matrix;
+Ready started no second matrix. Independent exact-head review passed.
+Actual squash `276c5d68330c85a8217bea8ed3b2565c5915d5cc` has tree
+`d9b122bef469635dd85213d6730eba82de2d2008`, identical to the qualified
+synthetic candidate. The existing owner route waived only self-approval;
+all required checks passed and canonical source/final authorship was verified.
+[Release version](https://github.com/agent-teams-ai/get-modular/actions/runs/49537037515)
+reported `no-release`, with empty releases and consumptions. Fresh
+[main CI, attempt 3](https://github.com/agent-teams-ai/get-modular/actions/runs/49537037719/attempts/3)
+passed all 67 jobs, including documentation. The existing ordinary
+[npm release](https://github.com/agent-teams-ai/get-modular/actions/runs/49548278545)
+independently accepted that exact source and CI attempt, confirmed every current
+public version on `latest`, and completed preparation with publication,
+verification and promotion skipped. No runtime package publication was needed.
+
+Existing repository optimizations and every native runtime/platform profile
+remain in place. Trusted policy changes require full qualification; evidence
+reuse stays disabled. Nine Get Modular PR macOS jobs and two main jobs initially
+acquired no runner and executed zero steps. Targeted recovery retained successful
+work and reran only those jobs and their dependent aggregates; main Assembly
+needed one further capacity recovery. LMU client recovery kept all five artifacts
+within one attempt. These successful infrastructure recoveries
+are not source repairs or measured savings. This bounded adoption does not
+establish the 30% runner-minute or 20% blocked-time targets, a matched after
+cohort, p90 non-regression or a fleet rollout. Runner capacity remains a
+separate constraint; no paid capacity was enabled.
+
 #### Success metrics and bounded investment
 
 For the first pilot, propose these **targets**, not measured results or new
