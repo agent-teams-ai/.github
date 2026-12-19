@@ -960,7 +960,7 @@
       "required_check_exception_id": null
     },
     {
-      "repository": "agent-teams-ai/typescript-foundation-template",
+      "repository": "agent-teams-ai/typescript-backend-template",
       "repository_id": 1493257728,
       "source_provenance": {
         "kind": "original",
@@ -991,7 +991,7 @@
         "integration_id": 15368,
         "conclusion": "success",
         "check_run_id": 150885638202,
-        "check_run_url": "https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/49052702813/job/150885638202",
+        "check_run_url": "https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/49052702813/job/150885638202",
         "workflow_run_id": 49052702813,
         "workflow_id": 450778154,
         "caller_workflow_path": ".github/workflows/docs-protocol.yml",
