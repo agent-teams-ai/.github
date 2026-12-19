@@ -9,7 +9,7 @@ hosted admission and administrative execution retain their remaining gates.
 
 ### Outcome and owner
 
-Onboard `agent-teams-ai/typescript-foundation-template` (repository ID
+Onboard `agent-teams-ai/typescript-backend-template` (repository ID
 `1493257728`, organization ID `280712041`) through the existing managed
 Cohort generation-3 route. The template owner owns its source and gates;
 Central owns inventory, Cohort lifecycle, admission and the live observer.
@@ -22,35 +22,35 @@ Route A selection recorded in the template's `BOOTSTRAP.md` and
 This checkpoint supersedes the earlier pending-work instructions below while
 preserving their dated source and failure evidence.
 
-- [Template PR #4](https://github.com/agent-teams-ai/typescript-foundation-template/pull/4)
+- [Template PR #4](https://github.com/agent-teams-ai/typescript-backend-template/pull/4)
   merged at `6b38737eff2e399665a5f7b60ac0938f4c2c866a`. Its rename route
   already limits architecture replacement to four selected inputs and refuses
   a managed source before destination mutation. The earlier blanket walk is
   historical code, not a change still to implement.
 - [Foundation #545](https://github.com/agent-teams-ai/engineering-foundation/pull/545)
-  released Foundation **4.3.3** and FMS **0.4.16**. [Template #5](https://github.com/agent-teams-ai/typescript-foundation-template/pull/5)
+  released Foundation **4.3.3** and FMS **0.4.16**. [Template #5](https://github.com/agent-teams-ai/typescript-backend-template/pull/5)
   adopted the published pair at `e1493dd9aa41fd678daf0be7ca15e6a537cc3db5`.
-  Its [post-merge Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48931331227)
+  Its [post-merge Node 24/26 CI](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48931331227)
   passed all 13 runtime tests, five Foundation capabilities, three installed
   packed consumers, four rejecting controls and a separate renamed consumer in
-  each lane. [Engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48931331478)
+  each lane. [Engineering inspection](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48931331478)
   also passed; its result remains configuration inspection.
-- The actual open Draft [Template #6](https://github.com/agent-teams-ai/typescript-foundation-template/pull/6)
+- The actual open Draft [Template #6](https://github.com/agent-teams-ai/typescript-backend-template/pull/6)
   was observed at **2026-12-12T05:02:16Z**, head
   `d6c85a8e7e5ecad194a9774e3fb1ab2bea0ac3e6`, tree
   `e505bf8433d4c212acf7d4b491e2414f93c62880`, on that #5 base.
-  Its [exact portable-copy source](https://github.com/agent-teams-ai/typescript-foundation-template/blob/d6c85a8e7e5ecad194a9774e3fb1ab2bea0ac3e6/scripts/renamed-consumer.ts)
+  Its [exact portable-copy source](https://github.com/agent-teams-ai/typescript-backend-template/blob/d6c85a8e7e5ecad194a9774e3fb1ab2bea0ac3e6/scripts/renamed-consumer.ts)
   uses public Docs `Info`/`Plan`/digest-bound `Apply`, permits only two new
   create-only files among 17 fixed targets, preserves the consumer-owned ADR
   index bytes and rejects unknown portable authority before creating a copy.
-  Its [hosted Node 24/26 run](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933792745)
+  Its [hosted Node 24/26 run](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48933792745)
   passed the complete route with 14 runtime tests. The managed-input guard
   remains; this is positive portable-copy evidence, not managed-copy proof.
   The PR subsequently merged at `91a75ad997008478355255958a745a7ff3f30049`
-  at 05:03:37 UTC with the same tree. Its separate [resulting-main Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48934127457)
+  at 05:03:37 UTC with the same tree. Its separate [resulting-main Node 24/26 CI](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48934127457)
   passed the complete native and installed-consumer route, including 14/14
   tests with zero skips and the native portable-copy proof. [Resulting-main
-  engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48934127744)
+  engineering inspection](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48934127744)
   also passed. Both are actual default-branch push results for the merge SHA;
   the earlier Draft observation stays historical.
 - The [pending registration supplement](../../governance/repository-registration-supplements.json)
@@ -59,7 +59,7 @@ preserving their dated source and failure evidence.
   source blobs. It remains `pending_classification`; all qualification and
   admission axes remain unaccepted. Later PR movement does not alter the dated
   `draft_unmerged_observation` or make this individual record a complete census.
-- Identity now executes successfully, including [the exact #6 identity job](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933819491/job/150502232595)
+- Identity now executes successfully, including [the exact #6 identity job](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48933819491/job/150502232595)
   and its canonical `commit-author-identity` status. The earlier
   `startup_failure` is resolved as an execution prerequisite. Effective Actions
   settings and required-check enforcement still need administrative readback.
@@ -112,26 +112,26 @@ Use the successor checkpoint above for the current remaining actions.
   SRI-checked and rendered through the existing native owner. This selection
   does not qualify a Cohort or admit the template. #594 already delivered the
   Foundation 4.3.2 / FMS 0.4.15 / Stack 0.6.0 tuple; do not duplicate that change.
-- The [post-merge CI run 48894924992](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48894924992)
+- The [post-merge CI run 48894924992](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48894924992)
   passed on Node 24.22.3 and 26.12.1 for the exact e8ba7c4 source. Both logs
   contain runtime 12/12, all five Foundation capabilities, all three installed
   packed consumers and the successful renamed-project native lock/frozen/full
-  consumer proof. The earlier [run 48892750837](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48892750837)
+  consumer proof. The earlier [run 48892750837](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48892750837)
   at 73b79449 failed with `ERR_PNPM_NO_OFFLINE_META` in rename initialization;
   its original source, failure and logs remain historical evidence.
-- The later [main CI run 48909190113](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190113)
+- The later [main CI run 48909190113](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48909190113)
   passed the same complete Node 24/26 consumer route on `bc9feab`, including
   four rejecting controls and separately renamed copies. The
-  [main engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190494)
+  [main engineering inspection](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48909190494)
   used the installed Central `28c6ba8` caller and reported
   `configured_not_qualified`, no issues and 28 inspected paths. Both canonical
   engineering/identity callers were installed. At that snapshot, identity
   execution and administration still awaited their separate evidence; the
   inspector did not grant Docs admission.
-- The later [template PR #4](https://github.com/agent-teams-ai/typescript-foundation-template/pull/4)
+- The later [template PR #4](https://github.com/agent-teams-ai/typescript-backend-template/pull/4)
   at `2591b5acf19ea5d3b19de38aa5a11cbbcf350022` exposed a provider prerequisite:
-  identity runs [48912935207](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48912935207)
-  and [48912954605](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48912954605)
+  identity runs [48912935207](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48912935207)
+  and [48912954605](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48912954605)
   ended in `startup_failure` before any job started. Both annotations state that
   GitHub's default public-repository policy restricts `pull_request_target` and
   requires an Actions policy. No identity verifier ran in those attempts. The
@@ -441,7 +441,7 @@ const profile = {
   repository: {
     provider: 'github',
     id: '1493257728',
-    nameWithOwner: 'agent-teams-ai/typescript-foundation-template',
+    nameWithOwner: 'agent-teams-ai/typescript-backend-template',
   },
   integrationRoot: '.',
   packageManager: 'pnpm',
@@ -492,12 +492,12 @@ older generations.
 ### Required code gate before renamed-copy qualification after managed adoption
 
 The reviewed implementation retained by the preparation
-[`scripts/renamed-consumer.ts` at e8ba7c4](https://github.com/agent-teams-ai/typescript-foundation-template/blob/e8ba7c467393bb93a85296a81460da35e98c686b/scripts/renamed-consumer.ts)
+[`scripts/renamed-consumer.ts` at e8ba7c4](https://github.com/agent-teams-ai/typescript-backend-template/blob/e8ba7c467393bb93a85296a81460da35e98c686b/scripts/renamed-consumer.ts)
 (Git blob `998f2ee4d6114e320d1fa574cf8c81784f0ef63e`) recursively rewrites every
 JSON/YAML/TypeScript file below `architecture`, as well as packages, scripts and
 tests. Its comment about preserving historical plans/receipts does not exclude
 identity-bound files in that directory. The existing
-[`copy-consumer.ts`](https://github.com/agent-teams-ai/typescript-foundation-template/blob/e8ba7c467393bb93a85296a81460da35e98c686b/scripts/copy-consumer.ts)
+[`copy-consumer.ts`](https://github.com/agent-teams-ai/typescript-backend-template/blob/e8ba7c467393bb93a85296a81460da35e98c686b/scripts/copy-consumer.ts)
 (Git blob `2b79917c24365b79607b8cf4ee9c530b10ced6d6`) excludes some transient
 roots but copies `architecture` and the managed caller. Once native managed
 Apply creates the new bound inputs/state, that historical blanket rewrite is not a
@@ -604,10 +604,10 @@ GitHub Actions App **15368**.
 
 | Intended source requirement | Actual #6 producer |
 | --- | --- |
-| `Node 24.22.3` | [CI job 150502154288](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933792745/job/150502154288) |
-| `Node 26.12.1` | [CI job 150502153961](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933792745/job/150502153961) |
-| `Review dependency changes` | [Dependency job 150502153637](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933792737/job/150502153637) |
-| `admission / repository-admission` | [Inspection job 150502155465](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933793343/job/150502155465) |
+| `Node 24.22.3` | [CI job 150502154288](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48933792745/job/150502154288) |
+| `Node 26.12.1` | [CI job 150502153961](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48933792745/job/150502153961) |
+| `Review dependency changes` | [Dependency job 150502153637](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48933792737/job/150502153637) |
+| `admission / repository-admission` | [Inspection job 150502155465](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48933793343/job/150502155465) |
 
 The bounded additive source-check intent is:
 
@@ -649,7 +649,7 @@ and [`commit-author-identity.json`](../../governance/commit-author-identity.json
 From a clean checkout of the actual protected Central revision, run its dry-run:
 
 ```sh
-node scripts/onboard-commit-author-identity.mjs --repo agent-teams-ai/typescript-foundation-template
+node scripts/onboard-commit-author-identity.mjs --repo agent-teams-ai/typescript-backend-template
 ```
 
 Review the returned repository/default-branch head, immutable caller and Central

@@ -194,13 +194,13 @@
       }
     },
     {
-      "repository": "agent-teams-ai/typescript-foundation-template",
+      "repository": "agent-teams-ai/typescript-backend-template",
       "repository_id": 1493257728,
       "owner_reference": "https://github.com/777genius",
       "source_change": {
-        "repository": "agent-teams-ai/typescript-foundation-template",
+        "repository": "agent-teams-ai/typescript-backend-template",
         "pull_request_number": 6,
-        "pull_request_url": "https://github.com/agent-teams-ai/typescript-foundation-template/pull/6",
+        "pull_request_url": "https://github.com/agent-teams-ai/typescript-backend-template/pull/6",
         "observed_head": "d6c85a8e7e5ecad194a9774e3fb1ab2bea0ac3e6",
         "status": "draft_unmerged_observation",
         "entries": [

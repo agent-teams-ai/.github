@@ -1,7 +1,9 @@
 # Maintained TypeScript repository starter
 
 This guide owns the maintenance and adoption route for the
-[TypeScript Foundation template](https://github.com/agent-teams-ai/typescript-foundation-template).
+[TypeScript backend template](https://github.com/agent-teams-ai/typescript-backend-template)
+(renamed from `typescript-foundation-template`; repository ID 1493257728 is unchanged,
+and sealed Cohort and evidence records keep the original name as history).
 The starter is a
 maintained consumer of shared engineering tools and a reusable Library-profile
 example. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
@@ -11,10 +13,10 @@ continues to serve repositories with other languages or a different foundation.
 exists with GitHub ID `1493257728`, and the provider reported `is_template: true`
 at 01:19:41 UTC. GitHub's template action is enabled. The installed engineering
 and commit-identity callers are recorded in
-[PR #3](https://github.com/agent-teams-ai/typescript-foundation-template/pull/3).
-The complete [post-merge Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190113)
+[PR #3](https://github.com/agent-teams-ai/typescript-backend-template/pull/3).
+The complete [post-merge Node 24/26 CI](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48909190113)
 passed at `bc9feab857e1f03baff316695ae4f3010920080e`, and the separate
-[engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48909190494)
+[engineering inspection](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48909190494)
 reported `configured_not_qualified` with no issues. At that checkpoint, managed Docs admission,
 identity administration, required-check enforcement and publication/adoption of
 the Foundation scaffold correction remained pending. This dated observation is
@@ -23,21 +25,21 @@ retained as historical evidence; it is not a live status feed.
 **Successor checkpoint, 12 December 2026:**
 [Foundation #545](https://github.com/agent-teams-ai/engineering-foundation/pull/545)
 released the public Foundation 4.3.3 / FMS 0.4.16 correction.
-[Template #5](https://github.com/agent-teams-ai/typescript-foundation-template/pull/5)
+[Template #5](https://github.com/agent-teams-ai/typescript-backend-template/pull/5)
 adopted that published pair at `e1493dd9aa41fd678daf0be7ca15e6a537cc3db5`;
-its [post-merge Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48931331227)
+its [post-merge Node 24/26 CI](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48931331227)
 passed the complete source, packed-consumer, rejecting-control and renamed-copy
-route. [Template #4](https://github.com/agent-teams-ai/typescript-foundation-template/pull/4)
+route. [Template #4](https://github.com/agent-teams-ai/typescript-backend-template/pull/4)
 already bounded architecture rewriting and guarded managed input.
-[Template #6](https://github.com/agent-teams-ai/typescript-foundation-template/pull/6)
+[Template #6](https://github.com/agent-teams-ai/typescript-backend-template/pull/6)
 then added public native Docs Plan/Apply for the portable copy, preserving the
-source ADR index and that guard. Its [exact-head Node 24/26 run](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933792745)
+source ADR index and that guard. Its [exact-head Node 24/26 run](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48933792745)
 passed, and it merged at `91a75ad997008478355255958a745a7ff3f30049`.
-The separate [resulting-main Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48934127457)
+The separate [resulting-main Node 24/26 CI](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48934127457)
 then passed the complete route, including 14/14 tests with zero skips, and
-[engineering inspection](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48934127744)
+[engineering inspection](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48934127744)
 passed on that same merge SHA.
-Identity also [executed successfully](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/48933819491/job/150502232595).
+Identity also [executed successfully](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/48933819491/job/150502232595).
 The earlier publication/adoption and identity-startup blockers are closed.
 
 At that checkpoint, the [registration supplement](../../governance/repository-registration-supplements.json)
@@ -49,11 +51,11 @@ Central [#601](https://github.com/agent-teams-ai/.github/pull/601) and
 template identity. Complete census/handoff, native managed adoption,
 managed-source copy qualification and hosted admission were still pending then.
 
-**Delivered checkpoint, 13 December 2026:** [Template #7](https://github.com/agent-teams-ai/typescript-foundation-template/pull/7)
+**Delivered checkpoint, 13 December 2026:** [Template #7](https://github.com/agent-teams-ai/typescript-backend-template/pull/7)
 merged as `8527179c373237981e805ab771e22079809329f6`. Its resulting-main
-[Node 24/26 CI](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/49052702545/attempts/1)
+[Node 24/26 CI](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/49052702545/attempts/1)
 passed the source, installed-consumer and managed-source copy checks;
-all four roles of [managed Docs](https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/49052702813/attempts/1)
+all four roles of [managed Docs](https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/49052702813/attempts/1)
 also passed. [Central #611](https://github.com/agent-teams-ai/.github/pull/611)
 then recorded that exact source as `admitted/bound` in the
 [accepted policy](https://github.com/agent-teams-ai/.github/blob/36b1c64d235cfe5a1e9b3474dc35aed63e9b1611/governance/docs-protocol-policy-v2.json).
@@ -191,7 +193,7 @@ resolves its own packages and configuration without original checkout paths,
 workspace fallback, inherited credentials or stale example identifiers in active
 configuration.
 
-The qualified [copy route](https://github.com/agent-teams-ai/typescript-foundation-template/blob/8527179c373237981e805ab771e22079809329f6/BOOTSTRAP.md#starting-another-project)
+The qualified [copy route](https://github.com/agent-teams-ai/typescript-backend-template/blob/8527179c373237981e805ab771e22079809329f6/BOOTSTRAP.md#starting-another-project)
 accepts its known managed source only after native inspection of the exact
 managed binding. It initializes the new project's portable Docs authority through
 the published SDK, preserves its ADR index and rejects unknown or damaged

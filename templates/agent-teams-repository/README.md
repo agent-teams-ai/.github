@@ -12,7 +12,7 @@ enabled. It is a versioned scaffold inside the organization policy repository.
 
 For Node/TypeScript projects, use the
 [maintained TypeScript starter guide](../../docs/development/maintained-typescript-starter.md)
-to inspect the published `agent-teams-ai/typescript-foundation-template` consumer,
+to inspect the published `agent-teams-ai/typescript-backend-template` consumer,
 its actual qualification and its adaptation/maintenance route. The guide owns
 the dated evidence and remaining onboarding steps; read those observations
 before treating the remote template action or managed admission as available.
