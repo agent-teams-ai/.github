@@ -94,6 +94,8 @@ export interface HistoricalPolicyValidators {
   docs: (value: unknown, schema: unknown) => void;
 }
 
+const isMapping = (value: unknown): value is Data =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
 const loadJson = async (path: string): Promise<unknown> =>
   JSON.parse(await readFile(path, "utf8")) as unknown;
 const canonicalPath = (path: string): boolean => {
@@ -515,6 +517,26 @@ export function validateRepositoryRegistrationTransition(
     (proposed.asOf ?? new Date().toISOString()).slice(0, 10),
     "The proposed census date must match the fresh handoff observation day.",
   );
+  // GitHub keeps the repository ID across a rename. Only a live ID already in
+  // the base census may change its name; every name-derived field follows it.
+  const liveIds = new Set(
+    base.docsProtocol.repositories
+      .filter((record) => ["active", "archived"].includes(record.repository_lifecycle))
+      .map((record) => record.repository_id),
+  );
+  const baseNames = new Map(
+    base.inventory.repositories.map((record) => [record.id, record.repository]),
+  );
+  const renamed = new Map(
+    proposed.inventory.repositories
+      .filter(
+        (record) =>
+          liveIds.has(record.id) &&
+          baseNames.has(record.id) &&
+          baseNames.get(record.id) !== record.repository,
+      )
+      .map((record) => [record.id, record.repository]),
+  );
   assert.deepEqual(
     { ...after, retained_requirements: after.retained_requirements ?? [] },
     {
@@ -524,7 +546,9 @@ export function validateRepositoryRegistrationTransition(
       docs_policy_snapshot_revision: proposed.docsProtocol.snapshot_revision,
       repositories: after.repositories,
       retained_requirements: [
-        ...(before.retained_requirements ?? []),
+        ...(before.retained_requirements ?? []).map((record) =>
+          renameRetainedRequirement(record, renamed.get(record.repository_id)),
+        ),
         ...moved.map(retainRegistrationRequirement),
       ],
     },
@@ -570,10 +594,11 @@ export function validateRepositoryRegistrationTransition(
   assert.ok(
     proposed.inventory.repositories.every(
       (record) =>
+        renamed.has(record.id) ||
         knownIdentities.get(record.id) === record.repository ||
         (!knownIdentities.has(record.id) && !reservedIds.has(record.id)),
     ),
-    "A registration handoff cannot rename or resurrect a known census identity.",
+    "A registration handoff cannot rename a pending identity or resurrect a known census identity.",
   );
   const censusIds = new Set(proposed.inventory.repositories.map((record) => record.id));
   const expectedDocs = new Map([
@@ -584,7 +609,7 @@ export function validateRepositoryRegistrationTransition(
           record.repository_id,
           record.repository_lifecycle === "active" && !censusIds.has(record.repository_id)
             ? { ...record, repository_lifecycle: "deleted" }
-            : record,
+            : renameDocsRecord(record, renamed.get(record.repository_id)),
         ] as const,
     ),
     ...moved.map((record) => [record.inventory.id, record.docs_protocol] as const),
@@ -625,6 +650,49 @@ export function validateRepositoryRegistrationTransition(
     "Handoff must preserve Docs authority, move exact pending rows and classify new census identities only as pending.",
   );
   return { mode: "registration-handoff", moved: moved.length };
+}
+
+const renameRepositoryUrl = (url: string, from: string, to: string): string =>
+  url.startsWith(`https://github.com/${from}/`)
+    ? `https://github.com/${to}/${url.slice(`https://github.com/${from}/`.length)}`
+    : url;
+
+function renameRetainedRequirement(
+  record: RetainedRegistrationRequirement,
+  to: string | undefined,
+): RetainedRegistrationRequirement {
+  if (to === undefined) {
+    return record;
+  }
+  const source = record.source_change;
+  return {
+    ...record,
+    repository: to,
+    source_change: {
+      ...source,
+      repository: to,
+      pull_request_url: renameRepositoryUrl(source.pull_request_url, record.repository, to),
+    },
+  };
+}
+
+function renameDocsRecord(record: DocsRepository, to: string | undefined): DocsRepository {
+  if (to === undefined) {
+    return record;
+  }
+  const evidence = record["observed_default_branch_evidence"];
+  return {
+    ...record,
+    repository: to,
+    ...(isMapping(evidence) && typeof evidence["check_run_url"] === "string"
+      ? {
+          observed_default_branch_evidence: {
+            ...evidence,
+            check_run_url: renameRepositoryUrl(evidence["check_run_url"], record.repository, to),
+          },
+        }
+      : {}),
+  };
 }
 
 // The canonical unbound row for a census identity first seen by the handoff.
@@ -849,8 +917,6 @@ export interface RegistrationExecutionPorts {
   verifyController: (execution: unknown) => Promise<unknown>;
   validators: RegistrationChangeValidators;
 }
-const isMapping = (value: unknown): value is Data =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
 
 async function materializedJson(path: string): Promise<unknown> {
   const info = await lstat(path);
