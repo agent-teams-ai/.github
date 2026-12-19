@@ -1073,6 +1073,17 @@ policy; do not copy unreleased code or add another scheduler.
    existing repositories adopt through their own change and evidence. Update
    templates only for qualified profiles and record explicit no-impact where
    applicable.
+   The shared library owns reusable matching, fallback and workflow behavior;
+   repositories declare only their own paths, commands and genuinely different
+   policy. Provide safe defaults so a typical repository does not need to copy
+   common scripts or fill in every optional setting. Document the smallest
+   working configuration, the exact install, render and check commands, and
+   actionable errors with a remedy. Supply complete examples for a small
+   library and a native/packaged application, including an unknown change.
+   Validate both examples with installed artifacts and have a consumer exercise
+   adding a new scope using configuration alone. Record any unavoidable local
+   adapter and its reason; repeated generic adapters are a signal to improve
+   the shared API before extending the rollout.
 6. **Measure and expand.** For each cohort compare matched completed PRs and
    all attempts before and after: runner minutes by OS, queue and execution
    time, median and p90 ready-to-qualified time, and early useful failures.
@@ -1090,6 +1101,9 @@ limitations are recorded. The organization rollout is complete when every
 in-scope repository is either migrated or has an owner-recorded reason and
 next review point, the starter is updated, and cohort measurements are
 reported. A draft PR, installed package or green feedback alone is not proof.
+The usability requirement is met when the examples work as documented, a new
+scope can be added without copying shared matching or fallback logic, and each
+qualified profile retains its required checks.
 
 #### Success metrics and bounded investment
 
