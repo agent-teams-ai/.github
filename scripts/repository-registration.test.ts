@@ -22,6 +22,7 @@ import {
   verifyRepositoryRegistrationExecution,
 } from "./repository-registration.ts";
 import type {
+  DocsRepository,
   DocsSnapshot,
   HistoricalPolicyValidators,
   InventorySnapshot,
@@ -729,6 +730,115 @@ void test("retained requirements stay exact across pending refreshes and later c
   assert.throws(
     () => validateRepositoryRegistrationTransition(before, after, context),
     /preserve retained registration requirements/u,
+  );
+});
+
+function rewriteCheckRunUrl(record: DocsRepository, rewrite: (url: string) => string): void {
+  const evidence = record["observed_default_branch_evidence"];
+  assert.ok(
+    evidence !== null &&
+      typeof evidence === "object" &&
+      "check_run_url" in evidence &&
+      typeof evidence.check_run_url === "string",
+  );
+  Object.assign(evidence, { check_run_url: rewrite(evidence.check_run_url) });
+}
+
+void test("census handoff follows a GitHub rename by stable ID and nothing else", () => {
+  const { after: before, context: initial } = handoffFixture();
+  const renameFixture = () => {
+    const proposed = structuredClone(initial.proposed);
+    proposed.inventory.snapshot_revision = "2026-12-12.3";
+    proposed.docsProtocol.snapshot_revision = "2026-12-12.3";
+    proposed.docsProtocol.inventory_snapshot_revision = proposed.inventory.snapshot_revision;
+    const after = {
+      ...structuredClone(before),
+      complete_inventory_snapshot_revision: proposed.inventory.snapshot_revision,
+      docs_policy_snapshot_revision: proposed.docsProtocol.snapshot_revision,
+    };
+    const rename = (id: number, to: string) => {
+      const row = proposed.inventory.repositories.find((record) => record.id === id);
+      const docs = proposed.docsProtocol.repositories.find((record) => record.repository_id === id);
+      assert.ok(row && docs);
+      const url = (value: string) => value.replace(`/${row.repository}/`, `/${to}/`);
+      if (docs["observed_default_branch_evidence"] !== null) {
+        rewriteCheckRunUrl(docs, url);
+      }
+      for (const retained of after.retained_requirements ?? []) {
+        if (retained.repository_id === id) {
+          retained.repository = retained.source_change.repository = to;
+          retained.source_change.pull_request_url = url(retained.source_change.pull_request_url);
+        }
+      }
+      row.repository = docs.repository = to;
+    };
+    const retainedId = before.retained_requirements?.[0]?.repository_id;
+    assert.ok(retainedId);
+    rename(retainedId, "agent-teams-ai/renamed-retained");
+    rename(1314129620, "agent-teams-ai/renamed-runtime");
+    return {
+      before,
+      after,
+      context: { ...initial, base: initial.proposed, proposed },
+    };
+  };
+  const value = renameFixture();
+  validateRepositoryRegistrationSupplements(value.after, registrationSchema, {
+    ...value.context.proposed,
+    inventorySchema,
+    docsProtocolSchema,
+  });
+  assert.deepEqual(
+    validateRepositoryRegistrationTransition(value.before, value.after, value.context),
+    {
+      mode: "registration-handoff",
+      moved: 0,
+    },
+  );
+  const mutations: [string, (fixture: ReturnType<typeof renameFixture>) => void, RegExp][] = [
+    [
+      "stale retained name",
+      (fixture) => {
+        const retained = fixture.after.retained_requirements?.[0];
+        assert.ok(retained);
+        retained.repository = before.retained_requirements?.[0]?.repository ?? "";
+      },
+      /preserve retained registration requirements/u,
+    ],
+    [
+      "stale evidence URL",
+      (fixture) =>
+        rewriteCheckRunUrl(censusRow(fixture, 1314129620), (url) =>
+          url.replace("renamed-runtime", "agent-runtime"),
+        ),
+      /preserve Docs authority/u,
+    ],
+    [
+      "Docs name without census rename",
+      (fixture) => void (censusRow(fixture, 1310245598).repository = "agent-teams-ai/other"),
+      /preserve Docs authority/u,
+    ],
+  ];
+  for (const [name, mutate, expected] of mutations) {
+    const fixture = renameFixture();
+    mutate(fixture);
+    assert.throws(
+      () =>
+        validateRepositoryRegistrationTransition(fixture.before, fixture.after, fixture.context),
+      expected,
+      name,
+    );
+  }
+  // A pending registration has no census identity yet, so its name stays exact.
+  const pending = handoffFixture();
+  const moved = pending.context.proposed.inventory.repositories.find(
+    (record) => record.id === first(pending.before).inventory.id,
+  );
+  assert.ok(moved);
+  moved.repository = "agent-teams-ai/renamed-pending";
+  assert.throws(
+    () => validateRepositoryRegistrationTransition(pending.before, pending.after, pending.context),
+    /same active original identity/u,
   );
 });
 

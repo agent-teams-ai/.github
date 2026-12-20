@@ -175,7 +175,8 @@ export function assertRegistrationWorkflowClosure(
     assert.ok(
       (before === "before" && after === "after") ||
         (before === "after" && after === "handoff") ||
-        (before === "handoff" && after === "admission"),
+        (before === "handoff" && after === "admission") ||
+        (before === "admission" && after === "rename"),
       "Registration execution cannot roll back or skip a reviewed phase",
     );
   }

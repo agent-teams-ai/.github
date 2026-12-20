@@ -533,6 +533,7 @@ function registrationClosureFixture() {
     base,
     installed: actualTree("74e90272262a35db1504333e5b1f24092a4d0157"),
     handoff: actualTree("5c885d4d4c17a6d2155844a5cbdf22a75fa7a2a3"),
+    admission: actualTree("892b51f09f8370c14ac7cc08a73d3c4959d1432b"),
     source,
     head: { ...source, revision: "b".repeat(40) },
   };
@@ -549,40 +550,33 @@ function replaceClosureEntry(value: CompleteTree, entry: GitEntry): CompleteTree
   );
 }
 void test("registration closure permits only one forward phase on a defining push", () => {
-  const { source, base, installed, handoff, head } = registrationClosureFixture();
-  for (const [before, after] of [
-    [base, installed],
-    [installed, handoff],
-    [handoff, head],
-  ]) {
-    assertRegistrationWorkflowClosure(source, before!, after!, "push");
+  const { source, base, installed, handoff, admission, head } = registrationClosureFixture();
+  const phases = [base, installed, handoff, admission, head];
+  for (const [index, before] of phases.slice(0, -1).entries()) {
+    const after = phases[index + 1]!;
+    assertRegistrationWorkflowClosure(source, before, after, "push");
     for (const mode of ["reusable", "canary", "migration"] as const) {
       assert.throws(
-        () => assertRegistrationWorkflowClosure(source, before!, after!, mode),
+        () => assertRegistrationWorkflowClosure(source, before, after, mode),
         /defining source push/u,
       );
     }
   }
-  for (const state of [base, installed, handoff, head]) {
+  for (const state of phases) {
     for (const mode of ["push", "reusable", "canary"] as const) {
       assertRegistrationWorkflowClosure(source, state, state, mode);
     }
   }
-  for (const [before, after] of [
-    [base, handoff],
-    [base, head],
-    [installed, base],
-    [installed, head],
-    [handoff, base],
-    [handoff, installed],
-    [head, base],
-    [head, installed],
-    [head, handoff],
-  ]) {
-    assert.throws(
-      () => assertRegistrationWorkflowClosure(source, before!, after!, "push"),
-      /cannot roll back or skip/u,
-    );
+  for (const [from, before] of phases.entries()) {
+    for (const [to, after] of phases.entries()) {
+      if (to === from || to === from + 1) {
+        continue;
+      }
+      assert.throws(
+        () => assertRegistrationWorkflowClosure(source, before, after, "push"),
+        /cannot roll back or skip/u,
+      );
+    }
   }
 });
 void test("registration closure rejects a partial source tuple and partial base or head execution", () => {
@@ -639,7 +633,7 @@ void test("registration closure rejects a partial source tuple and partial base 
   }
 });
 void test("admission closure rejects every mixed corrected executable owner", () => {
-  const { source, handoff, head } = registrationClosureFixture();
+  const { source, handoff, admission: head } = registrationClosureFixture();
   for (const path of [
     "governance/docs-protocol-policy-v2.schema.json",
     "governance/repository-registration-supplements.schema.json",

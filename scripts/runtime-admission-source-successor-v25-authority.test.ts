@@ -205,24 +205,11 @@ const installer = {
   baseSHA: "e".repeat(40),
   headRef: "fix/ci-delivery",
 };
-const installedPath = "docs/repository-registration.md";
-const installedRevision = "5c885d4d4c17a6d2155844a5cbdf22a75fa7a2a3";
+const installedPath = "scripts/repository-registration.test.ts";
+const installedRevision = "892b51f09f8370c14ac7cc08a73d3c4959d1432b";
 const correctionPaths = [
-  "docs/repository-registration.md",
-  "governance/docs-protocol-policy-v2.schema.json",
-  "governance/repository-registration-supplements.schema.json",
-  "scripts/docs-admission-change.test.mjs",
-  "scripts/docs-admission-recovery.test.mjs",
-  "scripts/docs-portable-consumer.test.ts",
-  "scripts/docs-portable-consumer.ts",
-  "scripts/governance-policy.test.mjs",
-  "scripts/observe-org-repository-inventory.mjs",
-  "scripts/repository-bootstrap-observation.test.ts",
   "scripts/repository-registration.test.ts",
   "scripts/repository-registration.ts",
-  "scripts/verify-docs-cohort-evidence.mjs",
-  "scripts/verify-docs-consumer-gate.mjs",
-  "scripts/verify-docs-consumer-gate.test.mjs",
 ];
 
 function fixture() {
