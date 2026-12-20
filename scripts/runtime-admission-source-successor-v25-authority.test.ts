@@ -205,11 +205,11 @@ const installer = {
   baseSHA: "e".repeat(40),
   headRef: "fix/ci-delivery",
 };
-const installedPath = "scripts/repository-registration.test.ts";
-const installedRevision = "892b51f09f8370c14ac7cc08a73d3c4959d1432b";
+const installedPath = "scripts/docs-admission-recovery.test.mjs";
+const installedRevision = "8bb3223c674679e1f700200f1619971b4caac396";
 const correctionPaths = [
-  "scripts/repository-registration.test.ts",
-  "scripts/repository-registration.ts",
+  "scripts/docs-admission-recovery.test.mjs",
+  "scripts/verify-docs-cohort-evidence.mjs",
 ];
 
 function fixture() {

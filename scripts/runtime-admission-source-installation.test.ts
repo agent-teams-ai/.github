@@ -710,18 +710,84 @@ void test("installed admission correction stays frozen and is retired as a relea
     }
   }
 });
-void test("registration rename installs the whole frozen two-image tuple and canonical caller", () => {
-  const input = renameFixture();
+// Independent product freeze; expectations do not read the installer table.
+const reviewedDocsRenameImages = [
+  {
+    path: "scripts/docs-admission-recovery.test.mjs",
+    before: { sha: "269d83e8c241985436428262b550e7226d25c689", size: 28538 },
+    after: { sha: "9cad41bcf4ef1a9cf28b2a0a74e24bb82a601574", size: 30463 },
+  },
+  {
+    path: "scripts/verify-docs-cohort-evidence.mjs",
+    before: { sha: "73f30f99b67afd50e27a7bde7b575fa691ec3502", size: 82684 },
+    after: { sha: "44a674ac80078a187a99a002b6146546329821c5", size: 83764 },
+  },
+] as const;
+// The installed registration rename on main is the exact Docs rename base.
+const installedRenameRevision = "8bb3223c674679e1f700200f1619971b4caac396";
+function docsRenameFixture(): QualifiedSourceInstallation {
+  const previous = renameFixture();
+  const withDocsRename = (value: CompleteTree, side: "before" | "after") =>
+    tree(
+      [
+        ...[...value.entries.values()].filter(
+          (entry) =>
+            entry.type !== "tree" &&
+            !reviewedDocsRenameImages.some((row) => row.path === entry.path),
+        ),
+        ...reviewedDocsRenameImages.map((row): GitEntry => ({
+          path: row.path,
+          mode: "100644",
+          type: "blob",
+          ...row[side],
+        })),
+      ],
+      value.revision!,
+    );
+  const base = replace(withDocsRename(previous.head, "before"), leaf(CALLER_PATH, oldCaller));
+  const head = withDocsRename(previous.head, "after");
+  return listed(
+    {
+      source: withDocsRename(previous.source, "after"),
+      base,
+      head,
+      files: [],
+      callerBytes,
+    },
+    head,
+  );
+}
+void test("installed registration rename stays frozen and is retired as a release", () => {
+  assert.throws(
+    () => assertQualifiedSourceReleaseInstallation(renameFixture(), sourceSHA),
+    /retired/u,
+  );
+  for (const row of reviewedRenameImages) {
+    for (const [revision, side] of [
+      [installedAdmissionRevision, "before"],
+      [installedRenameRevision, "after"],
+    ] as const) {
+      assert.deepEqual(leaf(row.path, git("show", revision + ":" + row.path)), {
+        path: row.path,
+        mode: "100644",
+        type: "blob",
+        ...row[side],
+      });
+    }
+  }
+});
+void test("Docs rename installs the whole frozen two-image tuple and canonical caller", () => {
+  const input = docsRenameFixture();
   assertQualifiedSourceReleaseInstallation(input, sourceSHA);
   assertRegistrationSourceImages(input.source);
-  assert.equal(assertRegistrationExecutableImages(input.base), "admission");
-  assert.equal(assertRegistrationExecutableImages(input.head), "rename");
+  assert.equal(assertRegistrationExecutableImages(input.base), "rename");
+  assert.equal(assertRegistrationExecutableImages(input.head), "docs-rename");
   assert.equal(input.files.length, 3);
   assert.throws(() => assertQualifiedSourceInstallation(input, sourceSHA), /unadmitted path/u);
-  for (const row of reviewedRenameImages) {
+  for (const row of reviewedDocsRenameImages) {
     const actual = leaf(row.path, readFileSync(new URL("../" + row.path, import.meta.url)));
     assert.deepEqual(actual, { path: row.path, mode: "100644", type: "blob", ...row.after });
-    assert.deepEqual(leaf(row.path, git("show", installedAdmissionRevision + ":" + row.path)), {
+    assert.deepEqual(leaf(row.path, git("show", installedRenameRevision + ":" + row.path)), {
       path: row.path,
       mode: "100644",
       type: "blob",
@@ -729,9 +795,9 @@ void test("registration rename installs the whole frozen two-image tuple and can
     });
   }
 });
-void test("registration rename rejects every omitted, substituted or stale reviewed image", () => {
-  for (const { path } of reviewedRenameImages) {
-    const input = renameFixture();
+void test("Docs rename rejects every omitted, substituted or stale reviewed image", () => {
+  for (const { path } of reviewedDocsRenameImages) {
+    const input = docsRenameFixture();
     assert.throws(() =>
       assertQualifiedSourceReleaseInstallation(
         listed(input, replace(input.head, input.base.entries.get(path)!)),
@@ -769,12 +835,13 @@ void test("registration rename rejects every omitted, substituted or stale revie
     }
   }
 });
-void test("registration rename rejects mixed installers and every extra authority or live-data leaf", () => {
-  const input = renameFixture();
+void test("Docs rename rejects mixed installers and every extra authority or live-data leaf", () => {
+  const input = docsRenameFixture();
   for (const path of [
     ...SOURCE_INSTALLATION_PATHS,
     ...reviewedDocsImages.map((row) => row.path),
     ...reviewedAdmissionCorrectionImages.map((row) => row.path),
+    ...reviewedRenameImages.map((row) => row.path),
     "scripts/verify-docs-admission-change.mjs",
     "scripts/runtime-admission-source-installation.ts",
     ".github/workflows/runtime-admission-source-successor-v26.yml",
@@ -786,7 +853,7 @@ void test("registration rename rejects mixed installers and every extra authorit
     "package.json",
     "pnpm-lock.yaml",
     ".unlisted-authority",
-  ].filter((candidate) => !reviewedRenameImages.some((row) => row.path === candidate))) {
+  ].filter((candidate) => !reviewedDocsRenameImages.some((row) => row.path === candidate))) {
     const extra = image(path, "unreviewed extra image");
     assert.throws(
       () =>
@@ -832,8 +899,8 @@ void test("registration rename rejects mixed installers and every extra authorit
     ),
   );
 });
-void test("rename executable states reject partial owners but retain documentation freedom", () => {
-  const input = renameFixture();
+void test("Docs rename executable states reject partial owners but retain documentation freedom", () => {
+  const input = docsRenameFixture();
   for (const path of [
     "governance/docs-protocol-policy-v2.schema.json",
     "governance/repository-registration-supplements.schema.json",
@@ -848,20 +915,25 @@ void test("rename executable states reject partial owners but retain documentati
       );
     }
   }
-  const registration = "scripts/repository-registration.ts";
+  const owner = "scripts/verify-docs-cohort-evidence.mjs";
   assert.equal(
-    assertRegistrationExecutableImages(replace(input.head, input.base.entries.get(registration)!)),
-    "admission",
+    assertRegistrationExecutableImages(replace(input.head, input.base.entries.get(owner)!)),
+    "rename",
   );
   assert.equal(
-    assertRegistrationExecutableImages(replace(input.base, input.head.entries.get(registration)!)),
-    "rename",
+    assertRegistrationExecutableImages(replace(input.base, input.head.entries.get(owner)!)),
+    "docs-rename",
+  );
+  assert.throws(() =>
+    assertRegistrationExecutableImages(
+      replace(input.head, image("scripts/repository-registration.ts", "partial owner")),
+    ),
   );
   const documented = replace(
     input.head,
     image("docs/repository-registration.md", "ordinary documentation update"),
   );
-  assert.equal(assertRegistrationExecutableImages(documented), "rename");
+  assert.equal(assertRegistrationExecutableImages(documented), "docs-rename");
   assert.throws(() => assertRegistrationSourceImages(documented));
   // The new defining release remains separate from both retained installer lanes.
   assertQualifiedSourceReleaseInstallation(fixture(), sourceSHA);
@@ -869,12 +941,13 @@ void test("rename executable states reject partial owners but retain documentati
   assertQualifiedSourceReleaseInstallation(docsProducerFixture(), sourceSHA);
 });
 
-void test("registration rename refuses retired r11/r12/r14 releases and partial installations", () => {
+void test("Docs rename refuses retired r11/r12/r14/r16 releases and partial installations", () => {
   assert.throws(() => assertQualifiedSourceReleaseInstallation(registrationFixture(), sourceSHA));
   assert.throws(() => assertQualifiedSourceReleaseInstallation(handoffFixture(), sourceSHA));
   assert.throws(() => assertQualifiedSourceReleaseInstallation(correctionFixture(), sourceSHA));
-  const input = renameFixture();
-  for (const { path } of reviewedRenameImages) {
+  assert.throws(() => assertQualifiedSourceReleaseInstallation(renameFixture(), sourceSHA));
+  const input = docsRenameFixture();
+  for (const { path } of reviewedDocsRenameImages) {
     const head = replace(
       replace(input.base, leaf(CALLER_PATH, callerBytes)),
       input.head.entries.get(path)!,

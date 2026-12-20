@@ -534,6 +534,7 @@ function registrationClosureFixture() {
     installed: actualTree("74e90272262a35db1504333e5b1f24092a4d0157"),
     handoff: actualTree("5c885d4d4c17a6d2155844a5cbdf22a75fa7a2a3"),
     admission: actualTree("892b51f09f8370c14ac7cc08a73d3c4959d1432b"),
+    rename: actualTree("8bb3223c674679e1f700200f1619971b4caac396"),
     source,
     head: { ...source, revision: "b".repeat(40) },
   };
@@ -550,8 +551,9 @@ function replaceClosureEntry(value: CompleteTree, entry: GitEntry): CompleteTree
   );
 }
 void test("registration closure permits only one forward phase on a defining push", () => {
-  const { source, base, installed, handoff, admission, head } = registrationClosureFixture();
-  const phases = [base, installed, handoff, admission, head];
+  const { source, base, installed, handoff, admission, rename, head } =
+    registrationClosureFixture();
+  const phases = [base, installed, handoff, admission, rename, head];
   for (const [index, before] of phases.slice(0, -1).entries()) {
     const after = phases[index + 1]!;
     assertRegistrationWorkflowClosure(source, before, after, "push");

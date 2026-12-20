@@ -741,6 +741,47 @@ for (const [name, mutate] of Object.entries({
   });
 }
 
+test("a same-ID rename keeps the recorded observation instead of advancing it", async () => {
+  const renamedFixture = (changePrior, managedName = "example/renamed-consumer") => {
+    const f = fixture();
+    const [from, to] = ["example/consumer", "example/renamed-consumer"];
+    f.adapters.basePolicy = { repositories: [structuredClone(f.entry)] };
+    changePrior(f.adapters.basePolicy.repositories[0].observed_default_branch_evidence);
+    f.entry.repository = to;
+    f.evidence.check_run_url = f.evidence.check_run_url.replace(`/${from}/`, `/${to}/`);
+    const rename = (value) =>
+      Buffer.isBuffer(value)
+        ? Buffer.from(value.toString("utf8").replaceAll(from, to))
+        : JSON.parse(JSON.stringify(value).replaceAll(from, to));
+    for (const [name, adapter] of Object.entries(f.adapters)) {
+      if (typeof adapter === "function") {
+        f.adapters[name] = async (...args) => rename(await adapter(...args));
+      }
+    }
+    const read = f.adapters.readRepositoryFile;
+    f.adapters.readRepositoryFile = async (...args) =>
+      Buffer.from((await read(...args)).toString("utf8").replaceAll(to, managedName));
+    return f;
+  };
+  const report = await renamedFixture(() => {}).execute();
+  assert.deepEqual(report.historical_verified, [123]);
+  assert.deepEqual(report.recovery_pending, []);
+  // The consumer may still publish its base-row name until it republishes.
+  const stale = await renamedFixture(() => {}, "example/consumer").execute();
+  assert.deepEqual(stale.historical_verified, [123]);
+  await assert.rejects(
+    renamedFixture(() => {}, "example/other-consumer").execute(),
+    /target projection repository differs/u,
+  );
+  // Any other evidence difference is still an advance and must finalize a target.
+  await assert.rejects(
+    renamedFixture((prior) => {
+      prior.check_run_id = 10;
+    }).execute(),
+    /does not finalize the previously selected target/u,
+  );
+});
+
 test("a same-head workflow rerun cannot replay an earlier successful admission result", async () => {
   const f = fixture();
   const get = f.adapters.getWorkflowRun;

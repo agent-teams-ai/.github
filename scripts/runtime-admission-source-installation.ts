@@ -230,6 +230,20 @@ const REVIEWED_REGISTRATION_RENAME_IMAGES: readonly ReviewedImage[] = [
   },
 ];
 const RENAME_EXECUTABLE_PATHS: readonly string[] = ["scripts/repository-registration.ts"];
+// The matching rename-by-ID correction of the installed Docs admission owner.
+const REVIEWED_DOCS_RENAME_IMAGES: readonly ReviewedImage[] = [
+  {
+    path: "scripts/docs-admission-recovery.test.mjs",
+    before: { sha: "269d83e8c241985436428262b550e7226d25c689", size: 28538 },
+    after: { sha: "9cad41bcf4ef1a9cf28b2a0a74e24bb82a601574", size: 30463 },
+  },
+  {
+    path: "scripts/verify-docs-cohort-evidence.mjs",
+    before: { sha: "73f30f99b67afd50e27a7bde7b575fa691ec3502", size: 82684 },
+    after: { sha: "44a674ac80078a187a99a002b6146546329821c5", size: 83764 },
+  },
+];
+const DOCS_RENAME_EXECUTABLE_PATHS: readonly string[] = ["scripts/verify-docs-cohort-evidence.mjs"];
 export interface QualifiedSourceInstallation {
   readonly source: CompleteTree;
   readonly base: CompleteTree;
@@ -272,12 +286,18 @@ export function assertRegistrationSourceImages(source: CompleteTree): void {
     2,
     "Registration rename requires its complete reviewed product freeze",
   );
+  assert.equal(
+    REVIEWED_DOCS_RENAME_IMAGES.length,
+    2,
+    "Docs rename requires its complete reviewed product freeze",
+  );
   const images = new Map(
     [
       ...REVIEWED_REGISTRATION_IMAGES,
       ...REVIEWED_REGISTRATION_HANDOFF_IMAGES,
       ...REVIEWED_ADMISSION_CORRECTION_IMAGES,
       ...REVIEWED_REGISTRATION_RENAME_IMAGES,
+      ...REVIEWED_DOCS_RENAME_IMAGES,
     ].map(({ path, after }) => [path, after]),
   );
   for (const [path, after] of images) {
@@ -292,7 +312,7 @@ export function assertRegistrationSourceImages(source: CompleteTree): void {
 /** Installed execution remains coherent without freezing ordinary documentation. */
 export function assertRegistrationExecutableImages(
   tree: CompleteTree,
-): "before" | "after" | "handoff" | "admission" | "rename" {
+): "before" | "after" | "handoff" | "admission" | "rename" | "docs-rename" {
   complete(tree);
   const workflow = REVIEWED_REGISTRATION_IMAGES[0];
   const registration = REVIEWED_REGISTRATION_HANDOFF_IMAGES[7];
@@ -301,18 +321,25 @@ export function assertRegistrationExecutableImages(
   );
   const rename = REVIEWED_REGISTRATION_RENAME_IMAGES.find(({ path }) => path === registration.path);
   assert.ok(correction, "Admission correction lacks its reviewed registration owner");
+  const docsRename = REVIEWED_DOCS_RENAME_IMAGES.find(({ path }) =>
+    DOCS_RENAME_EXECUTABLE_PATHS.includes(path),
+  );
   assert.ok(rename, "Registration rename lacks its reviewed registration owner");
+  assert.ok(docsRename, "Docs rename lacks its reviewed admission owner");
   const phase =
     tree.entries.get(workflow.path)?.sha === workflow.before.sha
       ? "before"
-      : tree.entries.get(registration.path)?.sha === rename.after.sha
-        ? "rename"
-        : tree.entries.get(registration.path)?.sha === correction.after.sha
-          ? "admission"
-          : tree.entries.get(registration.path)?.sha === registration.after.sha
-            ? "handoff"
-            : "after";
-  const installed = phase === "handoff" || phase === "admission" || phase === "rename";
+      : tree.entries.get(docsRename.path)?.sha === docsRename.after.sha
+        ? "docs-rename"
+        : tree.entries.get(registration.path)?.sha === rename.after.sha
+          ? "rename"
+          : tree.entries.get(registration.path)?.sha === correction.after.sha
+            ? "admission"
+            : tree.entries.get(registration.path)?.sha === registration.after.sha
+              ? "handoff"
+              : "after";
+  const installed =
+    phase === "handoff" || phase === "admission" || phase === "rename" || phase === "docs-rename";
   const expected = new Map<string, Readonly<{ sha: string; size: number }>>();
   for (const image of REVIEWED_REGISTRATION_IMAGES) {
     if (REGISTRATION_EXECUTABLE_PATHS.includes(image.path)) {
@@ -334,9 +361,16 @@ export function assertRegistrationExecutableImages(
       }
     }
   }
-  if (phase === "rename") {
+  if (phase === "rename" || phase === "docs-rename") {
     for (const image of REVIEWED_REGISTRATION_RENAME_IMAGES) {
       if (RENAME_EXECUTABLE_PATHS.includes(image.path)) {
+        expected.set(image.path, image.after);
+      }
+    }
+  }
+  if (phase === "docs-rename") {
+    for (const image of REVIEWED_DOCS_RENAME_IMAGES) {
+      if (DOCS_RENAME_EXECUTABLE_PATHS.includes(image.path)) {
         expected.set(image.path, image.after);
       }
     }
@@ -364,21 +398,21 @@ export function assertQualifiedSourceReleaseInstallation(
   input: QualifiedSourceInstallation,
   sourceSHA: string,
 ): void {
-  const renameChanged = REVIEWED_REGISTRATION_RENAME_IMAGES.some(
+  const docsRenameChanged = REVIEWED_DOCS_RENAME_IMAGES.some(
     ({ path, after }) =>
       !same(input.base.entries.get(path), input.head.entries.get(path)) &&
       input.head.entries.get(path)?.sha === after.sha,
   );
-  if (renameChanged) {
+  if (docsRenameChanged) {
     assertInstallation(
       input,
       sourceSHA,
-      REVIEWED_REGISTRATION_RENAME_IMAGES.map(({ path }) => path),
+      REVIEWED_DOCS_RENAME_IMAGES.map(({ path }) => path),
     );
     assertRegistrationSourceImages(input.source);
-    assert.equal(assertRegistrationExecutableImages(input.base), "admission");
-    assert.equal(assertRegistrationExecutableImages(input.head), "rename");
-    for (const { path, before, after } of REVIEWED_REGISTRATION_RENAME_IMAGES) {
+    assert.equal(assertRegistrationExecutableImages(input.base), "rename");
+    assert.equal(assertRegistrationExecutableImages(input.head), "docs-rename");
+    for (const { path, before, after } of REVIEWED_DOCS_RENAME_IMAGES) {
       for (const [tree, expected] of [
         [input.base, before],
         [input.head, after],
@@ -386,11 +420,19 @@ export function assertQualifiedSourceReleaseInstallation(
         assert.deepEqual(
           tree.entries.get(path),
           { path, mode: "100644", type: "blob", ...expected },
-          "Registration rename differs from its fixed reviewed image: " + path,
+          "Docs rename differs from its fixed reviewed image: " + path,
         );
       }
     }
     return;
+  }
+  const renameChanged = REVIEWED_REGISTRATION_RENAME_IMAGES.some(
+    ({ path, after }) =>
+      !same(input.base.entries.get(path), input.head.entries.get(path)) &&
+      input.head.entries.get(path)?.sha === after.sha,
+  );
+  if (renameChanged) {
+    assert.fail("The r16 registration rename release is retired in this defining source");
   }
   const correctionChanged = REVIEWED_ADMISSION_CORRECTION_IMAGES.some(
     ({ path, after }) =>
