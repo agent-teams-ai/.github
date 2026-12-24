@@ -4,11 +4,11 @@ import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import {
   ADMISSION_CALLER,
+  admissionFileLimit,
   BOOTSTRAP_GUIDE,
   BOOTSTRAP_START,
   checkAgentNavigationFiles,
   checkRepositoryAdmission,
-  MAX_FILE_BYTES,
   MAX_FILES,
   MAX_TOTAL_BYTES,
   parseAdmissionJson,
@@ -202,16 +202,19 @@ export async function loadRemoteBootstrapSource(
             ["100644", "100755"].includes(entry.mode) &&
             typeof entry.size === "number" &&
             Number.isSafeInteger(entry.size) &&
-            entry.size <= MAX_FILE_BYTES,
+            entry.size >= 0 &&
+            entry.size <= Math.min(admissionFileLimit(path), MAX_TOTAL_BYTES - totalBytes),
           "Bootstrap inputs must be bounded regular Git files.",
         );
+        const responseLimit = 2 * entry.size + 4096;
         const response = object(
-          await request(`${endpoint}/git/blobs/${String(entry.sha)}`, 2 * MAX_FILE_BYTES),
+          await request(`${endpoint}/git/blobs/${String(entry.sha)}`, responseLimit),
         );
         assert.ok(
           response.sha === entry.sha &&
             response.encoding === "base64" &&
-            typeof response.content === "string",
+            typeof response.content === "string" &&
+            response.content.length <= responseLimit,
           "Bootstrap blob identity is incomplete.",
         );
         const bytes = Buffer.from(response.content, "base64");

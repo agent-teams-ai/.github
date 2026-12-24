@@ -269,6 +269,17 @@ classification obligations.
    release is the recognizer's supported configuration, not a latest-release
    claim or a prohibition on qualifying an immutable newer source cohort above.
 
+   In coverage v5 a private, standalone application may set `skipLibCheck: true`
+   directly in its own compiler project. Its directory must be a declared FMS
+   application root and topology package root, separate from module roots.
+   Use local inputs, `noEmit: true`, no composite or declaration output and no
+   package exports, `types` or `typings`. Strict source checks still apply.
+   Keep shared bases, tooling, libraries and SDKs on full declaration checks.
+   This option skips checks inside **all** declaration files including local
+   ones. Keep owned contracts in checked TypeScript or a fully checked package.
+   On dependency upgrades, compare a diagnostic run with `--skipLibCheck false`.
+   Admission reads configuration only. Verify the actual compiler reports separately.
+
 3. The profile identifies the immutable standard's ID, version, canonical path,
    content digest and nonzero source commit. Declare production, application and
    excluded roots; every real module's role and feature/layer mapping; extensions
@@ -328,8 +339,10 @@ classification obligations.
 
    Missing foundation configuration or an entirely absent caller exits nonzero
    and links this guide. The checker reads bounded regular UTF-8 files only:
-   at most 256 files, 256 KiB per file and 4 MiB in total, with bounded compiler
-   inheritance and workflow/script graphs. Symlinks, malformed/aliased YAML,
+   at most 256 files and 4 MiB in total. Root `pnpm-lock.yaml` and `bun.lock`
+   may use the remaining total budget. Other inputs are limited to 256 KiB
+   each. Compiler inheritance and workflow/script graphs are bounded.
+   Symlinks, malformed/aliased YAML,
    invalid UTF-8 and unsafe paths fail closed. It never installs dependencies,
    executes consumer commands, reads credentials or needs a secret.
 

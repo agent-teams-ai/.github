@@ -18,6 +18,11 @@ export const MAX_FILE_BYTES = 256 * 1024;
 export const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 export const MAX_FILES = 256;
 
+/** Root lockfiles share the total budget; all other files retain the per-file cap. */
+export function admissionFileLimit(path: string): number {
+  return path === "pnpm-lock.yaml" || path === "bun.lock" ? MAX_TOTAL_BYTES : MAX_FILE_BYTES;
+}
+
 type Data = Record<string, unknown>;
 export interface AdmissionIssue {
   path: string;
@@ -173,10 +178,11 @@ export async function localAdmissionSource(root: string): Promise<AdmissionSourc
     }
     try {
       const stat = await handle.stat();
-      if (!stat.isFile() || stat.size > MAX_FILE_BYTES || ++files > MAX_FILES) {
+      const limit = Math.min(admissionFileLimit(path), MAX_TOTAL_BYTES - bytes);
+      if (!stat.isFile() || stat.size > limit || ++files > MAX_FILES) {
         throw new Error("Regular-file read limit exceeded.");
       }
-      const buffer = Buffer.alloc(MAX_FILE_BYTES + 1);
+      const buffer = Buffer.alloc(Math.min(stat.size + 1, limit + 1));
       let length = 0;
       while (length < buffer.length) {
         const result = await handle.read(buffer, length, buffer.length - length, null);
@@ -186,7 +192,7 @@ export async function localAdmissionSource(root: string): Promise<AdmissionSourc
         length += result.bytesRead;
       }
       bytes += length;
-      if (length > MAX_FILE_BYTES || bytes > MAX_TOTAL_BYTES) {
+      if (length > stat.size || length > limit || bytes > MAX_TOTAL_BYTES) {
         throw new Error("Repository read budget exceeded.");
       }
       return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
@@ -1019,6 +1025,7 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
     return { ...parent, ...data(config.compilerOptions) };
   };
   for (const path of compilerProjects) {
+    const options = await compilerOptions(path);
     if (modern) {
       const config = await document(path);
       const files = config.files === undefined ? [] : paths(config.files);
@@ -1034,8 +1041,36 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
           "The reviewed Stack v5 route requires explicit nonempty standalone compiler inputs; reference-only or empty projects are not coverage.",
         );
       }
+      if (options.skipLibCheck === true) {
+        // A leaf application can opt in locally. Never infer this from a shared preset.
+        const root = dirname(path);
+        const application =
+          root !== "." &&
+          strings(profile.applicationRoots).includes(root) &&
+          strings(modern.topology.packageRoots).includes(root) &&
+          !modules.some(
+            ({ root: other }) =>
+              nonempty(other) && (containsRoot(root, other) || containsRoot(other, root)),
+          );
+        const pkg = application ? await document(`${root}/package.json`) : {};
+        if (
+          pkg.private !== true ||
+          pkg.exports !== undefined ||
+          pkg.types !== undefined ||
+          pkg.typings !== undefined ||
+          data(config.compilerOptions).skipLibCheck !== true ||
+          options.noEmit !== true ||
+          options.declaration === true ||
+          options.composite === true ||
+          includes.some((pattern) => !safeAdmissionPath(pattern.replace(/^\.\//u, "")))
+        ) {
+          issue(
+            path,
+            "Only a private, standalone application root with local inputs, noEmit and no package exports or declaration output may opt into skipLibCheck in its own project.",
+          );
+        }
+      }
     }
-    const options = await compilerOptions(path);
     const strictFlags = [
       "alwaysStrict",
       "strictBindCallApply",
@@ -1053,8 +1088,7 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       options.exactOptionalPropertyTypes !== true ||
       options.noEmitOnError === false ||
       options.noCheck === true ||
-      (modern !== undefined &&
-        (options.skipLibCheck === true || options.skipDefaultLibCheck === true)) ||
+      (modern !== undefined && options.skipDefaultLibCheck === true) ||
       strictFlags.some((flag) => options[flag] === false)
     ) {
       issue(

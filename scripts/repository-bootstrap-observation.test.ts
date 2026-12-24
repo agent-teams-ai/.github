@@ -377,3 +377,65 @@ void test("individual registrations join the retained drift API without hiding o
     "the historical snapshot is never mutated by projection",
   );
 });
+
+void test("remote root lockfiles are bounded by remaining total bytes", async () => {
+  const { MAX_FILE_BYTES, MAX_TOTAL_BYTES } = await import("./check-repository-admission.ts");
+  const revision = "1".repeat(40),
+    treeSHA = "2".repeat(40);
+  const bytes = Buffer.alloc(MAX_FILE_BYTES + 1, 97);
+  const blob = createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+  const tree = ["pnpm-lock.yaml", "bun.lock", "nested/pnpm-lock.yaml", "other"].map((path) => ({
+    path,
+    type: "blob",
+    mode: "100644",
+    size: bytes.length,
+    sha: blob,
+  }));
+  let requested = 0;
+  const request = async (endpoint: string, maxBuffer?: number): Promise<unknown> => {
+    if (endpoint.includes("/commits/")) {
+      return { sha: revision, commit: { tree: { sha: treeSHA } } };
+    }
+    if (endpoint.includes("/git/trees/")) {
+      return { sha: treeSHA, truncated: false, tree };
+    }
+    requested++;
+    assert.ok(maxBuffer !== undefined && maxBuffer >= bytes.toString("base64").length);
+    return { sha: blob, size: bytes.length, encoding: "base64", content: bytes.toString("base64") };
+  };
+  const source = await loadRemoteBootstrapSource(current, request);
+  for (const path of ["pnpm-lock.yaml", "bun.lock"]) {
+    assert.equal((await source.read(path))?.length, bytes.length);
+  }
+  for (const path of ["nested/pnpm-lock.yaml", "other"]) {
+    await assert.rejects(source.read(path), /bounded regular Git files/u);
+  }
+  assert.equal(requested, 2);
+  tree[0]!.size = MAX_TOTAL_BYTES + 1;
+  await assert.rejects(
+    (await loadRemoteBootstrapSource(current, request)).read("pnpm-lock.yaml"),
+    /bounded regular Git files/u,
+  );
+  tree[0]!.size = MAX_TOTAL_BYTES;
+  tree[1]!.size = MAX_TOTAL_BYTES;
+  const fullBytes = Buffer.alloc(MAX_TOTAL_BYTES, 97);
+  const fullHash = createHash("sha1")
+    .update(`blob ${fullBytes.length}\0`)
+    .update(fullBytes)
+    .digest("hex");
+  tree[0]!.sha = fullHash;
+  const fullRequest = async (endpoint: string, maxBuffer?: number): Promise<unknown> => {
+    if (!endpoint.includes("/git/blobs/")) {
+      return request(endpoint, maxBuffer);
+    }
+    return {
+      sha: fullHash,
+      size: fullBytes.length,
+      encoding: "base64",
+      content: fullBytes.toString("base64"),
+    };
+  };
+  const full = await loadRemoteBootstrapSource(current, fullRequest);
+  assert.equal((await full.read("pnpm-lock.yaml"))?.length, MAX_TOTAL_BYTES);
+  await assert.rejects(full.read("bun.lock"), /bounded regular Git files/u);
+});
