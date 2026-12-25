@@ -377,6 +377,103 @@ void test("reviewed coverage v5 uses one digest-bound FMS profile and Stack-owne
   assert.deepEqual((await checkRepositoryAdmission(source)).issues, []);
 });
 
+void test("coverage v5 permits explicit declaration skipping only in an isolated private app", async () => {
+  const { files, source } = await modernFixture();
+  const app = "apps/view";
+  const path = `${app}/tsconfig.json`;
+  const manifest = `${app}/package.json`;
+  const topology = "architecture/topology.json";
+  const profile = "architecture/profile.json";
+  const toolchain = "toolchain.config.json";
+  files.set(profile, json({ ...fixtureDocument(files, profile), applicationRoots: [app] }));
+  files.set(
+    topology,
+    json({
+      ...fixtureDocument(files, topology),
+      censusRoots: ["packages", app],
+      packageRoots: [".", "packages/sdk", app],
+      sourceRoots: ["packages/sdk/src", app],
+    }),
+  );
+  refreshTopologyInputs(files);
+  files.set(
+    toolchain,
+    json({
+      ...fixtureDocument(files, toolchain),
+      typecheck: { projects: ["tsconfig.quality.json", path] },
+    }),
+  );
+  const compilerOptions = { skipLibCheck: true, noEmit: true };
+  const config = {
+    extends: "stack-toolchain/presets/typescript/base.json",
+    include: ["**/*.tsx", "./src/**/*.ts"],
+    compilerOptions,
+  };
+  files.set(manifest, json({ private: true }));
+  files.set(path, json(config));
+  assert.deepEqual((await checkRepositoryAdmission(source)).issues, []);
+  const rejects = async () => {
+    const result = await checkRepositoryAdmission(source);
+    assert.ok(result.issues.some((issue) => issue.path === path));
+  };
+  for (const overrides of [
+    { private: false },
+    { exports: "./lib.js" },
+    { types: "./lib.d.ts" },
+    { typings: "./lib.d.ts" },
+  ]) {
+    files.set(manifest, json({ private: true, ...overrides }));
+    await rejects();
+  }
+  files.set(manifest, json({ private: true }));
+  for (const overrides of [
+    { noEmit: false },
+    { composite: true },
+    { declaration: true },
+    { strict: false },
+    { noCheck: true },
+    { skipDefaultLibCheck: true },
+    { noUncheckedIndexedAccess: false },
+  ]) {
+    files.set(path, json({ ...config, compilerOptions: { ...compilerOptions, ...overrides } }));
+    await rejects();
+  }
+  files.set(path, json({ ...config, include: ["../../packages/**/*.ts"] }));
+  await rejects();
+  files.set("tsconfig.shared.json", json(config));
+  files.set(path, json({ extends: "../../tsconfig.shared.json", include: config.include }));
+  await rejects();
+  // An array parent cannot smuggle in disabled checking.
+  files.set("tsconfig.shared.json", json({ compilerOptions: { noCheck: true } }));
+  files.set(path, json({ ...config, extends: [config.extends, "../../tsconfig.shared.json"] }));
+  await rejects();
+  // Inherited inputs are not local inputs, even when the project declares its own.
+  for (const inherited of [
+    { files: ["packages/sdk/contract.d.ts"] },
+    { include: ["packages/sdk/**/*.ts"] },
+  ]) {
+    files.set("tsconfig.shared.json", json(inherited));
+    files.set(path, json({ ...config, extends: [config.extends, "../../tsconfig.shared.json"] }));
+    await rejects();
+  }
+  // TypeScript could read an extensionless file instead of its ".json" sibling.
+  files.set("tsconfig.shared", '// hidden\n{ "compilerOptions": { "noCheck": true } }');
+  files.set("tsconfig.shared.json", json({}));
+  files.set(path, json({ ...config, extends: [config.extends, "../../tsconfig.shared"] }));
+  await rejects();
+  // Repeated parents are evaluated once, so wide and deep graphs stay cheap.
+  for (let level = 0; level < 12; level++) {
+    const next = level === 11 ? {} : { extends: Array(16).fill(`./level${level + 1}.json`) };
+    files.set(`level${level}.json`, json(next));
+  }
+  files.set(path, json({ ...config, extends: [config.extends, "../../level0.json"] }));
+  assert.deepEqual((await checkRepositoryAdmission(source)).issues, []);
+  files.set(path, json(config));
+  files.set(profile, json({ ...fixtureDocument(files, profile), applicationRoots: [] }));
+  refreshTopologyInputs(files);
+  await rejects();
+});
+
 void test("coverage v5 refuses stale, ambiguous or incomplete topology without legacy duplicate authorities", async () => {
   const cases: readonly [string, (files: Map<string, string>) => void, string][] = [
     [
@@ -1498,4 +1595,34 @@ void test("modern FMS adoption profile must be linked from README", async () => 
       (issue) => issue.path === "README.md" && issue.message.includes("owned FMS adoption profile"),
     ),
   );
+});
+
+void test("local root lockfiles share the total budget while other paths retain their limit", async () => {
+  const root = await mkdtemp(join(tmpdir(), "admission-lock-budget-"));
+  try {
+    const { mkdir } = await import("node:fs/promises");
+    await mkdir(join(root, "nested"));
+    for (const path of ["pnpm-lock.yaml", "bun.lock", "nested/pnpm-lock.yaml", "other"]) {
+      await writeFile(join(root, path), Buffer.alloc(MAX_FILE_BYTES + 1, 97));
+    }
+    const shared = await localAdmissionSource(root);
+    for (const path of ["pnpm-lock.yaml", "bun.lock"]) {
+      assert.equal((await shared.read(path))?.length, MAX_FILE_BYTES + 1);
+    }
+    for (const path of ["nested/pnpm-lock.yaml", "other"]) {
+      await assert.rejects((await localAdmissionSource(root)).read(path));
+    }
+    const { MAX_TOTAL_BYTES } = await import("./check-repository-admission.ts");
+    await writeFile(join(root, "pnpm-lock.yaml"), Buffer.alloc(MAX_TOTAL_BYTES, 97));
+    const source = await localAdmissionSource(root);
+    assert.equal((await source.read("pnpm-lock.yaml"))?.length, MAX_TOTAL_BYTES);
+    await writeFile(join(root, "small"), "x");
+    await assert.rejects(source.read("small"));
+    await writeFile(join(root, "bun.lock"), "x");
+    await assert.rejects(source.read("bun.lock"));
+    await writeFile(join(root, "bun.lock"), Buffer.alloc(MAX_TOTAL_BYTES + 1, 97));
+    await assert.rejects((await localAdmissionSource(root)).read("bun.lock"));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
