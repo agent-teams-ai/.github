@@ -456,6 +456,18 @@ void test("coverage v5 permits explicit declaration skipping only in an isolated
     files.set(path, json({ ...config, extends: [config.extends, "../../tsconfig.shared.json"] }));
     await rejects();
   }
+  // An exact extensionless parent wins over its ".json" sibling, as in TypeScript.
+  files.set("tsconfig.shared", json({ compilerOptions: { noCheck: true } }));
+  files.set("tsconfig.shared.json", json({}));
+  files.set(path, json({ ...config, extends: [config.extends, "../../tsconfig.shared"] }));
+  await rejects();
+  // Repeated parents are evaluated once, so wide and deep graphs stay cheap.
+  for (let level = 0; level < 12; level++) {
+    const next = level === 11 ? {} : { extends: Array(16).fill(`./level${level + 1}.json`) };
+    files.set(`level${level}.json`, json(next));
+  }
+  files.set(path, json({ ...config, extends: [config.extends, "../../level0.json"] }));
+  assert.deepEqual((await checkRepositoryAdmission(source)).issues, []);
   files.set(path, json(config));
   files.set(profile, json({ ...fixtureDocument(files, profile), applicationRoots: [] }));
   refreshTopologyInputs(files);

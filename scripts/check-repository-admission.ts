@@ -988,20 +988,28 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       "Declare real production compilerProjects; an empty solution is not coverage.",
     );
   }
+  // Each config is evaluated once, so shared or repeated parents cannot multiply the work.
+  const resolved = new Map<string, { options: Data; inputs: boolean }>();
   // Projects whose relative parents declare inputs; the application exception must not inherit any.
-  const inputDeclaringParents = new Map<string, boolean>();
+  const inputDeclaringParents = new Set<string>();
   const compilerOptions = async (path: string, chain: string[] = []): Promise<Data> => {
     if (chain.includes(path) || chain.length > 16) {
       issue(path, "Compiler inheritance must be bounded and acyclic.");
       return {};
     }
-    const config = await document(path);
-    if (chain.length > 0 && (config.files !== undefined || config.include !== undefined)) {
-      inputDeclaringParents.set(chain[0]!, true);
+    const known = resolved.get(path);
+    if (known) {
+      return known.options;
     }
+    const config = await document(path);
+    let parentInputs = false;
     const parent: Data = {};
     // TypeScript applies array parents in order, later entries winning.
     const bases = Array.isArray(config.extends) ? config.extends : [config.extends];
+    if (bases.length > 16) {
+      issue(path, "Compiler inheritance must be bounded and acyclic.");
+      return {};
+    }
     for (const base of bases) {
       if (base === undefined) {
         continue;
@@ -1034,14 +1042,22 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       } else if (!absolute.startsWith("/consumer/")) {
         issue(path, "Compiler inheritance must stay inside the repository.");
       } else {
-        const inherited = await compilerOptions(
-          target.endsWith(".json") ? target : `${target}.json`,
-          [...chain, path],
-        );
-        Object.assign(parent, inherited);
+        // TypeScript prefers an existing exact path and only then appends ".json".
+        const exact = target.endsWith(".json") || (await source.read(target)) !== undefined;
+        const next = exact ? target : `${target}.json`;
+        Object.assign(parent, await compilerOptions(next, [...chain, path]));
+        parentInputs ||= resolved.get(next)?.inputs === true;
       }
     }
-    return { ...parent, ...data(config.compilerOptions) };
+    if (parentInputs) {
+      inputDeclaringParents.add(path);
+    }
+    const options = { ...parent, ...data(config.compilerOptions) };
+    resolved.set(path, {
+      options,
+      inputs: parentInputs || config.files !== undefined || config.include !== undefined,
+    });
+    return options;
   };
   for (const path of compilerProjects) {
     const options = await compilerOptions(path);
@@ -1078,7 +1094,7 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
           pkg.types !== undefined ||
           pkg.typings !== undefined ||
           data(config.compilerOptions).skipLibCheck !== true ||
-          inputDeclaringParents.get(path) === true ||
+          inputDeclaringParents.has(path) ||
           options.noEmit !== true ||
           options.declaration === true ||
           options.composite === true ||
