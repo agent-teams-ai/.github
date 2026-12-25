@@ -443,6 +443,19 @@ void test("coverage v5 permits explicit declaration skipping only in an isolated
   files.set("tsconfig.shared.json", json(config));
   files.set(path, json({ extends: "../../tsconfig.shared.json", include: config.include }));
   await rejects();
+  // An array parent cannot smuggle in disabled checking.
+  files.set("tsconfig.shared.json", json({ compilerOptions: { noCheck: true } }));
+  files.set(path, json({ ...config, extends: [config.extends, "../../tsconfig.shared.json"] }));
+  await rejects();
+  // Inherited inputs are not local inputs, even when the project declares its own.
+  for (const inherited of [
+    { files: ["packages/sdk/contract.d.ts"] },
+    { include: ["packages/sdk/**/*.ts"] },
+  ]) {
+    files.set("tsconfig.shared.json", json(inherited));
+    files.set(path, json({ ...config, extends: [config.extends, "../../tsconfig.shared.json"] }));
+    await rejects();
+  }
   files.set(path, json(config));
   files.set(profile, json({ ...fixtureDocument(files, profile), applicationRoots: [] }));
   refreshTopologyInputs(files);
@@ -1580,11 +1593,9 @@ void test("local root lockfiles share the total budget while other paths retain 
     for (const path of ["pnpm-lock.yaml", "bun.lock", "nested/pnpm-lock.yaml", "other"]) {
       await writeFile(join(root, path), Buffer.alloc(MAX_FILE_BYTES + 1, 97));
     }
+    const shared = await localAdmissionSource(root);
     for (const path of ["pnpm-lock.yaml", "bun.lock"]) {
-      assert.equal(
-        (await (await localAdmissionSource(root)).read(path))?.length,
-        MAX_FILE_BYTES + 1,
-      );
+      assert.equal((await shared.read(path))?.length, MAX_FILE_BYTES + 1);
     }
     for (const path of ["nested/pnpm-lock.yaml", "other"]) {
       await assert.rejects((await localAdmissionSource(root)).read(path));
@@ -1595,6 +1606,8 @@ void test("local root lockfiles share the total budget while other paths retain 
     assert.equal((await source.read("pnpm-lock.yaml"))?.length, MAX_TOTAL_BYTES);
     await writeFile(join(root, "small"), "x");
     await assert.rejects(source.read("small"));
+    await writeFile(join(root, "bun.lock"), "x");
+    await assert.rejects(source.read("bun.lock"));
     await writeFile(join(root, "bun.lock"), Buffer.alloc(MAX_TOTAL_BYTES + 1, 97));
     await assert.rejects((await localAdmissionSource(root)).read("bun.lock"));
   } finally {

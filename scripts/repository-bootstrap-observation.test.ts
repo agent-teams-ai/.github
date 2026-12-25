@@ -428,6 +428,7 @@ void test("remote root lockfiles are bounded by remaining total bytes", async ()
     if (!endpoint.includes("/git/blobs/")) {
       return request(endpoint, maxBuffer);
     }
+    assert.ok(maxBuffer !== undefined && maxBuffer >= fullBytes.toString("base64").length);
     return {
       sha: fullHash,
       size: fullBytes.length,

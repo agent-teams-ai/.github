@@ -272,7 +272,7 @@ classification obligations.
    In coverage v5 a private, standalone application may set `skipLibCheck: true`
    directly in its own compiler project. Its directory must be a declared FMS
    application root and topology package root, separate from module roots.
-   Use local inputs, `noEmit: true`, no composite or declaration output and no
+   Use local inputs, no inherited `files` or `include`, `noEmit: true`, no composite or declaration output and no
    package exports, `types` or `typings`. Strict source checks still apply.
    Keep shared bases, tooling, libraries and SDKs on full declaration checks.
    This option skips checks inside **all** declaration files including local

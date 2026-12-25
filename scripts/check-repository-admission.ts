@@ -988,27 +988,45 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       "Declare real production compilerProjects; an empty solution is not coverage.",
     );
   }
+  // Projects whose relative parents declare inputs; the application exception must not inherit any.
+  const inputDeclaringParents = new Map<string, boolean>();
   const compilerOptions = async (path: string, chain: string[] = []): Promise<Data> => {
     if (chain.includes(path) || chain.length > 16) {
       issue(path, "Compiler inheritance must be bounded and acyclic.");
       return {};
     }
     const config = await document(path);
-    let parent: Data = {};
-    if (typeof config.extends === "string") {
-      const absolute = resolve("/consumer", dirname(path), config.extends);
+    if (chain.length > 0 && (config.files !== undefined || config.include !== undefined)) {
+      inputDeclaringParents.set(chain[0]!, true);
+    }
+    const parent: Data = {};
+    // TypeScript applies array parents in order, later entries winning.
+    const bases = Array.isArray(config.extends) ? config.extends : [config.extends];
+    for (const base of bases) {
+      if (base === undefined) {
+        continue;
+      }
+      if (typeof base !== "string") {
+        issue(path, "Compiler inheritance entries must be strings.");
+        continue;
+      }
+      const absolute = resolve("/consumer", dirname(path), base);
       const target = absolute.slice("/consumer/".length);
       if (
         /^@agent-teams\/engineering-foundation\/presets\/typescript\/(?:base|node|bun)\.json$/u.test(
-          config.extends,
+          base,
         ) ||
         (approvedStack &&
-          /^stack-toolchain\/presets\/typescript\/(?:base|node|bun)\.json$/u.test(config.extends))
+          /^stack-toolchain\/presets\/typescript\/(?:base|node|bun)\.json$/u.test(base))
       ) {
         // Recognize the published Foundation strict preset contract. This is a
         // configuration binding, never installed-package integrity evidence.
-        parent = { strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true };
-      } else if (!config.extends.startsWith(".")) {
+        Object.assign(parent, {
+          strict: true,
+          noUncheckedIndexedAccess: true,
+          exactOptionalPropertyTypes: true,
+        });
+      } else if (!base.startsWith(".")) {
         issue(
           path,
           "Only local inheritance or reviewed Foundation/Stack strict presets are supported.",
@@ -1016,10 +1034,11 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       } else if (!absolute.startsWith("/consumer/")) {
         issue(path, "Compiler inheritance must stay inside the repository.");
       } else {
-        parent = await compilerOptions(target.endsWith(".json") ? target : `${target}.json`, [
-          ...chain,
-          path,
-        ]);
+        const inherited = await compilerOptions(
+          target.endsWith(".json") ? target : `${target}.json`,
+          [...chain, path],
+        );
+        Object.assign(parent, inherited);
       }
     }
     return { ...parent, ...data(config.compilerOptions) };
@@ -1059,6 +1078,7 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
           pkg.types !== undefined ||
           pkg.typings !== undefined ||
           data(config.compilerOptions).skipLibCheck !== true ||
+          inputDeclaringParents.get(path) === true ||
           options.noEmit !== true ||
           options.declaration === true ||
           options.composite === true ||
