@@ -456,8 +456,8 @@ void test("coverage v5 permits explicit declaration skipping only in an isolated
     files.set(path, json({ ...config, extends: [config.extends, "../../tsconfig.shared.json"] }));
     await rejects();
   }
-  // An exact extensionless parent wins over its ".json" sibling, as in TypeScript.
-  files.set("tsconfig.shared", json({ compilerOptions: { noCheck: true } }));
+  // TypeScript could read an extensionless file instead of its ".json" sibling.
+  files.set("tsconfig.shared", '// hidden\n{ "compilerOptions": { "noCheck": true } }');
   files.set("tsconfig.shared.json", json({}));
   files.set(path, json({ ...config, extends: [config.extends, "../../tsconfig.shared"] }));
   await rejects();

@@ -1041,12 +1041,12 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
         );
       } else if (!absolute.startsWith("/consumer/")) {
         issue(path, "Compiler inheritance must stay inside the repository.");
+      } else if (!target.endsWith(".json")) {
+        // TypeScript may pick an extensionless file over its ".json" sibling; never guess.
+        issue(path, "Local compiler inheritance must name the parent .json file.");
       } else {
-        // TypeScript prefers an existing exact path and only then appends ".json".
-        const exact = target.endsWith(".json") || (await source.read(target)) !== undefined;
-        const next = exact ? target : `${target}.json`;
-        Object.assign(parent, await compilerOptions(next, [...chain, path]));
-        parentInputs ||= resolved.get(next)?.inputs === true;
+        Object.assign(parent, await compilerOptions(target, [...chain, path]));
+        parentInputs ||= resolved.get(target)?.inputs === true;
       }
     }
     if (parentInputs) {
