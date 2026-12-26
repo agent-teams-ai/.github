@@ -611,6 +611,23 @@ that code remains outside the strict TypeScript program. No new source entry,
 compiler exclusion or frozen authority change is introduced. Synthetic locks
 prove selection and rejecting behavior, not real pnpm closure equivalence.
 
+## Policy 3.4 with Node 26.15.1 and pnpm 12
+
+The runtime selector is one table with a row per published policy. Policy `3.4.0`
+adds Node `26.15.1` and pnpm `12.31.0` on Linux x64; earlier rows do not change.
+The registry schema now checks only the shape of these versions. The exact tuple
+for each policy version stays enforced by `docs-cohort-policy.mjs`, which already
+compared it, so the schema no longer repeats every published combination.
+
+pnpm 12 writes its own integrity into a separate first document of
+`pnpm-lock.yaml`. The lock reader accepts at most that one extra document and only
+when it describes exactly the pnpm release selected by the root `packageManager`.
+Every artifact in it must resolve by one sha512 integrity and nothing else, so a
+tarball, directory, git source, foreign package or configuration dependency is
+refused. Consumers on pnpm 11 cannot carry it. The trusted install uses the qualified lock without that document, so its workspace sets
+`pmOnFail: ignore` for generation 3. The Cohort evidence workflow provisions
+pnpm `12.31.0` next to the retained versions.
+
 ## Caller-applicable Docs validation checkpoint (6987b0d)
 
 The reviewed `6987b0d` checkpoint of PR #496 continues the independent per-target

@@ -180,12 +180,21 @@ jobs:
           dest: ${{ runner.temp }}/docs-cohort-pnpm-v2
           package_json_file: governance/docs-qualified-cohorts.schema.json
           run_install: false
+      - id: pnpm-12
+        uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9 # v6.0.9
+        if: steps.materialize.outputs.mode == 'full'
+        with:
+          version: 12.31.0
+          dest: ${{ runner.temp }}/docs-cohort-pnpm-12
+          package_json_file: governance/docs-qualified-cohorts.schema.json
+          run_install: false
       - name: Verify trusted package-manager binaries
         if: steps.materialize.outputs.mode == 'full'
         env:
           DOCS_COHORT_PNPM_V1_BIN: ${{ steps.pnpm-v1.outputs.bin_dest }}/pnpm
           DOCS_COHORT_PNPM_V2_BIN: ${{ steps.pnpm-v2.outputs.bin_dest }}/pnpm
           DOCS_COHORT_PNPM_CURRENT_BIN: ${{ steps.pnpm-current.outputs.bin_dest }}/pnpm
+          DOCS_COHORT_PNPM_12_BIN: ${{ steps.pnpm-12.outputs.bin_dest }}/pnpm
         run: |
           probe_root="$(mktemp -d "$RUNNER_TEMP/docs-cohort-pnpm-probe.XXXXXX")"
           trap 'rm -rf "$probe_root"' EXIT
@@ -194,6 +203,7 @@ jobs:
           test "$(cd "$probe_root" && "$DOCS_COHORT_PNPM_V1_BIN" --version)" = "11.18.0"
           test "$(cd "$probe_root" && "$DOCS_COHORT_PNPM_V2_BIN" --version)" = "11.20.0"
           test "$(cd "$probe_root" && "$DOCS_COHORT_PNPM_CURRENT_BIN" --version)" = "11.28.10"
+          test "$(cd "$probe_root" && "$DOCS_COHORT_PNPM_12_BIN" --version)" = "12.31.0"
           test "$DOCS_COHORT_PNPM_V1_BIN" != "$DOCS_COHORT_PNPM_V2_BIN"
           test "$DOCS_COHORT_PNPM_CURRENT_BIN" != "$DOCS_COHORT_PNPM_V1_BIN"
           test "$DOCS_COHORT_PNPM_CURRENT_BIN" != "$DOCS_COHORT_PNPM_V2_BIN"
@@ -228,6 +238,7 @@ jobs:
           DOCS_COHORT_PNPM_V1_BIN: ${{ steps.pnpm-v1.outputs.bin_dest }}/pnpm
           DOCS_COHORT_PNPM_V2_BIN: ${{ steps.pnpm-v2.outputs.bin_dest }}/pnpm
           DOCS_COHORT_PNPM_CURRENT_BIN: ${{ steps.pnpm-current.outputs.bin_dest }}/pnpm
+          DOCS_COHORT_PNPM_12_BIN: ${{ steps.pnpm-12.outputs.bin_dest }}/pnpm
         run: >-
           node scripts/verify-docs-cohort-evidence.mjs
           --registry "$DOCS_COHORT_CURRENT_PATH"

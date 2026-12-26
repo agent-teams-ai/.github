@@ -3896,80 +3896,88 @@ test("generation3 lock-only resolver preserves the three-root pnpm11.20 closure 
   assert.deepEqual(closure, f.closure);
 });
 
-test("policy3.3 closure executes patched physical pnpm with a distinct v2 normalized label", async () => {
-  const f = cohortV2EvidenceFixture(3);
-  const resolverOptions = {
-    cohortGeneration: 3,
-    selectedPolicyIdentity: { ...f.record.policy_identity, version: "3.3.0" },
-    pnpmBinary: "/trusted/pnpm-current",
-  };
-  let versions = 0;
-  let installs = 0;
-  const closure = await resolvePublishedRuntimeClosure(
-    f.record.packages,
-    async (program, args, options) => {
-      assert.equal(program, "/trusted/pnpm-current");
-      if (args[0] === "--version") {
-        versions += 1;
-        if (versions > 1) {
-          const manifest = JSON.parse(await readFile(join(options.cwd, "package.json"), "utf8"));
-          assert.equal(manifest.packageManager, "pnpm@11.28.10");
-          assert.match(
-            await readFile(join(options.cwd, ".npmrc"), "utf8"),
-            /^manage-package-manager-versions=false$/mu,
-          );
+for (const [policyVersion, pnpmVersion] of [
+  ["3.3.0", "11.28.10"],
+  ["3.4.0", "12.31.0"],
+]) {
+  test(`policy ${policyVersion} closure executes physical pnpm ${pnpmVersion} with a distinct v2 normalized label`, async () => {
+    const f = cohortV2EvidenceFixture(3);
+    const resolverOptions = {
+      cohortGeneration: 3,
+      selectedPolicyIdentity: { ...f.record.policy_identity, version: policyVersion },
+      pnpmBinary: "/trusted/pnpm-current",
+    };
+    let versions = 0;
+    let installs = 0;
+    const closure = await resolvePublishedRuntimeClosure(
+      f.record.packages,
+      async (program, args, options) => {
+        assert.equal(program, "/trusted/pnpm-current");
+        if (args[0] === "--version") {
+          versions += 1;
+          if (versions > 1) {
+            const manifest = JSON.parse(await readFile(join(options.cwd, "package.json"), "utf8"));
+            assert.equal(manifest.packageManager, `pnpm@${pnpmVersion}`);
+            assert.match(
+              await readFile(join(options.cwd, ".npmrc"), "utf8"),
+              /^manage-package-manager-versions=false$/mu,
+            );
+          }
+          return { stdout: `${pnpmVersion}\n`, stderr: "" };
         }
-        return { stdout: "11.28.10\n", stderr: "" };
-      }
-      installs += 1;
-      assert.ok(
-        ["--lockfile-only", "--ignore-scripts", "--ignore-pnpmfile", "--ignore-workspace"].every(
-          (flag) => args.includes(flag),
+        installs += 1;
+        assert.ok(
+          ["--lockfile-only", "--ignore-scripts", "--ignore-pnpmfile", "--ignore-workspace"].every(
+            (flag) => args.includes(flag),
+          ),
+        );
+        await writeFile(join(options.cwd, "pnpm-lock.yaml"), YAML.stringify(f.lock));
+        return { stdout: "", stderr: "" };
+      },
+      resolverOptions,
+    );
+    assert.equal(versions, 3);
+    assert.equal(installs, 1);
+    assert.equal(closure.authority.package_manager, "pnpm@11.20.0");
+    assert.deepEqual(closure, f.closure);
+    // Synthetic lock equality is not evidence that real CLI outputs are equal.
+    // Reject a historical binary or project-induced/late physical version drift.
+    for (const driftAt of [1, 2, 3]) {
+      let versionCalls = 0;
+      let installCalls = 0;
+      await assert.rejects(
+        resolvePublishedRuntimeClosure(
+          f.record.packages,
+          async (_program, args, options) => {
+            if (args[0] === "--version") {
+              versionCalls += 1;
+              return {
+                stdout: versionCalls === driftAt ? "11.20.0\n" : `${pnpmVersion}\n`,
+                stderr: "",
+              };
+            }
+            installCalls += 1;
+            await writeFile(join(options.cwd, "pnpm-lock.yaml"), YAML.stringify(f.lock));
+            return { stdout: "", stderr: "" };
+          },
+          resolverOptions,
         ),
+        /pnpm binary version is not exact|patched pnpm version drifted/u,
       );
-      await writeFile(join(options.cwd, "pnpm-lock.yaml"), YAML.stringify(f.lock));
-      return { stdout: "", stderr: "" };
-    },
-    resolverOptions,
-  );
-  assert.equal(versions, 3);
-  assert.equal(installs, 1);
-  assert.equal(closure.authority.package_manager, "pnpm@11.20.0");
-  assert.deepEqual(closure, f.closure);
-  // Synthetic lock equality is not evidence that real CLI outputs are equal.
-  // Reject a historical binary or project-induced/late physical version drift.
-  for (const driftAt of [1, 2, 3]) {
-    let versionCalls = 0;
-    let installCalls = 0;
+      assert.equal(installCalls, driftAt === 3 ? 1 : 0);
+    }
     await assert.rejects(
       resolvePublishedRuntimeClosure(
         f.record.packages,
-        async (_program, args, options) => {
-          if (args[0] === "--version") {
-            versionCalls += 1;
-            return { stdout: versionCalls === driftAt ? "11.20.0\n" : "11.28.10\n", stderr: "" };
-          }
-          installCalls += 1;
-          await writeFile(join(options.cwd, "pnpm-lock.yaml"), YAML.stringify(f.lock));
-          return { stdout: "", stderr: "" };
+        async () => {
+          throw new Error("must reject before execution");
         },
-        resolverOptions,
+        { ...resolverOptions, selectedPolicyIdentity: undefined },
       ),
-      /pnpm binary version is not exact|patched pnpm version drifted/u,
+      /policy identity/u,
     );
-    assert.equal(installCalls, driftAt === 3 ? 1 : 0);
-  }
-  await assert.rejects(
-    resolvePublishedRuntimeClosure(
-      f.record.packages,
-      async () => {
-        throw new Error("must reject before execution");
-      },
-      { ...resolverOptions, selectedPolicyIdentity: undefined },
-    ),
-    /policy identity/u,
-  );
-});
+  });
+}
 
 test("policy schema and governance preserve observed2 through desired3 then truthful rollback2", async () => {
   const f = cohortV2EvidenceFixture(3),
