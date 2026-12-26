@@ -40,6 +40,18 @@ export interface RegistryState {
 export interface Decision {
   /** `blocked` publishes nothing and fails a manual run. */
   readonly action: "publish" | "none" | "blocked";
+  readonly status:
+    | "content-mismatch"
+    | "deprecated"
+    | "newer-latest"
+    | "first-publication-required"
+    | "partial-bootstrap"
+    | "manual-release"
+    | "new-version"
+    | "already-latest"
+    | "partial-candidate"
+    | "partial-promotion"
+    | "existing-not-latest";
   readonly message: string;
 }
 
@@ -61,25 +73,29 @@ const list = (selected: readonly RegistryState[]) =>
  */
 export function decide(packages: readonly RegistryState[], manual: boolean): Decision {
   const blocked = (
+    status: Decision["status"],
     reason: string,
     matches: (item: RegistryState) => boolean,
   ): Decision | undefined => {
     const selected = packages.filter(matches);
     return selected.length > 0
-      ? { action: "blocked", message: `${list(selected)} ${reason}` }
+      ? { action: "blocked", status, message: `${list(selected)} ${reason}` }
       : undefined;
   };
   const problem =
     blocked(
+      "content-mismatch",
       "is on npm with other content. A release needs a new version.",
       ({ registry, integrity }) =>
         registry?.integrity !== undefined && registry.integrity !== integrity,
     ) ??
     blocked(
+      "deprecated",
       "is deprecated on npm. A release needs a new version.",
       ({ registry }) => registry?.deprecated === true,
     ) ??
     blocked(
+      "newer-latest",
       "is older than latest on npm.",
       ({ registry, version }) =>
         registry?.latest !== undefined && isOlder(version, registry.latest),
@@ -94,29 +110,47 @@ export function decide(packages: readonly RegistryState[], manual: boolean): Dec
     if (manual && missing.length < packages.length) {
       return {
         action: "blocked",
+        status: "partial-bootstrap",
         message: `${list(missing)} is not on npm yet, but the rest of the release is. The owner publishes it first.`,
       };
     }
     return {
       action: "none",
+      status: "first-publication-required",
       message: `${list(missing)} needs the first publication by the owner.`,
     };
   }
   if (manual) {
     return {
       action: "publish",
+      status: "manual-release",
       message: `${list(packages)} will be published if absent, checked and set as latest.`,
     };
   }
   if (packages.every((item) => item.registry?.integrity === undefined)) {
-    return { action: "publish", message: `${list(packages)} is new and will be published.` };
+    return {
+      action: "publish",
+      status: "new-version",
+      message: `${list(packages)} is new and will be published.`,
+    };
   }
-  return packages.every((item) => item.registry?.latest === item.version)
-    ? { action: "none", message: `${list(packages)} is already published and latest.` }
-    : {
-        action: "none",
-        message: `${list(packages)} is on npm, at least in part, but is not latest. Only a manual run can change that.`,
-      };
+  if (packages.every((item) => item.registry?.latest === item.version)) {
+    return {
+      action: "none",
+      status: "already-latest",
+      message: `${list(packages)} is already published and latest. No release is needed.`,
+    };
+  }
+  const status = packages.some((item) => item.registry?.integrity === undefined)
+    ? "partial-candidate"
+    : packages.some((item) => item.registry?.latest === item.version)
+      ? "partial-promotion"
+      : "existing-not-latest";
+  return {
+    action: "none",
+    status,
+    message: `${list(packages)} requires manual reconciliation (${status}). No upload or promotion is authorized. A tag difference does not distinguish an interrupted release from an intentional rollback. Retain the prior release evidence, confirm the intended current source, versions and archive bytes, then start a fresh manual release only if that intent is still approved. Do not repeat an uncertain upload or undo a rollback. See docs/npm-trusted-publishing.md#qualification-and-recovery.`,
+  };
 }
 
 type Json = Record<string, unknown>;
@@ -327,9 +361,18 @@ export async function prepare(
     "The CI run was started again",
   );
 
-  const { action, message } = decide(states, manual);
+  const { action, status, message } = decide(states, manual);
   const summary = [
+    `## npm release preparation: ${status}`,
     message,
+    `Decision: ${action}. Preparation performs no registry writes. Source: \`${source}\`.`,
+    [
+      "| Package | Candidate bytes | Observed latest |\n| --- | --- | --- |",
+      ...states.map(
+        (item) =>
+          `| ${item.name}@${item.version} | ${item.registry === undefined ? "package absent" : item.registry.integrity === undefined ? "version absent" : item.registry.integrity === item.integrity ? "matching" : "different"} | ${item.registry?.latest ?? "absent"} |`,
+      ),
+    ].join("\n"),
     `CI run ${String(runId)}, attempt ${String(attempt)}, artifact ${String(artifact["id"])}`,
     ...packages.map((item) => `- \`${item.sha256}\` ${item.file}`),
   ].join("\n\n");

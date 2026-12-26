@@ -1,14 +1,14 @@
 # Maintained TypeScript repository starter
 
-This guide owns the maintenance and adoption route for the
+This guide owns the shared maintenance and adoption obligations for the
 [TypeScript backend template](https://github.com/agent-teams-ai/typescript-backend-template),
 formerly `typescript-foundation-template`. Older links below keep the former name and
 still redirect. Web, desktop and mobile applications start from the separate
 [TypeScript frontend template](https://github.com/agent-teams-ai/typescript-frontend-template), which owns its
 [bootstrap route](https://github.com/agent-teams-ai/typescript-frontend-template/blob/main/BOOTSTRAP.md).
-The starter is a
-maintained consumer of shared engineering tools and a reusable Library-profile
-example. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
+Both templates are maintained consumers of shared engineering tools with reusable
+Library-profile examples. Their own bootstrap documents own project creation,
+current commands and supported profiles. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
 continues to serve repositories with other languages or a different foundation.
 
 **Historical snapshot, 2026-12-12 (Europe/Kyiv):** the public repository
@@ -74,7 +74,7 @@ Read the [repository bootstrap](../repository-admission.md#new-repository-bootst
 The template applies those rules to a concrete TypeScript consumer; it does not
 replace repository admission or the immutable Feature Module Standard (FMS).
 
-The starter's maintained reading order is `AGENTS.md`, `README.md`,
+The selected starter's maintained reading order is `AGENTS.md`, `README.md`,
 `BOOTSTRAP.md`, `docs/README.md`, then the owner document and current plan linked
 there. Its initial owner document is `docs/owners/starter.md`; its current
 delivery plan is `IMPLEMENTATION_PLAN.md`. The bootstrap record owns local
@@ -83,7 +83,7 @@ blockers. Qualification links identify executed results. Follow the
 [documentation model](../architecture/documentation-model-and-agent-context.md)
 instead of creating another status ledger in this guide.
 
-The starter example uses the
+The backend starter example uses the
 [Universal SDK Library profile](../universal-sdk-standard.md): an independently
 usable contract package, portable feature behavior, replaceable storage adapters
 and an optional Get Modular (GM) composition adapter. Application ports express
@@ -166,7 +166,7 @@ version or authority.
 
 ## Prove the reusable example and a renamed project
 
-The starter's own declared commands and native CI are the executable authority.
+The selected starter's own declared commands and native CI are the executable authority.
 Keep changed/fast checks as editing feedback and the complete delivery gate as
 the final check. Preserve applicable strict TypeScript, source boundaries, full
 FMS, quality coverage, suppression, dependency, documentation and SDK checks.
@@ -174,7 +174,7 @@ Do not replace them with a configuration probe or a template-specific checker.
 
 The [SDK standard](../universal-sdk-standard.md) requires evidence from the
 artifact a consumer receives. Pack the example packages and install them into
-independent temporary consumers outside the workspace. Prove the three initial
+independent temporary consumers outside the workspace. Prove the applicable
 claims through public package roots:
 
 1. The contract package is usable without the feature implementation, GM or
@@ -182,32 +182,22 @@ claims through public package roots:
 2. The ordinary feature is usable without GM or Node-specific infrastructure
    entering its portable entrypoint. The same semantic port governs the
    selected adapters and meaningful refusal behavior.
-3. The optional GM adapter composes the feature in a real Host with explicit
+3. Where adopted, the optional GM adapter composes the feature in a real Host with explicit
    compatible peers, borrowed inputs and resource ownership. Its success does
    not substitute for the independent consumers above.
 
-The copy/rename check clones the template, renames the clone in place and runs
-its complete check. The template's `scripts/rename-project.sh <name> <@scope>`
-replaces the example project name and package scope, regenerates the native
-lock and the quality source topology, and formats the changed sources. It
-requires a clean checkout. The clone must then resolve its own packages and pass
-the full gate, including its packed consumers, without original checkout paths,
-workspace fallback or inherited credentials.
+Use the current portable-copy procedure from the owner of the selected template:
 
-The script leaves managed Docs files byte-identical, and a renamed clone claims
-no managed admission. A real new project unbinds them by hand, because no detach
-command exists:
+- [Backend bootstrap](https://github.com/agent-teams-ai/typescript-backend-template/blob/main/BOOTSTRAP.md#starting-another-project).
+- [Frontend bootstrap](https://github.com/agent-teams-ai/typescript-frontend-template/blob/main/BOOTSTRAP.md#starting-another-project).
 
-1. Delete `architecture/foundation/docs-consumer-integration.json`,
-   `architecture/foundation/docs-protocol-managed-state.json`,
-   `architecture/foundation/docs-protocol-qualification.json` and the managed
-   caller `.github/workflows/docs-protocol.yml`.
-2. Delete the template's retained onboarding evidence under
-   `plans/managed-docs-*`.
-3. Remove the `@agent-teams/docs-protocol-agent-teams` development dependency,
-   when the template declares it, and regenerate the lock.
-4. Keep the authoring profile, skill and agent route as the new project's own
-   portable Docs configuration, and review their project and owner identifiers.
+Those routes own the actual copy command, identity rewriting, native lock and
+topology regeneration, and the handling of portable versus managed Docs sources.
+Do not repeat a historical in-place rename or manually delete managed authority
+using an older central recipe. Qualify a fresh copy with a different identity,
+scope and external directory against its own complete gate and packed consumers.
+It must resolve its own packages without original checkout paths, workspace
+fallback, inherited credentials or managed admission from the source repository.
 
 Managed admission for the new repository is a separate
 [onboarding](typescript-starter-managed-onboarding.md) with its own identity.
@@ -235,7 +225,7 @@ advertising the GitHub template action as available.
    Fix reusable mechanism defects at the shared owner within assigned scope.
 3. Run all required delivery gates, including the clean installed graph, packed
    consumers and the [copy/rename proof](#prove-the-reusable-example-and-a-renamed-project)
-   in a renamed clone. Preserve required native CI and current head/source
+   in a fresh independent copy. Preserve required native CI and current head/source
    binding.
 4. Review the result under the repository's existing governance. Link the exact
    completed template result from the producer delivery record. A pending
