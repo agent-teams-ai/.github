@@ -996,6 +996,124 @@ establish the 30% runner-minute or 20% blocked-time targets, a matched after
 cohort, p90 non-regression or a fleet rollout. Runner capacity remains a
 separate constraint; no paid capacity was enabled.
 
+#### Organization-wide rollout plan (proposed, 2026-12-19)
+
+**Outcome.** Each participating repository declares its CI cadence and the
+checks it owns; qualified Foundation mechanisms provide the common behavior.
+The rollout reduces redundant runner work while preserving each repository's
+required results and real platform, security and release qualification.
+This is a plan, not an instruction to change every repository at once.
+
+**Existing baseline.** Foundation 4.4.0 and its opt-in workflow policy are
+published; Get Modular and Live Module Updates have adopted the shared policy
+as described above. Their existing source and adoption records remain owners of
+their status.
+
+**Reference status checked 2026-12-26 UTC.** The changed-path scope selector in
+Foundation [#548](https://github.com/agent-teams-ai/engineering-foundation/pull/548)
+remains an open draft at `a2172a84bfb497bfc959e00ecf9c4941732533d8`, not published
+or adopted by a consumer. Historical Foundation
+[full CI run 50382746052](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/50382746052)
+failed on 2026-12-18 at `294445a604730e8382ec9a30674f230e7245b38b` (attempt 1);
+it is not a result for the current candidate. Inspect current jobs and exact
+candidate inputs before any recovery. The Desktop optimization
+[#1413](https://github.com/777genius/agent-teams-ai/pull/1413) merged on
+2026-12-19 into #982's `feat/provider-migration-stage-1` branch at
+`5f4086d2558489520f025d2e43549812bf0523ef`, not Desktop main or a fleet rollout.
+Check live status before acting on these dated references. Do not restart
+[#982](https://github.com/777genius/agent-teams-ai/pull/982) as part of this rollout.
+
+**Ownership and contract.** Engineering Foundation owns shared cadence,
+guarded result names, managed-field validation, gate execution and any
+qualified reusable scope selection. Each repository owns its declarative
+policy, trusted diff collection and selectors, actual commands, platform
+matrices, required checks, artifacts and release rules. The central repository
+owns this rollout guidance and the maintained starter; it does not install
+configuration into consumers. A selector is not proof a check ran. Adopt only
+published exact versions qualified for the consumer's runtime and dependency
+policy; do not copy unreleased code or add another scheduler.
+
+**Sequence.**
+
+1. **Inventory and prioritize.** For each active, owned repository, record its
+   owner, required checks, default branch, current CI configuration, relevant
+   platform and release profiles, and recent comparable workflow attempts.
+   Include retries, cancelled work and queue time. Rank by repeated runner
+   time and congestion; classify inactive, archived, external and unsuitable
+   repositories explicitly instead of assuming they need the same migration.
+2. **Finish the common owner first.** Resolve the actual failures and obtain
+   required review, final-head native CI, publication and package provenance
+   for each missing shared capability. Prove the installed artifact against
+   representative consumers, including an unclassified diff, a rename or
+   deletion, missing inputs and a failed check. Do not promote draft selection
+   code or infer production adoption from an isolated fixture.
+3. **Pilot the next distinct profiles.** Preserve the delivered GM/LMU
+   adoption. Evaluate Extension Foundation or another small library for one
+   bounded profile, and agent-teams-ai Desktop for its native/packaged profile.
+   Retain #1413's merged checkpoint on #982's branch; any further Desktop
+   adoption needs its own assigned scope without changing or rerunning #982.
+   Assess each repository's live workflow before choosing it; an inventory
+   entry is not an implementation assignment or evidence of adoption.
+4. **Migrate each additional repository in small cohorts.** Select the
+   eligible exact Foundation version and declare the existing workflows, job
+   roles, dependencies, required names and relevant path scopes. Render and
+   review the managed fields, run drift validation, retain repository-owned
+   native payloads and compare decisions with the old route. Unknown,
+   incomplete or untrusted inputs require the repository's full applicable
+   qualification. Preserve manual and release paths and retarget semantics.
+   Exercise draft, ready, changed head/base, metadata-only, rename/deletion,
+   failed or missing jobs, and applicable platform/release cases. Retire an
+   old automatic caller only after its replacement and required result have
+   been qualified and adopted; define a rollback to the former route.
+   Candidate cohorts, subject to the inventory, include shared libraries
+   (`node-or-bun`, `application-primitives`, `sync-foundation`), runtime and
+   service repositories (`agent-runtime`, `agent-teams-orchestrator`,
+   `account-gateway`), and application/UI repositories
+   (`agent-teams-platform`, `agent-teams-frontend`, `ui-foundation`). Repositories
+   under other owners, including Desktop, need their own local adoption. This
+   list is a prioritization starting point, not a finding that these projects
+   currently lack the mechanism or are ready for it.
+   [Runtime's development pause](https://github.com/agent-teams-ai/agent-runtime/blob/main/README.md)
+   remains in force; listing it here does not authorize CI or adoption work there.
+5. **Make the default easy.** Once the pilot profiles qualify, update the
+   central guide and maintained TypeScript starter with a minimal declaration,
+   rendering and local validation commands, an example consumer migration,
+   pinned version and troubleshooting. New repositories opt in at bootstrap;
+   existing repositories adopt through their own change and evidence. Update
+   templates only for qualified profiles and record explicit no-impact where
+   applicable.
+   The shared library owns reusable matching, fallback and workflow behavior;
+   repositories declare only their own paths, commands and genuinely different
+   policy. Provide safe defaults so a typical repository does not need to copy
+   common scripts or fill in every optional setting. Document the smallest
+   working configuration, the exact install, render and check commands, and
+   actionable errors with a remedy. Supply complete examples for a small
+   library and a native/packaged application, including an unknown change.
+   Validate both examples with installed artifacts and have a consumer exercise
+   adding a new scope using configuration alone. Record any unavoidable local
+   adapter and its reason; repeated generic adapters are a signal to improve
+   the shared API before extending the rollout.
+6. **Measure and expand.** For each cohort compare matched completed PRs and
+   all attempts before and after: runner minutes by OS, queue and execution
+   time, median and p90 ready-to-qualified time, and early useful failures.
+   Attribute cancelled runs and retries separately and record coverage changes.
+   The earlier 30% runner-minute and 20% blocked-time figures are targets,
+   not predictions; report an undersized cohort or unavailable activity data
+   rather than inventing a saving. Continue only while benefits justify the
+   operational cost; pause a profile on false qualification or a material
+   regression and use its rollback.
+
+**Completion.** A repository is migrated only when its declaration and
+required-check mapping are reviewed, final-head/base tests and applicable
+native/release checks pass, the replacement is active, and actual adoption and
+limitations are recorded. The organization rollout is complete when every
+in-scope repository is either migrated or has an owner-recorded reason and
+next review point, the starter is updated, and cohort measurements are
+reported. A draft PR, installed package or green feedback alone is not proof.
+The usability requirement is met when the examples work as documented, a new
+scope can be added without copying shared matching or fallback logic, and each
+qualified profile retains its required checks.
+
 #### Success metrics and bounded investment
 
 For the first pilot, propose these **targets**, not measured results or new
