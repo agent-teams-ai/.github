@@ -1,8 +1,8 @@
 {
   "$schema": "./organization-repository-inventory.schema.json",
   "schema_version": 2,
-  "snapshot_revision": "2026-12-20.1",
-  "observed_at": "2026-12-20",
+  "snapshot_revision": "2026-12-26.1",
+  "observed_at": "2026-12-26",
   "continuous_audit": false,
   "organization": "agent-teams-ai",
   "verification": "human_reviewed_dated_api_snapshot",
@@ -12,7 +12,7 @@
     "https://api.github.com/repos/agent-teams-ai/sub2api"
   ],
   "checksum_algorithm": "sha256-internal-consistency(sorted(repository + NUL + id + NUL + created_at + NUL + archived + NUL + visibility + NUL + default_branch + NUL + is_fork + NUL + json(fork_parent) + LF))",
-  "checksum_sha256": "512004503d361acb5414b9d51eb363d27edfb186a394ea3f0e4035439b59c25e",
+  "checksum_sha256": "a58960b01aac18ae0c2f58ff077b3f8ced734ae9af3d4b304c8e161f77825830",
   "repositories": [
     {
       "repository": "agent-teams-ai/.github",
@@ -278,6 +278,16 @@
       "repository": "agent-teams-ai/typescript-backend-template",
       "id": 1493257728,
       "created_at": "2026-12-11T22:36:30Z",
+      "archived": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "is_fork": false,
+      "fork_parent": null
+    },
+    {
+      "repository": "agent-teams-ai/typescript-frontend-template",
+      "id": 1510289536,
+      "created_at": "2026-12-24T15:22:29Z",
       "archived": false,
       "visibility": "public",
       "default_branch": "main",

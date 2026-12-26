@@ -3,9 +3,9 @@
   "schema_version": 1,
   "registration_revision": "2026-12-12.1",
   "observation_scope": "individual_repository_metadata_not_complete_inventory",
-  "complete_inventory_snapshot_revision": "2026-12-20.1",
+  "complete_inventory_snapshot_revision": "2026-12-26.1",
   "historical_executable_ledger_revision": "2026-08-17.1",
-  "docs_policy_snapshot_revision": "2026-12-20.1",
+  "docs_policy_snapshot_revision": "2026-12-26.1",
   "repositories": [],
   "retained_requirements": [
     {
