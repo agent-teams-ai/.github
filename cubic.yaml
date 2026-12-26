@@ -3,3 +3,4 @@ version: 1
 # Keep the author's description and inherit all review settings.
 pr_descriptions:
   generate: false
+  cubic_review_link: false
