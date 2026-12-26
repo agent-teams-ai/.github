@@ -482,6 +482,7 @@ export async function resolvePublishedRuntimeClosure(
       await readFile(join(root, "pnpm-lock.yaml"), "utf8"),
       "resolved runtime closure lock",
       32 * 1024 * 1024,
+      `pnpm@${expectedPnpmVersion}`,
     );
     return v2
       ? docsRuntimeClosureV2Evidence(lock, packages)

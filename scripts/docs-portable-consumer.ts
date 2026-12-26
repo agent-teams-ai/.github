@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 
 import { selectDocsCallerPolicy } from "./docs-caller-applicability.ts";
-import { parseJsonStrict, parsePnpmLockStrict, parseYamlStrict } from "./docs-data-parsers.ts";
+import { parseJsonStrict, parseYamlStrict } from "./docs-data-parsers.ts";
 
 type Mapping = Record<string, unknown>;
 type Repository = Readonly<{ id: number; fullName: string; defaultBranch: string }>;
@@ -261,7 +261,7 @@ function portableCoordinate(files: Readonly<Record<string, string>>): PortableDo
     "The real repository semantic Docs check remains required.",
   );
   const lock = mapping(
-    parsePnpmLockStrict(
+    parseYamlStrict(
       text(files["pnpm-lock.yaml"], "Native lock is required."),
       "consumer native lock",
       8 * 1024 * 1024,
@@ -314,7 +314,7 @@ function portableLockCoordinate(lock: Mapping, version: string): PortableDocsCoo
 
 export function assertPortableInstallLock(source: string, expected: PortableDocsCoordinate): void {
   const lock = mapping(
-    parsePnpmLockStrict(source, "isolated portable lock", 8 * 1024 * 1024),
+    parseYamlStrict(source, "isolated portable lock", 8 * 1024 * 1024),
     "Isolated portable lock must be an object.",
   );
   assert.deepEqual(

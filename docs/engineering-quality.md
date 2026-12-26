@@ -621,8 +621,10 @@ compared it, so the schema no longer repeats every published combination.
 
 pnpm 12 writes its own integrity into a separate first document of
 `pnpm-lock.yaml`. The lock reader accepts at most that one extra document and only
-when it describes pnpm itself; configuration dependencies are refused. The trusted
-install uses the qualified lock without that document, so its workspace sets
+when it describes exactly the pnpm release selected by the root `packageManager`.
+Every artifact in it must resolve by one sha512 integrity and nothing else, so a
+tarball, directory, git source, foreign package or configuration dependency is
+refused. Consumers on pnpm 11 cannot carry it. The trusted install uses the qualified lock without that document, so its workspace sets
 `pmOnFail: ignore` for generation 3. The Cohort evidence workflow provisions
 pnpm `12.31.0` next to the retained versions.
 

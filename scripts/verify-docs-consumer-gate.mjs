@@ -245,9 +245,9 @@ export function parseJsonStrict(source, label, limit) {
   }
 }
 
-function parsePnpmLockStrict(source, label, limit) {
+function parsePnpmLockStrict(source, label, limit, packageManager) {
   try {
-    return parseDocsPnpmLock(source, label, limit);
+    return parseDocsPnpmLock(source, label, limit, packageManager);
   } catch (error) {
     if (error instanceof DocsDataPolicyError) {
       throw new GatePolicyError(error.message);
@@ -1156,7 +1156,12 @@ export function authorizeConsumerGate(input) {
     "package.json",
     JSON_LIMITS["package.json"],
   );
-  const lock = parsePnpmLockStrict(input.files["pnpm-lock.yaml"], "pnpm-lock.yaml", LOCKFILE_LIMIT);
+  const lock = parsePnpmLockStrict(
+    input.files["pnpm-lock.yaml"],
+    "pnpm-lock.yaml",
+    LOCKFILE_LIMIT,
+    manifest.packageManager,
+  );
   const workspace =
     input.files[PNPM_WORKSPACE_PATH] === undefined
       ? undefined
@@ -1991,7 +1996,7 @@ export async function runQualificationV3Command(options = {}) {
     "Qualification v3 trusted lockfile is not a regular file.",
   );
   const trustedLockBytes = await readFile(trustedLockPath);
-  const trustedLock = parsePnpmLockStrict(
+  const trustedLock = parseYamlStrict(
     trustedLockBytes.toString("utf8"),
     "trusted install pnpm-lock.yaml",
     LOCKFILE_LIMIT,
@@ -2436,7 +2441,7 @@ async function verifyInstallCommand() {
     "trusted install package.json",
     JSON_LIMITS["package.json"],
   );
-  const lock = parsePnpmLockStrict(
+  const lock = parseYamlStrict(
     await readFile(join(directory, "pnpm-lock.yaml"), "utf8"),
     "trusted install pnpm-lock.yaml",
     LOCKFILE_LIMIT,
@@ -2626,7 +2631,7 @@ async function verifyInstallLockCommand() {
     "trusted install package.json",
     JSON_LIMITS["package.json"],
   );
-  const lock = parsePnpmLockStrict(
+  const lock = parseYamlStrict(
     await readFile(join(directory, "pnpm-lock.yaml"), "utf8"),
     "trusted install pnpm-lock.yaml",
     LOCKFILE_LIMIT,
