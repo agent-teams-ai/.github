@@ -1007,15 +1007,21 @@ This is a plan, not an instruction to change every repository at once.
 **Existing baseline.** Foundation 4.4.0 and its opt-in workflow policy are
 published; Get Modular and Live Module Updates have adopted the shared policy
 as described above. Their existing source and adoption records remain owners of
-their status. The changed-path scope selector in Foundation
-[#548](https://github.com/agent-teams-ai/engineering-foundation/pull/548) and
-the Desktop optimization in [#1413](https://github.com/777genius/agent-teams-ai/pull/1413)
-are draft candidates, not released or fleet-qualified. Foundation
-[full CI](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/50382746052)
-failed at the time of this checkpoint; inspect its exact jobs and candidate
-before any recovery. Desktop #1413 is based on #982 and must be reconciled
-with its current base. Do not restart [#982](https://github.com/777genius/agent-teams-ai/pull/982)
-as part of this rollout.
+their status.
+
+**Reference status checked 2026-12-26 UTC.** The changed-path scope selector in
+Foundation [#548](https://github.com/agent-teams-ai/engineering-foundation/pull/548)
+remains an open draft at `a2172a84bfb497bfc959e00ecf9c4941732533d8`, not published
+or adopted by a consumer. Historical Foundation
+[full CI run 50382746052](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/50382746052)
+failed on 2026-12-18 at `294445a604730e8382ec9a30674f230e7245b38b` (attempt 1);
+it is not a result for the current candidate. Inspect current jobs and exact
+candidate inputs before any recovery. The Desktop optimization
+[#1413](https://github.com/777genius/agent-teams-ai/pull/1413) merged on
+2026-12-19 into #982's `feat/provider-migration-stage-1` branch at
+`5f4086d2558489520f025d2e43549812bf0523ef`, not Desktop main or a fleet rollout.
+Check live status before acting on these dated references. Do not restart
+[#982](https://github.com/777genius/agent-teams-ai/pull/982) as part of this rollout.
 
 **Ownership and contract.** Engineering Foundation owns shared cadence,
 guarded result names, managed-field validation, gate execution and any
@@ -1044,7 +1050,8 @@ policy; do not copy unreleased code or add another scheduler.
 3. **Pilot the next distinct profiles.** Preserve the delivered GM/LMU
    adoption. Evaluate Extension Foundation or another small library for one
    bounded profile, and agent-teams-ai Desktop for its native/packaged profile.
-   Desktop work proceeds on its own PR without changing or rerunning #982.
+   Retain #1413's merged checkpoint on #982's branch; any further Desktop
+   adoption needs its own assigned scope without changing or rerunning #982.
    Assess each repository's live workflow before choosing it; an inventory
    entry is not an implementation assignment or evidence of adoption.
 4. **Migrate each additional repository in small cohorts.** Select the
@@ -1066,6 +1073,8 @@ policy; do not copy unreleased code or add another scheduler.
    under other owners, including Desktop, need their own local adoption. This
    list is a prioritization starting point, not a finding that these projects
    currently lack the mechanism or are ready for it.
+   [Runtime's development pause](https://github.com/agent-teams-ai/agent-runtime/blob/main/README.md)
+   remains in force; listing it here does not authorize CI or adoption work there.
 5. **Make the default easy.** Once the pilot profiles qualify, update the
    central guide and maintained TypeScript starter with a minimal declaration,
    rendering and local validation commands, an example consumer migration,
