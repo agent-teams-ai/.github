@@ -18,6 +18,13 @@ the same repository source and lockfile as the Node 26 default job. It never
 reuses a Node 26 `node_modules` directory or a reduced checker suite. A failed
 command fails the job.
 
+A pull request that only modifies the organization profile or the ecosystem
+map has no Node 24 input changes. The job records the comparison and omits
+the second installation and test run. The required Node 26 job still checks
+the project and the presence of the profile. Additions, deletions, renames,
+mixed changes and uncertain comparisons retain full coverage. Pushes to
+main and manual runs always exercise both installation and tests.
+
 The two workflows run independently. Node 24 compatibility does not change
 the required `check` context, gate ReviewRouter reviews or credential refresh,
 or become a dependency of the trusted Docs admission and qualification jobs.
