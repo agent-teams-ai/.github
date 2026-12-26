@@ -294,7 +294,7 @@ Automation explicitly operating on behalf of `777genius` generates proposed
 changes with the canonical local owner Git name/email. The human owner opens
 owner release PRs after inspecting the exact generated diff, head SHA and base
 SHA. An author-email merge flag cannot transfer PR authorship. Bot PRs must be
-replaced by a human-opened PR; rewriting
+replaced by a human-opened PR, except the Renovate PRs described below; rewriting
 an external human contribution as the owner is forbidden. Known Bot/GitHub
 and known Codex/OpenAI source commit authors are rejected. Owner source commits
 require both raw author and committer to use the exact email
@@ -315,6 +315,7 @@ bearing a canonical or alias owner name are classified case-insensitively and al
 require exact accepted identity bytes. An associated external contributor sharing
 an owner display name retains their original attribution. This checks metadata, not cryptographic owner
 identity. It rejects Bot PR authors even when every source commit is owner-authored.
+The narrow Renovate exception below is the only other route.
 During a checker run, a same-head Bot PR also blocks success on a human PR.
 GitHub commit statuses belong to a SHA, not a PR number: a Bot PR can reuse a
 previously green owner head, and GITHUB_TOKEN-created PR events are suppressed.
@@ -354,6 +355,23 @@ The alias-aware verifier and owner merge guard must be adopted together. Older
 pinned verifier implementations ignore this additive policy field, so adding
 the field alone does not activate aliases or complete the protected source
 transition and consumer pin upgrades.
+
+The optional `renovate_pull_requests` policy is the only Bot exception. It lists
+exact repositories and the Renovate app account by numeric ID, login and type.
+In a listed repository a Renovate PR passes only when all of this comes from
+GitHub's own data:
+
+- the PR author is that account and the head branch is in the same repository;
+- every commit is linked to that account, has its exact noreply address, and has
+  a valid GitHub signature with `web-flow` as the committer;
+- the last push of the head branch was made by that account and points to the
+  checked head;
+- every open PR with the same head satisfies the PR author rule.
+
+One commit or push by a person makes the PR fail, so continue such work in a
+human-opened PR. Unlisted repositories, other Bots and human PRs keep the rules
+above. Older pinned verifiers ignore this field and still reject Renovate, so a
+listed repository also needs the pin upgrade.
 
 Native commit-email restrictions failed the TEST rebase merge qualification;
 they are supplementary unproven posture and are not shipped as enforcement.

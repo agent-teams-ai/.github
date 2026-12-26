@@ -1162,16 +1162,15 @@ void test("accepted alias policy requires its reviewed caller and rejects broade
   );
   const reviewed = "77a0f46cbfc7688cbabbe12ee819e50ba6f64234";
   assert.equal(IDENTITY_REVISION, reviewed);
+  // The retained pin keeps its reviewed bytes. The current implementation can be a newer
+  // successor that this checker accepts only after its own merged revision exists.
   assert.equal(
     execFileSync(
       "git",
-      ["show", `${reviewed}:.github/workflows/commit-author-identity-check.yml`],
+      ["rev-parse", `${reviewed}:.github/workflows/commit-author-identity-check.yml`],
       { encoding: "utf8" },
-    ),
-    await readFile(
-      new URL("../.github/workflows/commit-author-identity-check.yml", import.meta.url),
-      "utf8",
-    ),
+    ).trim(),
+    "dd807a4d94d236009d09a6de2e22921c93bc2332",
   );
   const { files, source } = await fixture();
   files.set(path, template.replaceAll("CENTRAL_REVISION", reviewed));

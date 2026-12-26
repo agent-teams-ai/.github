@@ -65,6 +65,12 @@ async function run(f) {
   };
   const target = (ref) => (Object.hasOwn(f.targets ?? {}, ref) ? f.targets[ref] : workflow);
   const github = {
+    request: async (route, parameters) => {
+      unavailable("activity");
+      assert.equal(route, "GET /repos/{owner}/{repo}/activity");
+      assert.equal(parameters.ref, `refs/heads/${f.pull.head.ref}`);
+      return { data: clone(f.activity ?? []) };
+    },
     rest: {
       pulls: {
         get: async () => {
@@ -517,6 +523,117 @@ test("rejects Bot PR authors with owner commits, and bot/GitHub commit authors",
     await rejected((f) => {
       f.commits = [commit(author, name, email)];
     });
+});
+const renovate = { id: 29139614, login: "renovate[bot]", type: "Bot" };
+function renovateFixture() {
+  const f = fixture();
+  f.repository.full_name = "agent-teams-ai/typescript-frontend-template";
+  f.pull.user = renovate;
+  f.pull.head.ref = "renovate/pnpm-12.x";
+  f.pull.head.repo = { id: f.repository.id, full_name: f.repository.full_name };
+  const value = commit(
+    renovate,
+    "renovate[bot]",
+    "29139614+renovate[bot]@users.noreply.github.com",
+  );
+  value.commit.committer = { name: "GitHub", email: "noreply@github.com" };
+  value.commit.verification = { verified: true, reason: "valid" };
+  value.committer = { id: 19864447, login: "web-flow", type: "User" };
+  f.commits = [value];
+  f.activity = [{ ref: "refs/heads/renovate/pnpm-12.x", after: head, actor: renovate }];
+  return f;
+}
+test("Renovate policy names one real app account and one repository", () => {
+  assert.deepEqual(policy.renovate_pull_requests, {
+    repositories: ["agent-teams-ai/typescript-frontend-template"],
+    account: renovate,
+  });
+});
+test("a Renovate PR with app-pushed GitHub-signed commits passes in the listed repository", async () => {
+  const f = renovateFixture();
+  await run(f);
+  assert.deepEqual(f.failures, []);
+  assert.deepEqual(states(f), ["pending", "success"]);
+});
+test("a Renovate PR fails closed for forged, foreign, mixed or out-of-scope evidence", async () => {
+  const dependabot = { id: 49699333, login: "dependabot[bot]", type: "Bot" };
+  for (const [name, mutate] of Object.entries({
+    "unlisted repository": (f) => {
+      f.repository.full_name = "agent-teams-ai/example";
+    },
+    "policy without Renovate": (f) => {
+      delete f.policy.renovate_pull_requests;
+    },
+    "policy with another bot": (f) => {
+      f.policy.renovate_pull_requests.account = dependabot;
+      f.pull.user = dependabot;
+    },
+    "malformed policy": (f) => {
+      f.policy.renovate_pull_requests = { repositories: "all", account: renovate };
+    },
+    "another bot": (f) => {
+      f.pull.user = dependabot;
+    },
+    "same login with another account ID": (f) => {
+      f.pull.user = { ...renovate, id: 1 };
+    },
+    "same ID with a user type": (f) => {
+      f.pull.user = { ...renovate, type: "User" };
+    },
+    "human PR with a Renovate commit": (f) => {
+      f.pull.user = human;
+    },
+    "fork head": (f) => {
+      f.pull.head.repo = { id: 30, full_name: "contributor/fork" };
+    },
+    "unsigned commit with the Renovate email": (f) => {
+      f.commits[0].commit.verification = { verified: false, reason: "unsigned" };
+    },
+    "missing verification": (f) => {
+      delete f.commits[0].commit.verification;
+    },
+    "commit not linked to the account": (f) => {
+      f.commits[0].author = null;
+    },
+    "commit linked to a human": (f) => {
+      f.commits[0].author = human;
+    },
+    "committer that is not GitHub": (f) => {
+      f.commits[0].committer = human;
+    },
+    "wrong raw email": (f) => {
+      f.commits[0].commit.author.email = "bot@renovateapp.com";
+    },
+    "additional human commit": (f) => {
+      f.commits.unshift(commit(human, "iliya", "iliyazelenkog@gmail.com", central));
+      f.pull.commits = 2;
+    },
+    "head pushed by a human": (f) => {
+      f.activity[0].actor = { ...human, id: 13103045 };
+    },
+    "activity for another head": (f) => {
+      f.activity[0].after = central;
+    },
+    "missing activity": (f) => {
+      f.activity = [];
+    },
+    "unavailable activity": (f) => {
+      f.unavailable = "activity";
+    },
+    "head moved to another branch name": (f) => {
+      f.latePull = clone(f.pull);
+      f.latePull.head.ref = "other";
+    },
+    "human PR on the same head": (f) => {
+      f.open = [f.pull, { ...f.pull, number: 8, user: human }];
+    },
+  })) {
+    const f = renovateFixture();
+    mutate(f);
+    await run(f);
+    assert.ok(f.failures.length > 0, name);
+    assert.deepEqual(states(f), ["pending", "failure"], name);
+  }
 });
 test("complete pagination checks every commit including earlier bots", async () => {
   const f = fixture();

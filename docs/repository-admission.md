@@ -907,6 +907,7 @@ For owner-generated agent changes, use the
 PR, exact reviewed head, Conventional Commit subject and complete body-file
 bytes/issue references. SHA statuses are shared between PRs and alone cannot
 guarantee PR-specific UI merge safety. Never reopen or merge Bot staging PRs;
+the only exception is a [verified Renovate PR](../GOVERNANCE.md#owner-generated-commits) in a listed repository;
 external human PRs/authorship keep the contributor-preserving flow. Changesets
 may push a generated version branch before disabled PR creation fails: the owner
 opens its inspected PR with `gh` before a failed-run rerun/current-input attestation.
