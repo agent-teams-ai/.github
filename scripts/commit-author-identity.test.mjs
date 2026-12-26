@@ -561,81 +561,196 @@ test("a Renovate PR with app-pushed GitHub-signed commits passes in the listed r
 });
 test("a Renovate PR fails closed for forged, foreign, mixed or out-of-scope evidence", async () => {
   const dependabot = { id: 49699333, login: "dependabot[bot]", type: "Bot" };
-  for (const [name, mutate] of Object.entries({
-    "unlisted repository": (f) => {
-      f.repository.full_name = "agent-teams-ai/example";
-    },
-    "policy without Renovate": (f) => {
-      delete f.policy.renovate_pull_requests;
-    },
-    "policy with another bot": (f) => {
-      f.policy.renovate_pull_requests.account = dependabot;
-      f.pull.user = dependabot;
-    },
-    "malformed policy": (f) => {
-      f.policy.renovate_pull_requests = { repositories: "all", account: renovate };
-    },
-    "another bot": (f) => {
-      f.pull.user = dependabot;
-    },
-    "same login with another account ID": (f) => {
-      f.pull.user = { ...renovate, id: 1 };
-    },
-    "same ID with a user type": (f) => {
-      f.pull.user = { ...renovate, type: "User" };
-    },
-    "human PR with a Renovate commit": (f) => {
-      f.pull.user = human;
-    },
-    "fork head": (f) => {
-      f.pull.head.repo = { id: 30, full_name: "contributor/fork" };
-    },
-    "unsigned commit with the Renovate email": (f) => {
-      f.commits[0].commit.verification = { verified: false, reason: "unsigned" };
-    },
-    "missing verification": (f) => {
-      delete f.commits[0].commit.verification;
-    },
-    "commit not linked to the account": (f) => {
-      f.commits[0].author = null;
-    },
-    "commit linked to a human": (f) => {
-      f.commits[0].author = human;
-    },
-    "committer that is not GitHub": (f) => {
-      f.commits[0].committer = human;
-    },
-    "wrong raw email": (f) => {
-      f.commits[0].commit.author.email = "bot@renovateapp.com";
-    },
-    "additional human commit": (f) => {
-      f.commits.unshift(commit(human, "iliya", "iliyazelenkog@gmail.com", central));
-      f.pull.commits = 2;
-    },
-    "head pushed by a human": (f) => {
-      f.activity[0].actor = { ...human, id: 13103045 };
-    },
-    "activity for another head": (f) => {
-      f.activity[0].after = central;
-    },
-    "missing activity": (f) => {
-      f.activity = [];
-    },
-    "unavailable activity": (f) => {
-      f.unavailable = "activity";
-    },
-    "head moved to another branch name": (f) => {
-      f.latePull = clone(f.pull);
-      f.latePull.head.ref = "other";
-    },
-    "human PR on the same head": (f) => {
-      f.open = [f.pull, { ...f.pull, number: 8, user: human }];
-    },
+  for (const [name, [reason, mutate]] of Object.entries({
+    "unlisted repository": [
+      /Bot\/GitHub PR authors/u,
+      (f) => {
+        f.repository.full_name = "agent-teams-ai/example";
+      },
+    ],
+    "policy without Renovate": [
+      /Bot\/GitHub PR authors/u,
+      (f) => {
+        delete f.policy.renovate_pull_requests;
+      },
+    ],
+    "policy with another bot": [
+      /Invalid Renovate pull request policy/u,
+      (f) => {
+        f.policy.renovate_pull_requests.account = dependabot;
+        f.pull.user = dependabot;
+      },
+    ],
+    "policy with another login": [
+      /Invalid Renovate pull request policy/u,
+      (f) => {
+        f.policy.renovate_pull_requests.account = { ...renovate, login: "dependabot[bot]" };
+      },
+    ],
+    "malformed policy": [
+      /Invalid Renovate pull request policy/u,
+      (f) => {
+        f.policy.renovate_pull_requests = { repositories: "all", account: renovate };
+      },
+    ],
+    "another bot": [
+      /Bot\/GitHub PR authors/u,
+      (f) => {
+        f.pull.user = dependabot;
+      },
+    ],
+    "same login with another account ID": [
+      /Bot\/GitHub PR authors/u,
+      (f) => {
+        f.pull.user = { ...renovate, id: 1 };
+      },
+    ],
+    "same ID with another login": [
+      /Bot\/GitHub PR authors/u,
+      (f) => {
+        f.pull.user = { ...renovate, login: "renovate" };
+      },
+    ],
+    "same ID with a user type": [
+      /Bot\/GitHub/u,
+      (f) => {
+        f.pull.user = { ...renovate, type: "User" };
+      },
+    ],
+    "human PR with a Renovate commit": [
+      /Bot\/GitHub/u,
+      (f) => {
+        f.pull.user = human;
+      },
+    ],
+    "fork head": [
+      /Bot\/GitHub PR authors/u,
+      (f) => {
+        f.pull.head.repo = { id: 30, full_name: "contributor/fork" };
+      },
+    ],
+    "unsigned commit with the Renovate email": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits[0].commit.verification = { verified: false, reason: "unsigned" };
+      },
+    ],
+    "unverified commit": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits[0].commit.verification.verified = false;
+      },
+    ],
+    "verification without a valid reason": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits[0].commit.verification.reason = "expired_key";
+      },
+    ],
+    "wrong raw name": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits[0].commit.author.name = "Renovate";
+      },
+    ],
+    "wrong raw committer": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits[0].commit.committer.email = "someone@example.org";
+      },
+    ],
+    "missing verification": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        delete f.commits[0].commit.verification;
+      },
+    ],
+    "commit not linked to the account": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits[0].author = null;
+      },
+    ],
+    "commit linked to a human": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits[0].author = human;
+      },
+    ],
+    "committer that is not GitHub": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits[0].committer = human;
+      },
+    ],
+    "wrong raw email": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits[0].commit.author.email = "bot@renovateapp.com";
+      },
+    ],
+    "additional human commit": [
+      /only GitHub-signed commits/u,
+      (f) => {
+        f.commits.unshift(commit(human, "iliya", "iliyazelenkog@gmail.com", central));
+        f.pull.commits = 2;
+      },
+    ],
+    "head pushed by a human": [
+      /not pushed by the Renovate app/u,
+      (f) => {
+        f.activity[0].actor = { ...human, id: 13103045 };
+      },
+    ],
+    "activity for another head": [
+      /not pushed by the Renovate app/u,
+      (f) => {
+        f.activity[0].after = central;
+      },
+    ],
+    "activity of another branch": [
+      /not pushed by the Renovate app/u,
+      (f) => {
+        f.activity[0].ref = "refs/heads/other";
+      },
+    ],
+    "missing activity": [
+      /not pushed by the Renovate app/u,
+      (f) => {
+        f.activity = [];
+      },
+    ],
+    "unavailable activity": [
+      /Transport unavailable: activity/u,
+      (f) => {
+        f.unavailable = "activity";
+      },
+    ],
+    "head moved to another branch name": [
+      /changed during verification/u,
+      (f) => {
+        f.latePull = clone(f.pull);
+        f.latePull.head.ref = "other";
+      },
+    ],
+    "PR author ID changed during the check": [
+      /changed during verification/u,
+      (f) => {
+        f.latePull = clone(f.pull);
+        f.latePull.user.id = 1;
+      },
+    ],
+    "human PR on the same head": [
+      /Conflicting/u,
+      (f) => {
+        f.open = [f.pull, { ...f.pull, number: 8, user: human }];
+      },
+    ],
   })) {
     const f = renovateFixture();
     mutate(f);
     await run(f);
-    assert.ok(f.failures.length > 0, name);
+    assert.match(f.failures[0] ?? "", reason, name);
     assert.deepEqual(states(f), ["pending", "failure"], name);
   }
 });
