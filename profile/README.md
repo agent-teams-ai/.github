@@ -32,7 +32,7 @@ The planned open product entrypoint will present supported installation,
 downloads, compatible releases and upgrade instructions. Users should not
 need to assemble an application by choosing versions from the repositories
 above. The physical product repository arrangement is still a
-[design decision](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md).
+[design decision](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md#product-repository-placement-and-user-entrypoint--2026-12-03).
 
 ### Independently reusable foundations
 
