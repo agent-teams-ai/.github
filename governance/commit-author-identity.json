@@ -7,6 +7,10 @@
     "email": "iliyazelenkog@gmail.com"
   },
   "actions_workflow_permissions": { "can_approve_pull_request_reviews": false },
+  "renovate_pull_requests": {
+    "repositories": ["agent-teams-ai/typescript-frontend-template"],
+    "account": { "id": 29139614, "login": "renovate[bot]", "type": "Bot" }
+  },
   "owner_pr_bypass": {
     "repositories": [
       "agent-teams-ai/.github",
