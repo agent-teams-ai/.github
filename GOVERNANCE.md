@@ -368,8 +368,8 @@ GitHub's own data:
   checked head;
 - every open PR with the same head satisfies the PR author rule.
 
-One commit or push by a person makes the PR fail, so continue such work in a
-human-opened PR. Unlisted repositories, other Bots and human PRs keep the rules
+A person's commit in the PR, or a person as the last pusher of the head, makes it
+fail, so continue such work in a human-opened PR. Unlisted repositories, other Bots and human PRs keep the rules
 above. Older pinned verifiers ignore this field and still reject Renovate, so a
 listed repository also needs the pin upgrade.
 

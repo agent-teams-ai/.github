@@ -138,10 +138,6 @@ jobs:
                     verification?.verified === true && verification.reason === "valid",
                     "Renovate PRs may contain only GitHub-signed commits of the Renovate app");
                 }
-                const [latestPush] = (await github.request("GET /repos/{owner}/{repo}/activity", { owner, repo,
-                  ref: `refs/heads/${observed.head.ref}`, per_page: 1 })).data;
-                need(latestPush?.ref === `refs/heads/${observed.head.ref}` && latestPush.after === observed.head.sha &&
-                  isRenovate(latestPush.actor), "Renovate PR head was not pushed by the Renovate app");
               } else for (const commit of commits) {
                 const author = commit.commit?.author;
                 need(author && typeof author.name === "string" && author.name.trim() &&
@@ -170,6 +166,12 @@ jobs:
               const current = await readPull();
               need(snapshot(current) === snapshot(observed) && currentController.id === controller.id &&
                 currentController.default_branch === controller.default_branch, "PR identity/head/base changed during verification");
+              if (renovatePull) {
+                const [latestPush] = (await github.request("GET /repos/{owner}/{repo}/activity", { owner, repo,
+                  ref: `refs/heads/${observed.head.ref}`, per_page: 1 })).data;
+                need(latestPush?.ref === `refs/heads/${observed.head.ref}` && latestPush.after === observed.head.sha &&
+                  isRenovate(latestPush.actor), "Renovate PR head was not pushed by the Renovate app");
+              }
               // Statuses are shared by SHA: a human PR must not bless a Bot PR with the same head.
               const open = await github.paginate(github.rest.pulls.list, { owner, repo,
                 state: "open", base: controller.default_branch, per_page: 100 });
