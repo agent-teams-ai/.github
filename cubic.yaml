@@ -1,0 +1,5 @@
+version: 1
+# Editing the PR body starts another round of pull_request_target checks.
+# Keep the author's description and inherit all review settings.
+pr_descriptions:
+  generate: false
