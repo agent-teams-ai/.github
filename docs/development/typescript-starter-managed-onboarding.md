@@ -489,74 +489,23 @@ semantics, and fresh packed/rename results. Do not use the legacy
 `agent-teams-docs-managed qualify` CLI for profile4; its accepted inputs stop at
 older generations.
 
-### Required code gate before renamed-copy qualification after managed adoption
+### Renamed-copy qualification after managed adoption
 
-The reviewed implementation retained by the preparation
-[`scripts/renamed-consumer.ts` at e8ba7c4](https://github.com/agent-teams-ai/typescript-foundation-template/blob/e8ba7c467393bb93a85296a81460da35e98c686b/scripts/renamed-consumer.ts)
-(Git blob `998f2ee4d6114e320d1fa574cf8c81784f0ef63e`) recursively rewrites every
-JSON/YAML/TypeScript file below `architecture`, as well as packages, scripts and
-tests. Its comment about preserving historical plans/receipts does not exclude
-identity-bound files in that directory. The existing
-[`copy-consumer.ts`](https://github.com/agent-teams-ai/typescript-foundation-template/blob/e8ba7c467393bb93a85296a81460da35e98c686b/scripts/copy-consumer.ts)
-(Git blob `2b79917c24365b79607b8cf4ee9c530b10ced6d6`) excludes some transient
-roots but copies `architecture` and the managed caller. Once native managed
-Apply creates the new bound inputs/state, that historical blanket rewrite is not a
-valid renamed-consumer proof. The successful e8ba7c4 run qualifies the existing
-portable source only; it does not cover this future managed-source case.
+A managed template is qualified for copying in a disposable clone, renamed in
+place by the [maintained route](maintained-typescript-starter.md#prove-the-reusable-example-and-a-renamed-project).
+No managed-to-portable conversion is performed or required.
 
-PR #4 already replaced that broad architecture rewrite and added a managed-input
-refusal. PR #6 implements native portable-source init while preserving the guard.
-Keep both completed corrections. The remaining implementation extends those
-existing owners only after a real managed profile and native produced artifacts
-are available; its positive managed-source case remains unqualified.
+- The clone keeps every managed Docs file byte-identical, including the managed
+  state, integration, qualification contract, authoring profile, skill and
+  caller workflow. The rename must not rewrite them, receipts or plans.
+- The renamed clone claims no admission. Do not invent a GitHub repository ID,
+  central policy membership, Cohort binding, hosted run or admitted status for
+  it, and never count the source repository's receipt as its evidence.
+- A real new project unbinds the managed files by hand using the list in the
+  maintained guide, then completes its own registration and onboarding.
 
-1. Retain the four selected architecture inputs: package catalog, scaffolding,
-   source dependencies and dependency declarations. Preserve the existing native
-   topology owner. Keep generated state, receipts, qualification evidence and
-   immutable bindings outside string replacement; expand only the actual
-   managed-to-portable boundary through the existing copy/rename owners.
-2. Exclude the original repository's managed integration/profile/state,
-   qualification input/evidence, bound authoring configuration and managed
-   caller from the disposable consumer. The known initial set includes
-   `architecture/foundation/docs-consumer-integration.json`,
-   `architecture/foundation/docs-protocol.yaml`,
-   `architecture/foundation/docs-protocol-managed-state.json`,
-   `architecture/foundation/docs-protocol-qualification.json` and
-   `.github/workflows/docs-protocol.yml`; include the actual selected managed
-   receipt/journal/evidence paths and bound agent route/skill after inspection.
-   A qualification scenario contract is an input, distinct from a receipt;
-   neither is renamed into evidence for another repository. Preserve originals
-   and their bytes in the real source; exclusions apply to the disposable copy.
-3. Create the copy's **own portable authoring configuration** through the
-   existing public Docs Protocol
-   [`init` preview and digest-bound Apply](https://github.com/agent-teams-ai/engineering-foundation/blob/839ac1be3839717a6068de5cdda58fdad91ca0a9/packages/docs-protocol/README.md).
-   The published [`dispatchInit`](https://github.com/agent-teams-ai/engineering-foundation/blob/839ac1be3839717a6068de5cdda58fdad91ca0a9/packages/docs-protocol/src/features/docs-command/adapters/inbound/cli-init.ts)
-   requires `--project-id`, `--owner`, exactly one of `--dry-run`/`--apply`, and
-   the actual preview digest for `--apply`. Prepare fresh portable bootstrap
-   targets and rebind the copy's repository-owned Docs commands, route and
-   applicable local documents to that configuration. Retain or adapt local
-   authoring content through its existing owner; do not handwrite managed state
-   or forge a qualification receipt to make native bootstrap accept a copy.
-4. Treat the random temporary project ID/package scope only as a **local
-   portable consumer identity**. Do not invent a GitHub numeric repository ID,
-   central policy membership, Cohort binding, hosted run or admitted status for
-   it. The copy has no original managed caller and no claim that the source
-   repository's receipt applies to its renamed bytes. The real repository's
-   four-job managed qualification remains an independent gate.
-5. Exercise the revised route from an actual managed template snapshot produced
-   by native Plan/Apply. Assert that original managed/receipt bytes remain
-   unchanged, their bound artifacts/caller are absent from the copy, the copy's
-   own native init Plan/Apply and portable semantic check succeed, and unknown
-   bound evidence cannot silently enter the rewrite set. Then rerun the actual
-   renamed native lock/frozen install, complete source checks and installed
-   packed consumers on both supported Node lanes. Keep public dependency pins,
-   manifest/lock integrity and existing finite process/cleanup contracts intact.
-
-Acceptance requires that managed snapshot case and its refusing control, not
-only the previous portable-copy PASS. Never count a rewritten source receipt,
-an ad hoc JSON object, a skipped Docs check or a random local identifier as
-consumer admission. Retain exact source and native results with this gate;
-there is no additional central registry entry for the disposable copy.
+The real repository's four-job managed qualification remains an independent
+gate.
 
 ## 4. Candidate policy, four hosted jobs, observed admission
 

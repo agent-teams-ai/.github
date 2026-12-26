@@ -18,6 +18,11 @@ export const MAX_FILE_BYTES = 256 * 1024;
 export const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 export const MAX_FILES = 256;
 
+/** Root lockfiles share the total budget; all other files retain the per-file cap. */
+export function admissionFileLimit(path: string): number {
+  return path === "pnpm-lock.yaml" || path === "bun.lock" ? MAX_TOTAL_BYTES : MAX_FILE_BYTES;
+}
+
 type Data = Record<string, unknown>;
 export interface AdmissionIssue {
   path: string;
@@ -173,10 +178,11 @@ export async function localAdmissionSource(root: string): Promise<AdmissionSourc
     }
     try {
       const stat = await handle.stat();
-      if (!stat.isFile() || stat.size > MAX_FILE_BYTES || ++files > MAX_FILES) {
+      const limit = Math.min(admissionFileLimit(path), MAX_TOTAL_BYTES - bytes);
+      if (!stat.isFile() || stat.size > limit || ++files > MAX_FILES) {
         throw new Error("Regular-file read limit exceeded.");
       }
-      const buffer = Buffer.alloc(MAX_FILE_BYTES + 1);
+      const buffer = Buffer.alloc(Math.min(stat.size + 1, limit + 1));
       let length = 0;
       while (length < buffer.length) {
         const result = await handle.read(buffer, length, buffer.length - length, null);
@@ -186,7 +192,7 @@ export async function localAdmissionSource(root: string): Promise<AdmissionSourc
         length += result.bytesRead;
       }
       bytes += length;
-      if (length > MAX_FILE_BYTES || bytes > MAX_TOTAL_BYTES) {
+      if (length > stat.size || length > limit || bytes > MAX_TOTAL_BYTES) {
         throw new Error("Repository read budget exceeded.");
       }
       return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
@@ -982,43 +988,79 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       "Declare real production compilerProjects; an empty solution is not coverage.",
     );
   }
+  // Each config is evaluated once, so shared or repeated parents cannot multiply the work.
+  const resolved = new Map<string, { options: Data; inputs: boolean }>();
+  // Projects whose relative parents declare inputs; the application exception must not inherit any.
+  const inputDeclaringParents = new Set<string>();
   const compilerOptions = async (path: string, chain: string[] = []): Promise<Data> => {
     if (chain.includes(path) || chain.length > 16) {
       issue(path, "Compiler inheritance must be bounded and acyclic.");
       return {};
     }
+    const known = resolved.get(path);
+    if (known) {
+      return known.options;
+    }
     const config = await document(path);
-    let parent: Data = {};
-    if (typeof config.extends === "string") {
-      const absolute = resolve("/consumer", dirname(path), config.extends);
+    let parentInputs = false;
+    const parent: Data = {};
+    // TypeScript applies array parents in order, later entries winning.
+    const bases = Array.isArray(config.extends) ? config.extends : [config.extends];
+    if (bases.length > 16) {
+      issue(path, "Compiler inheritance must be bounded and acyclic.");
+      return {};
+    }
+    for (const base of bases) {
+      if (base === undefined) {
+        continue;
+      }
+      if (typeof base !== "string") {
+        issue(path, "Compiler inheritance entries must be strings.");
+        continue;
+      }
+      const absolute = resolve("/consumer", dirname(path), base);
       const target = absolute.slice("/consumer/".length);
       if (
         /^@agent-teams\/engineering-foundation\/presets\/typescript\/(?:base|node|bun)\.json$/u.test(
-          config.extends,
+          base,
         ) ||
         (approvedStack &&
-          /^stack-toolchain\/presets\/typescript\/(?:base|node|bun)\.json$/u.test(config.extends))
+          /^stack-toolchain\/presets\/typescript\/(?:base|node|bun)\.json$/u.test(base))
       ) {
         // Recognize the published Foundation strict preset contract. This is a
         // configuration binding, never installed-package integrity evidence.
-        parent = { strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true };
-      } else if (!config.extends.startsWith(".")) {
+        Object.assign(parent, {
+          strict: true,
+          noUncheckedIndexedAccess: true,
+          exactOptionalPropertyTypes: true,
+        });
+      } else if (!base.startsWith(".")) {
         issue(
           path,
           "Only local inheritance or reviewed Foundation/Stack strict presets are supported.",
         );
       } else if (!absolute.startsWith("/consumer/")) {
         issue(path, "Compiler inheritance must stay inside the repository.");
+      } else if (!target.endsWith(".json")) {
+        // TypeScript may pick an extensionless file over its ".json" sibling; never guess.
+        issue(path, "Local compiler inheritance must name the parent .json file.");
       } else {
-        parent = await compilerOptions(target.endsWith(".json") ? target : `${target}.json`, [
-          ...chain,
-          path,
-        ]);
+        Object.assign(parent, await compilerOptions(target, [...chain, path]));
+        parentInputs ||= resolved.get(target)?.inputs === true;
       }
     }
-    return { ...parent, ...data(config.compilerOptions) };
+    if (parentInputs) {
+      inputDeclaringParents.add(path);
+    }
+    const options = { ...parent, ...data(config.compilerOptions) };
+    resolved.set(path, {
+      options,
+      inputs: parentInputs || config.files !== undefined || config.include !== undefined,
+    });
+    return options;
   };
   for (const path of compilerProjects) {
+    const options = await compilerOptions(path);
     if (modern) {
       const config = await document(path);
       const files = config.files === undefined ? [] : paths(config.files);
@@ -1034,8 +1076,37 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
           "The reviewed Stack v5 route requires explicit nonempty standalone compiler inputs; reference-only or empty projects are not coverage.",
         );
       }
+      if (options.skipLibCheck === true) {
+        // A leaf application can opt in locally. Never infer this from a shared preset.
+        const root = dirname(path);
+        const application =
+          root !== "." &&
+          strings(profile.applicationRoots).includes(root) &&
+          strings(modern.topology.packageRoots).includes(root) &&
+          !modules.some(
+            ({ root: other }) =>
+              nonempty(other) && (containsRoot(root, other) || containsRoot(other, root)),
+          );
+        const pkg = application ? await document(`${root}/package.json`) : {};
+        if (
+          pkg.private !== true ||
+          pkg.exports !== undefined ||
+          pkg.types !== undefined ||
+          pkg.typings !== undefined ||
+          data(config.compilerOptions).skipLibCheck !== true ||
+          inputDeclaringParents.has(path) ||
+          options.noEmit !== true ||
+          options.declaration === true ||
+          options.composite === true ||
+          includes.some((pattern) => !safeAdmissionPath(pattern.replace(/^\.\//u, "")))
+        ) {
+          issue(
+            path,
+            "Only a private, standalone application root with local inputs, noEmit and no package exports or declaration output may opt into skipLibCheck in its own project.",
+          );
+        }
+      }
     }
-    const options = await compilerOptions(path);
     const strictFlags = [
       "alwaysStrict",
       "strictBindCallApply",
@@ -1053,8 +1124,7 @@ export async function checkRepositoryAdmission(source: AdmissionSource): Promise
       options.exactOptionalPropertyTypes !== true ||
       options.noEmitOnError === false ||
       options.noCheck === true ||
-      (modern !== undefined &&
-        (options.skipLibCheck === true || options.skipDefaultLibCheck === true)) ||
+      (modern !== undefined && options.skipDefaultLibCheck === true) ||
       strictFlags.some((flag) => options[flag] === false)
     ) {
       issue(

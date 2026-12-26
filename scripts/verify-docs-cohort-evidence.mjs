@@ -1025,12 +1025,16 @@ export async function verifyAdmissionRevision(
         `${entry.repository} target asset ${field} differs.`,
       );
     }
+    // Until the consumer republishes after a same-ID rename, its managed state
+    // may still carry the name recorded by the exact base row.
     assert(
-      isDeepStrictEqual(projection.repository, {
-        provider: "github",
-        id: String(entry.repository_id),
-        nameWithOwner: entry.repository,
-      }),
+      [entry.repository, observation.previousRepository ?? entry.repository].some((nameWithOwner) =>
+        isDeepStrictEqual(projection.repository, {
+          provider: "github",
+          id: String(entry.repository_id),
+          nameWithOwner,
+        }),
+      ),
       `${entry.repository} target projection repository differs.`,
     );
     const workflow = record.reusable_workflow;
@@ -1451,11 +1455,24 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
       prior.qualification.observed_revision === null &&
       Array.isArray(prior.qualification.evidence_paths) &&
       prior.qualification.evidence_paths.length === 0;
+    // GitHub keeps the repository ID across a rename. Evidence that differs only
+    // by the renamed check run URL prefix is the same observation, not an advance.
+    const priorEvidence = prior?.observed_default_branch_evidence;
+    const priorPrefix = `https://github.com/${prior?.repository}/`;
+    const sameObservation =
+      prior?.repository !== entry.repository &&
+      typeof priorEvidence?.check_run_url === "string" &&
+      priorEvidence.check_run_url.startsWith(priorPrefix)
+        ? {
+            ...priorEvidence,
+            check_run_url: `https://github.com/${entry.repository}/${priorEvidence.check_run_url.slice(priorPrefix.length)}`,
+          }
+        : priorEvidence;
     const advancing =
       prior &&
       !firstAdmission &&
       (prior.observed_cohort_id !== entry.observed_cohort_id ||
-        !isDeepStrictEqual(prior.observed_default_branch_evidence, evidence));
+        !isDeepStrictEqual(sameObservation, evidence));
     assert(
       entry.admission_status === "admitted" && evidence !== null,
       `${entry.repository} lacks live-verifiable admitted default-branch evidence.`,
@@ -1713,6 +1730,9 @@ export async function verifyDocsAdmissionEvidence(policy, registry, schema, over
                   checkRunUrl: check.html_url,
                   workflowRunId: workflowRunIdFromCheck(entry.repository, check),
                   check,
+                  ...(prior && prior.repository !== entry.repository
+                    ? { previousRepository: prior.repository }
+                    : {}),
                 },
                 adapters,
               ),

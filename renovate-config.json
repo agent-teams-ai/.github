@@ -47,6 +47,37 @@
       "automerge": false
     },
     {
+      "description": "The shared UI packages are released together: ui-tamagui requires the same version of ui-theme.",
+      "matchPackageNames": [
+        "@agent-teams/ui-theme",
+        "@agent-teams/ui-tamagui"
+      ],
+      "groupName": "UI Foundation",
+      "automerge": false
+    },
+    {
+      "description": "Expo, React, React Native and Tamagui support each other only in tested combinations. One pull request, also when only some of them have a major version.",
+      "matchPackageNames": [
+        "expo",
+        "expo-*",
+        "@expo/**",
+        "react",
+        "react-dom",
+        "react-test-renderer",
+        "@types/react",
+        "@types/react-dom",
+        "react-native",
+        "react-native-*",
+        "@react-native/**",
+        "tamagui",
+        "@tamagui/**"
+      ],
+      "groupName": "React, React Native, Expo and Tamagui",
+      "groupSlug": "react-native-line",
+      "separateMajorMinor": false,
+      "automerge": false
+    },
+    {
       "description": "Docs Cohort packages are updated only by qualified Cohort proposals.",
       "matchPackageNames": [
         "@agent-teams/docs-protocol",

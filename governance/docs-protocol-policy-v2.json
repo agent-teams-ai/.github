@@ -1,10 +1,10 @@
 {
   "$schema": "./docs-protocol-policy-v2.schema.json",
   "schema_version": 3,
-  "snapshot_revision": "2026-12-12.1",
-  "observed_at": "2026-12-12",
+  "snapshot_revision": "2026-12-26.1",
+  "observed_at": "2026-12-26",
   "organization": "agent-teams-ai",
-  "inventory_snapshot_revision": "2026-12-12.1",
+  "inventory_snapshot_revision": "2026-12-26.1",
   "continuous_audit": false,
   "protocol": {
     "package": "@agent-teams/docs-protocol",
@@ -46,8 +46,8 @@
     }
   },
   "admission": {
-    "expected_repository_count": 27,
-    "owned_repository_count": 27,
+    "expected_repository_count": 28,
+    "owned_repository_count": 28,
     "external_repository_count": 0,
     "fork_source_count": 1,
     "new_owned_repository_status": "pending_classification",
@@ -960,7 +960,7 @@
       "required_check_exception_id": null
     },
     {
-      "repository": "agent-teams-ai/typescript-foundation-template",
+      "repository": "agent-teams-ai/typescript-backend-template",
       "repository_id": 1493257728,
       "source_provenance": {
         "kind": "original",
@@ -991,7 +991,7 @@
         "integration_id": 15368,
         "conclusion": "success",
         "check_run_id": 150885638202,
-        "check_run_url": "https://github.com/agent-teams-ai/typescript-foundation-template/actions/runs/49052702813/job/150885638202",
+        "check_run_url": "https://github.com/agent-teams-ai/typescript-backend-template/actions/runs/49052702813/job/150885638202",
         "workflow_run_id": 49052702813,
         "workflow_id": 450778154,
         "caller_workflow_path": ".github/workflows/docs-protocol.yml",
@@ -1644,6 +1644,49 @@
       "classification_evidence": {
         "decision": "pending_onboarding",
         "observed_revision": "f6fed714a1105afe9dc967494740cfc74904f1c9",
+        "evidence_paths": [
+          "README.md"
+        ],
+        "rationale": "Dated organization repository metadata and the immutable observed README establish source identity only. Docs applicability, managed onboarding, qualification, admission and remote enforcement remain pending explicit owner review.",
+        "v2_qualification_coordinates": null
+      },
+      "exemption": null,
+      "required_check_exception_id": null
+    },
+    {
+      "repository": "agent-teams-ai/typescript-frontend-template",
+      "repository_id": 1510289536,
+      "source_provenance": {
+        "kind": "original",
+        "parent_repository": null
+      },
+      "governance_ownership": "organization_owned",
+      "repository_lifecycle": "active",
+      "docs_role": "pending_classification",
+      "protocol_required": false,
+      "admission_status": "pending_classification",
+      "exact_package_version": null,
+      "exact_foundation_version": null,
+      "cohort_binding_status": "not_applicable",
+      "desired_cohort_id": null,
+      "observed_cohort_id": null,
+      "observed_cohort_record_digest": null,
+      "observed_cohort_event_digest": null,
+      "profile_path": null,
+      "caller_workflow_path": null,
+      "reusable_workflow_revision": null,
+      "qualification_evidence_path": null,
+      "fixed_gate_command": null,
+      "required_check_context": null,
+      "observed_default_branch_evidence": null,
+      "qualification": {
+        "status": "not_applicable",
+        "observed_revision": null,
+        "evidence_paths": []
+      },
+      "classification_evidence": {
+        "decision": "pending_onboarding",
+        "observed_revision": "49fca5bd4acc1b73621be49cb041ef7303cb2de2",
         "evidence_paths": [
           "README.md"
         ],
