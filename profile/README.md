@@ -54,7 +54,7 @@ complete Agent Teams product.
 
 | Area | Where to look |
 | --- | --- |
-| Account access and inference | [Account Gateway](https://github.com/agent-teams-ai/account-gateway) integrates the [Sub2API Standalone](https://github.com/agent-teams-ai/sub2api-standalone) engine. The [former fork](https://github.com/agent-teams-ai/sub2api) is an archive. |
+| Account access and inference | [Account Gateway](https://github.com/agent-teams-ai/account-gateway) integrates the [Sub2API Standalone](https://github.com/agent-teams-ai/sub2api-standalone) engine. |
 | Provider integrations | [Old provider implementations](https://github.com/agent-teams-ai/old-provider-implementations) preserves the standalone provider adapters and session contracts. |
 | Process ownership | [Custody Keeper](https://github.com/agent-teams-ai/custody-keeper) holds native process experiments. Check the development pause before planning work. |
 | Payments and community token | [Payments SDK](https://github.com/agent-teams-ai/payments-sdk) provides payment mechanisms. [Agent Teams Token](https://github.com/agent-teams-ai/agent-teams-token) is a separate governance and transparency project. |
