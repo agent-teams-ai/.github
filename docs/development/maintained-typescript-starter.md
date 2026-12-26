@@ -1,7 +1,11 @@
 # Maintained TypeScript repository starter
 
 This guide owns the maintenance and adoption route for the
-[TypeScript Foundation template](https://github.com/agent-teams-ai/typescript-foundation-template).
+[TypeScript backend template](https://github.com/agent-teams-ai/typescript-backend-template),
+formerly `typescript-foundation-template`. Older links below keep the former name and
+still redirect. Web, desktop and mobile applications start from the separate
+[TypeScript frontend template](https://github.com/agent-teams-ai/typescript-frontend-template), which owns its
+[bootstrap route](https://github.com/agent-teams-ai/typescript-frontend-template/blob/main/BOOTSTRAP.md).
 The starter is a
 maintained consumer of shared engineering tools and a reusable Library-profile
 example. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
