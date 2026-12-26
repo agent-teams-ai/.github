@@ -6,6 +6,8 @@ Start with the [agent instructions](../AGENTS.md). This index routes organizatio
 
 | Task | Start here |
 | --- | --- |
+| Find a project, its consumers and the plan to resume | [Project directory](../profile/README.md#find-your-starting-point), [current owner plans](architecture/ecosystem-vision.md#where-to-resume-work), [ownership map](architecture/ecosystem-vision.md#ecosystem-ownership-map) |
+| Follow a competitor finding to the responsible product | [Competitor dossiers](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/competitors/README.md), [research review process](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/methodology/research-maintenance.md), then the relevant owner plan |
 | Establish scope, ownership and engineering rules | [Engineering Quality Standard](engineering-quality-standard.md), [governance](../GOVERNANCE.md), [contribution rules](../CONTRIBUTING.md) |
 | Plan the ecosystem or shared architecture | [Architecture index](architecture/README.md), [Foundation-first vision](architecture/ecosystem-vision.md), [evolution library delivery plan](architecture/evolution-library-delivery-plan.md), [evolution readiness](architecture/evolution-readiness.md) |
 | Adopt modular architecture | [Feature Module Standard index](architecture/feature-module-standard/README.md), [repository admission](repository-admission.md) |
