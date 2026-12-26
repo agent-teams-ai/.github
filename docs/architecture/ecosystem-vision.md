@@ -37,6 +37,27 @@ Keep owner direction, proposed choice, accepted contract, implemented mechanism,
 qualified artifact and consumer adoption distinct. Preserve the
 existing owner record for each state instead of copying a second roadmap here.
 
+## Where to resume work
+
+Start from the [project directory](../../profile/README.md#find-your-starting-point)
+for repository names and the [ownership map](#ecosystem-ownership-map) for boundaries.
+Follow the links below to the maintained plan, then check its accepted decisions,
+open PRs and latest evidence before continuing. A proposal can remain open after
+its research is published.
+
+| Question | Current owner routes |
+| --- | --- |
+| How does a user request become a run? | [Frontend](https://github.com/agent-teams-ai/agent-teams-frontend/blob/main/docs/research/frontend-plan.md) selects the target. [Orchestrator](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/architecture/composition-and-dependency-injection.md#foundation-only-continuation--14-december-2026) coordinates Teams, Tasks and Runs. [Runtime v3](https://github.com/agent-teams-ai/agent-runtime/blob/main/docs/architecture/agent-runtime-architecture-program-plan.md) owns technical execution. |
+| Who controls access and commercial records? | Follow [Identity](https://github.com/agent-teams-ai/identity) for authentication, [Management](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md) for shared administration, and the [Platform boundary](https://github.com/agent-teams-ai/agent-teams-platform/blob/main/docs/architecture/platform-orchestrator-boundary.md) for managed services. [Platform ADR-0011](https://github.com/agent-teams-ai/agent-teams-platform/blob/main/docs/decisions/0011-gettok-commerce-commercial-authority.md) assigns commercial records to GetTok Commerce. |
+| Which foundation plan applies? | [Get Modular](https://github.com/agent-teams-ai/get-modular/blob/main/docs/architecture/mvp-implementation-roadmap.md) covers composition, [Extension Foundation](https://github.com/agent-teams-ai/extension-foundation/blob/main/docs/architecture/plugin-delivery-plan.md) covers plugin delivery, and [Live Module Updates](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/reference/lmu-pre-adoption-foundation-implementation-plan.md) covers replacement. Use the [joint qualification plan](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/plans/foundation-delivery-plan.md) for work spanning these owners. |
+| How does research reach a product? | Start with the [competitor dossiers](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/competitors/README.md) and [decision register](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/lessons/preimplementation-decisions.md). Follow the relevant applicability plan in [Orchestrator](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/research/shared-research-integration-plan.md), [Runtime](https://github.com/agent-teams-ai/agent-runtime/blob/main/docs/spikes/shared-research-integration-plan.md) or [Platform](https://github.com/agent-teams-ai/agent-teams-platform/blob/main/docs/architecture/shared-research-integration-plan.md). |
+
+Check the [Runtime](https://github.com/agent-teams-ai/agent-runtime) and
+[Custody Keeper](https://github.com/agent-teams-ai/custody-keeper) pause notices
+and Orchestrator's foundation-only scope before resuming a dated plan.
+When a project moves or a plan changes owner, update the directory and these
+routes together. Preserve the original revision on links used as evidence.
+
 ## Foundation-first delivery
 
 1. Establish the whole-system vision, product and context boundaries, authority
@@ -89,13 +110,14 @@ use only the relevant capabilities.
 | [Agent Architecture Standard](https://github.com/agent-teams-ai/agent-architecture-standard) | Independent language-neutral specification and minimal conformance runner | Any implementation; Foundation integration is nonnormative and optional; neutral publication prerequisites remain |
 | [Get Modular](https://github.com/agent-teams-ai/get-modular) | Neutral module/capability identities, declarations, bindings, deterministic static composition and qualified resource mechanisms | Independently usable by products and external libraries; no product policy, artifact trust or durable activation authority |
 | [Extension Foundation](https://github.com/agent-teams-ai/extension-foundation) | Product-neutral extension artifact, trust, distribution, installation/admission and applicable extension contracts and primitives | Multiple product hosts and external applications; no consumer domain or canonical product state |
-| [Live Module Updates](https://github.com/agent-teams-ai/live-module-updates) | Proposed independently reusable complete update operation and supported replacement profiles | Product hosts supply narrow authority/state/execution primitives; reuse existing resource mechanisms, no second canonical authority |
+| [Live Module Updates](https://github.com/agent-teams-ai/live-module-updates) | Controlled module replacement within [supported profiles](https://github.com/agent-teams-ai/live-module-updates/blob/main/README.md#current-status) | Product hosts supply narrow authority/state/execution primitives; reuse existing resource mechanisms, no second canonical authority |
 | [Sync Foundation](https://github.com/agent-teams-ai/sync-foundation) | Neutral offline-first synchronization mechanisms: portable command settlement and optional engine adapters | Selective independent library consumption; data, conflict rules and authority stay with the consuming product |
 | [Application Primitives](https://github.com/agent-teams-ai/application-primitives) | Small independent technical mechanisms that several applications need | Each library is adopted on its own; no universal runtime or common business domain |
 | [Agent Runtime](https://github.com/agent-teams-ai/agent-runtime) v3 | Provider-neutral technical execution, sessions, operations, effects, custody, capacity and provider access | Embeddable libraries and qualified runtime hosts; not Team/Task/Run business coordination |
 | [Orchestrator](https://github.com/agent-teams-ai/agent-teams-orchestrator) | Headless collaboration, Teams, Tasks, Runs, business policy and coordination | Standalone, managed and other SDK/API consumers; no commercial Platform requirement in standalone |
+| [Identity](https://github.com/agent-teams-ai/identity) | Shared account identity and authentication integration | Products own their users, sessions and permissions. Management covers common administration. |
 | [Management](https://github.com/agent-teams-ai/agent-teams-management) | Product-neutral common administration and authority mechanisms; see [Management boundary](#management-and-shared-administration) | Reusable domain modules, contracts, SDK and optional administration UI for independent products; exact product ownership migration requires owning successor decisions |
-| [Platform](https://github.com/agent-teams-ai/agent-teams-platform) | Managed tenancy, product authority, commercial access, placement and installation intent | Managed integration through owner contracts; not another Orchestrator or Runtime |
+| [Platform](https://github.com/agent-teams-ai/agent-teams-platform) | Managed tenancy, product authority, commercial policy, placement and installation intent | Managed integration through owner contracts; not another Orchestrator or Runtime |
 | [UI Foundation](https://github.com/agent-teams-ai/ui-foundation) | Shared UI for web, desktop and mobile: color roles and theme checks, accessible components and the neutral Electron shell; see its [decisions](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/decisions/README.md) | Selective independent library consumption; no product backend or brand dependency |
 | [Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend) | Product-owned Web/Desktop/Mobile clients, shared feature UI and client state | Public owner SDKs and optional Management/UI Foundation modules; never owns backend authority or requires private Platform dependencies |
 | [TypeScript backend template](https://github.com/agent-teams-ai/typescript-backend-template) | Starting point for Node services and libraries that applies the shared rules; see the [starter guide](../development/maintained-typescript-starter.md) | Copied projects own their product and later changes; shared mechanisms stay in their libraries |
@@ -142,9 +164,11 @@ product direction, not yet an accepted tactical context map, public API,
 package identity, deployment topology, or authorization to implement.
 
 - Platform is the commercial hosted product: customer/commercial relationship,
-  subscription and entitlement policy, billing/payment integration, managed
-  service delivery and placement. It composes or consumes the open Management
-  capabilities; it must not recreate them.
+  product policy, billing integration, managed service delivery and placement.
+  [ADR-0011](https://github.com/agent-teams-ai/agent-teams-platform/blob/main/docs/decisions/0011-gettok-commerce-commercial-authority.md)
+  supersedes ADR-0007 only for commercial-record ownership. GetTok Commerce
+  owns the canonical records. The decision alone does not establish cutover.
+  Platform reuses the open Management capabilities.
 - Management is the intended owner of common installation/product
   administration: membership and invitations, access roles, grants, bounded
   delegation and revocation, tenant administration and product-authority
@@ -224,8 +248,8 @@ Platform/Orchestrator ownership is changed by this proposal.
 
 The [physical repository placement review](https://github.com/agent-teams-ai/agent-teams-management/blob/d146969ce1270d20308a19a3a22c6f496b0942a3/docs/research/management-reuse-plan.md#product-repository-placement-and-user-entrypoint--2026-12-03)
 compares two coherent arrangements: retain the selected separate Frontend
-repository and add an open product owner, or broaden the still
-documentation-only Frontend into a single open Agent Teams product
+repository and add an open product owner, or broaden the
+Frontend repository into a single open Agent Teams product
 workspace with distinct backend, contract/SDK, frontend and composition
 packages. The latter is preferred if the owner explicitly selects it,
 because it avoids an extra repository and cross-repository publication
@@ -291,7 +315,7 @@ migration, framework adoption or qualification status change is implied.
 
 ## Existing independent projects and observed consumers
 
-The ecosystem is already larger than the three greenfield product repositories.
+The [project directory](../../profile/README.md#services-integrations-and-experiments) links to current project entrypoints.
 The following source observations identify concrete reuse and independent
 delivery needs; they do not claim every listed repository adopts every
 foundation library or has released its complete product.
@@ -300,13 +324,13 @@ foundation library or has released its complete product.
 | --- | --- |
 | [Payments SDK](https://github.com/agent-teams-ai/payments-sdk/blob/a6aa0c0859c6b2dc0205a4edbfc0fd275d1d52bc/README.md) | Reusable payment mechanisms; optional Get Modular composition package and independent core/provider/storage packages. Consumer owns commercial access and credit policy. |
 | [Account Gateway](https://github.com/agent-teams-ai/account-gateway/blob/b6da5f410e60d2b855d7ba311ff170bba5fa3664/README.md) | Reusable account and inference gateway; documented server SDK and static Get Modular entry. Consumer owns product users, workflows and workspace authorization. |
-| [Sub2API Standalone](https://github.com/agent-teams-ai/sub2api-standalone/blob/c0ba34e0c8a9dd54830e33a346df1a6b39a9b9f1/README.md) | Go inference engine and upstream-derived gateway work, independently owned. Do not force TypeScript or module framework migration into the fork. |
+| [Sub2API Standalone](https://github.com/agent-teams-ai/sub2api-standalone/blob/c0ba34e0c8a9dd54830e33a346df1a6b39a9b9f1/README.md) | Go inference engine used by Account Gateway. Use the [standalone repository](https://github.com/agent-teams-ai/sub2api-standalone) for development. Retain the [archived fork](https://github.com/agent-teams-ai/sub2api) for history and review evidence. |
 | [Node or Bun](https://github.com/agent-teams-ai/node-or-bun/blob/31080e937fbbb1bdb7f7eb16d3907a5f176218d3/README.md) | Portable process execution with explicit runtime adapter selection; a reusable mechanism rather than an application Host. |
 | [Old provider implementations](https://github.com/agent-teams-ai/old-provider-implementations/blob/d58500bc983e897506e23d7b0bc8da1209864edd/README.md) | Independent historical provider adapter and session-contract workspace; a possible qualified donor/consumer seam, not the greenfield Runtime architecture baseline. |
 | [Managed OpenCodeReview](https://github.com/agent-teams-ai/open-code-review/blob/8a70944f567beba9ffc12d1153e33ef5fd60967d/README.md) | Managed upstream-derived review CLI; its own build, release and provenance boundaries. |
 | [Agent Teams Token](https://github.com/agent-teams-ai/agent-teams-token/blob/2a840af46aa092293c1479524bd0ca20f120a107/README.md) | Separate community-token, governance and transparency project; documented dev-only Engineering Foundation consumer, not part of the agent execution domain. |
 
-The Payment SDK and Account Gateway provide especially valuable independent
+The Payments SDK and Account Gateway provide especially valuable independent
 consumer cases for modular-library ergonomics. Their documented integration
 surfaces are not evidence of current public release, independent plugin SPI
 conformance or a completed live-update operation. Inspect the actual pinned
@@ -330,7 +354,7 @@ Use the smallest appropriate level, independently of repository layout:
 A neutral mechanism cannot import a consuming product. Engineering Foundation
 remains dev-only; AAS remains an independent specification, not a runtime
 dependency. Get Modular and Extension Foundation are independent neutral cores.
-The proposed shared update operation consumes qualified mechanisms and
+The shared update operation consumes qualified mechanisms and
 owner-specific ports, not another product's private state. A product-specific
 integration may compose several libraries; none should gain a mandatory
 dependency on unrelated capabilities. Existing accepted product boundaries
@@ -387,7 +411,7 @@ A product host supplies policy, canonical state, permissions, actual execution
 and custody; it should not reimplement a common update algorithm.
 
 Preserve the current Get Modular and Extension Foundation authority separation.
-The proposed standalone Live Module Updates operation already has a
+The standalone Live Module Updates library has a
 [delivery plan](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/plans/foundation-delivery-plan.md)
 and [headless/UI design](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/headless-plugins-and-ui.md).
 Coordinate with that workstream; do not create another module loader, registry,
