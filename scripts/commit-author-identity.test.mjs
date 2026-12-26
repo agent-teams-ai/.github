@@ -393,9 +393,13 @@ test("known unassociated Codex/OpenAI source authors cannot masquerade as humans
 });
 test("repository publisher serialization is a workflow concurrency contract", () => {
   const block = /^concurrency:\n((?:  .*\n)+)/mu.exec(workflow)?.[1];
-  assert.equal(
-    block,
-    "  group: commit-author-identity-${{ github.repository }}\n  cancel-in-progress: false\n",
+  assert.deepEqual(
+    block?.split("\n").filter((line) => line && !line.trimStart().startsWith("#")),
+    [
+      "  group: commit-author-identity-${{ github.repository }}",
+      "  cancel-in-progress: false",
+      "  queue: max",
+    ],
   );
 });
 test("overlapping older human run cannot overwrite a same-head Bot failure with success", async () => {

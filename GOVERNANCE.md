@@ -320,7 +320,7 @@ During a checker run, a same-head Bot PR also blocks success on a human PR.
 GitHub commit statuses belong to a SHA, not a PR number: a Bot PR can reuse a
 previously green owner head, and GITHUB_TOKEN-created PR events are suppressed.
 A per-SHA status alone therefore does not guarantee PR-specific UI merge safety.
-Publishers serialize by repository without cancellation; same-head open PR
+Publishers serialize by repository without cancellation and wait in a queue; same-head open PR
 ownership is re-read as the final metadata operation before success, after the
 complete live PR/head/base reread.
 Pending and terminal `commit-author-identity` statuses bind the independently

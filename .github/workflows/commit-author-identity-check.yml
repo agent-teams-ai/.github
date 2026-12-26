@@ -8,6 +8,8 @@ permissions:
 concurrency:
   group: commit-author-identity-${{ github.repository }}
   cancel-in-progress: false
+  # Renovate updates many PRs at once. The default keeps one waiting run and cancels the others.
+  queue: max
 jobs:
   identity:
     permissions:
