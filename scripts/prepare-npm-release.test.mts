@@ -26,6 +26,7 @@ interface World {
   jobs?: readonly string[];
   artifacts?: readonly Record<string, unknown>[];
   digest?: string;
+  registry?: Record<string, { published?: boolean; latest?: string; differentBytes?: boolean }>;
 }
 
 async function release(t: TestContext, world: World = {}, env: Record<string, string> = {}) {
@@ -33,8 +34,15 @@ async function release(t: TestContext, world: World = {}, env: Record<string, st
   t.after(() => rm(root, { recursive: true, force: true }));
   const content = join(root, "content");
   await mkdir(content);
+  const integrities = new Map<string, string>();
   for (const [name, version] of world.packages ?? [["one", "1.0.0"]]) {
-    await archive(content, name, version);
+    const file = await archive(content, name, version);
+    integrities.set(
+      name,
+      `sha512-${createHash("sha512")
+        .update(await readFile(join(content, file)))
+        .digest("base64")}`,
+    );
   }
   const zipped = join(root, "npm-packages.zip");
   execFileSync("zip", ["-q", "-r", zipped, "."], { cwd: content });
@@ -62,7 +70,24 @@ async function release(t: TestContext, world: World = {}, env: Record<string, st
   const request: Fetch = (url) => {
     const { hostname, pathname } = new URL(url);
     if (hostname === "registry.npmjs.org") {
-      return Promise.resolve(Response.json({ "dist-tags": {}, versions: {} }));
+      const name = decodeURIComponent(pathname.slice(1));
+      const entry = world.registry?.[name];
+      const version = (world.packages ?? [["one", "1.0.0"]]).find(([key]) => key === name)?.[1];
+      return Promise.resolve(
+        Response.json({
+          "dist-tags": entry?.latest === undefined ? {} : { latest: entry.latest },
+          versions:
+            entry?.published === true && version !== undefined
+              ? {
+                  [version]: {
+                    dist: {
+                      integrity: entry.differentBytes === true ? "other" : integrities.get(name),
+                    },
+                  },
+                }
+              : {},
+        }),
+      );
     }
     if (pathname.endsWith("/zip")) {
       return Promise.resolve(new Response(new Uint8Array(zip)));
@@ -90,6 +115,7 @@ async function release(t: TestContext, world: World = {}, env: Record<string, st
       CI_WORKFLOW: workflow,
       PACKAGES: "one",
       RUNNER_TEMP: root,
+      GITHUB_STEP_SUMMARY: join(root, "summary.md"),
       ...env,
     },
     request,
@@ -166,9 +192,89 @@ await test("decides what may be published", () => {
   assert.equal(decide([absent], false).action, "none");
   // An automatic run never moves latest back to an existing version.
   assert.equal(action({ ...published, latest: "1.0.0" }), "none");
+  assert.equal(
+    decide([state({ ...published, latest: "1.0.0" })], false).status,
+    "existing-not-latest",
+  );
   assert.equal(action({ ...published, latest: "1.0.0" }, true), "publish");
   assert.equal(action({ ...published, integrity: "other" }), "blocked");
+  assert.equal(
+    decide([state({ ...published, integrity: "other" })], true).status,
+    "content-mismatch",
+  );
   assert.equal(action({ ...published, deprecated: true }), "blocked");
   assert.equal(action({ ...unpublished, latest: "2.0.0" }), "blocked");
+  assert.equal(decide([state({ ...unpublished, latest: "2.0.0" })], true).status, "newer-latest");
   assert.equal(decide([state(published), absent], true).action, "blocked");
+});
+
+await test("reports interrupted candidates without assuming rollback intent or authorizing replay", async (t) => {
+  const cases = [
+    { status: "partial-candidate", second: { latest: "0.9.0" } },
+    { status: "partial-promotion", second: { published: true, latest: "0.9.0" } },
+    {
+      status: "existing-not-latest",
+      second: { published: true, latest: "0.9.0" },
+      firstLatest: "0.9.0",
+    },
+  ];
+  for (const entry of cases) {
+    const result = await release(
+      t,
+      {
+        packages: [
+          ["one", "1.0.0"],
+          ["two", "1.0.0"],
+        ],
+        run: { head_sha: "b".repeat(40) },
+        registry: {
+          one: { published: true, latest: entry.firstLatest ?? "1.0.0" },
+          two: entry.second,
+        },
+      },
+      { PACKAGES: "one two", GITHUB_SHA: "b".repeat(40) },
+    );
+    assert.equal(result.publish, false);
+    const summary = await readFile(join(result.root, "summary.md"), "utf8");
+    assert.match(summary, new RegExp(`preparation: ${entry.status}`, "u"));
+    assert.match(summary, /No upload or promotion is authorized/u);
+    assert.match(summary, /intentional rollback/u);
+    assert.match(summary, /fresh manual release/u);
+    assert.match(summary, /Candidate bytes \| Observed latest/u);
+  }
+});
+
+await test("manual recovery keeps exact-version and immutable-byte refusals", async (t) => {
+  await assert.rejects(
+    release(
+      t,
+      {
+        registry: { one: { published: true, latest: "0.9.0", differentBytes: true } },
+      },
+      { GITHUB_EVENT_NAME: "workflow_dispatch", EXPECTED_VERSION: "1.0.0" },
+    ),
+    /other content/u,
+  );
+  await assert.rejects(
+    release(
+      t,
+      {
+        registry: { one: { published: true, latest: "2.0.0" } },
+      },
+      { GITHUB_EVENT_NAME: "workflow_dispatch", EXPECTED_VERSION: "1.0.0" },
+    ),
+    /older than latest/u,
+  );
+  const result = await release(
+    t,
+    {
+      registry: { one: { published: true, latest: "0.9.0" } },
+    },
+    { GITHUB_EVENT_NAME: "workflow_dispatch", EXPECTED_VERSION: "1.0.0" },
+  );
+  assert.equal(result.publish, true);
+  assert.match(
+    await readFile(join(result.root, "summary.md"), "utf8"),
+    /preparation: manual-release/u,
+  );
 });
