@@ -152,7 +152,7 @@ as one artifact named `npm-packages`. The action takes `ci-workflow` (the CI wor
 file path), `packages` (names in publication order) and, for manual runs,
 `expected-version`. It selects the push run of that workflow for the exact main commit,
 requires the run and every job of its latest attempt to succeed, downloads that
-attempt's only unexpired artifact by ID, checks its SHA-256 digest and requires exactly
+attempt's only unexpired artifact (so rerun all CI jobs, not only failed ones) by ID, checks its SHA-256 digest and requires exactly
 the listed packages with one stable version. It writes `release.json`, uploads the
 release as `npm-release-<run_id>-<run_attempt>` and outputs `publish`. An automatic run
 publishes only new versions and never moves `latest` back.

@@ -236,7 +236,7 @@ export async function prepare(
   assert.equal(
     artifacts.length,
     1,
-    `Expected exactly one ${artifactName} artifact of this attempt`,
+    `Expected exactly one ${artifactName} artifact of this attempt; rerun all CI jobs`,
   );
   const artifact = record(artifacts[0]);
   const zip = Buffer.from(
