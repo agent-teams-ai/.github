@@ -1,0 +1,210 @@
+{
+  "cohort_id": "docs-2026-12-26-typescript-frontend-starter-v3",
+  "status": "proposed",
+  "evidenceClass": "proposed-lifecycle-append-from-hosted-trusted-validation",
+  "recordDigest": "sha256:73b2e5f26f59ae139352c54358cbfc53b6ab8d23800de1dd4d9246443d9cb678",
+  "candidateDigest": "sha256:a219a5961fa61d473562ddbbdb8bd71b4c981a716c36b479274d7d7816fd1941",
+  "runtimeClosureDigest": "sha256:d8506eed7f9d9a2817f434c883726c70486c575af3db21eaef5f989711372300",
+  "verifiedEventDigest": "sha256:e16270bcbb87dabca046ad17461cdf401174e1bebed7a4713c8161e19c5c2beb",
+  "qualificationEventDigest": "sha256:a1a7a7f36e8b316e80b55385bda4072a987ee2f1999d512ce4b82d119d4b5fbf",
+  "proposedEvents": [
+    {
+      "sequence": 224,
+      "cohort_id": "docs-2026-12-26-typescript-frontend-starter-v3",
+      "state": "VERIFIED",
+      "effective_at": "2026-12-26T07:01:47Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/job/160501199535",
+        "https://github.com/agent-teams-ai/.github/blob/6af66015f51347acc7958fac0caab06e048577db/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:d5177abe45ef0117bc21959867136f73d014c0e05927f8037d2eef101481b8ed",
+      "event_digest": "sha256:e16270bcbb87dabca046ad17461cdf401174e1bebed7a4713c8161e19c5c2beb"
+    },
+    {
+      "sequence": 225,
+      "cohort_id": "docs-2026-12-26-typescript-frontend-starter-v3",
+      "state": "QUALIFIED",
+      "effective_at": "2026-12-26T07:01:47Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/job/160501199535",
+        "https://github.com/agent-teams-ai/.github/blob/6af66015f51347acc7958fac0caab06e048577db/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:e16270bcbb87dabca046ad17461cdf401174e1bebed7a4713c8161e19c5c2beb",
+      "event_digest": "sha256:a1a7a7f36e8b316e80b55385bda4072a987ee2f1999d512ce4b82d119d4b5fbf"
+    }
+  ],
+  "timeSemantics": "Both ordered states bind the completion of one hosted trusted-validation run. This append needs its own fresh run and grants no consumer qualification.",
+  "publicationSource": {
+    "repository": "agent-teams-ai/.github",
+    "repositoryId": 1316243981,
+    "pullRequest": 629,
+    "pullRequestId": 6060024016,
+    "testedHead": "6af66015f51347acc7958fac0caab06e048577db",
+    "trustedBase": "f9cd03823fbeb882ecf03b9c053d1fbc598a3957",
+    "tree": "9f73f9df36336699b79bd0707cacdc54c28be421",
+    "immutableImages": [
+      {
+        "path": "governance/docs-qualified-cohorts.json",
+        "revision": "6af66015f51347acc7958fac0caab06e048577db",
+        "blob": "bedb95ed0f81c285ce4bfe91074df777d56fe89d",
+        "bytes": 771169,
+        "sha256": "sha256:66497d44a2de595b48b111e6d7d2f1846368f629507bc95862ada6c2e6af12e6"
+      },
+      {
+        "path": "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/candidate-input.json",
+        "revision": "6af66015f51347acc7958fac0caab06e048577db",
+        "blob": "147b7ecfc706cddb2e6ab98cd8f4a03c11d428d5",
+        "bytes": 11533,
+        "sha256": "sha256:a219a5961fa61d473562ddbbdb8bd71b4c981a716c36b479274d7d7816fd1941"
+      },
+      {
+        "path": "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/publication.json",
+        "revision": "6af66015f51347acc7958fac0caab06e048577db",
+        "blob": "78b68267acdff2ac83942dcd96ee53628155562d",
+        "bytes": 2111,
+        "sha256": "sha256:9bcfc7a8a73fd7d382a23a6cad0c8c505fde271630fc3656fedd8a32972ad8dd"
+      },
+      {
+        "path": "governance/docs-runtime-closures/sha256-d8506eed7f9d9a2817f434c883726c70486c575af3db21eaef5f989711372300.json",
+        "revision": "6af66015f51347acc7958fac0caab06e048577db",
+        "blob": "74e02d1967ed9eaf2a5c7c91af448df1170b75e7",
+        "bytes": 29289,
+        "sha256": "sha256:d8506eed7f9d9a2817f434c883726c70486c575af3db21eaef5f989711372300"
+      }
+    ]
+  },
+  "mergedPublicationSource": {
+    "revision": "03e4d9d01a19fa0349a1bd269b48c8141a52867c",
+    "tree": "9f73f9df36336699b79bd0707cacdc54c28be421",
+    "pullRequest": 629,
+    "mergedAt": "2026-12-26T07:24:22Z",
+    "originalTestedHead": "6af66015f51347acc7958fac0caab06e048577db",
+    "fullTreeEquality": true
+  },
+  "nativeOwnerImages": [
+    {
+      "path": ".github/workflows/docs-cohort-append-only.yml",
+      "revision": "f9cd03823fbeb882ecf03b9c053d1fbc598a3957",
+      "blob": "acafa391fdcc7d42eafa1129b59f8b4de31918a9"
+    },
+    {
+      "path": "scripts/check-cohort-append-only.mjs",
+      "revision": "f9cd03823fbeb882ecf03b9c053d1fbc598a3957",
+      "blob": "0eb0776edd5c2cff591cc67e47709d85c93825a7"
+    },
+    {
+      "path": "scripts/docs-cohort-policy.mjs",
+      "revision": "f9cd03823fbeb882ecf03b9c053d1fbc598a3957",
+      "blob": "5523214f1477cfee543c0a3ff152f7d5ce4f0d37"
+    },
+    {
+      "path": "scripts/verify-docs-cohort-evidence.mjs",
+      "revision": "f9cd03823fbeb882ecf03b9c053d1fbc598a3957",
+      "blob": "44a674ac80078a187a99a002b6146546329821c5"
+    },
+    {
+      "path": "governance/docs-qualified-cohorts.schema.json",
+      "revision": "f9cd03823fbeb882ecf03b9c053d1fbc598a3957",
+      "blob": "23b65763e65290f2de86b76d6abb3c7a3932898c"
+    }
+  ],
+  "hostedValidation": {
+    "workflow_id": 335855222,
+    "workflow_path": ".github/workflows/docs-cohort-append-only.yml",
+    "run_id": 51912627805,
+    "attempt": 1,
+    "event": "pull_request_target",
+    "head": "6af66015f51347acc7958fac0caab06e048577db",
+    "trusted_checkout_base": "f9cd03823fbeb882ecf03b9c053d1fbc598a3957",
+    "job_id": 160501199535,
+    "check_run_id": 160501199535,
+    "check_suite_id": 140324855167,
+    "app_id": 15368,
+    "job_name": "trusted-validation",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-26T07:00:50Z",
+    "completed_at": "2026-12-26T07:01:47Z",
+    "run_url": "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/attempts/1",
+    "job_url": "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/job/160501199535",
+    "changed_cohorts": 1,
+    "successful_owner_steps": [
+      {
+        "name": "Verify trusted package-manager binaries",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-26T07:01:15Z",
+        "completed_at": "2026-12-26T07:01:16Z"
+      },
+      {
+        "name": "Install trusted base dependencies with patched pnpm",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-26T07:01:16Z",
+        "completed_at": "2026-12-26T07:01:18Z"
+      },
+      {
+        "name": "Validate untrusted head with trusted base code",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-26T07:01:18Z",
+        "completed_at": "2026-12-26T07:01:19Z"
+      },
+      {
+        "name": "Verify live evidence for every appended Cohort record or event",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-26T07:01:19Z",
+        "completed_at": "2026-12-26T07:01:42Z"
+      }
+    ],
+    "emergency_step": {
+      "name": "Validate negative emergency append without network dependencies",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 10,
+      "started_at": "2026-12-26T07:01:18Z",
+      "completed_at": "2026-12-26T07:01:18Z"
+    },
+    "log_sha256": "sha256:803d1eb499435914e566c6e17df67cb31b968d02556c0094d4c09fbfa30fa283",
+    "log_bytes": 38212,
+    "actual_stdout_markers": [
+      "2026-12-26T07:01:19.3562856Z Qualified Docs Cohort head is schema-valid, lifecycle-valid, digest-bound, and append-only against the trusted base.",
+      "2026-12-26T07:01:42.5278439Z Qualified Docs Cohort live evidence verified for 1 changed Cohort(s)."
+    ]
+  },
+  "targetQualificationRuntime": {
+    "node_version": "26.12.1",
+    "pnpm_version": "11.28.10",
+    "platform": "linux",
+    "architecture": "x64"
+  },
+  "canaryRepositories": [
+    {
+      "repository_id": 1316243988,
+      "repository": "agent-teams-ai/engineering-foundation"
+    },
+    {
+      "repository_id": 1510289536,
+      "repository": "agent-teams-ai/typescript-frontend-template"
+    }
+  ],
+  "producerCanaryExecuted": false,
+  "consumerQualificationExecuted": false,
+  "remoteRequiredCheckEnforcementClaimed": false,
+  "lifecycleAppendDelivered": false
+}
