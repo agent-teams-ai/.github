@@ -90,12 +90,16 @@ use only the relevant capabilities.
 | [Get Modular](https://github.com/agent-teams-ai/get-modular) | Neutral module/capability identities, declarations, bindings, deterministic static composition and qualified resource mechanisms | Independently usable by products and external libraries; no product policy, artifact trust or durable activation authority |
 | [Extension Foundation](https://github.com/agent-teams-ai/extension-foundation) | Product-neutral extension artifact, trust, distribution, installation/admission and applicable extension contracts and primitives | Multiple product hosts and external applications; no consumer domain or canonical product state |
 | [Live Module Updates](https://github.com/agent-teams-ai/live-module-updates) | Proposed independently reusable complete update operation and supported replacement profiles | Product hosts supply narrow authority/state/execution primitives; reuse existing resource mechanisms, no second canonical authority |
+| [Sync Foundation](https://github.com/agent-teams-ai/sync-foundation) | Neutral offline-first synchronization mechanisms: portable command settlement and optional engine adapters | Selective independent library consumption; data, conflict rules and authority stay with the consuming product |
+| [Application Primitives](https://github.com/agent-teams-ai/application-primitives) | Small independent technical mechanisms that several applications need | Each library is adopted on its own; no universal runtime or common business domain |
 | [Agent Runtime](https://github.com/agent-teams-ai/agent-runtime) v3 | Provider-neutral technical execution, sessions, operations, effects, custody, capacity and provider access | Embeddable libraries and qualified runtime hosts; not Team/Task/Run business coordination |
 | [Orchestrator](https://github.com/agent-teams-ai/agent-teams-orchestrator) | Headless collaboration, Teams, Tasks, Runs, business policy and coordination | Standalone, managed and other SDK/API consumers; no commercial Platform requirement in standalone |
 | [Management](https://github.com/agent-teams-ai/agent-teams-management) | Product-neutral common administration and authority mechanisms; see [Management boundary](#management-and-shared-administration) | Reusable domain modules, contracts, SDK and optional administration UI for independent products; exact product ownership migration requires owning successor decisions |
 | [Platform](https://github.com/agent-teams-ai/agent-teams-platform) | Managed tenancy, product authority, commercial access, placement and installation intent | Managed integration through owner contracts; not another Orchestrator or Runtime |
-| [UI Foundation](https://github.com/agent-teams-ai/ui-foundation) | Independent neutral UI primitives, accessibility, headless interaction and compatible presentation adapters | Selective independent library consumption; no product backend or brand dependency |
+| [UI Foundation](https://github.com/agent-teams-ai/ui-foundation) | Shared UI for web, desktop and mobile: color roles and theme checks, accessible components and the neutral Electron shell; see its [decisions](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/decisions/README.md) | Selective independent library consumption; no product backend or brand dependency |
 | [Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend) | Product-owned Web/Desktop/Mobile clients, shared feature UI and client state | Public owner SDKs and optional Management/UI Foundation modules; never owns backend authority or requires private Platform dependencies |
+| [TypeScript backend template](https://github.com/agent-teams-ai/typescript-backend-template) | Starting point for Node services and libraries that applies the shared rules; see the [starter guide](../development/maintained-typescript-starter.md) | Copied projects own their product and later changes; shared mechanisms stay in their libraries |
+| [TypeScript frontend template](https://github.com/agent-teams-ai/typescript-frontend-template) | Starting point for web, desktop and mobile applications on UI Foundation | Copied projects own their product and later changes; shared mechanisms stay in their libraries |
 | Open Agent Teams product integration and distribution (proposed) | Shared Agent Teams-specific lifecycle/integration features and compatible release assembly, packaging, self-hosted setup, upgrades and product E2E | Reuses common Frontend and public owner artifacts; see [convergence review](https://github.com/agent-teams-ai/agent-teams-management/blob/d146969ce1270d20308a19a3a22c6f496b0942a3/docs/architecture/vision.md#cross-product-architecture-convergence-review--2026-12-03); exact repository/name and ownership handoff open; CLI unchanged |
 
 Other products, including ReviewRouter, agent tools, developer tooling and
@@ -183,9 +187,9 @@ where applicable rather than inventing a parallel governance system.
 
 ### Selected frontend and neutral foundation owners (2026-12-02)
 
-Both public repository boundaries are now materialized as documentation-only
-checkpoints. [UI Foundation architecture](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/architecture/vision.md)
-owns neutral UI research, independent of Management and Agent Teams.
+Both boundaries have public repositories.
+[UI Foundation architecture](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/architecture/vision.md)
+owns the neutral shared UI packages, independent of Management and Agent Teams.
 [Frontend architecture](https://github.com/agent-teams-ai/agent-teams-frontend/blob/main/docs/architecture/vision.md)
 owns the Agent Teams product clients and shared presentation. Management
 owns product-neutral administration and optional functional admin UI;
@@ -196,13 +200,14 @@ packages the same Web source/artifact and compatible backends, not another
 frontend. Web, Desktop and Mobile are client targets independent of
 deployment profile. Preserve existing CLI ownership.
 
-The exact renderer, package graph, release/installation owner and
-cross-renderer compatibility remain research. Follow the owners'
-[UI Foundation research](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/research/ui-foundation-plan.md),
+The shared UI base, package layers and release rules are decided in the
+[UI Foundation decisions](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/decisions/README.md).
+The composition of the product clients and their release/installation owner
+remain open. Follow the owners'
 [Frontend research](https://github.com/agent-teams-ai/agent-teams-frontend/blob/main/docs/research/frontend-plan.md)
 and [Management authority proposal](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/authority-and-product-boundary.md).
-No production admission, framework selection, accepted ADR replacement or
-managed Docs Protocol qualification follows from the documentation checkpoint.
+This section grants no production admission, accepted ADR replacement or
+managed Docs Protocol qualification.
 
 ### Cross-product convergence review — 2026-12-03
 

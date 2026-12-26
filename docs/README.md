@@ -16,7 +16,7 @@ Start with the [agent instructions](../AGENTS.md). This index routes organizatio
 | Structure plans and documentation context | [Documentation model](architecture/documentation-model-and-agent-context.md), [implementation-plan template](templates/implementation-plan.md) |
 | Author or update ordinary documentation | [Ordinary authoring contract](repository-admission.md#ordinary-authoring-and-independent-package-versions), [portable Docs guide](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/open-source-docs-protocol.md), then the repository's own documentation commands |
 | Verify CI, delivery or publication | [Engineering quality adoption](engineering-quality.md), [CI/CD practices](ci-cd-practices.md), [npm trusted publishing](npm-trusted-publishing.md), [security baseline](organization-security-baseline.md) |
-| Inspect documentation or runtime admission policy | [Decision index](decisions/README.md), [current Docs mapping](governance/docs-gen3-current-policy-mapping.md), [quality source successor state](governance/quality-source-successor-current-state.md), [registry recovery](docs-b304-registry-recovery.md), [portable runtime authority](node26-portable-authority-r322.md) |
+| Inspect documentation or runtime admission policy | [Decision index](decisions/README.md), [current Docs mapping](governance/docs-gen3-current-policy-mapping.md), [quality source successor state](governance/quality-source-successor-current-state.md), [disabled workflows](governance/disabled-workflows.md), [registry recovery](docs-b304-registry-recovery.md), [portable runtime authority](node26-portable-authority-r322.md) |
 
 ## External engineering references
 
