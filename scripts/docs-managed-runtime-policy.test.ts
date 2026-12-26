@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { DocsDataPolicyError, parsePnpmLockStrict } from "./docs-data-parsers.ts";
 import {
   DOCS_COHORT_V3_RETAINED_RUNTIME,
   docsCohortV3Runtime,
@@ -60,7 +61,18 @@ await test("keeps historical, patched and offline semantic policies as separate 
       architecture: "x64",
     },
   });
-  for (const version of ["3.0.0", "3.1.0", "3.2.0", "3.3.0"]) {
+  assert.deepEqual(docsCohortV3Runtime(identity("3.4.0")), {
+    selectedLane: "node-26-managed-qualified",
+    node: ">=26.15.1 <27",
+    pnpm: ">=11.17.0 <13",
+    qualificationRuntime: {
+      nodeVersion: "26.15.1",
+      pnpmVersion: "12.31.0",
+      platform: "linux",
+      architecture: "x64",
+    },
+  });
+  for (const version of ["3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0"]) {
     const runtime = docsCohortV3Runtime(identity(version));
     assert.equal(Object.isFrozen(runtime), true);
     assert.equal(Object.isFrozen(runtime.qualificationRuntime), true);
@@ -78,6 +90,7 @@ await test("rejects unknown policy identities without a permissive version or ru
     identity("3.1.1"),
     identity("3.2.1"),
     identity("3.3.1"),
+    identity("3.4.1"),
     identity("^3.3.0"),
     identity("4.0.0"),
     identity(3.1),
@@ -134,4 +147,26 @@ await test("workflow runtime selection is closed over the authorized selected po
     () => docsQualificationPnpmVersion("cohort-v3", identity("3.2.1")),
     /policy identity/u,
   );
+});
+
+const leading = (configured = "{}", locator = "'@pnpm/exe.linux-x64@12.31.0'", extra = "") =>
+  `---\nlockfileVersion: '9.0'\nimporters:\n  .:\n    configDependencies: ${configured}\n    packageManagerDependencies:\n      pnpm: {specifier: 12.31.0, version: 12.31.0}\npackages:\n  pnpm@12.31.0: {}\n  ${locator}: {}\n${extra}---\n`;
+const read = (source: string) => parsePnpmLockStrict(source, "lock", 8192);
+
+await test("reads a pnpm 12 lock and refuses a leading document beyond pnpm itself", () => {
+  const project = "lockfileVersion: '9.0'\nimporters:\n  .: {}\n";
+  const selected = { lockfileVersion: "9.0", importers: { ".": {} } };
+  assert.deepEqual(read(project), selected);
+  assert.deepEqual(read(leading() + project), selected);
+  for (const refused of [
+    leading("{ policy: 1.0.0 }") + project,
+    leading("{}", "left-pad@1.3.0") + project,
+    leading("{}", undefined, "overrides: {}\n") + project,
+    project + "---\n" + project,
+    leading() + project + "---\n" + project,
+    "importers: &a {}\npackages: *a\n",
+  ]) {
+    assert.throws(() => read(refused), DocsDataPolicyError);
+  }
+  assert.throws(() => parsePnpmLockStrict(project, "lock", 8), /safety bound/u);
 });
