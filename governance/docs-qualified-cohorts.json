@@ -15229,6 +15229,40 @@
       "canary_evidence": [],
       "previous_event_digest": "sha256:54d9727bb4dccf68583373436be8e6ffdffbd0b9f6557df9c0e78df5fa89e1f5",
       "event_digest": "sha256:d5177abe45ef0117bc21959867136f73d014c0e05927f8037d2eef101481b8ed"
+    },
+    {
+      "sequence": 224,
+      "cohort_id": "docs-2026-12-26-typescript-frontend-starter-v3",
+      "state": "VERIFIED",
+      "effective_at": "2026-12-26T07:01:47Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/job/160501199535",
+        "https://github.com/agent-teams-ai/.github/blob/6af66015f51347acc7958fac0caab06e048577db/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:d5177abe45ef0117bc21959867136f73d014c0e05927f8037d2eef101481b8ed",
+      "event_digest": "sha256:e16270bcbb87dabca046ad17461cdf401174e1bebed7a4713c8161e19c5c2beb"
+    },
+    {
+      "sequence": 225,
+      "cohort_id": "docs-2026-12-26-typescript-frontend-starter-v3",
+      "state": "QUALIFIED",
+      "effective_at": "2026-12-26T07:01:47Z",
+      "support_until": null,
+      "evidence_references": [
+        "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/qualification.json",
+        "governance/evidence/docs-cohorts/docs-2026-12-26-typescript-frontend-starter-v3/publication.json",
+        "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/attempts/1",
+        "https://github.com/agent-teams-ai/.github/actions/runs/51912627805/job/160501199535",
+        "https://github.com/agent-teams-ai/.github/blob/6af66015f51347acc7958fac0caab06e048577db/governance/docs-qualified-cohorts.json"
+      ],
+      "canary_evidence": [],
+      "previous_event_digest": "sha256:e16270bcbb87dabca046ad17461cdf401174e1bebed7a4713c8161e19c5c2beb",
+      "event_digest": "sha256:a1a7a7f36e8b316e80b55385bda4072a987ee2f1999d512ce4b82d119d4b5fbf"
     }
   ]
 }
