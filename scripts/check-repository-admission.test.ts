@@ -916,6 +916,61 @@ void test("coverage v5 recognizes the exact Foundation 4.3.3/FMS 0.4.16 graph on
   }
 });
 
+// Exact structural successor only; publication and each installed consumer remain separate evidence.
+void test("coverage v5 recognizes only the exact Foundation 4.3.3/FMS 0.4.16/Stack 0.7.0 successor", async () => {
+  const { files, source } = await modernFixture();
+  const manifest = manifestFrom(files);
+  const graph = {
+    "@agent-teams/engineering-foundation": "4.3.3",
+    "@agent-teams/feature-module-standard": "0.4.16",
+    "stack-toolchain": "0.7.0",
+  };
+  const select = (dependencies: Record<string, string>) => {
+    files.set("package.json", json({ ...manifest, devDependencies: dependencies }));
+  };
+  for (const dependencies of [{ ...graph, "stack-toolchain": "0.6.0" }, graph]) {
+    select(dependencies);
+    const accepted = await checkRepositoryAdmission(source);
+    assert.deepEqual(accepted.issues, []);
+    assert.equal(accepted.status, "configured_not_qualified");
+  }
+  const rejected: Record<string, string>[] = [
+    { ...graph, "@agent-teams/engineering-foundation": "4.3.2" },
+    { ...graph, "@agent-teams/feature-module-standard": "0.4.15" },
+    {
+      ...graph,
+      "@agent-teams/engineering-foundation": "4.3.2",
+      "@agent-teams/feature-module-standard": "0.4.15",
+    },
+    { ...graph, "stack-toolchain": "0.6.1" },
+    { ...graph, "stack-toolchain": "0.7.1" },
+    { ...graph, "stack-toolchain": "0.8.0" },
+    { ...graph, "stack-toolchain": "0.7.0-rc.0" },
+  ];
+  for (const [name, version] of Object.entries(graph)) {
+    rejected.push({ ...graph, [name]: "^" + version });
+    rejected.push(
+      Object.fromEntries(Object.entries(graph).filter(([dependency]) => dependency !== name)),
+    );
+  }
+  for (const dependencies of rejected) {
+    select(dependencies);
+    const result = await checkRepositoryAdmission(source);
+    assert.equal(result.status, "incomplete", JSON.stringify(dependencies));
+    assert.ok(result.issues.some((entry) => entry.message.includes("reviewed Foundation")));
+  }
+  for (const field of ["dependencies", "optionalDependencies", "peerDependencies"]) {
+    for (const [name, version] of Object.entries(graph)) {
+      files.set(
+        "package.json",
+        json({ ...manifest, devDependencies: graph, [field]: { [name]: version } }),
+      );
+      const result = await checkRepositoryAdmission(source);
+      assert.equal(result.status, "incomplete", `${field}.${name} must remain development-only`);
+    }
+  }
+});
+
 void test("patched Stack admission retains actual compiler and topology requirements", async () => {
   const { files, source } = await modernFixture();
   const manifest = manifestFrom(files);

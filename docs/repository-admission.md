@@ -375,6 +375,12 @@ with root Foundation schema 3 and quality source-coverage schema 5:
 | `4.3.1`                | `0.4.14`                        | `0.6.0`         |
 | `4.3.2`                | `0.4.15`                        | `0.6.0`         |
 | `4.3.3`                | `0.4.16`                        | `0.6.0`         |
+| `4.3.3`                | `0.4.16`                        | `0.7.0`         |
+
+The Stack `0.7.0` artifact has separate
+[published release evidence](https://github.com/agent-teams-ai/engineering-foundation/actions/runs/52083076012/attempts/1)
+from source `0ff2e136560dedde2a86ec8da240be07bbf8fa86`. That producer evidence
+does not qualify either template's installed graph or change its adoption profile.
 
 The retained legacy configuration and reviewed Stack 0.1.1 contract remain
 unchanged.
