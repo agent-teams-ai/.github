@@ -1,0 +1,42 @@
+name: Prepare npm release
+description: >-
+  Retain the npm archives that the caller's CI checked for this exact main commit, and decide whether
+  they may be published. See docs/npm-trusted-publishing.md.
+
+inputs:
+  ci-workflow:
+    description: Workflow file path of the CI that checked and uploaded the archives, such as .github/workflows/ci.yml
+    required: true
+  packages:
+    description: Package names, one per line, in the order of publication
+    required: true
+  expected-version:
+    description: Version that a manual run releases. Ignored for automatic runs.
+    required: false
+    default: ""
+
+outputs:
+  publish:
+    description: true when the caller must run the publish, verify and promote jobs
+    value: ${{ steps.prepare.outputs.publish }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      with:
+        node-version: 26.11.1
+        package-manager-cache: false
+    - id: prepare
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CI_WORKFLOW: ${{ inputs.ci-workflow }}
+        PACKAGES: ${{ inputs.packages }}
+        EXPECTED_VERSION: ${{ inputs.expected-version }}
+      run: node "$GITHUB_ACTION_PATH/../../../scripts/prepare-npm-release.mts"
+    - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: npm-release-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/npm-release
+        if-no-files-found: error

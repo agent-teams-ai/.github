@@ -6,6 +6,40 @@ Live qualification, installation and merge results are recorded in
 Baseline captured 2026-12-10, Europe/Kyiv. This plan does not assert that the
 proposed replacement is already qualified or installed.
 
+## 2026-12-26 orphaned caller retirement
+
+The owner removed only `runtime-admission-source-successor-v26` from main's
+required contexts on 2026-12-25. The authenticated ruleset history records
+[the preceding version 61872705](https://api.github.com/repos/agent-teams-ai/.github/rulesets/19979783/history/61872705)
+and [the owner update 64563098](https://api.github.com/repos/agent-teams-ai/.github/rulesets/19979783/history/64563098).
+The four native contexts, their GitHub Actions integration, strict/current-base
+policy, PR rules and owner actor are otherwise identical. The separate
+`commit-author-identity` ruleset remains required.
+
+The V26 automatic caller remained active after that change. Its pinned
+[source protection guard](https://github.com/agent-teams-ai/.github/blob/2542ff8e3ab2dbc2fc4410269874b943a9227cf2/scripts/runtime-admission-source-successor-v25-authority.ts#L25)
+requires Source24 or Source26 in addition to the native contexts. On
+[PR #637](https://github.com/agent-teams-ai/.github/pull/637),
+[run 51971425884](https://github.com/agent-teams-ai/.github/actions/runs/51971425884)
+failed at that guard before evaluating candidate semantics; publication then
+failed because the source job had no semantic digest. All five live required
+contexts and the separate Node 24 compatibility run passed on that PR.
+
+This bounded change removes only the obsolete automatic caller and records
+that already-effective owner transition. It changes no protection, required
+context, identity workflow, native workflow or verifier. The immutable source
+at `2542ff8e3ab2dbc2fc4410269874b943a9227cf2`, its protected source branch,
+qualification records, existing rejecting tests and prior caller bytes in Git
+history remain retained. Native checks are not claimed to reproduce V26's
+immutable source-authority admission, and this retirement does not qualify a
+new source successor. The earlier V26-required observations below are historical.
+
+Rollback is a revert of the caller deletion, followed by inspection of the live
+required contexts and source guard; restoring the file alone cannot make its
+historical protection profile valid. After merge, confirm the caller has no
+new automatic runs and read back the unchanged required contexts and actual
+main checks. A PR opened before removal can still run the base-owned caller.
+
 ## 2026-12-14 status checkpoint
 
 - **Central delivery:** [PR #589](https://github.com/agent-teams-ai/.github/pull/589)

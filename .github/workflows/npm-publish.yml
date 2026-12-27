@@ -204,7 +204,9 @@ jobs:
             local status
             status=$(curl --silent --show-error --max-time 60 --retry 0 --proto '=https' -H "Authorization: Bearer $GH_TOKEN" -o evidence/main.json -w '%{http_code}' "https://api.github.com/repos/$RELEASE_REPOSITORY/git/ref/heads/main") || fail 'main authority read failed'
             [[ "$status" = 200 ]] || fail "main authority HTTP $status"
-            test "$(jq -r '.object.sha' evidence/main.json)" = "$RELEASE_SOURCE" || fail 'release source is no longer current main'
+            if [[ "$(jq -r '.object.sha' evidence/main.json)" != "$RELEASE_SOURCE" ]]; then
+              fail 'release source is no longer current main; retain the registry evidence and reconcile through a fresh manual release. A newer automatic run does not resume existing or partial candidates, and tag differences do not prove uninterrupted release intent'
+            fi
           }
           api() {
             curl --fail --silent --show-error --max-time 60 --retry 0 --proto '=https' -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$@"
@@ -273,6 +275,26 @@ jobs:
           unset NODE_AUTH_TOKEN NPM_TOKEN NPM_ID_TOKEN
           source registry-functions.sh
           candidate="candidate-run-$RELEASE_RUN_ID"
+          phase_complete=false
+          summarize_phase() {
+            if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+              {
+                printf '## npm %s: %s\n\n' "$PHASE" "$([[ "$phase_complete" = true ]] && printf completed || printf 'reconciliation required')"
+                printf 'Source: `%s`. Retain this run\047s registry evidence and effects journal.\n\n' "$RELEASE_SOURCE"
+                if [[ "$phase_complete" != true ]]; then
+                  printf 'No automatic recovery is authorized. Reconcile exact versions and bytes, confirm current release intent, then use a fresh manual run when approved. An attempted write may have completed. A partial candidate or tag split does not distinguish interruption from intentional rollback. Never replay an uncertain upload or undo a rollback.\n\n'
+                fi
+                printf 'Package set:\n'
+                awk -F '\t' '{printf "- `%s@%s`\n", $1, $2}' evidence/packages.tsv
+                if [[ -f evidence/effects.tsv ]]; then
+                  printf '\nAttempted effects (not proof of completion):\n```text\n'
+                  cat evidence/effects.tsv
+                  printf '```\n'
+                fi
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+          trap summarize_phase EXIT
           allow_latest() {
             jq -en --arg observed "$1" --arg target "$2" '
               $observed == "" or
@@ -319,6 +341,7 @@ jobs:
             done < evidence/packages.tsv
             cp registry/receipt.json evidence/receipt.json
           fi
+          phase_complete=true
       - name: Preserve registry evidence, including failures
         id: evidence
         if: always()

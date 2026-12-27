@@ -16,7 +16,7 @@ decision.
 | Node runtime profiles | [Node runtime compatibility](node-runtime-compatibility.md) |
 | JS/TS external-command execution | [Default node-or-bun mechanism and exceptions](development-tools.md#node-or-bun-process-execution) |
 | Shared library ownership and consumers | [Ecosystem ownership map](architecture/ecosystem-vision.md); exact shared candidates belong in the relevant catalog section, not duplicate owner tables |
-| Web, desktop and mobile | [Observed versions](https://github.com/agent-teams-ai/.github/issues/473); no new shared UI baseline is selected by this catalog. Use the owning product's accepted choices and lockfile. |
+| Web, desktop and mobile | [Observed versions](https://github.com/agent-teams-ai/.github/issues/473); the shared UI baseline is Tamagui through UI Foundation, see [ADR-0001](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/decisions/0001-tamagui-as-the-single-ui-base.md), which also owns the tested version line. For other choices use the owning product's accepted decisions and lockfile. |
 
 Do not infer that a backend choice applies to a UI, that a legacy product's
 dependency is a greenfield recommendation, or that an observed release

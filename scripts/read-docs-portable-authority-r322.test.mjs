@@ -467,7 +467,7 @@ test("current G census is independently pinned and agrees with actual Oxlint sel
     sha256: "sha256:8bc75ef356c9a4c2e2eb1031e54b59e73d52c6b955232519ab844f1593ec4e4b",
   };
   verifyPortableBlob(live, current);
-  assert.equal(pre.length, 59);
+  assert.equal(pre.length, 61);
   for (const p of [
     "scripts/docs-data-parsers.ts",
     "scripts/docs-portable-consumer.ts",

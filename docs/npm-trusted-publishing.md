@@ -137,11 +137,35 @@ and adds `complete: true`, `runId` (string) and `candidateTag`. It certifies obs
 registry byte readback, not installed-consumer success. Failed attempts retain
 partial evidence and an effects journal; they do not receive a complete receipt.
 
-The caller's installed-consumer job downloads the original and registry artifacts,
-checks receipt/source/run and hashes, then installs the downloaded archives in a
-clean consumer environment with scripts disabled. It executes the real package
-API, CLI or representative package graph. This must use registry readback bytes,
-not local build outputs or a repack. It must complete before `promote` is called.
+Central owns the receipt check and the byte comparison of the original and registry
+archives. The caller's installed-consumer job installs the released version from the
+registry into a clean consumer environment with scripts disabled, compares the recorded
+integrity and executes the real package API, CLI or representative package graph, not
+local build outputs or a repack. It must complete before `promote` is called.
+
+## Preparing a release
+
+A caller's preparing job uses `.github/actions/prepare-npm-release`, pinned to a full
+commit SHA, in a job with `contents: read` and `actions: read` and without `id-token`,
+on `workflow_run` or `workflow_dispatch` from main. Its CI uploads the checked archives
+as one artifact named `npm-packages`. The action takes `ci-workflow` (the CI workflow
+file path), `packages` (names in publication order) and, for manual runs,
+`expected-version`. It selects the push run of that workflow for the exact main commit,
+requires the run and every job of its latest attempt to succeed, downloads that
+attempt's only unexpired artifact (so rerun all CI jobs, not only failed ones) by ID, checks its SHA-256 digest and requires exactly
+the listed packages with one stable version. It writes `release.json`, uploads the
+release as `npm-release-<run_id>-<run_attempt>` and outputs `publish`. An automatic run
+publishes only new versions and never moves `latest` back.
+
+Preparation reports the decision separately from publication. `already-latest`
+is an ordinary no-op. `partial-candidate` means only part of the selected version
+set exists; `partial-promotion` means all selected bytes exist but only some tags
+point to them; `existing-not-latest` means the bytes exist without the selected
+tags. These three states authorize no automatic upload or promotion. The summary
+lists each version's observed bytes and `latest`, the checked source, CI attempt
+and archive hashes. A tag difference cannot establish whether a release was
+interrupted or an owner deliberately rolled it back. Changed immutable bytes,
+deprecated versions and a newer `latest` remain separately identified refusals.
 
 `promote` validates both artifact sets and same-run receipt, reconciles registry
 bytes again, then applies `latest` to every exact version. Same-target promotion
@@ -165,6 +189,37 @@ registry installation or package permissions. Qualification requires one disposa
 admitted npm fixture and each real consumer's hosted publish/installed/promote
 route. Record exact source, caller/workflow pins, Actions run/attempt, npm versions,
 archive hashes, complete readback receipt and observed dist-tags.
+
+An unrelated main commit can interrupt a release after candidate publication or
+between tag changes. The original run refuses further effects because its source
+is no longer current main. A newer automatic run does not finish an already
+published or partial candidate. The phase summary reports reconciliation required
+and its attempted effects; an attempted write is not proof of completion.
+
+For an interrupted candidate or partial promotion:
+
+1. Retain the original preparation, registry and promotion evidence, including
+   source, archive hashes, receipt and effects journal. Re-read the actual version
+   bytes and each tag. Do not infer uninterrupted release intent from tags.
+2. Confirm whether the owner intended a rollback, a newer release or completion
+   of the selected candidate. Preserve an intentional rollback. A newer stable
+   `latest` blocks a downgrade, including in manual recovery.
+3. If completion is still intended, use a fresh manual caller release from current
+   main, naming the exact version currently checked there. Its CI archives must
+   match existing registry bytes. Repeat the real installed-consumer job before
+   promotion; the registry readback receipt alone does not qualify that job.
+   A manual run does not bypass unresolved upload intents: an intent for a
+   still-absent version continues to require operator reconciliation before any
+   upload can proceed.
+4. If bytes changed, deliberately select a new version. If the original evidence
+   expired or is unavailable, stop and perform operator reconciliation; do not
+   guess that an uncertain upload did not happen or automatically replay it.
+
+This route adds no automatic recovery. Such automation would need independently
+verified retained receipts and archive identities, current authority and evidence
+of uninterrupted release intent. A new main commit or a candidate tag supplies
+none of those guarantees on its own. Package order and consumer checks remain
+with the caller; Central owns the reusable decision, effects and evidence.
 
 After an unsuccessful or interrupted write, inspect the effects journal and query
 the exact name/version until the registry's processing window has resolved. Reuse

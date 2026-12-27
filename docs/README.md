@@ -6,6 +6,8 @@ Start with the [agent instructions](../AGENTS.md). This index routes organizatio
 
 | Task | Start here |
 | --- | --- |
+| Find a project, its consumers and the plan to resume | [Project directory](../profile/README.md#find-your-starting-point), [current owner plans](architecture/ecosystem-vision.md#where-to-resume-work), [ownership map](architecture/ecosystem-vision.md#ecosystem-ownership-map) |
+| Follow a competitor finding to the responsible product | [Competitor dossiers](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/competitors/README.md), [research review process](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/methodology/research-maintenance.md), then the relevant owner plan |
 | Establish scope, ownership and engineering rules | [Engineering Quality Standard](engineering-quality-standard.md), [governance](../GOVERNANCE.md), [contribution rules](../CONTRIBUTING.md) |
 | Plan the ecosystem or shared architecture | [Architecture index](architecture/README.md), [Foundation-first vision](architecture/ecosystem-vision.md), [evolution library delivery plan](architecture/evolution-library-delivery-plan.md), [evolution readiness](architecture/evolution-readiness.md) |
 | Adopt modular architecture | [Feature Module Standard index](architecture/feature-module-standard/README.md), [repository admission](repository-admission.md) |
@@ -16,7 +18,7 @@ Start with the [agent instructions](../AGENTS.md). This index routes organizatio
 | Structure plans and documentation context | [Documentation model](architecture/documentation-model-and-agent-context.md), [implementation-plan template](templates/implementation-plan.md) |
 | Author or update ordinary documentation | [Ordinary authoring contract](repository-admission.md#ordinary-authoring-and-independent-package-versions), [portable Docs guide](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/open-source-docs-protocol.md), then the repository's own documentation commands |
 | Verify CI, delivery or publication | [Engineering quality adoption](engineering-quality.md), [CI/CD practices](ci-cd-practices.md), [npm trusted publishing](npm-trusted-publishing.md), [security baseline](organization-security-baseline.md) |
-| Inspect documentation or runtime admission policy | [Decision index](decisions/README.md), [current Docs mapping](governance/docs-gen3-current-policy-mapping.md), [quality source successor state](governance/quality-source-successor-current-state.md), [registry recovery](docs-b304-registry-recovery.md), [portable runtime authority](node26-portable-authority-r322.md) |
+| Inspect documentation or runtime admission policy | [Decision index](decisions/README.md), [current Docs mapping](governance/docs-gen3-current-policy-mapping.md), [quality source successor state](governance/quality-source-successor-current-state.md), [disabled workflows](governance/disabled-workflows.md), [registry recovery](docs-b304-registry-recovery.md), [portable runtime authority](node26-portable-authority-r322.md) |
 
 ## External engineering references
 

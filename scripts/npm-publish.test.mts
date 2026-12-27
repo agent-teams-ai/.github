@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { parseDocument } from "yaml";
+import { decide } from "./prepare-npm-release.mts";
 
 interface ReleasePackage {
   name: string;
@@ -127,6 +128,8 @@ for ((i=1;i<=$#;i++)); do
   if [[ "\${!i}" = https://* ]]; then url="\${!i}"; fi
   if [[ "\${!i}" = -X ]]; then j=$((i+1)); method="\${!j}"; fi
 done
+prefix=''
+[[ "$url" != *second-publisher* && "$url" != *second.tgz ]] || prefix=second-
 if [[ "$url" = *'/actions/artifacts?name='* ]]; then
   if [[ -f state/intents.json ]]; then cp state/intents.json "$output"; else printf '{"total_count":0,"artifacts":[]}' > "$output"; fi
 elif [[ "$url" = *'/actions/artifacts/'*'/zip' ]]; then
@@ -141,19 +144,20 @@ elif [[ "$url" = *'/actions/artifacts/'* ]]; then
 elif [[ "$url" = *'/actions/runs/'* ]]; then
   printf '{"workflow_id":42,"event":"push","head_sha":"%s","head_branch":"main","head_repository":{"full_name":"%s"}}' "$RELEASE_SOURCE" "$RELEASE_REPOSITORY" > "$output"
 elif [[ "$url" = https://api.github.com/* ]]; then
+  if [[ "\${FAKE_MAIN_AFTER_PROMOTION:-}" = yes && -f state/promoted ]]; then export FAKE_MAIN="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"; fi
   printf '{"object":{"sha":"%s"}}' "\${FAKE_MAIN:-$RELEASE_SOURCE}" > "$output"; printf 200
 elif [[ "$url" = *dist-tags ]]; then
-  printf '{"latest":"%s"}' "$(cat state/latest 2>/dev/null || true)" > "$output"; printf 200
+  printf '{"latest":"%s"}' "$(cat "state/\${prefix}latest" 2>/dev/null || true)" > "$output"; printf 200
 elif [[ "$url" = *.tgz ]]; then
   if [[ -f state/pending ]]; then rm state/pending; printf '{}' > "$output"; printf 404
-  else cp state/archive.tgz "$output"; printf 200; fi
-elif [[ -f state/metadata.json ]]; then
+  else cp "state/\${prefix}archive.tgz" "$output"; printf 200; fi
+elif [[ -f "state/\${prefix}metadata.json" ]]; then
   if [[ "$url" = */latest ]]; then
     printf 'read\\n' >> state/latest-reads
     if [[ -f state/alias-pending ]]; then
       rm state/alias-pending; jq '.version = "1.2.2"' state/metadata.json > "$output"
-    else cp state/metadata.json "$output"; fi
-  else cp state/metadata.json "$output"; fi
+    else cp "state/\${prefix}metadata.json" "$output"; fi
+  else cp "state/\${prefix}metadata.json" "$output"; fi
   printf 200
 else printf '{}' > "$output"; printf 404; fi
 `,
@@ -195,7 +199,10 @@ if [[ "$1" = publish ]]; then
   [[ "\${FAKE_DELAY:-}" != yes ]] || touch state/pending
   [[ "\${FAKE_WRITE_FAILURE:-}" != yes ]] || exit 9
 else
-  printf 1.2.3 > state/latest
+  prefix=''
+  [[ "$3" != @agent-teams/second-publisher@* ]] || prefix=second-
+  printf 1.2.3 > "state/\${prefix}latest"
+  touch state/promoted
   [[ "\${FAKE_TAG_DELAY:-}" != yes ]] || touch state/alias-pending
 fi
 `,
@@ -225,6 +232,7 @@ fi
         RUNNER_TEMP: path.join(root, "temp"),
         GH_TOKEN: "test-nonsecret",
         GITHUB_OUTPUT: path.join(root, "outputs"),
+        GITHUB_STEP_SUMMARY: path.join(root, "summary.md"),
         ...extras,
       },
     });
@@ -429,6 +437,84 @@ void test("source advancement stops an absent upload and latest promotion", () =
     assert.equal(promotion.status, 1);
     assert.match(promotion.stderr, /no longer current main/);
     assert.deepEqual(f.writes(), []);
+    const automatic = decide(
+      [
+        {
+          name: f.entry.name,
+          version: f.entry.version,
+          integrity: f.entry.integrity,
+          registry: { integrity: f.entry.integrity, latest: "1.2.2", deprecated: false },
+        },
+      ],
+      false,
+    );
+    assert.equal(automatic.action, "none", "a newer automatic run cannot infer continued intent");
+    assert.equal(automatic.status, "existing-not-latest");
+    const summary = readFileSync(path.join(f.root, "summary.md"), "utf8");
+    assert.match(summary, /npm promote: reconciliation required/);
+    assert.match(summary, /fresh manual run/);
+    assert.doesNotMatch(summary, /SYNTHETIC_OIDC_SENSITIVE/);
+  } finally {
+    f.close();
+  }
+});
+
+void test("main advancing between two tag changes leaves a reported partial promotion without replay", () => {
+  const f = fixture();
+  try {
+    const secondName = "@agent-teams/second-publisher";
+    const packageJson = path.join(f.root, "source/package/package.json");
+    const metadata: Record<string, unknown> = JSON.parse(readFileSync(packageJson, "utf8"));
+    writeFileSync(packageJson, JSON.stringify({ ...metadata, name: secondName }));
+    const archive = path.join(f.root, "release/second.tgz");
+    execFileSync("tar", ["-czf", archive, "-C", path.join(f.root, "source"), "package"]);
+    const bytes = readFileSync(archive);
+    const second: ReleasePackage = {
+      name: secondName,
+      version: "1.2.3",
+      file: "second.tgz",
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      integrity: `sha512-${createHash("sha512").update(bytes).digest("base64")}`,
+    };
+    f.manifest.packages.push(second);
+    f.save();
+    f.seed();
+    copyFileSync(archive, path.join(f.root, "state/second-archive.tgz"));
+    writeFileSync(
+      path.join(f.root, "state/second-metadata.json"),
+      JSON.stringify({
+        name: second.name,
+        version: second.version,
+        dist: { integrity: second.integrity, tarball: "https://registry.npmjs.org/second.tgz" },
+      }),
+    );
+    assert.equal(f.run().status, 0);
+    mkdirSync(path.join(f.root, "registry"));
+    for (const file of ["release.json", "receipt.json", "test.tgz", "second.tgz"]) {
+      copyFileSync(path.join(f.root, "evidence", file), path.join(f.root, "registry", file));
+    }
+    const result = f.run("promote", { FAKE_MAIN_AFTER_PROMOTION: "yes" });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /no longer current main/);
+    assert.equal(f.writes().length, 1, "only the first tag moved");
+    assert.match(f.writes()[0]!, /test-publisher@1.2.3 latest/);
+    const decision = decide(
+      f.manifest.packages.map((entry, index) => ({
+        ...entry,
+        registry: {
+          integrity: entry.integrity,
+          latest: index === 0 ? "1.2.3" : "1.2.2",
+          deprecated: false,
+        },
+      })),
+      false,
+    );
+    assert.equal(decision.action, "none");
+    assert.equal(decision.status, "partial-promotion");
+    const summary = readFileSync(path.join(f.root, "summary.md"), "utf8");
+    assert.match(summary, /npm promote: reconciliation required/);
+    assert.match(summary, /partial candidate or tag split/);
+    assert.match(summary, /promote-attempt\s+@agent-teams\/test-publisher/);
   } finally {
     f.close();
   }

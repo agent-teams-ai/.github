@@ -1,10 +1,14 @@
 # Maintained TypeScript repository starter
 
-This guide owns the maintenance and adoption route for the
-[TypeScript Foundation template](https://github.com/agent-teams-ai/typescript-foundation-template).
-The starter is a
-maintained consumer of shared engineering tools and a reusable Library-profile
-example. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
+This guide owns the shared maintenance and adoption obligations for the
+[TypeScript backend template](https://github.com/agent-teams-ai/typescript-backend-template),
+formerly `typescript-foundation-template`. Older links below keep the former name and
+still redirect. Web, desktop and mobile applications start from the separate
+[TypeScript frontend template](https://github.com/agent-teams-ai/typescript-frontend-template), which owns its
+[bootstrap route](https://github.com/agent-teams-ai/typescript-frontend-template/blob/main/BOOTSTRAP.md).
+Both templates are maintained consumers of shared engineering tools with reusable
+Library-profile examples. Their own bootstrap documents own project creation,
+current commands and supported profiles. The [language-neutral seed](../../templates/agent-teams-repository/README.md)
 continues to serve repositories with other languages or a different foundation.
 
 **Historical snapshot, 2026-12-12 (Europe/Kyiv):** the public repository
@@ -70,7 +74,7 @@ Read the [repository bootstrap](../repository-admission.md#new-repository-bootst
 The template applies those rules to a concrete TypeScript consumer; it does not
 replace repository admission or the immutable Feature Module Standard (FMS).
 
-The starter's maintained reading order is `AGENTS.md`, `README.md`,
+The selected starter's maintained reading order is `AGENTS.md`, `README.md`,
 `BOOTSTRAP.md`, `docs/README.md`, then the owner document and current plan linked
 there. Its initial owner document is `docs/owners/starter.md`; its current
 delivery plan is `IMPLEMENTATION_PLAN.md`. The bootstrap record owns local
@@ -79,7 +83,7 @@ blockers. Qualification links identify executed results. Follow the
 [documentation model](../architecture/documentation-model-and-agent-context.md)
 instead of creating another status ledger in this guide.
 
-The starter example uses the
+The backend starter example uses the
 [Universal SDK Library profile](../universal-sdk-standard.md): an independently
 usable contract package, portable feature behavior, replaceable storage adapters
 and an optional Get Modular (GM) composition adapter. Application ports express
@@ -107,8 +111,8 @@ it does not assign unrelated consumer migrations.
 
 | Change owner or input | Review trigger | Template work and evidence |
 | --- | --- | --- |
-| [Engineering Foundation](https://github.com/agent-teams-ai/engineering-foundation) | Capability/configuration contracts, source or coverage semantics, scaffold recipes, recovery behavior, package exports or consumer adoption guidance | Update applicable configuration and real source selection; exercise the affected public CLI, rejecting controls and scaffold Plan/Apply/recovery behavior. Keep Foundation development-only. Report reusable defects to Foundation instead of copying a local engine. |
-| [FMS](../architecture/feature-module-standard/README.md) and its Foundation tooling | A published immutable standard successor, checker change, visibility or composition rule | Distinguish a tooling upgrade from adoption of a standard version. Review the local profile, exact standard digest, real feature/source roles, private-child and republication refusals. Never rewrite a published standard or silently adopt its successor. |
+| [Engineering Foundation](https://github.com/agent-teams-ai/engineering-foundation) | Capability/configuration contracts, source or coverage semantics, scaffold recipes, recovery behavior, package exports or consumer adoption guidance | Update applicable configuration and real source selection and run the affected public CLI. Rejecting controls and scaffold Plan/Apply/recovery behavior are qualified by Foundation, not repeated in the templates. Keep Foundation development-only. Report reusable defects to Foundation instead of copying a local engine. |
+| [FMS](../architecture/feature-module-standard/README.md) and its Foundation tooling | A published immutable standard successor, checker change, visibility or composition rule | Distinguish a tooling upgrade from adoption of a standard version. Review the local profile, exact standard digest and real feature/source roles. The released FMS package owns the profile reader and its private-child and republication refusal tests. Never rewrite a published standard or silently adopt its successor. |
 | [Stack Toolchain](../development-tools.md#stack-toolchain) | Compiler, lint, format, build, native payload, engine or peer changes | Update the exact compatible graph and native lock; verify strict source/test coverage and the effective embedded compiler closure. Run the actual selected tools and supported runtime profiles. |
 | [Docs Protocol and authoring tools](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/open-source-docs-protocol.md) | Profile/schema, authoring assets, CLI, producer contract or trusted caller changes | Reconcile the consumer-owned profile and agent route through the owning authoring procedure; run the complete documentation gate. Preserve the applicable central authorization and immutable caller rules. An ordinary package update cannot change trusted authority. |
 | [Get Modular](https://github.com/agent-teams-ai/get-modular#packages) | Public contracts, descriptors, assembly, resources, conformance or compatible peers | Qualify the optional adapter and actual Host through public installed exports, invalid wiring and owned/borrowed lifetime behavior. Retain independent contract-only and non-GM feature consumption. |
@@ -162,7 +166,7 @@ version or authority.
 
 ## Prove the reusable example and a renamed project
 
-The starter's own declared commands and native CI are the executable authority.
+The selected starter's own declared commands and native CI are the executable authority.
 Keep changed/fast checks as editing feedback and the complete delivery gate as
 the final check. Preserve applicable strict TypeScript, source boundaries, full
 FMS, quality coverage, suppression, dependency, documentation and SDK checks.
@@ -170,7 +174,7 @@ Do not replace them with a configuration probe or a template-specific checker.
 
 The [SDK standard](../universal-sdk-standard.md) requires evidence from the
 artifact a consumer receives. Pack the example packages and install them into
-independent temporary consumers outside the workspace. Prove the three initial
+independent temporary consumers outside the workspace. Prove the applicable
 claims through public package roots:
 
 1. The contract package is usable without the feature implementation, GM or
@@ -178,27 +182,25 @@ claims through public package roots:
 2. The ordinary feature is usable without GM or Node-specific infrastructure
    entering its portable entrypoint. The same semantic port governs the
    selected adapters and meaningful refusal behavior.
-3. The optional GM adapter composes the feature in a real Host with explicit
+3. Where adopted, the optional GM adapter composes the feature in a real Host with explicit
    compatible peers, borrowed inputs and resource ownership. Its success does
    not substitute for the independent consumers above.
 
-The copy/rename check must create a disposable project with a different
-repository identity, package scope and source location. Adapt its package
-names, workspace imports, project/owner identifiers, Foundation and Docs
-profiles, source catalog and relevant workflow metadata together. Regenerate
-its native lock, then run its full checks and packed consumers. Verify that it
-resolves its own packages and configuration without original checkout paths,
-workspace fallback, inherited credentials or stale example identifiers in active
-configuration.
+Use the current portable-copy procedure from the owner of the selected template:
 
-The qualified [copy route](https://github.com/agent-teams-ai/typescript-foundation-template/blob/8527179c373237981e805ab771e22079809329f6/BOOTSTRAP.md#starting-another-project)
-accepts its known managed source only after native inspection of the exact
-managed binding. It initializes the new project's portable Docs authority through
-the published SDK, preserves its ADR index and rejects unknown or damaged
-authority inputs. Positive managed-source copying and the damaged-asset refusal
-ran in the resulting-main CI above. Further managed adoption changes retain the
-[owning code gate](typescript-starter-managed-onboarding.md#required-code-gate-before-renamed-copy-qualification-after-managed-adoption);
-a copied project still needs its own registration and remote settings.
+- [Backend bootstrap](https://github.com/agent-teams-ai/typescript-backend-template/blob/main/BOOTSTRAP.md#starting-another-project).
+- [Frontend bootstrap](https://github.com/agent-teams-ai/typescript-frontend-template/blob/main/BOOTSTRAP.md#starting-another-project).
+
+Those routes own the actual copy command, identity rewriting, native lock and
+topology regeneration, and the handling of portable versus managed Docs sources.
+Do not repeat a historical in-place rename or manually delete managed authority
+using an older central recipe. Qualify a fresh copy with a different identity,
+scope and external directory against its own complete gate and packed consumers.
+It must resolve its own packages without original checkout paths, workspace
+fallback, inherited credentials or managed admission from the source repository.
+
+Managed admission for the new repository is a separate
+[onboarding](typescript-starter-managed-onboarding.md) with its own identity.
 
 Saved scaffold Plans, transaction journals, authorizations and receipts describe
 their original repository and inputs. Preserve historical provenance where
@@ -221,9 +223,10 @@ advertising the GitHub template action as available.
 2. Prepare the bounded adoption change in the template: exact dependencies and
    lock, affected configuration/example, agent instructions and owner guidance.
    Fix reusable mechanism defects at the shared owner within assigned scope.
-3. Run the relevant rejecting cases and all required delivery gates, including
-   the clean installed graph, packed consumers and copy/rename proof. Preserve
-   required native CI and current head/source binding.
+3. Run all required delivery gates, including the clean installed graph, packed
+   consumers and the [copy/rename proof](#prove-the-reusable-example-and-a-renamed-project)
+   in a fresh independent copy. Preserve required native CI and current head/source
+   binding.
 4. Review the result under the repository's existing governance. Link the exact
    completed template result from the producer delivery record. A pending
    release, authority transition or target qualification stays a named blocker

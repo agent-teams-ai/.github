@@ -10,6 +10,12 @@ require explicit repository adoption. Product domain models, local development
 commands, bounded-context policy, accepted decisions, adoption profiles, and
 release procedures remain in the owning repository.
 
+## Find a repository or plan
+
+Start with the [project directory](profile/README.md#find-your-starting-point).
+For a change spanning repositories, use the [ownership map and current plans](docs/architecture/ecosystem-vision.md#where-to-resume-work).
+The [documentation map](docs/README.md) covers engineering rules and contributor tasks.
+
 ## New product scope and legacy references
 
 Owner clarification, 2026-11-23: the new Agent Teams product architecture is
@@ -139,6 +145,3 @@ configuration. `reviewrouter-interaction.yml` is a thin caller of the upstream
 interaction workflow and pins both `uses` and `runtime_ref` to the same immutable
 release commit. It preserves organization event filters, discussion variables,
 and secret mappings without copying checkout, setup, or runtime steps.
-Organization-wide community health, repository policy, and dependency automation configuration.
-
-See the [organization documentation map](docs/README.md) for task-oriented navigation.

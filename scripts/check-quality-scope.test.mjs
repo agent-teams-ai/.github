@@ -75,7 +75,7 @@ test("actual tracked source census distinguishes tooling, tests, and authority d
 test("actual derived tooling paths exactly match Oxlint debug selection", async () => {
   const census = assertQualityAdoption(accepted);
   const paths = deriveLintPaths(census, accepted.profile);
-  assert.equal(paths.length, 59);
+  assert.equal(paths.length, 61);
   assert.ok(paths.includes("scripts/verify-docs-admission-change.mjs"));
   assert.ok(paths.includes("scripts/docs-b304-registry-incident.ts"));
   assert.ok(paths.includes("scripts/docs-caller-applicability.ts"));
@@ -97,6 +97,7 @@ test("actual derived tooling paths exactly match Oxlint debug selection", async 
   assert.ok(!paths.includes("scripts/check-docs-verifier-authority.mts"));
   assert.ok(!paths.includes("scripts/check-docs-verifier-authority.test.mts"));
   assert.ok(paths.includes("scripts/npm-publish.test.mts"));
+  assert.ok(paths.includes("scripts/prepare-npm-release.mts"));
   assert.ok(paths.includes("scripts/quality-process.ts"));
   assert.ok(paths.includes("scripts/quality-process.test.ts"));
   assert.ok(paths.includes("scripts/run-governance-tests.ts"));
