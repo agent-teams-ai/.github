@@ -1,0 +1,238 @@
+# Verify a module and an installed extension in the same application
+
+## Current execution
+
+**Goal.** On one identified set of packages, an independently authored
+extension calls an actual application operation. Its confirmed change is
+visible through an independently installed History view. A separately
+qualified live run changes executable behavior while protecting the
+application's data and existing work.
+
+**Scope and baseline.** This is the joint procedure for the
+[modular architecture map](modular-architecture.md). It uses the versions,
+authority and candidate restrictions recorded by each linked owner. Reuse
+the existing Projects and Notes fixtures and the public owner SDK path.
+Use only synthetic projects, grants, identities, workloads and data. No
+real application, catalog, update service or production credential is needed.
+
+**Order.** The first installed command is useful on its own. Local plugin
+authoring needs only the relevant parts of steps 1–6. Steps 7–9 extend
+the proof for live and multi-Host claims. They do not delay a valid static
+author path or independent work in Get Modular and LMU. A browser result
+alone cannot establish native execution or recovery across a process restart.
+
+**Responsibility.** The Extension Foundation integrator owns the joined run
+and the application-to-plugin connector. The other owners supply their own
+public packages, tests and observable outcomes. One person integrates the
+shared runner and its package selection. Keep runtime counters and barriers
+in the test harness. Never expose a privileged test switch in a public API.
+
+**Stop condition.** The selected steps below run on matching installed
+artifacts, demonstrate both useful behavior and targeted refusals, and
+leave no unexplained registration, lease or write. Keep narrower passing
+results when an integration step is blocked. Identify the first missing
+capability and which claim depends on it.
+
+## 1. Choose independent inputs
+
+| Owner | Supplies | Do not infer |
+| --- | --- | --- |
+| Application | Subject and session, Projects data, command and read capabilities, tenant checks and a read-back path | A grant to an extension is not a grant to every project |
+| Get Modular | A validated composition, actual provider factories, optional native Effect profile, ownership and close behavior | A description of the graph does not execute it |
+| Kit and contract owner | A versioned public descriptor package and a separate installable plugin built from those inputs | Importing the contract does not admit the plugin |
+| Plugin Host | Reviewed artifact selection, bindings, permissions, invocation, per-opening identity and revocation | Enrollment does not guarantee the operation is still permitted |
+| LMU | Attempt and generation identity, publication, retention of admitted work and a supported status path | Selection, adoption and physical cleanup are independent observations |
+| Frontend | An actual supported renderer, model of the current opening and visible output | A headless manifest assertion does not prove a user saw the change |
+
+Record the source revision, dependency lock, supported runtime and OS, feature
+profile, package names and versions, archive integrity and selected entry.
+Resolve each dependency from the corresponding consumer installation.
+A replacement of any input requires reviewing the affected handoffs. Do not
+join passing results from unrelated archives into one passing run.
+
+## 2. Establish the application control
+
+Use an isolated project and a fresh data directory. The application creates
+one store and session. Build the root from declared inputs. Exercise a
+permitted rename directly through the public application port, read the
+confirmed history and then restore the test seed. Omit one required binding
+in a separate composition and assert rejection before factory acquisition.
+A failed provider cannot silently become an absent optional dependency.
+
+If the profile uses native Effect, run the real adapter. Hold an acquisition
+across interruption and observe cleanup of the late resource, then confirm
+the borrowed store remains open until its owner closes it. For a Promise
+root verify the actual cancellation and drain contract. Keep these details
+out of the business command. See [Get Modular E1–E3](https://github.com/agent-teams-ai/get-modular/blob/main/docs/plans/modular-adoption/effect.md).
+
+## 3. Build the two public artifacts
+
+1. In the owner project, build an importable descriptor package. Verify
+   JavaScript and declarations without the application implementation.
+   Verify exact dependency versions and the resolved package closure.
+2. In a separate author project, expose public descriptors, the local Kit,
+   a supported lock and the task. Do not supply internal source, privileged
+   application configuration or a completed reference solution.
+3. Build the extension. Check one valid usage and intentional wrong owner,
+   wrong input and wrong result cases through the installed types. Reject a
+   changed or missing owner input without silently downloading a substitute.
+4. Use the ordinary package reader and compare the admitted declaration to
+   the public input. A private copy of the owner's schema inside a manifest
+   must not become a second editable authority.
+5. For an independent user extension, start from a functioning built-in.
+   Apply a visible change and a behavior change using the established
+   [authoring path](https://github.com/agent-teams-ai/extension-foundation/blob/main/docs/plans/plugin-authoring.md).
+   Preserve the original action and unrelated contributions. Disable the
+   extension and confirm that the original behavior returns.
+
+## 4. Prove that installed code runs
+
+Install from the selected archives in a third directory outside the author
+workspace. No source fallback, workspace links or internal imports may
+supply the tested capability. Confirm the installed entry and artifact
+identity. A missing selected entry must fail in an isolated negative copy.
+Substituting the previous implementation under a new label must fail the
+behavioral expectation. Keep the original configuration for subsequent tests.
+
+For each observation identify the ordinary caller, the actual receiver
+and the durable or visible fact. A wrapper invocation, an import of the
+adapter and a version displayed by the shell are insufficient by themselves.
+
+## 5. Admit one action and observe one write
+
+Follow [P1–P3](https://github.com/agent-teams-ai/extension-foundation/blob/main/docs/plans/plugin-integration.md).
+Preview the local extension through the installed Host, review the exact
+operation and version, grant only its declared capability, then activate
+dependencies. Distinguish application authorization, Host permission and
+per-opening scope. Independently remove each applicable authority and
+assert a typed refusal with zero protected writes.
+
+Run the Projects connector of P3.4 on its own documented seed. Check trim,
+expected revision, unchanged result, stale revision, invalid input and
+missing permission. Verify exactly one new persisted record via an
+independent read. The extension must not open or mutate the store directly.
+
+In a static installation the ordinary command works without LMU. In an
+installed but update-disabled Host, attempt a switch and prove zero candidate
+loads, acquisitions, publications and command effects. Invoke the original
+implementation again after the refusal.
+
+## 6. Read History through the installed view
+
+First disable Bob History. Make an authorized change with the owner's command.
+Confirm it through the independent read. Admit Bob with the declared history
+read capability, open the real tab and inspect the entry visible there.
+Reopening must add no rows. If the installed plugin only knows how to read
+the current name, return the missing history contract to its owner. A test
+database query cannot stand in for the visible tab.
+
+### Distinguish the project, the opening and the plugin generation
+
+Use separate test variations for each kind of invalidation. Start with two
+projects and one subject permitted to read both. The names below are synthetic
+test values, independent of the single-project P3.4 seed.
+
+| Step | Stimulus | Required observation |
+| --- | --- | --- |
+| Seed | Start P7 at revision 4 and P8 at 10 with empty histories. Rename each once with Bob disabled. | The owner's store has one specific entry at 5 and 11 respectively. |
+| Open | Open P7 as O1 and P8 as O2. Read O2, O1, O2. | Each instance sees only its own history and version. |
+| Substitute | Ask O1 for P8, then O2 for P7. Try an unauthorized subject separately. | Both substitutions fail even for the subject with both project grants. No data crosses the association. |
+| Revoke a project grant | Hold a P7 read after admission. Revoke the grant, release the result, then read again. | Drop the late result and refuse a new read. P8 still works where policy preserves its independent grant. |
+| Close one opening | Restore normal rights, open P7 twice, hold a response for one opening and close it. Invoke its saved callback. | No stale effects. The other opening remains usable. Reopening obtains a fresh identity. |
+| Disable the generation | Hold reads, disable Bob, release replies, update both projects again and re-enable Bob. | Old callbacks cannot act. New views show the two correct histories at 6 and 12, with no duplicate rows. |
+
+For a revocable write, pause after entering the receiving store and before
+commit. Complete revocation and release the held work. Expect no committed
+change or history entry. In a separate test let the physical replacement
+start first. Linearize revocation with that operation and preserve the real
+outcome. Verify an I/O failure releases the queue, and a later authorized
+session can proceed. A barrier before invoking the command covers only
+entry-time denial.
+
+### Keep Document findings independent of Save
+
+On the frontend [FE4](https://github.com/agent-teams-ai/typescript-frontend-template/blob/main/docs/plans/modular-frontend.md)
+route, the application owns the title input, finding schema, built-in check,
+ordering and presentation. Complete the second reviewer first and check
+application order. Fail, time out or invalidate one contributor while
+preserving the other valid findings. Deny before disclosure and verify
+that the denied contributor never receives the title.
+
+Hold one reviewer after another has completed. Revoke the fast reviewer's
+right before the aggregate is used. Revalidate the result at delivery. Repeat
+with a newer draft and a closed editor. No obsolete finding reaches the UI.
+Save a valid edit while review is pending and confirm one write. Retain the
+ordinary domain rejection for an invalid edit. A separately loaded plugin
+view requires its own origin, execution and lifetime evidence.
+
+## 7. Switch an executing implementation
+
+Use a fresh update-enabled TEST with a compatible A and B and an incompatible
+C. Capture the original session, store and opening identities. Follow the
+[LMU transition plan](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/plans/modular-live-adoption.md)
+and the Host's P3.2 profile.
+
+1. Admit a real A call and hold it inside the implementation using a
+   deterministic test barrier. Keep its callback for a later stale-use check.
+2. Review B for the same subject, area, installation, artifact and predecessor.
+   Mutate a reviewed input in a separate case and refuse stale consent before
+   performing any effect. With unchanged inputs, submit exactly once.
+3. Observe actual publication of the selected attempt. For a profile allowing
+   overlap, issue the same operation through B while A is held. For a profile
+   requiring drain before copying data, release A and confirm drain before
+   taking the copy. Never impose the overlap order on the copy path.
+4. For the overlapping create-task example, the independent read first shows
+   only `B abcd`. A saved callback cannot create a third task. On a profile
+   allowing already admitted A to finish, release it and observe one `A abcd`
+   and one `B abcd`. Where policy disallows an old write, verify the specified
+   refusal instead. Check membership and counts independently of list ordering.
+5. Hold A cleanup past the reporting timeout. The owning scope retains the
+   outstanding work and needed dependencies. Release the barrier and observe
+   physical settlement once. Trigger a cleanup failure separately and check
+   that recovery targets only the remaining obligation.
+6. Open History through the current binding. Substitute C with a genuine
+   incompatible dependency. Refuse it before executing its code. Confirm B
+   still serves the next operation. Rebinding a compatible version must not
+   silently revive a revoked callback.
+
+## 8. Recover without repeating the effect
+
+Drop the reply after publication in a separate run. Reconcile the original
+request through its authorized status path. Keep the observed lost reply
+distinct from the later recovered outcome. Never submit the command again to
+discover whether it succeeded.
+
+| Observed status, where supported | Next safe action |
+| --- | --- |
+| `pending` | Retain the same attempt and consult the supported reconciliation path. |
+| `refused` | Verify its reason and absence of forbidden effects. A corrected request needs fresh approval. |
+| `selected` | Read adoption and cleanup independently. Verify a useful call against the serving implementation. |
+| `unavailable` | Preserve uncertainty and follow the owner's recovery contract. Current inventory does not identify the original result. |
+| `removed` | Verify the observation promised by removal. Check physical cleanup separately. |
+
+Where recovery is durable, restart on the same storage in a new process or
+browser context. Recover the original outcome, reject stale publication and
+count business writes separately from publication attempts. Exercise reverse
+migration against the retained data. Refuse an unreadable rollback before
+mutation. Never present a fresh installation as recovery of the original.
+
+## 9. Establish portability and close
+
+Use a second synthetic application with independent composition, storage,
+subject policy, data and UI. Install the same plugin archives and compare
+digests. The new Host must not import the first application's implementation.
+Show the ordinary action, a meaningful refusal, the independent view and
+revocation. Run additional failure cases only when the second Host changes
+their semantics. Test a genuinely new plugin view on a renderer that loads it.
+Record each unsupported target separately.
+
+For the upgrade path retain a user edit, run the documented migration twice
+and recover the original supported combination. Compare the visible behavior
+and the stored data, not just file counts. Close openings, generations and
+finally the owning application. Assert no late effect, pending cleanup
+without an owner, or leaked subscription.
+
+Return the source and installed identities, actual commands and targets,
+observed operation and refusal, recovery outcome and remaining gap to the
+existing qualification record. Link that result from the relevant owner
+plan. Do not create a second run ledger for this procedure.
