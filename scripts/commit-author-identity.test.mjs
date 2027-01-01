@@ -9,13 +9,24 @@ import {
 } from "./audit-commit-author-identity.mjs";
 
 const workflow = await readFile(".github/workflows/commit-author-identity-check.yml", "utf8");
-const source = workflow
-  .split("          script: |\n")[1]
-  .split("\n")
-  .map((line) => line.slice(12))
-  .join("\n");
+const candidate = await readFile(
+  "scripts/fixtures/commit-author-identity-dependabot-candidate.yml",
+  "utf8",
+);
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-const execute = new AsyncFunction("context", "github", "core", source);
+const executor = (text) =>
+  new AsyncFunction(
+    "context",
+    "github",
+    "core",
+    text
+      .split("          script: |\n")[1]
+      .split("\n")
+      .map((line) => line.slice(12))
+      .join("\n"),
+  );
+const execute = executor(workflow);
+const executeCandidate = executor(candidate);
 const policy = JSON.parse(await readFile("governance/commit-author-identity.json", "utf8"));
 const template = await readFile("scripts/fixtures/commit-author-identity-caller.yml", "utf8");
 const base = "a".repeat(40),
@@ -57,7 +68,7 @@ function fixture() {
     pullReads: 0,
   };
 }
-async function run(f) {
+async function run(f, implementation = execute) {
   f.operations = [];
   const unavailable = (stage) => {
     f.operations.push(stage);
@@ -164,7 +175,7 @@ async function run(f) {
   };
   f.repositoryReads = 0;
   f.branchReads = 0;
-  await execute(context, github, {
+  await implementation(context, github, {
     setFailed: (value) => f.failures.push(value),
     warning: () => {},
   });
@@ -552,7 +563,7 @@ function dependabotFixture() {
 }
 test("GitHub-verified Dependabot PRs pass when the same-repository branch was updated by Dependabot", async () => {
   const f = dependabotFixture();
-  await run(f);
+  await run(f, executeCandidate);
   assert.deepEqual(f.failures, []);
   assert.deepEqual(states(f), ["pending", "success"]);
 });
@@ -693,7 +704,7 @@ test("Dependabot admission rejects spoofed, mixed, moved and unverified inputs",
   for (const [label, mutate] of cases) {
     const f = dependabotFixture();
     mutate(f);
-    await run(f);
+    await run(f, executeCandidate);
     assert.ok(f.failures.length > 0, label);
     assert.ok(!states(f).includes("success"), label);
   }

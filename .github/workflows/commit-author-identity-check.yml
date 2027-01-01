@@ -52,11 +52,10 @@ jobs:
             };
             const snapshot = pull => JSON.stringify([pull.id, pull.number, pull.state, pull.merged,
               pull.base?.sha, pull.base?.ref, pull.base?.repo?.id, pull.base?.repo?.full_name,
-              pull.head?.sha, pull.head?.ref, pull.head?.repo?.id, pull.head?.repo?.full_name,
-              pull.user?.id, pull.user?.login, pull.user?.type, pull.commits]);
+              pull.head?.sha, pull.head?.repo?.id, pull.head?.repo?.full_name,
+              pull.user?.login, pull.user?.type, pull.commits]);
             const human = user => user?.type === "User" && typeof user.login === "string" &&
               user.login.length > 0 && !/\[bot\]|^(github|web-flow)$/iu.test(user.login);
-            const dependabot = user => user?.id === 49699333 && user.login === "dependabot[bot]" && user.type === "Bot";
             try {
               need(context.eventName === "pull_request_target" && owner === central.owner &&
                 Number.isSafeInteger(context.payload.pull_request?.number) && context.payload.pull_request.number > 0, "Requires a trusted organization PR event");
@@ -109,25 +108,14 @@ jobs:
                 const headWorkflow = await content({ owner, repo }, path, observed.head.sha);
                 need(baseWorkflow.blob === headWorkflow.blob, "Local reusable workflow changed; stage a reviewed successor");
               }
-              const botPull = dependabot(observed.user) && observed.head.repo.id === controller.id &&
-                observed.head.repo.full_name === repository && typeof observed.head.ref === "string" && observed.head.ref.length > 0;
-              need(botPull || human(observed.user), "Bot/GitHub PR authors are forbidden even with owner source commits");
+              need(human(observed.user), "Bot/GitHub PR authors are forbidden even with owner source commits");
               need(Number.isSafeInteger(observed.commits) && observed.commits >= 1 && observed.commits <= 250,
                 "Complete commit evidence requires 1..250 PR commits; split larger PRs");
               const commits = await github.paginate(github.rest.pulls.listCommits, { owner, repo, pull_number, per_page: 100 });
               need(commits.length === observed.commits && commits.every(commit => sha(commit.sha)) &&
                 new Set(commits.map(commit => commit.sha)).size === commits.length &&
                 commits.at(-1)?.sha === observed.head.sha, "Incomplete or mismatched current-head commit evidence");
-              if (botPull) {
-                for (const commit of commits) {
-                  const { author, committer, verification } = commit.commit ?? {};
-                  need(dependabot(commit.author) && author?.name === "dependabot[bot]" &&
-                    author.email === "49699333+dependabot[bot]@users.noreply.github.com" &&
-                    commit.committer?.id === 19864447 && commit.committer?.login === "web-flow" &&
-                    committer?.email === "noreply@github.com" && verification?.verified === true && verification.reason === "valid",
-                    "Dependabot PRs require GitHub-verified Dependabot commits");
-                }
-              } else for (const commit of commits) {
+              for (const commit of commits) {
                 const author = commit.commit?.author;
                 need(author && typeof author.name === "string" && author.name.trim() &&
                   typeof author.email === "string" && author.email.includes("@"), "Missing Git author metadata");
@@ -155,21 +143,11 @@ jobs:
               const current = await readPull();
               need(snapshot(current) === snapshot(observed) && currentController.id === controller.id &&
                 currentController.default_branch === controller.default_branch, "PR identity/head/base changed during verification");
-              if (botPull) {
-                const [activity] = (await github.request("GET /repos/{owner}/{repo}/activity", { owner, repo,
-                  ref: `refs/heads/${observed.head.ref}`, per_page: 1 })).data;
-                need(activity?.ref === `refs/heads/${observed.head.ref}` && activity.after === observed.head.sha &&
-                  ["branch_creation", "push", "force_push"].includes(activity.activity_type) && dependabot(activity.actor),
-                  "Dependabot PR head must be last updated by Dependabot");
-              }
-              // Statuses are shared by SHA: different PR author classes cannot bless one another.
+              // Statuses are shared by SHA: a human PR must not bless a Bot PR with the same head.
               const open = await github.paginate(github.rest.pulls.list, { owner, repo,
                 state: "open", base: controller.default_branch, per_page: 100 });
-              const sameHead = open.filter(pull => pull.head?.sha === observed.head.sha);
-              need(sameHead.some(pull => pull.number === pull_number) &&
-                (botPull ? sameHead.length === 1 && dependabot(sameHead[0].user) &&
-                  sameHead[0].head?.ref === observed.head.ref && sameHead[0].head?.repo?.id === controller.id &&
-                  sameHead[0].head.repo.full_name === repository : sameHead.every(pull => human(pull.user))),
+              need(open.some(pull => pull.number === pull_number && pull.head?.sha === observed.head.sha) &&
+                open.filter(pull => pull.head?.sha === observed.head.sha).every(pull => human(pull.user)),
                 "Conflicting Bot/GitHub PR author on the same head");
               await status("success");
             } catch (error) {

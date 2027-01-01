@@ -293,11 +293,10 @@ The maintained owner requirement is defined once in
 Automation explicitly operating on behalf of `777genius` generates proposed
 changes with the canonical local owner Git name/email. The human owner opens
 owner release PRs after inspecting the exact generated diff, head SHA and base
-SHA. An author-email merge flag cannot transfer PR authorship. Except for
-verified Dependabot PRs described below, Bot PRs must be replaced by
-a human-opened PR. Rewriting an external human contribution as the owner is
-forbidden. Other Bot/GitHub and known Codex/OpenAI source commit authors are
-rejected. Owner source commits
+SHA. An author-email merge flag cannot transfer PR authorship. Bot PRs must be
+replaced by a human-opened PR; rewriting
+an external human contribution as the owner is forbidden. Known Bot/GitHub
+and known Codex/OpenAI source commit authors are rejected. Owner source commits
 require both raw author and committer to use the exact email
 `iliyazelenkog@gmail.com` and either exact name `iliya` or `Илия`.
 The owner approved the `Илия` alias on 2026-10-23 for commits produced by the
@@ -315,9 +314,8 @@ names and the exact owner email on owner-associated commits. Unassociated commit
 bearing a canonical or alias owner name are classified case-insensitively and also
 require exact accepted identity bytes. An associated external contributor sharing
 an owner display name retains their original attribution. This checks metadata, not cryptographic owner
-identity. It rejects Bot PR authors even when every source commit is owner-authored,
-except for verified Dependabot PRs. During a checker run, a same-head
-Bot PR also blocks success on a human PR.
+identity. It rejects Bot PR authors even when every source commit is owner-authored.
+During a checker run, a same-head Bot PR also blocks success on a human PR.
 GitHub commit statuses belong to a SHA, not a PR number: a Bot PR can reuse a
 previously green owner head, and GITHUB_TOKEN-created PR events are suppressed.
 A per-SHA status alone therefore does not guarantee PR-specific UI merge safety.
@@ -328,15 +326,6 @@ Pending and terminal `commit-author-identity` statuses bind the independently
 observed head; transport errors and head/base movement fail the job without
 publishing success. An unavailable status write cannot guarantee revocation of
 an older green status; qualify that boundary before relying on merge prevention.
-
-The Dependabot exception requires GitHub's `dependabot[bot]` account ID
-`49699333`, a branch in the target repository, and only GitHub-verified commits
-linked to that account with the expected GitHub committer. The latest branch
-activity must identify that account and the checked head. No second open PR may share the Dependabot head; human and bot PRs cannot certify
-each other. Missing evidence rejects. This admits identity only: it does not
-automatically review, approve or merge a dependency change. Older pinned
-consumer implementations still reject bots until a separately reviewed pin
-upgrade; the protected-source transition must precede activation here.
 
 The reusable implementation is pinned by each consumer. Current policy and the
 caller template are read together from an immutable observation of the trusted
