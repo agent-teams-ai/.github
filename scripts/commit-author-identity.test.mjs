@@ -65,6 +65,13 @@ async function run(f) {
   };
   const target = (ref) => (Object.hasOwn(f.targets ?? {}, ref) ? f.targets[ref] : workflow);
   const github = {
+    request: async (route, args) => {
+      unavailable("activity");
+      assert.equal(route, "GET /repos/{owner}/{repo}/activity");
+      assert.equal(args.ref, `refs/heads/${f.pull.head.ref}`);
+      assert.equal(args.per_page, 1);
+      return { data: clone(f.activity ?? []) };
+    },
     rest: {
       pulls: {
         get: async () => {
@@ -517,6 +524,179 @@ test("rejects Bot PR authors with owner commits, and bot/GitHub commit authors",
     await rejected((f) => {
       f.commits = [commit(author, name, email)];
     });
+});
+const dependabot = { id: 49699333, login: "dependabot[bot]", type: "Bot" };
+function dependabotFixture() {
+  const f = fixture();
+  f.pull.user = dependabot;
+  f.pull.head.ref = "dependabot/npm_and_yarn/example-1.0.1";
+  f.pull.head.repo = { id: f.repository.id, full_name: f.repository.full_name };
+  const value = commit(
+    dependabot,
+    dependabot.login,
+    "49699333+dependabot[bot]@users.noreply.github.com",
+  );
+  value.commit.committer = { name: "GitHub", email: "noreply@github.com" };
+  value.commit.verification = { verified: true, reason: "valid" };
+  value.committer = { id: 19864447, login: "web-flow", type: "User" };
+  f.commits = [value];
+  f.activity = [
+    {
+      activity_type: "branch_creation",
+      ref: `refs/heads/${f.pull.head.ref}`,
+      after: head,
+      actor: dependabot,
+    },
+  ];
+  return f;
+}
+test("GitHub-verified Dependabot PRs pass when the same-repository branch was updated by Dependabot", async () => {
+  const f = dependabotFixture();
+  await run(f);
+  assert.deepEqual(f.failures, []);
+  assert.deepEqual(states(f), ["pending", "success"]);
+});
+test("Dependabot admission rejects spoofed, mixed, moved and unverified inputs", async () => {
+  const cases = [
+    [
+      "account ID",
+      (f) => {
+        f.pull.user = { ...dependabot, id: 1 };
+      },
+    ],
+    [
+      "account login",
+      (f) => {
+        f.pull.user = { ...dependabot, login: "other[bot]" };
+      },
+    ],
+    [
+      "fork",
+      (f) => {
+        f.pull.head.repo.id = 99;
+      },
+    ],
+    [
+      "foreign repository name",
+      (f) => {
+        f.pull.head.repo.full_name = "other/repo";
+      },
+    ],
+    [
+      "missing branch",
+      (f) => {
+        f.pull.head.ref = "";
+      },
+    ],
+    [
+      "foreign commit",
+      (f) => {
+        f.commits[0].author = human;
+      },
+    ],
+    [
+      "forged raw author",
+      (f) => {
+        f.commits[0].commit.author.email = "other@example.org";
+      },
+    ],
+    [
+      "bad signature",
+      (f) => {
+        f.commits[0].commit.verification.verified = false;
+      },
+    ],
+    [
+      "unverified signature",
+      (f) => {
+        f.commits[0].commit.verification.reason = "unknown_key";
+      },
+    ],
+    [
+      "wrong committer",
+      (f) => {
+        f.commits[0].committer.id = 1;
+      },
+    ],
+    [
+      "missing activity",
+      (f) => {
+        f.activity = [];
+      },
+    ],
+    [
+      "activity failure",
+      (f) => {
+        f.unavailable = "activity";
+      },
+    ],
+    [
+      "human push",
+      (f) => {
+        f.activity[0].actor = human;
+      },
+    ],
+    [
+      "different branch",
+      (f) => {
+        f.activity[0].ref = "refs/heads/other";
+      },
+    ],
+    [
+      "different head",
+      (f) => {
+        f.activity[0].after = base;
+      },
+    ],
+    [
+      "deletion",
+      (f) => {
+        f.activity[0].activity_type = "branch_deletion";
+      },
+    ],
+    [
+      "late account change",
+      (f) => {
+        f.latePull = clone(f.pull);
+        f.latePull.user.id = 1;
+      },
+    ],
+    [
+      "late branch change",
+      (f) => {
+        f.latePull = clone(f.pull);
+        f.latePull.head.ref = "other";
+      },
+    ],
+    [
+      "same head human PR",
+      (f) => {
+        f.open = [f.pull, { ...f.pull, number: 8, user: human }];
+      },
+    ],
+    [
+      "same head other bot",
+      (f) => {
+        f.open = [f.pull, { ...f.pull, number: 8, user: { ...dependabot, id: 1 } }];
+      },
+    ],
+    [
+      "same head second Dependabot branch",
+      (f) => {
+        f.open = [
+          f.pull,
+          { ...f.pull, number: 8, head: { ...f.pull.head, ref: "dependabot/other" } },
+        ];
+      },
+    ],
+  ];
+  for (const [label, mutate] of cases) {
+    const f = dependabotFixture();
+    mutate(f);
+    await run(f);
+    assert.ok(f.failures.length > 0, label);
+    assert.ok(!states(f).includes("success"), label);
+  }
 });
 test("complete pagination checks every commit including earlier bots", async () => {
   const f = fixture();
