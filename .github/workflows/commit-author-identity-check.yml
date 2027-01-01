@@ -8,6 +8,8 @@ permissions:
 concurrency:
   group: commit-author-identity-${{ github.repository }}
   cancel-in-progress: false
+  # Renovate updates many PRs at once. The default keeps one waiting run and cancels the others.
+  queue: max
 jobs:
   identity:
     permissions:
@@ -52,8 +54,8 @@ jobs:
             };
             const snapshot = pull => JSON.stringify([pull.id, pull.number, pull.state, pull.merged,
               pull.base?.sha, pull.base?.ref, pull.base?.repo?.id, pull.base?.repo?.full_name,
-              pull.head?.sha, pull.head?.repo?.id, pull.head?.repo?.full_name,
-              pull.user?.login, pull.user?.type, pull.commits]);
+              pull.head?.sha, pull.head?.ref, pull.head?.repo?.id, pull.head?.repo?.full_name,
+              pull.user?.id, pull.user?.login, pull.user?.type, pull.commits]);
             const human = user => user?.type === "User" && typeof user.login === "string" &&
               user.login.length > 0 && !/\[bot\]|^(github|web-flow)$/iu.test(user.login);
             try {
@@ -84,6 +86,16 @@ jobs:
                 aliases.every(validName) && new Set([identity.name, ...aliases]).size === aliases.length + 1,
                 "Invalid owner identity name aliases");
               const names = [identity.name, ...aliases];
+              const renovate = Object.hasOwn(policy, "renovate_pull_requests") ? policy.renovate_pull_requests : null;
+              need(renovate === null || (Array.isArray(renovate?.repositories) &&
+                renovate.repositories.every(name => typeof name === "string") &&
+                renovate.account?.login === "renovate[bot]" && renovate.account.type === "Bot" &&
+                Number.isSafeInteger(renovate.account.id) && renovate.account.id > 0), "Invalid Renovate pull request policy");
+              const isRenovate = user => renovate !== null && user?.id === renovate.account.id &&
+                user.login === renovate.account.login && user.type === renovate.account.type;
+              const isRenovatePull = pull => renovate !== null && renovate.repositories.includes(repository) &&
+                isRenovate(pull.user) && pull.head?.repo?.id === controller.id;
+              const renovatePull = isRenovatePull(observed);
               const template = await content(central, templatePath, centralBranch.commit.sha);
               const baseCaller = await content({ owner, repo }, callerPath, observed.base.sha);
               const headCaller = await content({ owner, repo }, callerPath, observed.head.sha);
@@ -108,14 +120,25 @@ jobs:
                 const headWorkflow = await content({ owner, repo }, path, observed.head.sha);
                 need(baseWorkflow.blob === headWorkflow.blob, "Local reusable workflow changed; stage a reviewed successor");
               }
-              need(human(observed.user), "Bot/GitHub PR authors are forbidden even with owner source commits");
+              need(renovatePull || human(observed.user), "Bot/GitHub PR authors are forbidden even with owner source commits");
               need(Number.isSafeInteger(observed.commits) && observed.commits >= 1 && observed.commits <= 250,
                 "Complete commit evidence requires 1..250 PR commits; split larger PRs");
               const commits = await github.paginate(github.rest.pulls.listCommits, { owner, repo, pull_number, per_page: 100 });
               need(commits.length === observed.commits && commits.every(commit => sha(commit.sha)) &&
                 new Set(commits.map(commit => commit.sha)).size === commits.length &&
                 commits.at(-1)?.sha === observed.head.sha, "Incomplete or mismatched current-head commit evidence");
-              for (const commit of commits) {
+              if (renovatePull) {
+                // Raw author text can be forged. GitHub signs commits that the app makes through its API,
+                // and the branch activity names the account that moved the branch to this head.
+                for (const commit of commits) {
+                  const { author, committer, verification } = commit.commit ?? {};
+                  need(isRenovate(commit.author) && author?.name === renovate.account.login &&
+                    author.email === `${renovate.account.id}+${renovate.account.login}@users.noreply.github.com` &&
+                    commit.committer?.login === "web-flow" && committer?.email === "noreply@github.com" &&
+                    verification?.verified === true && verification.reason === "valid",
+                    "Renovate PRs may contain only GitHub-signed commits of the Renovate app");
+                }
+              } else for (const commit of commits) {
                 const author = commit.commit?.author;
                 need(author && typeof author.name === "string" && author.name.trim() &&
                   typeof author.email === "string" && author.email.includes("@"), "Missing Git author metadata");
@@ -143,11 +166,17 @@ jobs:
               const current = await readPull();
               need(snapshot(current) === snapshot(observed) && currentController.id === controller.id &&
                 currentController.default_branch === controller.default_branch, "PR identity/head/base changed during verification");
+              if (renovatePull) {
+                const [latestPush] = (await github.request("GET /repos/{owner}/{repo}/activity", { owner, repo,
+                  ref: `refs/heads/${observed.head.ref}`, per_page: 1 })).data;
+                need(latestPush?.ref === `refs/heads/${observed.head.ref}` && latestPush.after === observed.head.sha &&
+                  isRenovate(latestPush.actor), "Renovate PR head was not pushed by the Renovate app");
+              }
               // Statuses are shared by SHA: a human PR must not bless a Bot PR with the same head.
               const open = await github.paginate(github.rest.pulls.list, { owner, repo,
                 state: "open", base: controller.default_branch, per_page: 100 });
               need(open.some(pull => pull.number === pull_number && pull.head?.sha === observed.head.sha) &&
-                open.filter(pull => pull.head?.sha === observed.head.sha).every(pull => human(pull.user)),
+                open.filter(pull => pull.head?.sha === observed.head.sha).every(pull => renovatePull ? isRenovatePull(pull) : human(pull.user)),
                 "Conflicting Bot/GitHub PR author on the same head");
               await status("success");
             } catch (error) {
