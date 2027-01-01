@@ -50,6 +50,67 @@ Resolve each dependency from the corresponding consumer installation.
 A replacement of any input requires reviewing the affected handoffs. Do not
 join passing results from unrelated archives into one passing run.
 
+### Run the heavy checks on a separate Linux machine
+
+When the development machine lacks space, move the eligible steps to an
+authorized Linux test machine immediately. Keep editing and running small
+checks independently. A full local disk blocks only work that has to run
+there. With SSH, verify the destination and any jump host against trusted
+host keys and the operator's current inventory. Stop that connection on a
+mismatch. Keep machine addresses and access details out of the test plan.
+
+1. **Choose one source for each input.** The GM and LMU owners identify
+   their tested revisions and supply their packages. The EF integrator
+   selects the matching Host, Kit, contract and plugin archives and owns the
+   joined run. Compare the actual source trees, lockfiles and archive hashes.
+   If the tested commit is local, stream a Git bundle or an exact source
+   snapshot to the test machine. Verify any bundle prerequisites there.
+   Record a required local patch separately and check the resulting tree.
+   For a clean Git checkout compare both `git rev-parse HEAD` and
+   `git rev-parse 'HEAD^{tree}'` with the selected source. For an exported
+   snapshot compare the recorded file hashes, including any fixture inputs
+   outside version control. Never substitute the branch tip for a local fix.
+2. **Check where writes land.** Verify the machine and target mount. Check
+   available space and inodes for the checkout, temporary files, dependencies,
+   browser profiles and build outputs. Put large writes in a unique directory
+   on the intended scratch volume. Set the temporary directory and tool cache
+   paths there as needed. On Linux, use `findmnt -T`, `df -h` and `df -i` on
+   the effective directories before unpacking. Check the path used by the
+   package manager, for example `pnpm store path` for a pnpm install. Keep
+   the source, plugin author and clean consumer in separate directories.
+   Transfer only selected sources and artifacts. Leave installed dependencies,
+   secrets, live databases and application profiles on the original machine.
+3. **Prepare the target once.** Use the selected runtime and package manager
+   versions and install from the frozen lock. For an offline test, prepare
+   the exact target dependencies in the same store first. Check local archive
+   references and platform packages. On a missing tarball, report its name,
+   version and store, repair preparation and repeat the affected step. Keep
+   the offline assertion intact. A failed install provides no runtime result.
+4. **Split by observable result.** Run independent GM assembly and Projects
+   checks, the chosen Promise and native Effect profiles, LMU recovery and
+   EF package checks in parallel where capacity permits. Run the installed
+   integration once through EF using the selected outputs. For History,
+   inspect the installed manifest and view entry for the read operation
+   before launching a renderer. Reuse the same Bob digest through the clean
+   install and renderer checks. Verify the P7 and P8 observations in step 6
+   through that entry. An older plugin with the same name can lack the read.
+   Record headless calls, simulated DOM, browser and Electron separately.
+   A Linux display server can support a Linux Electron test. Only a run on
+   the named platform proves its native behavior.
+5. **Resume at the failed boundary.** Give each long command one owner and
+   keep its run handle, log and exit status. After a lost connection, check
+   the original process and result before a retry. If one input changes,
+   repeat the affected build and dependent assertions. Preserve matching
+   results for everything else. Return the evidence to the existing record
+   in step 9 before releasing the workspace.
+
+For a space shortage, delegate cleanup separately from test execution. Assign
+one writer per disjoint area. Check mounts, active references and ownership
+before removing reproducible outputs or retired clean worktrees. Retain the
+only copy of any input, evidence or unpublished change. Measure actual free
+space again on the affected volume. Never assume that deleting a linked
+dependency tree frees its reported size.
+
 ## 2. Establish the application control
 
 Use an isolated project and a fresh data directory. The application creates
