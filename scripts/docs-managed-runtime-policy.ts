@@ -2,64 +2,46 @@ import assert from "node:assert/strict";
 
 export interface DocsManagedRuntime {
   readonly selectedLane: "node-26-managed-qualified";
-  readonly node: ">=26.0.0 <27" | ">=26.12.1 <27";
-  readonly pnpm: ">=11.17.0 <12";
+  readonly node: string;
+  readonly pnpm: string;
   readonly qualificationRuntime: Readonly<{
-    nodeVersion: "26.11.1" | "26.12.1";
-    pnpmVersion: "11.20.0" | "11.24.0" | "11.28.10";
+    nodeVersion: string;
+    pnpmVersion: string;
     platform: "linux";
     architecture: "x64";
   }>;
 }
 
+function managedRuntime(
+  node: string,
+  pnpm: string,
+  nodeVersion: string,
+  pnpmVersion: string,
+): DocsManagedRuntime {
+  return Object.freeze({
+    selectedLane: "node-26-managed-qualified",
+    node,
+    pnpm,
+    qualificationRuntime: Object.freeze({
+      nodeVersion,
+      pnpmVersion,
+      platform: "linux",
+      architecture: "x64",
+    }),
+  });
+}
+
+/** One row per published policy. Rows are immutable; a new policy only adds a row. */
+const PUBLISHED_POLICY_RUNTIMES: ReadonlyMap<unknown, DocsManagedRuntime> = new Map([
+  ["3.0.0", managedRuntime(">=26.0.0 <27", ">=11.17.0 <12", "26.11.1", "11.20.0")],
+  ["3.1.0", managedRuntime(">=26.12.1 <27", ">=11.17.0 <12", "26.12.1", "11.20.0")],
+  ["3.2.0", managedRuntime(">=26.12.1 <27", ">=11.17.0 <12", "26.12.1", "11.24.0")],
+  ["3.3.0", managedRuntime(">=26.12.1 <27", ">=11.17.0 <12", "26.12.1", "11.28.10")],
+  ["3.4.0", managedRuntime(">=26.15.1 <27", ">=11.17.0 <13", "26.15.1", "12.31.0")],
+]);
+
 // Historical policy 3.0.0 remains a distinct, immutable runtime contract.
-export const DOCS_COHORT_V3_RETAINED_RUNTIME: DocsManagedRuntime = Object.freeze({
-  selectedLane: "node-26-managed-qualified",
-  node: ">=26.0.0 <27",
-  pnpm: ">=11.17.0 <12",
-  qualificationRuntime: Object.freeze({
-    nodeVersion: "26.11.1",
-    pnpmVersion: "11.20.0",
-    platform: "linux",
-    architecture: "x64",
-  }),
-});
-
-const PATCHED_RUNTIME: DocsManagedRuntime = Object.freeze({
-  selectedLane: "node-26-managed-qualified",
-  node: ">=26.12.1 <27",
-  pnpm: ">=11.17.0 <12",
-  qualificationRuntime: Object.freeze({
-    nodeVersion: "26.12.1",
-    pnpmVersion: "11.20.0",
-    platform: "linux",
-    architecture: "x64",
-  }),
-});
-
-const OFFLINE_POLICY_RUNTIME: DocsManagedRuntime = Object.freeze({
-  selectedLane: "node-26-managed-qualified",
-  node: ">=26.12.1 <27",
-  pnpm: ">=11.17.0 <12",
-  qualificationRuntime: Object.freeze({
-    nodeVersion: "26.12.1",
-    pnpmVersion: "11.24.0",
-    platform: "linux",
-    architecture: "x64",
-  }),
-});
-
-const PATCHED_OFFLINE_POLICY_RUNTIME: DocsManagedRuntime = Object.freeze({
-  selectedLane: "node-26-managed-qualified",
-  node: ">=26.12.1 <27",
-  pnpm: ">=11.17.0 <12",
-  qualificationRuntime: Object.freeze({
-    nodeVersion: "26.12.1",
-    pnpmVersion: "11.28.10",
-    platform: "linux",
-    architecture: "x64",
-  }),
-});
+export const DOCS_COHORT_V3_RETAINED_RUNTIME = PUBLISHED_POLICY_RUNTIMES.get("3.0.0")!;
 
 /** Select only an explicit published-policy identity; runtime ranges are not selectors. */
 export function docsCohortV3Runtime(identity: unknown): DocsManagedRuntime {
@@ -81,25 +63,18 @@ export function docsCohortV3Runtime(identity: unknown): DocsManagedRuntime {
     "Cohort v3 policy identity must bind the exact ID and nonzero source digest.",
   );
   assert.ok("version" in identity, "Cohort v3 policy identity has no version.");
-  switch (identity.version) {
-    case "3.0.0":
-      return DOCS_COHORT_V3_RETAINED_RUNTIME;
-    case "3.1.0":
-      return PATCHED_RUNTIME;
-    case "3.2.0":
-      return OFFLINE_POLICY_RUNTIME;
-    case "3.3.0":
-      return PATCHED_OFFLINE_POLICY_RUNTIME;
-    default:
-      throw new Error("Cohort v3 policy identity version is not admitted.");
+  const runtime = PUBLISHED_POLICY_RUNTIMES.get(identity.version);
+  if (runtime === undefined) {
+    throw new Error("Cohort v3 policy identity version is not admitted.");
   }
+  return runtime;
 }
 
 /** The canonical closure resolver is separate from this physical qualification selection. */
 export function docsQualificationPnpmVersion(
   qualificationProfile: unknown,
   selectedPolicyIdentity?: unknown,
-): "11.18.0" | "11.20.0" | "11.24.0" | "11.28.10" {
+): string {
   switch (qualificationProfile) {
     case "none":
     case "legacy":
@@ -121,7 +96,7 @@ export function docsQualificationPnpmVersion(
 export function docsQualificationNodeVersion(
   qualificationProfile: unknown,
   selectedPolicyIdentity?: unknown,
-): "24.21.0" | "26.11.1" | "26.12.1" {
+): string {
   switch (qualificationProfile) {
     case "none":
     case "legacy":

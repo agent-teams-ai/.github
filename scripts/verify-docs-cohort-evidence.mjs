@@ -22,6 +22,7 @@ import { PLATFORM_RECOVERY } from "./docs-platform-admission-recovery.mjs";
 import { isB304RegistryIncidentSource, requireB304Pending } from "./docs-b304-registry-incident.ts";
 import { isB304PolicyTransitionSource } from "./docs-b304-policy-transition.ts";
 
+import { parsePnpmLockStrict } from "./docs-data-parsers.ts";
 import { docsQualificationPnpmVersion } from "./docs-managed-runtime-policy.ts";
 import {
   portableCallerRevision,
@@ -382,6 +383,12 @@ export async function verifyInstalledPackageSignatures(packages, run = command) 
   }
 }
 
+/** Published pnpm versions that resolve their own Cohort closure, with their trusted binary. */
+const DIRECT_PNPM_BINARIES = Object.freeze({
+  "11.28.10": "DOCS_COHORT_PNPM_CURRENT_BIN",
+  "12.31.0": "DOCS_COHORT_PNPM_12_BIN",
+});
+
 export async function resolvePublishedRuntimeClosure(
   packages,
   runOrOptions = command,
@@ -402,8 +409,8 @@ export async function resolvePublishedRuntimeClosure(
     cohortGeneration === 3
       ? docsQualificationPnpmVersion("cohort-v3", selectedPolicyIdentity)
       : docsQualificationPnpmVersion(v2 ? "cohort-v2" : "legacy", selectedPolicyIdentity);
-  const expectedPnpmVersion =
-    selectedPnpmVersion === "11.28.10" ? selectedPnpmVersion : v2 ? "11.20.0" : "11.18.0";
+  const directPnpm = Object.hasOwn(DIRECT_PNPM_BINARIES, selectedPnpmVersion);
+  const expectedPnpmVersion = directPnpm ? selectedPnpmVersion : v2 ? "11.20.0" : "11.18.0";
   const pnpmBinary = effectiveOptions.pnpmBinary;
   assert(
     typeof pnpmBinary === "string" && isAbsolute(pnpmBinary),
@@ -437,13 +444,13 @@ export async function resolvePublishedRuntimeClosure(
           "ignore-scripts=true",
           "verify-store-integrity=true",
           "strict-peer-dependencies=true",
-          ...(expectedPnpmVersion === "11.28.10" ? ["manage-package-manager-versions=false"] : []),
+          ...(directPnpm ? ["manage-package-manager-versions=false"] : []),
           "",
         ].join("\n"),
       ),
     ]);
     await withIsolatedNpmOptions({ cwd: root }, async (isolatedOptions) => {
-      if (expectedPnpmVersion === "11.28.10") {
+      if (directPnpm) {
         const { stdout } = await run(pnpmBinary, ["--version"], isolatedOptions);
         assert(
           stdout.trim() === expectedPnpmVersion,
@@ -463,7 +470,7 @@ export async function resolvePublishedRuntimeClosure(
         ],
         isolatedOptions,
       );
-      if (expectedPnpmVersion === "11.28.10") {
+      if (directPnpm) {
         const { stdout } = await run(pnpmBinary, ["--version"], isolatedOptions);
         assert(
           stdout.trim() === expectedPnpmVersion,
@@ -471,7 +478,12 @@ export async function resolvePublishedRuntimeClosure(
         );
       }
     });
-    const lock = YAML.parse(await readFile(join(root, "pnpm-lock.yaml"), "utf8"));
+    const lock = parsePnpmLockStrict(
+      await readFile(join(root, "pnpm-lock.yaml"), "utf8"),
+      "resolved runtime closure lock",
+      32 * 1024 * 1024,
+      `pnpm@${expectedPnpmVersion}`,
+    );
     return v2
       ? docsRuntimeClosureV2Evidence(lock, packages)
       : docsRuntimeClosureEvidence(lock, packages);
@@ -495,11 +507,12 @@ function trustedCohortPnpmBinary(cohortGeneration, selectedPolicyIdentity) {
     cohortGeneration === undefined || cohortGeneration === 2 || cohortGeneration === 3,
     "Unknown Cohort generation has no trusted pnpm binary.",
   );
-  if (
-    cohortGeneration === 3 &&
-    docsQualificationPnpmVersion("cohort-v3", selectedPolicyIdentity) === "11.28.10"
-  ) {
-    const current = process.env.DOCS_COHORT_PNPM_CURRENT_BIN;
+  const directVariable =
+    cohortGeneration === 3
+      ? DIRECT_PNPM_BINARIES[docsQualificationPnpmVersion("cohort-v3", selectedPolicyIdentity)]
+      : undefined;
+  if (directVariable !== undefined) {
+    const current = process.env[directVariable];
     assert(
       typeof current === "string" && isAbsolute(current) && current !== v1 && current !== v2,
       "Trusted current Cohort verification requires a distinct absolute patched pnpm binary path.",

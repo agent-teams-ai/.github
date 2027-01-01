@@ -230,6 +230,12 @@ function gen3Fixture(policyVersion = "3.0.0") {
   }
   if (policyVersion === "3.2.0") runtime.qualificationRuntime.pnpmVersion = "11.24.0";
   if (policyVersion === "3.3.0") runtime.qualificationRuntime.pnpmVersion = "11.28.10";
+  if (policyVersion === "3.4.0") {
+    runtime.node = ">=26.15.1 <27";
+    runtime.pnpm = ">=11.17.0 <13";
+    runtime.qualificationRuntime.nodeVersion = "26.15.1";
+    runtime.qualificationRuntime.pnpmVersion = "12.31.0";
+  }
   const registry = structuredClone(base.registry);
   const record = structuredClone(base.record);
   Object.assign(record, {
@@ -294,10 +300,11 @@ function acceptsConsumerPolicy(value) {
   return validate(value);
 }
 
-for (const [policyVersion, pnpmVersion] of [
+for (const [policyVersion, pnpmVersion, nodeVersion = "26.12.1"] of [
   ["3.1.0", "11.20.0"],
   ["3.2.0", "11.24.0"],
   ["3.3.0", "11.28.10"],
+  ["3.4.0", "12.31.0", "26.15.1"],
 ]) {
   test(`policy ${policyVersion} admits only its correlated patched range and physical tuple`, () => {
     const { registry, record } = gen3Fixture(policyVersion);
@@ -308,9 +315,9 @@ for (const [policyVersion, pnpmVersion] of [
       asOf: FIXTURE_AS_OF,
     });
     assert.equal(projection.runtime.policy.version, policyVersion);
-    assert.equal(projection.runtime.node, ">=26.12.1 <27");
+    assert.equal(projection.runtime.node, `>=${nodeVersion} <27`);
     assert.deepEqual(projection.runtime.qualificationRuntime, {
-      nodeVersion: "26.12.1",
+      nodeVersion,
       pnpmVersion,
       platform: "linux",
       architecture: "x64",
@@ -367,7 +374,7 @@ for (const [policyVersion, pnpmVersion] of [
     historical.record.record_digest = cohortRecordDigest(historical.record);
     assert.throws(
       () => validateDocsQualifiedCohorts(historical.registry, schema, { asOf: FIXTURE_AS_OF }),
-      /JSON Schema/u,
+      /JSON Schema|qualification tuple/u,
     );
   });
 }
