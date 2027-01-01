@@ -41,6 +41,11 @@ the full combination after the same installed set completes the joined path.
 Use the owners' required checks for their exact code and targets. This map
 does not add a second release gate.
 
+For a combined recommendation, use the
+[five adoption outcomes](modular-integration.md#decide-readiness-for-broad-adoption).
+Keep the installed package selection, observed limits and remaining work
+with the existing qualification evidence.
+
 ## Where to work
 
 | Need | Maintained plan | What that owner supplies |

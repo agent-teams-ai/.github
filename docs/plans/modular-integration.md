@@ -50,6 +50,85 @@ Resolve each dependency from the corresponding consumer installation.
 A replacement of any input requires reviewing the affected handoffs. Do not
 join passing results from unrelated archives into one passing run.
 
+### Select one reproducible package set
+
+Use the existing qualification record for the joined run. Keep one selection
+per tested profile. The Get Modular owner provides the R2 package identities
+and the relevant LMU results. The Extension Foundation integrator resolves
+the complete installation, verifies both application locks and returns the
+observed result to the producers. A producer can start with its own public
+inputs while the other packages are being prepared.
+
+1. **Name the operation and profile.** Record the application, command,
+   expected stored change, refusal, visible result, executor, update mode,
+   platform and renderer. Specify the relevant packages before the run.
+   A static GM consumer can run without LMU. Include the native Effect
+   adapter and its actual peers only where selected. Record dependencies
+   of the installed plugin Host independently of the GM static example.
+2. **Identify each input.** For every selected archive record its owner,
+   source revision, any local patch digest, build command, toolchain and
+   lock digest, package name and version, archive integrity and intended
+   public entry. Record the bin for a tool and the exact descriptor packages
+   for Kit. Distinguish private sources, installed TEST archives and public
+   releases. A matching package name and version cannot identify a rebuild.
+3. **Resolve before joining.** Read the packed manifests in dependency
+   order. Compare dependency and peer ranges with actual versions at each
+   consuming entry. Check physical identity where the contract requires
+   one runtime instance. Verify exports against both executable files and
+   declarations. Return an empty intersection to the package owners with
+   the demanding packages, incompatible ranges and resolved versions.
+   Do not force a resolution or copy a schema to continue.
+4. **Build once and transfer.** Use the selected GM packages and any
+   qualified adapter, the EF packages and the public owner descriptors.
+   Follow step 3 for Kit and the extension author. Supply each application
+   the same immutable shared archives and their digests. Allow different
+   application adapters. Record those differences and the actual installed
+   dependency trees. Run from a clean consumer with no producer fallback.
+   Hand off archives directly for TEST without requiring registry release.
+5. **Prove rejection and restoration.** In disposable copies, change one
+   input at a time. A substituted archive must fail integrity comparison.
+   An incompatible required peer must fail selection. A missing selected
+   export must fail its consumer probe. A mismatched required point must
+   fail at the documented owner boundary before any protected effect.
+   Record which check caught each change. An installation error cannot
+   stand in for a runtime refusal. Restore the exact bytes and repeat the
+   affected operation.
+6. **Exercise an upgrade.** Preserve a user edit and a stored record on
+   the supported baseline. Save the old lock, configuration and data
+   checkpoint. Apply the documented candidate change, verify behavior,
+   repeat for zero unintended edits, then recover the original installation
+   and check its data. If the old reader is incompatible, refuse the unsafe
+   downgrade before mutation and restore the compatible checkpoint. This
+   package exercise is independent of live publication in steps 7 and 8.
+7. **Invalidate narrowly.** If one input changes, compare old and new
+   digests and the affected import, binding and runtime paths. Rebuild
+   dependent outputs and rerun the observations that consume them. For
+   example, changed owner types require the affected Kit and author checks.
+   Changed runtime bytes require the relevant installed behavior and close
+   checks in both Hosts. Reuse matching results with a link to their inputs.
+   When impact is unknown, repeat the complete affected profile.
+
+### Keep the test subjects distinct
+
+Use the fixture's own initial data and expected result. Record the subject
+beside the package set. A matching operation name cannot join different runs.
+
+- GM S1 starts the author exercise at revision 3. LMU L5.2 starts its
+  mode comparison at revision 0. EF P3.4 uses revision 1 for its optional
+  rename connector. Reset each case independently. Never use the result
+  of an unrelated run as another profile's initial state.
+- EF P3.1 uses a task write. Check its actual application record. Only a
+  confirmed read of the same operation can prove history delivery. Keep
+  project History, task creation, a panel label and Host activity distinct.
+- In the two-application test use Notes and Workspace as application names.
+  For each application record the opening, plugin generation and update
+  attempt separately. A and B in step 7 are implementations in one application.
+  Closing one application never counts as switching an implementation.
+- For the [LMU comparison](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/plans/modular-live-adoption.md)
+  reuse L5.2 through L5.6. Static omits the update machinery. Off refuses
+  before loading the candidate. Live must prove changed execution and the
+  fate of admitted work. Missing live support leaves that profile open.
+
 ### Run the heavy checks on a separate Linux machine
 
 When the development machine lacks space, move the eligible steps to an
@@ -168,7 +247,8 @@ dependencies. Distinguish application authorization, Host permission and
 per-opening scope. Independently remove each applicable authority and
 assert a typed refusal with zero protected writes.
 
-Run the Projects connector of P3.4 on its own documented seed. Check trim,
+For the optional Projects connector use the P3.4 seed. Keep the installed
+task command independent of that connector. For a rename check trim,
 expected revision, unchanged result, stale revision, invalid input and
 missing permission. Verify exactly one new persisted record via an
 independent read. The extension must not open or mutate the store directly.
@@ -279,6 +359,14 @@ mutation. Never present a fresh installation as recovery of the original.
 
 ## 9. Establish portability and close
 
+Start the static pair as soon as both applications have an installed
+operation. A read can run while the step 5 write is being prepared.
+Add visible nesting when the first renderer works. Apply step 6 to a
+claim about canonical history. These checks can run before steps 7 and 8.
+The
+[EF integration plan](https://github.com/agent-teams-ai/extension-foundation/blob/main/docs/plans/plugin-integration.md)
+owns the precise P4.3 process, storage, refusal and close assertions.
+
 Use a second synthetic application with independent composition, storage,
 subject policy, data and UI. Install the same plugin archives and compare
 digests. The new Host must not import the first application's implementation.
@@ -297,3 +385,52 @@ Return the source and installed identities, actual commands and targets,
 observed operation and refusal, recovery outcome and remaining gap to the
 existing qualification record. Link that result from the relevant owner
 plan. Do not create a second run ledger for this procedure.
+
+## Decide readiness for broad adoption
+
+Use these five outcomes in the existing qualification record. Link to
+owner evidence instead of copying test procedures. The integrator records
+a verdict for each outcome and the exact supported profile. Work on the
+first two and the package selection in parallel. Start scale measurements
+on pinned inputs without waiting for the second application.
+
+1. **Independent module author.** Get Modular owns
+   [D0 and D3](https://github.com/agent-teams-ai/get-modular/blob/main/docs/plans/modular-adoption/cli.md).
+   Require a clean installation, useful action, provider change with an
+   unchanged client, diagnosis, repair and recovery. Record manual work
+   and missing instructions. A private generator test leaves the installed
+   route open.
+2. **Nested installed plugin.** EF owns P4.1a and P4.1b. Require installed
+   Bob and Carol in the selected renderer, independent sibling behavior,
+   immediate revocation and confirmed resource settlement. Keep visible
+   removal and physical completion separate. A successful headless list
+   cannot qualify the browser.
+3. **Independent reuse.** EF owns P4.3. Require the same archives in two
+   independently composed TEST applications with separate processes.
+   Check one common write, refusal, visible result, independent shutdown
+   and the second application's actual edits. Shared mechanisms copied
+   into either application leave reuse open until corrected at the owner.
+4. **Reproducible versions.** The EF integrator links
+   [the installed set](#select-one-reproducible-package-set) to
+   [GM R2 and R3](https://github.com/agent-teams-ai/get-modular/blob/main/docs/plans/modular-adoption/delivery.md).
+   Require matching installed identities, targeted refusal and restoration.
+   State which upgrade and update modes actually ran.
+5. **Maintenance at the claimed size.** Get Modular owns
+   [S2.1 through S2.6](https://github.com/agent-teams-ai/get-modular/blob/main/docs/plans/modular-adoption/scale.md).
+   Require a measured build, execution, edit, diagnosis and recovery on the
+   named graph. EF reports installed plugin and opening counts separately.
+   State the largest completed tier and the first unverified workload.
+
+For each outcome record the expected observation, actual result, input
+identity, command, evidence link and owner. Mark it **passed** only when
+the relevant positive, negative and cleanup cases agree. Mark a wrong
+result **failed** and a missing input or measurement **pending**. Attach
+the smallest failing case and the next owning action. Explicitly list
+omitted optional profiles outside the claim. A result on another platform
+or a different package set cannot fill a gap.
+
+Recommend the combined workflow for the stated TEST scope only when the
+five outcomes pass together. Otherwise report the narrower verified path
+and the first remaining blocker. Keep successful standalone workflows
+available. This decision does not authorize production onboarding or add
+another CI gate.
