@@ -354,6 +354,12 @@ a closed-target rejection is not successful validation. Do not rerun a closed
 target solely to seek a green open-PR guard. Investigate any unrelated failure
 through the existing route.
 
+Publish evidence collected after merge in a conversation comment on the merged
+PR, not by editing its title or description. This avoids triggering the live
+PR checker for historical reporting. The original premerge identity receipt
+and actual main checks remain distinct; do not rewrite historical statuses or
+use the report as authorization for a different PR.
+
 **Historical preparation observation — 2026-11-25.** At that time Central's
 protected no-wait route was unmet: the then-current audit and immutable source
 required no bypass, and the session had no authenticated settings-write channel.

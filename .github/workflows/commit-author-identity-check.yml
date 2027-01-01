@@ -63,6 +63,40 @@ jobs:
               const readPull = async () => (await github.rest.pulls.get({ owner, repo, pull_number })).data;
               observed = await readPull();
               need(sha(observed.head?.sha), "Missing independently observed PR head");
+              // A report-only edit after a confirmed merge is not live PR admission.
+              // Never write a new success for it, and retain fail-closed handling
+              // if a current PR or incomplete evidence makes the SHA ambiguous.
+              const eventPull = context.payload.pull_request;
+              const changes = context.payload.changes;
+              const editedFields = changes && typeof changes === "object" && !Array.isArray(changes)
+                ? Object.keys(changes) : [];
+              const historicalReport = context.payload.action === "edited" &&
+                editedFields.length > 0 && editedFields.every(field => ["title", "body"].includes(field)) &&
+                observed.state === "closed" && observed.merged === true &&
+                eventPull.state === "closed" && eventPull.merged === true &&
+                Number.isSafeInteger(observed.id) && observed.id > 0 && eventPull.id === observed.id &&
+                observed.number === pull_number && eventPull.number === pull_number &&
+                eventPull.head?.sha === observed.head.sha && sha(observed.merge_commit_sha) &&
+                eventPull.merge_commit_sha === observed.merge_commit_sha &&
+                typeof observed.merged_at === "string" && Number.isFinite(Date.parse(observed.merged_at)) &&
+                eventPull.merged_at === observed.merged_at;
+              if (historicalReport) {
+                const controller = (await github.rest.repos.get({ owner, repo })).data;
+                need(observed.base?.repo?.full_name === repository && observed.base.repo.id === controller.id &&
+                  observed.base.ref === controller.default_branch &&
+                  eventPull.base?.repo?.id === controller.id && eventPull.base.ref === observed.base.ref,
+                  "Historical report repository/base could not be confirmed");
+                const current = await readPull();
+                need(snapshot(current) === snapshot(observed) && current.merge_commit_sha === observed.merge_commit_sha &&
+                  current.merged_at === observed.merged_at, "Historical report changed during observation");
+                const open = await github.paginate(github.rest.pulls.list, { owner, repo, state: "open", per_page: 100 });
+                need(Array.isArray(open) && open.every(pull => pull.state === "open" &&
+                  Number.isSafeInteger(pull.number) && pull.number > 0 && sha(pull.head?.sha)) &&
+                  !open.some(pull => pull.head.sha === observed.head.sha),
+                  "Historical report overlaps or cannot exclude a live PR");
+                core.notice("Historical merged PR report; no identity admission or commit status published.");
+                return;
+              }
               await status("pending");
               const controller = (await github.rest.repos.get({ owner, repo })).data;
               need(observed.number === pull_number && observed.state === "open" && observed.merged === false &&
